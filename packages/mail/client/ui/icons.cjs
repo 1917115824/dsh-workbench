@@ -18,10 +18,15 @@ var set = icons.create("wbml", {
   "reply": require("lucide-react/icons/reply").default,
   "reply-all": require("lucide-react/icons/reply-all").default,
   "search": require("lucide-react/icons/search").default,
+  "square-check": require("lucide-react/icons/square-check").default,
+  "star": require("lucide-react/icons/star").default,
+  "server": require("lucide-react/icons/server").default,
+  "arrow-left": require("lucide-react/icons/arrow-left").default,
+  "check-check": require("lucide-react/icons/check-check").default,
   "sliders": require("lucide-react/icons/sliders").default,
   "send": require("lucide-react/icons/send").default,
   "trash-2": require("lucide-react/icons/trash-2").default,
   "users": require("lucide-react/icons/users").default,
 });
 
-module.exports = { ICONS: set.ICONS, Icon: set.Icon };
+module.exports = { ICONS: set.ICONS, Icon: set.Icon, label: set.label };

@@ -1,8 +1,14 @@
 /**
  * wb-addon-connector：把外部内容接入工作台。
  * 只有来源定义参与云同步；cursor、secret_id、条目与运行记录都留在本机。
+ * 当前版本：0.1.23（以 package.json 为准）。
+ * 版本历史见 CHANGELOG.md。
  */
 import { ensureSchema, bindClock } from "./db/db.js";
+import { createRequire } from "node:module";
+
+// 版本号只认 package.json：首页插件卡读的就是这里注册的 version。
+const ADDON_VERSION = createRequire(import.meta.url)("../package.json").version;
 import { createConnector } from "./domain/connector.js";
 import { registerConnectorActions } from "./domain/actions.js";
 
@@ -23,11 +29,19 @@ export function createDomain(host) {
     id: "wb-addon-connector",
     title: "连接器",
     description: "把 RSS、Webhook 等外部内容接进工作台；来源定义可同步，凭据与本机状态不出机器。",
-    version: "0.1.7",
+    version: ADDON_VERSION,
+    // 更新来源：宿主「插件」页按它查新版本并安装（只认官方 npm registry）。
+    update: { source: "npm", package: "dsh-workbench-connector" },
     category: "auto",
-    tables: ["connector_source", "connector_source_state", "connector_item", "connector_run"],
+    // 只有来源定义随备份与同步；游标状态、条目与运行记录都留在本机。
+    tables: [
+      { name: "connector_source", persistence: "persistent", backupKey: "sources" },
+      { name: "connector_source_state", persistence: "ephemeral" },
+      { name: "connector_item", persistence: "ephemeral" },
+      { name: "connector_run", persistence: "ephemeral" },
+    ],
     sync: {
-      tables: [{ name: "connector_source", mode: "row", uniqueKeys: [["id"]], uniquePolicy: "lww-tombstone" }],
+      tables: [{ name: "connector_source", uniqueKeys: [["id"]], uniquePolicy: "lww-tombstone" }],
     },
     views: [
       { id: "stats", title: "概览", icon: "activity" },
@@ -35,8 +49,6 @@ export function createDomain(host) {
       { id: "items", title: "内容", icon: "inbox" },
       { id: "runs", title: "运行记录", icon: "history" },
       { id: "config", title: "设置", icon: "sliders" },
-      { id: "data", title: "数据", icon: "database" },
-      { id: "actions", title: "Action 清单", icon: "list" },
     ],
     capability: {
       summary: "把 RSS/Atom 与 Webhook 内容接入工作台，按去重后投递到消息域。",
@@ -71,18 +83,8 @@ export function createDomain(host) {
       ensureSchema(api.db);
       bindClock(() => api.now());
       connector = createConnector({ db: api.db, host, log: api.log, emit: api.emit });
-      const register = api.action.bind(api);
-      api.action = (actionName, def) => {
-        schemas.push({ name: actionName, domain: "wb-addon-connector", description: def.description, input: def.input, examples: def.examples });
-        register(actionName, def);
-      };
+      // 2026-12 起不再自证 Action 清单：宿主「Action 权限」页直接读注册表（actions.list）。
       registerConnectorActions(api, connector);
-      api.action = register;
-      api.action("connector.actionSchema", {
-        description: "只读：本域 action 清单与输入 schema（插件自证）。",
-        input: { type: "object", properties: {}, additionalProperties: false },
-        execute: () => ({ shellVersion: api.shellVersion || "", domains: [{ id: "wb-addon-connector", version: (api.addon && api.addon.version) || "0.1.2" }], actions: schemas }),
-      });
       if (typeof api.registerSearchProvider === "function") {
         api.registerSearchProvider({
           domainId: "wb-addon-connector",

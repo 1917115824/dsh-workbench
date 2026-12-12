@@ -1,5 +1,13 @@
-/** wb-addon-salary：按日期记录日结/月结工资、收入项、扣款项与实发统计。 */
+/**
+ * wb-addon-salary：按日期记录日结/月结工资、收入项、扣款项与实发统计。
+ * 当前版本：0.4.23（以 package.json 为准）。
+ * 版本历史见 CHANGELOG.md。
+ */
 import { bindClock, ensureSchema } from "./db/db.js";
+import { createRequire } from "node:module";
+
+// 版本号只认 package.json：首页插件卡读的就是这里注册的 version。
+const ADDON_VERSION = createRequire(import.meta.url)("../package.json").version;
 import { createSalary } from "./domain/salary.js";
 import { registerSalaryActions } from "./domain/actions.js";
 
@@ -17,8 +25,6 @@ export function setup(api) {
 const VIEWS = [
   { id: "records", title: { zh: "工资记录", en: "Records" } },
   { id: "stats", title: { zh: "统计", en: "Stats" } },
-  { id: "data", title: { zh: "数据", en: "Data" } },
-  { id: "actions", title: { zh: "Action", en: "Actions" } },
 ];
 
 export function apply(ctx) {
@@ -28,10 +34,15 @@ export function apply(ctx) {
     id: "wb-addon-salary",
     title: "工资",
     description: "按日期记录日结/月结工资：用工类型、收入项、税前扣款、社保公积金、个税与实发",
-    version: "0.4.5",
+    version: ADDON_VERSION,
+    // 更新来源：宿主「插件」页按它查新版本并安装（只认官方 npm registry）。
+    update: { source: "npm", package: "dsh-workbench-salary" },
     category: "finance",
-    tables: ["salary_record"],
-    sync: { tables: [] },
+    // 工资记录随备份迁移，也参与云同步（软删除行按墓碑同步到其它设备）。
+    tables: [
+      { name: "salary_record", persistence: "persistent", backupKey: "records" },
+    ],
+    sync: { tables: [{ name: "salary_record" }] },
     views: VIEWS,
     capability: {
       summary: "记录每一笔工资的日期、用工类型（实习/试用/正式等）、结算方式与全部金额明细，按年/按月统计实发、应发、个税与社保；不做报销与支出流水。",
@@ -58,23 +69,19 @@ export function apply(ctx) {
       notFor: ["不做工资条 OCR", "不做多公司并行核算", "不存姓名等身份信息"],
       notes: [
         "同日允许多笔；统计可按到账月或所属月聚合，未归属的旧记录仅纳入到账口径。",
-        "金额在本机 SQLite 保存，随宿主备份；不参与云同步。",
+        "金额在本机 SQLite 保存，随宿主备份并参与云同步；删除按墓碑同步到其它设备。",
         "agent 可新增、修改、软删除工资记录；删除后不再出现在列表与统计。",
       ],
     },
     exportData: () => ({ records: engine.dump() }),
-    importData: (payload) => {
+    importData: (payload, _ctx, options) => {
       let data = payload;
       if (typeof data === "string") {
         try { data = JSON.parse(data); } catch { data = {}; }
       }
       const records = data && Array.isArray(data.records) ? data.records : [];
-      let imported = 0;
-      let failed = 0;
-      for (const item of records) {
-        try { engine.create({ ...item, incomePeriod: item.incomePeriod ?? null }); imported += 1; } catch { failed += 1; }
-      }
-      return { imported, failed };
+      // 逐行 UPSERT：同一份备份导入两次不应再长出重复行（importRecords 内部按 policy 处理）。
+      return engine.importRecords(records, options && options.policy);
     },
     setup,
   }), "salary-domain");

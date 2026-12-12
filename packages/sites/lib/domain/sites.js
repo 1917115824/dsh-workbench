@@ -5,24 +5,9 @@
  * 跨 addon 不互相调用 action，因此标签查询在这里直接读同一张本地表。
  */
 
-import {
-  now,
-  newId,
-  idOf,
-  tx,
-  logChange,
-  formatTime,
-  parseLinks,
-  encodeLinks,
-  rowSite,
-  nodeById,
-  subtreeRows,
-  hasTagDomain,
-  SITE_TABLE,
-  NODE_MAPPING_TABLE,
-} from "../db/db.js";
+import { now, newId, idOf, tx, formatTime, parseLinks, encodeLinks, rowSite, nodeById, hasTagDomain, SITE_TABLE, NODE_MAPPING_TABLE } from "../db/db.js";
 import { statsReport, renderStats } from "../stats/stats.js";
-import { assertNoAccounts, assertBindableUnused } from "./accounts.js";
+import { unbindSite } from "../infra/vault-link.js";
 import { configValues } from "../infra/config.js";
 import { replaceDirMappings, replaceTagMappings } from "./sites-mappings.js";
 
@@ -101,7 +86,7 @@ function tagRow(row) {
   };
 }
 
-function tagsOn(api, db) {
+export function tagsOn(api, db) {
   if (!hasTagDomain(db)) return false;
   if (api && typeof api.hasAddon === "function") return api.hasAddon("wb-addon-tags") === true;
   // 旧壳没有 hasAddon 时退回表探测；客户端还会用 host.addons 再判一次。
@@ -136,19 +121,11 @@ function siteDirsOf(db, siteId) {
   return out;
 }
 
-function countAccountsOf(db, siteId) {
-  const row = db
-    .prepare("SELECT COUNT(*) AS n FROM site_account WHERE site_id=? AND deleted_at IS NULL")
-    .get(String(siteId));
-  return Number(row ? row.n : 0);
-}
-
 function enrichSite(db, row, tagsAvailable) {
   const site = rowSite(row);
   site.tags = siteTagsOf(db, site.id, tagsAvailable);
   site.tagIds = site.tags.map(function (t) { return t.id; });
   site.dirs = siteDirsOf(db, site.id);
-  site.accountCount = countAccountsOf(db, site.id);
   return site;
 }
 
@@ -178,13 +155,9 @@ function listSites(db, args, tagsAvailable) {
       const info = pageInfo(0, pageNumber, pageSize);
       return Object.assign({ records: [] }, info);
     }
-    const ids = subtreeRows(db, node).map(function (r) { return String(r.id); });
-    if (!ids.length) {
-      const info = pageInfo(0, pageNumber, pageSize);
-      return Object.assign({ records: [] }, info);
-    }
-    where.push("EXISTS (SELECT 1 FROM " + NODE_MAPPING_TABLE + " m WHERE m.site_id=s.id AND m.deleted_at IS NULL AND m.node_id IN (" + ids.map(function () { return "?"; }).join(",") + "))");
-    for (const id of ids) params.push(id);
+    // 只认直接关联：选中某个目录时只列挂在该目录上的站点，不展开子目录（与源系统 getSiteList 只传 nodeId 的口径一致）。
+    where.push("EXISTS (SELECT 1 FROM " + NODE_MAPPING_TABLE + " m WHERE m.site_id=s.id AND m.deleted_at IS NULL AND m.node_id=?)");
+    params.push(String(node.id));
   }
 
   if (tagIds.length) {
@@ -260,36 +233,43 @@ function validateTagIds(db, tagIds, tagsAvailable) {
   return rows;
 }
 
-function createSite(db, args, origin, api, tagsAvailable) {
+/**
+ * 校验一条站点入参并给出「可直接落库的计划」。
+ * 批量创建复用它，保证批量与单条走同一套校验与默认值口径。
+ */
+export function planSiteRecord(db, args, tagsAvailable) {
   const siteName = validateSiteName(args.siteName !== undefined ? args.siteName : args.name);
   const description = validateDescription(args.description);
   const links = checkLinkLimit(db, normalizeLinks(args.siteLinks !== undefined ? args.siteLinks : args.links));
-  const nodes = normalizeDirIds(db, args.dirIds !== undefined ? args.dirIds : args.dirIds);
+  const nodes = normalizeDirIds(db, args.dirIds);
   const tags = validateTagIds(db, normalizeTagIds(args.tagIds), tagsAvailable);
   const bindableDefault = Number(configValues(db)["form.defaultBindable"]) === 0 ? 0 : 1;
   const bindable = args.bindable === undefined
     ? bindableDefault
     : (args.bindable === 0 || args.bindable === "0" || args.bindable === false ? 0 : 1);
-  const ts = now();
+  return { siteName: siteName, description: description, links: links, nodes: nodes, tags: tags, bindable: bindable };
+}
+
+/**
+ * 把一条已校验的计划写进库（调用方负责事务边界），返回新站点 id。
+ * `options.insideSource` 原样传给标签映射层：批量时整批只判一次来源门禁。
+ */
+export function insertSiteRow(db, plan, ts, origin, tagsAvailable, options) {
   const id = newId();
-  const row = {
-    id: id,
-    site_name: siteName,
-    description: description,
-    bindable: bindable,
-    site_link: encodeLinks(links),
-    created_at: ts,
-    updated_at: ts,
-    deleted_at: null,
-    rev: 1,
-  };
+  db.prepare(
+    "INSERT INTO " + SITE_TABLE + "(id,site_name,description,bindable,site_link,created_at,updated_at,deleted_at,rev) VALUES(?,?,?,?,?,?,?,?,?)",
+  ).run(id, plan.siteName, plan.description, plan.bindable, encodeLinks(plan.links), ts, ts, null, 1);
+  replaceDirMappings(db, id, plan.nodes, ts, origin);
+  replaceTagMappings(db, id, plan.tags, ts, origin, tagsAvailable, options);
+  return id;
+}
+
+function createSite(db, args, origin, api, tagsAvailable) {
+  const plan = planSiteRecord(db, args, tagsAvailable);
+  const ts = now();
+  let id = "";
   tx(db, function () {
-    db.prepare(
-      "INSERT INTO " + SITE_TABLE + "(id,site_name,description,bindable,site_link,created_at,updated_at,deleted_at,rev) VALUES(?,?,?,?,?,?,?,?,?)",
-    ).run(id, row.site_name, row.description, row.bindable, row.site_link, ts, ts, null, 1);
-    logChange(db, SITE_TABLE, id, "create", row, origin, ts);
-    replaceDirMappings(db, id, nodes, ts, origin);
-    replaceTagMappings(db, id, tags, ts, origin, tagsAvailable);
+    id = insertSiteRow(db, plan, ts, origin, tagsAvailable);
   });
   api.emit("sites-changed", { id: id, op: "create" });
   return { site: enrichSite(db, db.prepare("SELECT * FROM " + SITE_TABLE + " WHERE id=?").get(id), tagsAvailable) };
@@ -312,20 +292,11 @@ function updateSite(db, args, origin, api, tagsAvailable) {
   const bindable = args.bindable === undefined
     ? Number(existing.bindable) === 0 ? 0 : 1
     : (args.bindable === 0 || args.bindable === "0" || args.bindable === false ? 0 : 1);
-  if (Number(existing.bindable) === 1 && bindable === 0) assertBindableUnused(db, id);
   const ts = now();
   tx(db, function () {
     db.prepare(
       "UPDATE " + SITE_TABLE + " SET site_name=?, description=?, bindable=?, site_link=?, updated_at=?, rev=rev+1 WHERE id=?",
     ).run(siteName, description, bindable, encodeLinks(links), ts, id);
-    logChange(db, SITE_TABLE, id, "upsert", Object.assign({}, existing, {
-      site_name: siteName,
-      description: description,
-      bindable: bindable,
-      site_link: encodeLinks(links),
-      updated_at: ts,
-      rev: Number(existing.rev) + 1,
-    }), origin, ts);
     if (nodes) replaceDirMappings(db, id, nodes, ts, origin);
     if (tags) replaceTagMappings(db, id, tags, ts, origin, tagsAvailable);
   });
@@ -333,23 +304,21 @@ function updateSite(db, args, origin, api, tagsAvailable) {
   return { site: enrichSite(db, db.prepare("SELECT * FROM " + SITE_TABLE + " WHERE id=?").get(id), tagsAvailable) };
 }
 
-function deleteSite(db, args, origin, api) {
+async function deleteSite(db, args, origin, api) {
   const id = idOf(args.id !== undefined ? args.id : args.siteId);
   const existing = db.prepare("SELECT * FROM " + SITE_TABLE + " WHERE id=? AND deleted_at IS NULL").get(id);
   if (!existing) return { ok: true, deleted: false, missing: true };
-  assertNoAccounts(db, id);
+  // 账号概念已下线：站点删除后保险箱里的映射由 vault 侧清理（见 deleteSite 收尾）。
   const ts = now();
   let removedNodeMappings = 0;
   let removedTagMappings = 0;
   tx(db, function () {
     db.prepare("UPDATE " + SITE_TABLE + " SET deleted_at=?, updated_at=?, rev=rev+1 WHERE id=?").run(ts, ts, id);
-    logChange(db, SITE_TABLE, id, "delete", null, origin, ts);
     const dirs = db.prepare(
       "SELECT * FROM " + NODE_MAPPING_TABLE + " WHERE site_id=? AND deleted_at IS NULL",
     ).all(id);
     for (const m of dirs) {
       db.prepare("UPDATE " + NODE_MAPPING_TABLE + " SET deleted_at=?, updated_at=?, rev=rev+1 WHERE id=?").run(ts, ts, String(m.id));
-      logChange(db, NODE_MAPPING_TABLE, String(m.id), "delete", null, origin, ts);
       removedNodeMappings++;
     }
     if (hasTagDomain(db)) {
@@ -358,13 +327,20 @@ function deleteSite(db, args, origin, api) {
       ).all(id);
       for (const m of tags) {
         db.prepare("UPDATE tag_mapping SET deleted_at=?, updated_at=?, rev=rev+1 WHERE id=?").run(ts, ts, String(m.id));
-        logChange(db, "tag_mapping", String(m.id), "delete", null, origin, ts);
         removedTagMappings++;
       }
     }
   });
   api.emit("sites-changed", { id: id, op: "delete" });
-  return { ok: true, deleted: true, removedNodeMappings: removedNodeMappings, removedTagMappings: removedTagMappings };
+  // 映射表归凭据保险箱：站点删掉后顺手清掉 subject 引用，未装保险箱时静默跳过。
+  const purged = await unbindSite(id);
+  return {
+    ok: true,
+    deleted: true,
+    removedNodeMappings: removedNodeMappings,
+    removedTagMappings: removedTagMappings,
+    removedBindings: Number(purged && purged.removed ? purged.removed : 0),
+  };
 }
 
 function searchTags(db, args, tagsAvailable) {
@@ -426,7 +402,7 @@ export function registerSiteActions(api) {
   });
 
   action("sites.list", {
-    description: "分页查询站点；可按目录子树、标签、标题/描述关键字过滤",
+    description: "分页查询站点；可按目录（只含直接关联该目录的站点，不含子目录）、标签、标题/描述关键字过滤",
     input: {
       type: "object",
       properties: {
@@ -488,12 +464,14 @@ export function registerSiteActions(api) {
   });
 
   action("sites.delete", {
-    description: "软删站点，并清理它的目录映射与标签映射",
+    description: "软删站点，并清理它的目录映射、标签映射与保险箱分组绑定",
     input: { type: "object", properties: { id: { type: ["string", "number"] } } },
     execute: function (args, ctx) { return deleteSite(db, args || {}, ctx.origin, api); },
     render: function (r) {
       if (!r || !r.deleted) return "站点不存在或已删除";
-      return "已删除站点，清理目录映射 " + r.removedNodeMappings + " 条、标签映射 " + r.removedTagMappings + " 条";
+      const bindings = Number(r.removedBindings || 0);
+      return "已删除站点，清理目录映射 " + r.removedNodeMappings + " 条、标签映射 " + r.removedTagMappings + " 条" +
+        (bindings ? "、凭据分组绑定 " + bindings + " 条" : "");
     },
   });
 

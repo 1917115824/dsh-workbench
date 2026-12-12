@@ -235,21 +235,99 @@ export function imapSeen(account, password, row, read) {
     row.uid_validity,
   );
 }
-export function imapMove(account, password, row, target) {
+export function imapStar(account, password, row, star) {
   return withMailbox(
     account,
     password,
     row.mailbox,
     async (s) => {
       const id = uid(row.uid);
-      const caps = (await s.command("CAPABILITY")).lines.join(" ").toUpperCase().split(/\s+/);
-      if (!(caps.includes("MOVE") && caps.includes("UIDPLUS")) && !caps.includes("IMAP4REV2"))
-        throw new Error("服务器不支持可安全确认的新 UID 移动，请使用原邮箱");
-      const res = await s.command(`UID MOVE ${id} ${quote(target)}`, { label: "移动邮件" });
-      const map = /\[COPYUID (\d+) (\d+) (\d+)\]/i.exec(res.lines.join("\n"));
-      if (!map || Number(map[2]) !== id) throw new Error("未能确认移动后的 UID，请重新同步原文件夹与目标文件夹");
-      return { uidValidity: uid(map[1]), uid: uid(map[3]) };
+      await s.command(`UID STORE ${id} ${star ? "+" : "-"}FLAGS.SILENT (\\Flagged)`, { label: "更新星标" });
+      const flags = fetchRecords(await s.command(`UID FETCH ${id} (UID FLAGS)`)).find((r) => r.uid === id)?.flags;
+      if (flags == null || /(?:^| )\\Flagged(?: |$)/i.test(flags) !== star)
+        throw new Error("远端未确认星标状态，请重新同步");
+      return flags;
     },
     row.uid_validity,
+  );
+}
+const MOVE_MAP_ERROR = "未能确认移动后的 UID，请重新同步原文件夹与目标文件夹";
+
+/** 服务器是否支持能确认新 UID 的 MOVE（连接级能力缓存，避免每条命令都重新协商） */
+function ensureMoveCapable(s) {
+  const caps = s.caps || [];
+  if (!(caps.includes("MOVE") && caps.includes("UIDPLUS")) && !caps.includes("IMAP4REV2"))
+    throw new Error("服务器不支持可安全确认的新 UID 移动，请使用原邮箱");
+}
+
+/** 展开 COPYUID 里的 UID 集合（支持单值、`a:b` 区间与逗号并列） */
+function expandUidSet(text) {
+  const out = [];
+  for (const part of String(text).split(",")) {
+    if (!part) continue;
+    if (part.includes(":")) {
+      const [from, to] = part.split(":");
+      const start = uid(from);
+      const end = uid(to);
+      if (end < start || end - start > 5000) throw new Error(MOVE_MAP_ERROR);
+      for (let n = start; n <= end; n++) out.push(n);
+    } else {
+      out.push(uid(part));
+    }
+  }
+  return out;
+}
+
+export function imapMove(account, password, row, target) {
+  return withMailbox(
+    account,
+    password,
+    row.mailbox,
+    async (s) => {
+      ensureMoveCapable(s);
+      const id = uid(row.uid);
+      const res = await s.command(`UID MOVE ${id} ${quote(target)}`, { label: "移动邮件" });
+      const map = /\[COPYUID (\d+) ([\d:,*]+) ([\d:,*]+)\]/i.exec(res.lines.join("\n"));
+      if (!map) throw new Error(MOVE_MAP_ERROR);
+      const src = expandUidSet(map[2]);
+      const dst = expandUidSet(map[3]);
+      const at = src.indexOf(id);
+      if (at < 0 || dst.length !== src.length) throw new Error(MOVE_MAP_ERROR);
+      return { uidValidity: Number(map[1]), uid: dst[at] };
+    },
+    row.uid_validity,
+    false,
+    { freshSelect: false },
+  );
+}
+
+/**
+ * 一条 UID MOVE 移动同一文件夹里的多封邮件：按 COPYUID 的源 UID 顺序对齐目标 UID。
+ * rows 必须同 account、同 mailbox、同 uid_validity；返回 Map<源 uid, {uidValidity, uid}>。
+ * 服务器不支持一次性多 UID 时抛错，由调用方降级逐封。
+ */
+export function imapMoveMany(account, password, rows, target) {
+  if (!rows.length) return Promise.resolve(new Map());
+  const first = rows[0];
+  return withMailbox(
+    account,
+    password,
+    first.mailbox,
+    async (s) => {
+      ensureMoveCapable(s);
+      const ids = rows.map((row) => uid(row.uid));
+      const res = await s.command(`UID MOVE ${ids.join(",")} ${quote(target)}`, { label: "批量移动邮件" });
+      const map = /\[COPYUID (\d+) ([\d:,*]+) ([\d:,*]+)\]/i.exec(res.lines.join("\n"));
+      if (!map) throw new Error(MOVE_MAP_ERROR);
+      const src = expandUidSet(map[2]);
+      const dst = expandUidSet(map[3]);
+      if (src.length !== ids.length || dst.length !== ids.length) throw new Error(MOVE_MAP_ERROR);
+      const out = new Map();
+      src.forEach((id, index) => out.set(id, { uidValidity: Number(map[1]), uid: dst[index] }));
+      return out;
+    },
+    first.uid_validity,
+    false,
+    { freshSelect: false },
   );
 }

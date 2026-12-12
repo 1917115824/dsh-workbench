@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-calendar",
-  "version": "0.1.8",
+  "version": "0.1.30",
   "description": "个人工作台日历插件：本地日历、事件、参与人与提醒",
   "type": "module",
   "main": "lib/index.js",
@@ -9,14 +9,15 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "wb": {
     "addon": {
       "id": "wb-addon-calendar",
       "title": "日历",
-      "version": "0.1.8",
+      "version": "0.1.30",
       "minShell": "0.8.0",
       "tables": [
         "calendar",
@@ -27,9 +28,7 @@
       "views": [
         "events",
         "calendars",
-        "config",
-        "data",
-        "actions"
+        "config"
       ],
       "toolActions": [
         "calendar.status",
@@ -44,15 +43,13 @@
         "calendar.eventUpdate",
         "calendar.eventDelete",
         "calendar.eventRemind",
-        "calendar.dataTables",
-        "calendar.dataQuery",
         "calendar.actionSchema"
       ],
       "client": "lib/client.js"
     }
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
@@ -65,7 +62,7 @@
       "platform": "web"
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "exports": {

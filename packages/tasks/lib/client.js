@@ -1,4 +1,4 @@
-// 由 scripts/build-addon-clients.mjs 生成；请修改对应 client/client.src.cjs 后重新构建。
+// 由 scripts/build/build-addon-clients.mjs 生成；请修改对应 client/client.src.cjs 后重新构建。
 window.__ModuleLoader__ = window.__ModuleLoader__ || { modules: {}, load: function (m) { this.modules[m.id] = m.factory; } };
 window.__ModuleLoader__.load({
   id: "dsh-workbench-tasks",
@@ -46,529 +46,19 @@ var require_limits = __commonJS({
   }
 });
 
-// packages/addons/lib/filter-checklist.cjs
-var require_filter_checklist = __commonJS({
-  "packages/addons/lib/filter-checklist.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var h = React.createElement;
-    var NEAR = 24;
-    function nearBottom(el, threshold) {
-      if (!el) return false;
-      var gap = Number(threshold);
-      if (!isFinite(gap) || gap < 0) gap = NEAR;
-      return el.scrollTop + el.clientHeight >= el.scrollHeight - gap;
-    }
-    function FilterChecklist(props) {
-      var items = props.items || [];
-      var selected = props.selected || [];
-      var disabled = props.disabled === true;
-      var loading = props.loading === true;
-      var hasMore = props.hasMore === true;
-      var query = props.query || "";
-      var total = typeof props.total === "number" ? props.total : items.length;
-      var title = props.title || "\u5168\u90E8";
-      var selectedText = props.selectedText || "\u5DF2\u9009";
-      var clearText = props.clearText || "\u6E05\u7A7A";
-      var searchPlaceholder = props.searchPlaceholder || "\u641C\u7D22";
-      var emptyText = props.emptyText || "\u6682\u65E0\u6570\u636E";
-      var noMatchText = props.noMatchText || "\u6CA1\u6709\u5339\u914D\u9879";
-      var loadingText = props.loadingText || "\u52A0\u8F7D\u4E2D\u2026";
-      var noMoreText = typeof props.noMoreText === "string" ? props.noMoreText : "\u6CA1\u6709\u66F4\u591A";
-      var onToggle = props.onToggle || function() {
-      };
-      var onQuery = props.onQuery || function() {
-      };
-      var onLoadMore = props.onLoadMore;
-      var onClear = props.onClear || function() {
-      };
-      var single = props.mode === "single";
-      var onPick = typeof props.onPick === "function" ? props.onPick : onToggle;
-      function toggle(id) {
-        if (disabled) return;
-        onToggle(id);
-      }
-      function scroll(e) {
-        if (disabled || loading || !hasMore || !onLoadMore) return;
-        if (nearBottom(e.currentTarget)) onLoadMore();
-      }
-      var head = h(
-        "div",
-        { className: "wbck-head" },
-        h("span", { className: "wbck-grow" }, title + (total ? " \xB7 " + total : "")),
-        !single && selected.length ? h("span", { className: "wbck-sel" }, selectedText + " " + selected.length) : null,
-        !single && (selected.length || query) ? h("button", {
-          type: "button",
-          className: "wbck-clear",
-          title: clearText,
-          disabled,
-          onClick: function() {
-            if (disabled) return;
-            onClear();
-          }
-        }, clearText) : null
-      );
-      var body;
-      if (!items.length) {
-        body = h("div", { className: "wbck-note", role: "status" }, loading ? loadingText : query ? noMatchText : emptyText);
-      } else {
-        body = items.map(function(x) {
-          var on = selected.indexOf(String(x.id)) >= 0;
-          if (single) {
-            return h(
-              "button",
-              {
-                key: x.id,
-                type: "button",
-                role: "radio",
-                "aria-checked": on ? "true" : "false",
-                className: "wbck-opt" + (on ? " is-on" : ""),
-                disabled,
-                onClick: function() {
-                  if (disabled) return;
-                  onPick(x.id);
-                }
-              },
-              h("span", { className: "wbck-nm", title: x.name }, x.name),
-              x.meta ? h("span", { className: "wbck-meta" }, x.meta) : null
-            );
-          }
-          return h(
-            "label",
-            { key: x.id, className: "wbck-opt" + (on ? " is-on" : "") },
-            h("input", {
-              type: "checkbox",
-              checked: on,
-              disabled,
-              onChange: function() {
-                toggle(x.id);
-              }
-            }),
-            h("span", { className: "wbck-nm", title: x.name }, x.name),
-            x.meta ? h("span", { className: "wbck-meta" }, x.meta) : null
-          );
-        });
-        var more = loading ? loadingText : hasMore ? "" : noMoreText;
-        if (more) body = body.concat([h("div", { key: "__more", className: "wbck-more", role: "status" }, more)]);
-      }
-      return h(
-        "div",
-        { className: "wbck", "data-role": "checklist" },
-        h(
-          "div",
-          { className: "wbck-search" },
-          h("input", {
-            type: "search",
-            autoFocus: props.autoFocus !== false,
-            className: "wbck-input",
-            placeholder: searchPlaceholder,
-            "aria-label": searchPlaceholder,
-            value: query,
-            disabled,
-            onChange: function(e) {
-              onQuery(e.target.value);
-            }
-          })
-        ),
-        props.beforeHead || null,
-        head,
-        h("div", {
-          className: "wbck-list",
-          onScroll: scroll,
-          role: single ? "radiogroup" : void 0,
-          "aria-label": single ? props.groupLabel || searchPlaceholder : void 0,
-          "aria-busy": loading ? "true" : "false"
-        }, body)
-      );
-    }
-    module2.exports = FilterChecklist;
-    module2.exports.nearBottom = nearBottom;
-  }
-});
-
-// packages/addons/lib/search-picker.cjs
-var require_search_picker = __commonJS({
-  "packages/addons/lib/search-picker.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var h = React.createElement;
-    var FilterChecklist = require_filter_checklist();
-    var DEFAULT_TEXTS = {
-      all: "\u5168\u90E8",
-      selected: "\u5DF2\u9009",
-      clear: "\u6E05\u7A7A",
-      searchPlaceholder: "\u641C\u7D22",
-      empty: "\u6682\u65E0\u6570\u636E",
-      noMatch: "\u6CA1\u6709\u5339\u914D\u9879",
-      loading: "\u52A0\u8F7D\u4E2D\u2026",
-      noMore: "\u6CA1\u6709\u66F4\u591A"
-    };
-    function asText(x) {
-      return String(x == null ? "" : x).toLowerCase();
-    }
-    function filterLocal(items, query) {
-      var q = String(query || "").trim();
-      if (!q) return items;
-      var needle = asText(q);
-      return items.filter(function(x) {
-        return asText(x.name).indexOf(needle) >= 0 || asText(x.meta).indexOf(needle) >= 0;
-      });
-    }
-    function useRemoteSource(conf) {
-      var RT = conf.React || React;
-      var open = conf.open;
-      var query = conf.query;
-      var fetchPage = conf.fetchPage;
-      var pageSize = conf.pageSize;
-      var debounce = conf.debounce;
-      var dedupe = conf.dedupe;
-      var mapPage = conf.mapPage;
-      var reloadKey = conf.reloadKey;
-      var rowsS = RT.useState([]);
-      var totalS = RT.useState(0);
-      var pageS = RT.useState(0);
-      var moreS = RT.useState(false);
-      var loadS = RT.useState(false);
-      var seq = RT.useRef ? RT.useRef(0) : { current: 0 };
-      function load(q, pageNumber, append) {
-        var mine = ++seq.current;
-        loadS[1](true);
-        return Promise.resolve(fetchPage(q, pageNumber)).then(function(raw) {
-          if (mine !== seq.current) return;
-          loadS[1](false);
-          var next = mapPage ? mapPage(raw, pageNumber) : raw || {};
-          var list = next.rows || [];
-          rowsS[1](function(prev) {
-            if (!append) return list;
-            var joined = dedupe === false ? prev.concat(list) : prev.concat(list);
-            if (dedupe === false) return joined;
-            var seen = {};
-            return joined.filter(function(x) {
-              var key = String(x.id);
-              if (seen[key]) return false;
-              seen[key] = true;
-              return true;
-            });
-          });
-          totalS[1](typeof next.total === "number" ? next.total : list.length);
-          pageS[1](next.page || pageNumber);
-          moreS[1](!!next.hasMore);
-        }).catch(function() {
-          if (mine === seq.current) loadS[1](false);
-        });
-      }
-      RT.useEffect(
-        function() {
-          if (!open) return void 0;
-          var timer = setTimeout(
-            function() {
-              load(query, 1, false);
-            },
-            query ? debounce : 0
-          );
-          return function() {
-            clearTimeout(timer);
-          };
-        },
-        [open, query, reloadKey]
-      );
-      return {
-        rows: rowsS[0],
-        total: totalS[0],
-        page: pageS[0],
-        hasMore: moreS[0],
-        loading: loadS[0],
-        loadQuery: load,
-        reset: function() {
-          seq.current += 1;
-          rowsS[1]([]);
-          totalS[1](0);
-          pageS[1](0);
-          moreS[1](false);
-          loadS[1](false);
-        }
-      };
-    }
-    function SearchPicker(props) {
-      var RT = props.React || React;
-      var texts = Object.assign({}, DEFAULT_TEXTS, props.texts || {});
-      var classes = props.classes || {};
-      var mode = props.mode === "single" ? "single" : "multi";
-      var disabled = props.disabled === true;
-      var selected = (props.selected || []).map(String);
-      var items = props.items || null;
-      var fetchPage = props.fetchPage || null;
-      var pageSize = props.pageSize || 20;
-      var debounce = props.debounce === void 0 ? 200 : props.debounce;
-      var allItems = items || [];
-      var openS = RT.useState(false);
-      var open = openS[0];
-      var queryS = RT.useState("");
-      var query = queryS[0];
-      var boxRef = RT.useRef ? RT.useRef(null) : { current: null };
-      var remote = fetchPage ? useRemoteSource({
-        React: RT,
-        open,
-        query,
-        fetchPage,
-        pageSize,
-        debounce,
-        dedupe: props.dedupe,
-        mapPage: props.mapPage,
-        reloadKey: props.reloadKey
-      }) : null;
-      var rows = remote ? remote.rows : filterLocal(allItems, query);
-      var loading = remote ? remote.loading : false;
-      var total = remote ? remote.total : rows.length;
-      var hasMore = remote ? remote.hasMore : false;
-      RT.useEffect(function() {
-        if (!open || typeof document === "undefined") return void 0;
-        function onDown(e) {
-          var box = boxRef.current;
-          if (box && !box.contains(e.target)) openS[1](false);
-        }
-        function onKey(e) {
-          if (e.key === "Escape") openS[1](false);
-        }
-        document.addEventListener("mousedown", onDown);
-        document.addEventListener("keydown", onKey);
-        return function() {
-          document.removeEventListener("mousedown", onDown);
-          document.removeEventListener("keydown", onKey);
-        };
-      }, [open]);
-      function commit(next) {
-        if (props.onChange) props.onChange(next);
-      }
-      function toggle(id) {
-        if (disabled) return;
-        var key = String(id);
-        if (mode === "single") {
-          openS[1](false);
-          if (props.onPick) props.onPick(key, rowOf(key));
-          commit([key]);
-          return;
-        }
-        var next = selected.slice();
-        var i = next.indexOf(key);
-        if (i >= 0) next.splice(i, 1);
-        else next.push(key);
-        commit(next);
-      }
-      function rowOf(id) {
-        var hit = rows.filter(function(x) {
-          return String(x.id) === String(id);
-        })[0];
-        if (hit) return hit;
-        return (allItems || []).filter(function(x) {
-          return String(x.id) === String(id);
-        })[0] || null;
-      }
-      var label = props.label || texts.all;
-      var caret = props.caret === void 0 ? "\u25BE" : props.caret;
-      var count = selected.length;
-      var chips = props.renderSelected ? props.renderSelected({ ids: selected, toggle, nameOf: props.nameOf || rowOf, texts }) : null;
-      return h(
-        "div",
-        { className: classes.root, ref: boxRef },
-        h(
-          "button",
-          {
-            type: "button",
-            className: classes.btn + (count ? " " + (classes.btnOn || "is-on") : ""),
-            "aria-haspopup": "dialog",
-            "aria-expanded": open ? "true" : "false",
-            disabled,
-            onClick: function(e) {
-              if (props.stopPropagation) e.stopPropagation();
-              openS[1](!open);
-            }
-          },
-          props.icon ? props.icon : null,
-          label + (count ? " \xB7 " + count : ""),
-          typeof caret === "function" ? caret : caret
-        ),
-        chips,
-        open ? h(
-          "div",
-          {
-            className: classes.menu,
-            role: props.menuRole,
-            style: props.menuStyle,
-            onClick: props.stopPropagation ? function(e) {
-              e.stopPropagation();
-            } : void 0
-          },
-          h(FilterChecklist, {
-            mode,
-            items: rows,
-            selected,
-            onToggle: toggle,
-            onPick: toggle,
-            query,
-            onQuery: queryS[1],
-            title: props.title || label,
-            total,
-            selectedText: texts.selected,
-            clearText: texts.clear,
-            onClear: function() {
-              commit([]);
-              queryS[1]("");
-            },
-            searchPlaceholder: texts.searchPlaceholder,
-            loading,
-            hasMore,
-            onLoadMore: remote ? function() {
-              remote.loadQuery(query, (remote.page || 1) + 1, true);
-            } : void 0,
-            emptyText: texts.empty,
-            noMatchText: texts.noMatch,
-            loadingText: texts.loading,
-            noMoreText: texts.noMore,
-            groupLabel: props.title || label,
-            autoFocus: props.autoFocus,
-            beforeHead: props.beforeHead || null
-          }),
-          props.footer || null
-        ) : null
-      );
-    }
-    module2.exports = SearchPicker;
-    module2.exports.filterLocal = filterLocal;
-    module2.exports.DEFAULT_TEXTS = DEFAULT_TEXTS;
-  }
-});
-
-// packages/addons/lib/tag-filter.cjs
+// wb-shared:tag-filter
 var require_tag_filter = __commonJS({
-  "packages/addons/lib/tag-filter.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var h = React.createElement;
-    var SearchPicker = require_search_picker();
-    module2.exports = function createTagFilter(options) {
-      var conf = options || {};
-      var classes = conf.classes || {};
-      var pageSize = conf.pageSize || 20;
-      var debounce = conf.debounce === void 0 ? 200 : conf.debounce;
-      var dedupe = conf.dedupe !== false;
-      var mapPage = conf.mapPage || function(out, pageNumber) {
-        return {
-          rows: out.records || [],
-          total: out.total || 0,
-          page: out.current || pageNumber,
-          hasMore: !!out.hasNext
-        };
-      };
-      var items = conf.items || function(rows) {
-        return rows.map(function(x) {
-          return { id: x.id, name: x.name };
-        });
-      };
-      var text = conf.text || function() {
-        return {};
-      };
-      var icon = conf.icon || function() {
-        return null;
-      };
-      var caret = conf.caret === void 0 ? "\u25BE" : conf.caret;
-      var enabled = conf.enabled || function() {
-        return true;
-      };
-      var renderSelected = conf.renderSelected || null;
-      return function TagFilter(props) {
-        var api = props.api;
-        var ids = props.ids || [];
-        var onChange = props.onChange || function() {
-        };
-        var tx = text(props);
-        var namesS = React.useState({});
-        var names = namesS[0];
-        function mergeNames(rows) {
-          if (!rows || !rows.length) return;
-          namesS[1](function(prev) {
-            var next = Object.assign({}, prev);
-            var changed = false;
-            rows.forEach(function(x) {
-              if (next[String(x.id)] !== x.name) {
-                next[String(x.id)] = x.name;
-                changed = true;
-              }
-            });
-            return changed ? next : prev;
-          });
-        }
-        React.useEffect(
-          function() {
-            if (!ids.length || !conf.names) return;
-            var wanted = ids.filter(function(id) {
-              return !names[String(id)];
-            });
-            if (!wanted.length) return;
-            var args = conf.names.args ? conf.names.args(wanted) : { ids: wanted };
-            api.call(conf.names.action, args).then(function(r) {
-              if (!r || !r.ok) return;
-              mergeNames(r.result && r.result.records || []);
-            }).catch(function() {
-            });
-          },
-          [ids.join(",")]
-        );
-        function fetchPage(q, pageNumber) {
-          return api.call(conf.action, { text: q || "", pageNumber, pageSize }).then(function(r) {
-            if (!r || !r.ok) return { rows: [], total: 0, page: pageNumber, hasMore: false };
-            var next = mapPage(r.result || {}, pageNumber);
-            mergeNames(next.rows);
-            return { rows: items(next.rows), total: next.total, page: next.page, hasMore: next.hasMore };
-          });
-        }
-        function nameOf(id) {
-          return names[String(id)] || String(id).slice(0, 6);
-        }
-        if (!enabled(props)) return null;
-        return h(SearchPicker, {
-          h,
-          React,
-          mode: "multi",
-          label: tx.label,
-          title: tx.all,
-          fetchPage,
-          pageSize,
-          debounce,
-          dedupe,
-          classes,
-          menuRole: conf.menuRole,
-          menuStyle: conf.menuStyle,
-          stopPropagation: conf.stopPropagation,
-          reloadKey: props.reloadKey,
-          texts: {
-            all: tx.all,
-            selected: tx.selected,
-            clear: tx.clear,
-            searchPlaceholder: tx.searchPlaceholder,
-            empty: tx.empty,
-            noMatch: tx.noMatch,
-            loading: tx.loading,
-            noMore: tx.noMore
-          },
-          icon: icon(props, "tag", 13),
-          caret: typeof caret === "function" ? caret(props) : caret,
-          selected: ids,
-          onChange,
-          nameOf,
-          renderSelected: renderSelected ? function(ctx) {
-            return renderSelected({
-              ids: ctx.ids,
-              names,
-              toggle: ctx.toggle,
-              text: tx,
-              classes,
-              h
-            });
-          } : null
-        });
-      };
-    };
+  "wb-shared:tag-filter"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Atag-filter \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "tag-filter")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 tag-filter\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["tag-filter"];
   }
 });
 
@@ -806,1066 +296,51 @@ var require_workspacefilter = __commonJS({
   }
 });
 
-// packages/addons/lib/date-picker.cjs
+// wb-shared:date-picker
 var require_date_picker = __commonJS({
-  "packages/addons/lib/date-picker.cjs"(exports2, module2) {
-    "use strict";
-    var ReactDefault = require("react");
-    var MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    function pad(n) {
-      return String(n).padStart(2, "0");
+  "wb-shared:date-picker"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adate-picker \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    function todayISO() {
-      var d = /* @__PURE__ */ new Date();
-      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "date-picker")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 date-picker\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
     }
-    function validDate(value) {
-      if (!value) return false;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-      var d = /* @__PURE__ */ new Date(value + "T00:00:00Z");
-      return isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value && value.slice(0, 4) !== "0000";
-    }
-    function toUTC(iso) {
-      return /* @__PURE__ */ new Date(iso + "T00:00:00Z");
-    }
-    function shiftDate(iso, days) {
-      var d = toUTC(iso);
-      d.setUTCDate(d.getUTCDate() + days);
-      return d.toISOString().slice(0, 10);
-    }
-    function shiftMonth(month, delta) {
-      var d = toUTC(month + "-01");
-      d.setUTCMonth(d.getUTCMonth() + delta);
-      return d.toISOString().slice(0, 7);
-    }
-    function monthKey(iso) {
-      return (iso || todayISO()).slice(0, 7);
-    }
-    function monthLabel(month, en) {
-      return en ? month.slice(0, 4) + "-" + month.slice(5) : month.slice(0, 4) + "\u5E74" + Number(month.slice(5)) + "\u6708";
-    }
-    function daysInMonth(month) {
-      return new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).getUTCDate();
-    }
-    function normalizeRange(value) {
-      var from = value && validDate(value.from) ? value.from : "";
-      var to = value && validDate(value.to) ? value.to : "";
-      if (from && to && from > to) return { from: to, to: from, swapped: true };
-      return { from, to, swapped: false };
-    }
-    function clampDay(iso, min, max) {
-      if (min && iso < min) return false;
-      if (max && iso > max) return false;
-      return true;
-    }
-    function ctx(props) {
-      var R = props && props.React || ReactDefault;
-      return { R, h: props && props.h || R.createElement };
-    }
-    function usePopover(R, open, setOpen, root) {
-      R.useEffect(function() {
-        if (!open) return void 0;
-        function onDoc(ev) {
-          if (root.current && !root.current.contains(ev.target)) setOpen(false);
-        }
-        function onKey(ev) {
-          if (ev.key === "Escape") setOpen(false);
-        }
-        if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
-          document.addEventListener("mousedown", onDoc);
-          document.addEventListener("keydown", onKey);
-          return function() {
-            document.removeEventListener("mousedown", onDoc);
-            document.removeEventListener("keydown", onKey);
-          };
-        }
-        return void 0;
-      }, [open]);
-    }
-    function Calendar(props) {
-      var h = props.h, p = props.prefix, en = props.lang === "en";
-      var month = props.month, cells = [];
-      var offset = toUTC(month + "-01").getUTCDay();
-      var count = daysInMonth(month);
-      var i;
-      for (i = 0; i < offset; i++) cells.push(h("span", { key: "e" + i, "aria-hidden": "true" }));
-      for (i = 1; i <= count; i++) {
-        var day = month + "-" + pad(i);
-        var disabled = !clampDay(day, props.min, props.max);
-        var selected = props.isSelected ? props.isSelected(day) : false;
-        var between = props.isBetween ? props.isBetween(day) : false;
-        cells.push(h("button", {
-          key: day,
-          type: "button",
-          disabled,
-          "data-day": day,
-          "aria-label": day,
-          "aria-pressed": selected,
-          "aria-current": day === todayISO() ? "date" : void 0,
-          className: p + "-dp-day" + (selected ? " is-on" : "") + (between ? " is-between" : "") + (day === todayISO() ? " is-today" : ""),
-          onClick: props.onPick.bind(null, day),
-          onKeyDown: function(ev) {
-            var delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key];
-            if (!delta) return;
-            ev.preventDefault();
-            var next = shiftDate(ev.currentTarget.getAttribute("data-day"), delta);
-            if (clampDay(next, props.min, props.max)) props.onMove(monthKey(next), next);
-          }
-        }, i));
-      }
-      return h(
-        "div",
-        { className: p + "-dp-cal", role: "group", "aria-label": en ? "Calendar" : "\u65E5\u5386" },
-        h(
-          "div",
-          { className: p + "-dp-head" },
-          h("button", { type: "button", className: p + "-dp-nav", "aria-label": en ? "Previous month" : "\u4E0A\u4E2A\u6708", onClick: function() {
-            props.onMove(shiftMonth(month, -1), "");
-          } }, "\u2039"),
-          h("strong", { className: p + "-dp-title", "aria-live": "polite" }, monthLabel(month, en)),
-          h("button", { type: "button", className: p + "-dp-nav", "aria-label": en ? "Next month" : "\u4E0B\u4E2A\u6708", onClick: function() {
-            props.onMove(shiftMonth(month, 1), "");
-          } }, "\u203A")
-        ),
-        h(
-          "div",
-          { className: p + "-dp-weekdays", "aria-hidden": "true" },
-          (en ? ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] : ["\u65E5", "\u4E00", "\u4E8C", "\u4E09", "\u56DB", "\u4E94", "\u516D"]).map(function(w) {
-            return h("span", { key: w }, w);
-          })
-        ),
-        h("div", { className: p + "-dp-grid" }, cells)
-      );
-    }
-    function DatePicker(props) {
-      var c = ctx(props), R = c.R, h = c.h;
-      var p = props.prefix, en = props.lang === "en";
-      var value = validDate(props.value) ? props.value : "";
-      var openS = R.useState(!!props.defaultOpen), open = openS[0], setOpen = openS[1];
-      var monthS = R.useState(monthKey(value || props.max || todayISO())), month = monthS[0], setMonth = monthS[1];
-      var root = R.useRef(null);
-      usePopover(R, open, setOpen, root);
-      function pick(day) {
-        if (props.onChange) props.onChange(day);
-        setOpen(false);
-      }
-      function toggle() {
-        setMonth(monthKey(validDate(props.value) ? props.value : props.max || todayISO()));
-        setOpen(!open);
-      }
-      return h(
-        "div",
-        { className: p + "-dp" + (props.className ? " " + props.className : ""), ref: root },
-        h(
-          "div",
-          { className: p + "-dp-field" },
-          h(
-            "button",
-            {
-              type: "button",
-              className: p + "-dp-trigger",
-              disabled: !!props.disabled,
-              "aria-haspopup": "dialog",
-              "aria-expanded": open,
-              "aria-label": (props.label ? props.label + ": " : "") + (value || props.placeholder || (en ? "Pick a date" : "\u9009\u62E9\u65E5\u671F")),
-              onClick: toggle
-            },
-            h("span", { className: p + "-dp-glyph", "aria-hidden": "true" }),
-            h("span", { className: p + "-dp-value" + (value ? "" : " is-empty") }, value || props.placeholder || (en ? "Pick a date" : "\u9009\u62E9\u65E5\u671F"))
-          ),
-          value && !props.disabled && props.clearable !== false ? h("button", { type: "button", className: p + "-dp-clear", "aria-label": en ? "Clear date" : "\u6E05\u9664\u65E5\u671F", onClick: function() {
-            if (props.onChange) props.onChange("");
-          } }, "\xD7") : null
-        ),
-        open ? h(
-          "div",
-          { className: p + "-dp-pop", role: "dialog", "aria-modal": "false", "aria-label": props.label || (en ? "Pick a date" : "\u9009\u62E9\u65E5\u671F") },
-          h(Calendar, { h, prefix: p, lang: props.lang, month, min: props.min, max: props.max, onMove: function(m) {
-            setMonth(m);
-          }, isSelected: function(d) {
-            return d === value;
-          }, onPick: pick }),
-          h(
-            "div",
-            { className: p + "-dp-foot" },
-            h("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              pick(todayISO());
-            } }, en ? "Today" : "\u4ECA\u5929"),
-            props.min || props.max ? h("span", { className: p + "-dp-hint" }, [props.min, props.max].filter(Boolean).join(" \u2014 ")) : null
-          )
-        ) : null
-      );
-    }
-    function RangePicker(props) {
-      var c = ctx(props), R = c.R, h = c.h;
-      var p = props.prefix, en = props.lang === "en";
-      var range = normalizeRange(props.value);
-      var from = range.from, to = range.to;
-      var openS = R.useState(!!props.defaultOpen), open = openS[0], setOpen = openS[1];
-      var startS = R.useState(""), start = startS[0], setStart = startS[1];
-      var monthS = R.useState(monthKey(from || to || props.max || todayISO())), month = monthS[0], setMonth = monthS[1];
-      var root = R.useRef(null);
-      usePopover(R, open, setOpen, root);
-      function apply(next) {
-        if (typeof props.onChange === "function") props.onChange(normalizeRange(next));
-        setStart("");
-        setOpen(false);
-      }
-      function pick(day) {
-        if (!start) {
-          setStart(day);
-          return;
-        }
-        apply({ from: start, to: day });
-      }
-      function toggle() {
-        setStart("");
-        setMonth(monthKey(from || to || props.max || todayISO()));
-        setOpen(!open);
-      }
-      var summary = from && to ? from + " \u2014 " + to : from ? from + (en ? " onward" : " \u8D77") : to ? (en ? "Until " : "\u622A\u81F3 ") + to : props.placeholder || (en ? "Choose date range" : "\u9009\u62E9\u65E5\u671F\u8303\u56F4");
-      return h(
-        "div",
-        { className: p + "-dr" + (props.className ? " " + props.className : ""), ref: root },
-        h(
-          "div",
-          { className: p + "-dp-field" },
-          h(
-            "button",
-            {
-              type: "button",
-              className: p + "-dp-trigger",
-              "aria-haspopup": "dialog",
-              "aria-expanded": open,
-              "aria-label": (props.label || (en ? "Date range" : "\u65E5\u671F\u8303\u56F4")) + ": " + summary,
-              onClick: toggle
-            },
-            h("span", { className: p + "-dp-glyph", "aria-hidden": "true" }),
-            h("span", { className: p + "-dp-value" + (from || to ? "" : " is-empty") }, summary)
-          ),
-          (from || to) && props.clearable !== false ? h("button", { type: "button", className: p + "-dp-clear", "aria-label": en ? "Clear range" : "\u6E05\u9664\u8303\u56F4", onClick: function() {
-            apply({ from: "", to: "" });
-          } }, "\xD7") : null
-        ),
-        open ? h(
-          "div",
-          { className: p + "-dp-pop", role: "dialog", "aria-modal": "false", "aria-label": props.label || (en ? "Date range" : "\u65E5\u671F\u8303\u56F4") },
-          h(Calendar, {
-            h,
-            prefix: p,
-            lang: props.lang,
-            month,
-            min: props.min,
-            max: props.max,
-            onMove: function(m) {
-              setMonth(m);
-            },
-            isSelected: function(d) {
-              return start ? d === start : d === from || d === to;
-            },
-            isBetween: function(d) {
-              return start ? start < d && d < (to || "") : !!(from && to && d > from && d < to);
-            },
-            onPick: pick
-          }),
-          h(
-            "p",
-            { className: p + "-dp-hint", role: "status" },
-            start ? en ? "Start " + start + " \xB7 pick the end date" : "\u8D77\u59CB " + start + " \xB7 \u8BF7\u9009\u62E9\u7ED3\u675F\u65E5\u671F" : en ? "Pick start, then end date" : "\u5148\u9009\u5F00\u59CB\u65E5\u671F\uFF0C\u518D\u9009\u7ED3\u675F\u65E5\u671F"
-          ),
-          start ? h(
-            "div",
-            { className: p + "-dp-acts" },
-            h("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              apply({ from: start, to: "" });
-            } }, en ? "Only start" : "\u4EC5\u8D77\u59CB\u65E5\u671F"),
-            h("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              apply({ from: "", to: start });
-            } }, en ? "Only end" : "\u4EC5\u622A\u6B62\u65E5\u671F")
-          ) : null,
-          h(
-            "div",
-            { className: p + "-dp-foot" },
-            h("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              setOpen(false);
-              setStart("");
-            } }, en ? "Cancel" : "\u53D6\u6D88")
-          )
-        ) : null
-      );
-    }
-    function MonthPicker(props) {
-      var c = ctx(props), R = c.R, h = c.h;
-      var p = props.prefix, en = props.lang === "en";
-      var value = /^\d{4}-\d{2}$/.test(props.value || "") ? props.value : "";
-      var base = value || monthKey(props.max || todayISO());
-      var openS = R.useState(!!props.defaultOpen), open = openS[0], setOpen = openS[1];
-      var yearS = R.useState(Number(base.slice(0, 4))), year = yearS[0], setYear = yearS[1];
-      var root = R.useRef(null);
-      usePopover(R, open, setOpen, root);
-      function pick(month) {
-        if (props.onChange) props.onChange(month);
-        setOpen(false);
-      }
-      var months = [];
-      for (var m = 1; m <= 12; m++) {
-        var key = year + "-" + pad(m);
-        months.push(h("button", {
-          key,
-          type: "button",
-          "data-month": key,
-          "aria-pressed": key === value,
-          className: p + "-dp-day" + (key === value ? " is-on" : "") + (key === monthKey(todayISO()) ? " is-today" : ""),
-          onClick: pick.bind(null, key)
-        }, en ? MONTH_EN[m - 1] : m + "\u6708"));
-      }
-      return h(
-        "div",
-        { className: p + "-dp" + (props.className ? " " + props.className : ""), ref: root },
-        h(
-          "div",
-          { className: p + "-dp-field" },
-          h(
-            "button",
-            {
-              type: "button",
-              className: p + "-dp-trigger",
-              "aria-haspopup": "dialog",
-              "aria-expanded": open,
-              "aria-label": (props.label || (en ? "Pick a month" : "\u9009\u62E9\u6708\u4EFD")) + ": " + (value ? monthLabel(value, en) : ""),
-              onClick: function() {
-                setYear(Number((value || base).slice(0, 4)));
-                setOpen(!open);
-              }
-            },
-            h("span", { className: p + "-dp-glyph", "aria-hidden": "true" }),
-            h("span", { className: p + "-dp-value" + (value ? "" : " is-empty") }, value ? monthLabel(value, en) : props.placeholder || (en ? "Pick a month" : "\u9009\u62E9\u6708\u4EFD"))
-          ),
-          value && props.clearable !== false ? h("button", { type: "button", className: p + "-dp-clear", "aria-label": en ? "Clear month" : "\u6E05\u9664\u6708\u4EFD", onClick: function() {
-            if (props.onChange) props.onChange("");
-          } }, "\xD7") : null
-        ),
-        open ? h(
-          "div",
-          { className: p + "-dp-pop is-months", role: "dialog", "aria-modal": "false", "aria-label": props.label || (en ? "Pick a month" : "\u9009\u62E9\u6708\u4EFD") },
-          h(
-            "div",
-            { className: p + "-dp-head" },
-            h("button", { type: "button", className: p + "-dp-nav", "aria-label": en ? "Previous year" : "\u4E0A\u4E00\u5E74", onClick: function() {
-              setYear(year - 1);
-            } }, "\u2039"),
-            h("strong", { className: p + "-dp-title", "aria-live": "polite" }, en ? String(year) : year + "\u5E74"),
-            h("button", { type: "button", className: p + "-dp-nav", "aria-label": en ? "Next year" : "\u4E0B\u4E00\u5E74", onClick: function() {
-              setYear(year + 1);
-            } }, "\u203A")
-          ),
-          h("div", { className: p + "-dp-months" }, months),
-          h(
-            "div",
-            { className: p + "-dp-foot" },
-            h("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              pick(monthKey(todayISO()));
-            } }, en ? "This month" : "\u672C\u6708"),
-            h("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              setOpen(false);
-            } }, en ? "Cancel" : "\u53D6\u6D88")
-          )
-        ) : null
-      );
-    }
-    function InlineCalendar(props) {
-      var c = ctx(props), R = c.R, h = c.h;
-      var p = props.prefix;
-      var value = validDate(props.value) ? props.value : "";
-      var monthS = R.useState(monthKey(props.month || value || props.max || todayISO())), month = monthS[0], setMonth = monthS[1];
-      return h(
-        "div",
-        { className: p + "-dp is-inline" },
-        h(Calendar, {
-          h,
-          prefix: p,
-          lang: props.lang,
-          month,
-          min: props.min,
-          max: props.max,
-          onMove: function(m) {
-            setMonth(m);
-            if (props.onMonthChange) props.onMonthChange(m);
-          },
-          isSelected: function(d) {
-            return d === value;
-          },
-          isBetween: props.isBetween,
-          onPick: function(d) {
-            if (props.onChange) props.onChange(d);
-          }
-        }),
-        props.footer ? h("div", { className: p + "-dp-foot" }, props.footer) : null
-      );
-    }
-    module2.exports = {
-      DatePicker,
-      RangePicker,
-      MonthPicker,
-      InlineCalendar,
-      todayISO,
-      validDate,
-      shiftDate,
-      shiftMonth,
-      normalizeRange,
-      monthLabel,
-      daysInMonth
-    };
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["date-picker"];
   }
 });
 
-// packages/addons/lib/date-picker-styles.cjs
-var require_date_picker_styles = __commonJS({
-  "packages/addons/lib/date-picker-styles.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function datePickerStyles(prefix) {
-      var p = String(prefix || "wb");
-      return [
-        ".{p}-dp,.{p}-dr{position:relative;min-width:0}",
-        ".{p}-dp-field{display:flex;align-items:center;gap:6px;min-width:0}",
-        ".{p}-dp-trigger{display:flex;align-items:center;gap:8px;min-width:0;width:100%;padding:8px 10px;border:1px solid var(--wb-border);border-radius:8px;background:var(--wb-surface);color:var(--wb-text,inherit);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}",
-        ".{p}-dp-trigger:hover{border-color:var(--wb-accent)}",
-        ".{p}-dp-trigger:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
-        ".{p}-dp-trigger[disabled]{opacity:.55;cursor:not-allowed}",
-        ".{p}-dp-glyph{width:13px;height:13px;flex:none;border:1.5px solid currentColor;border-radius:3px;position:relative;opacity:.72}",
-        '.{p}-dp-glyph::before{content:"";position:absolute;left:-1.5px;right:-1.5px;top:3px;border-top:1.5px solid currentColor}',
-        '.{p}-dp-glyph::after{content:"";position:absolute;left:3px;top:-3px;width:1.5px;height:3px;background:currentColor;box-shadow:4px 0 currentColor}',
-        ".{p}-dp-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}",
-        ".{p}-dp-value.is-empty{color:var(--wb-muted)}",
-        ".{p}-dp-clear{flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--wb-muted) 14%,transparent);color:var(--wb-muted);font:inherit;line-height:1;cursor:pointer}",
-        ".{p}-dp-clear:hover{color:var(--wb-danger);background:color-mix(in srgb,var(--wb-danger) 16%,transparent)}",
-        ".{p}-dp-pop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:272px;padding:10px;border:1px solid var(--wb-border);border-radius:12px;background:var(--wb-card);box-shadow:0 16px 40px color-mix(in srgb,var(--wb-text,var(--wb-border)) 18%,transparent);animation:{p}-dp-in .14s ease-out}",
-        ".{p}-dp-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}",
-        ".{p}-dp-title{flex:1;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}",
-        ".{p}-dp-nav{width:26px;height:26px;padding:0;border:1px solid var(--wb-border);border-radius:7px;background:transparent;color:inherit;font:inherit;line-height:1;cursor:pointer}",
-        ".{p}-dp-nav:hover{border-color:var(--wb-accent);color:var(--wb-accent)}",
-        ".{p}-dp-weekdays,.{p}-dp-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}",
-        ".{p}-dp-weekdays{margin-bottom:4px;font-size:11px;color:var(--wb-muted);text-align:center}",
-        ".{p}-dp-day{min-width:0;height:30px;padding:0;border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}",
-        ".{p}-dp-day:hover{background:color-mix(in srgb,var(--wb-accent) 12%,transparent)}",
-        ".{p}-dp-day.is-between{background:color-mix(in srgb,var(--wb-accent) 16%,transparent);border-radius:0}",
-        ".{p}-dp-day.is-today{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wb-accent) 55%,transparent)}",
-        ".{p}-dp-day.is-on{background:var(--wb-accent);color:var(--wb-on-accent,inherit);font-weight:600}",
-        ".{p}-dp-day:disabled{opacity:.35;cursor:not-allowed}",
-        ".{p}-dp-day:focus-visible{outline:2px solid var(--wb-accent);outline-offset:-2px}",
-        ".{p}-dp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--wb-line)}",
-        ".{p}-dp-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}",
-        ".{p}-dp-link{padding:4px 8px;border:0;border-radius:6px;background:color-mix(in srgb,var(--wb-muted) 12%,transparent);color:inherit;font:inherit;font-size:12px;cursor:pointer}",
-        ".{p}-dp-link:hover{background:color-mix(in srgb,var(--wb-accent) 16%,transparent);color:var(--wb-accent)}",
-        ".{p}-dp-hint{margin:6px 0 0;font-size:11px;color:var(--wb-muted)}",
-        ".{p}-dp-pop.is-months{width:248px}",
-        ".{p}-dp-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:6px}",
-        ".{p}-dp-months .{p}-dp-day{height:34px}",
-        "@keyframes {p}-dp-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}"
-      ].join("\n").replace(/\{p\}/g, p);
-    };
-  }
-});
-
-// packages/addons/lib/stats-charts.cjs
+// wb-shared:stats-charts
 var require_stats_charts = __commonJS({
-  "packages/addons/lib/stats-charts.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var h = React.createElement;
-    var DP = require_date_picker();
-    var COLORS = [
-      "var(--dsw-alias-state-business-primary, #4f6ef7)",
-      "var(--dsw-alias-state-success-primary, #2f9e6e)",
-      "var(--dsw-alias-state-warn-primary, #d99100)",
-      "var(--dsw-alias-state-error-primary, #d9534f)",
-      "var(--dsw-alias-state-done-primary, #7c5cff)",
-      "var(--dsw-alias-state-idle-primary, #8f959e)"
-    ];
-    function css(prefix, extra) {
-      return [
-        ".@-stats{display:flex;flex-direction:column;gap:14px;padding:4px 2px 24px;color:var(--dsw-alias-label-primary,#1f2329)}",
-        ".@-stoolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        ".@-seg{display:inline-flex;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:9px;overflow:hidden;background:var(--dsw-alias-bg-layer-1,#fff)}",
-        ".@-seg button{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#646a73);font-size:12px;padding:6px 10px;cursor:pointer;white-space:nowrap}",
-        ".@-seg button.@-on{background:var(--dsw-alias-brand-primary,#4f6ef7);color:var(--dsw-alias-label-primary-inverted,#fff)}",
-        ".@-range{display:inline-flex;align-items:center;gap:4px}",
-        ".@-date{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#646a73);font-family:inherit;font-size:12px;padding:4px 2px;width:116px;outline:none}",
-        ".@-date::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}",
-        ".@-dash{color:var(--dsw-alias-label-tertiary,#8f959e);font-size:12px}",
-        ".@-clear{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-tertiary,#8f959e);font-size:14px;line-height:1;padding:2px 4px;cursor:pointer;border-radius:4px}",
-        ".@-clear:hover{color:var(--dsw-alias-state-error-primary,#d9534f);background:var(--dsw-alias-bg-skeleton,#f2f3f5)}",
-        ".@-hint{font-size:11px;color:var(--dsw-alias-state-error-primary,#d9534f);white-space:nowrap}",
-        ".@-ghost{appearance:none;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-secondary,#646a73);border-radius:8px;font-size:12px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit}",
-        ".@-ghost:disabled{opacity:.6;cursor:progress}",
-        ".@-ico{display:block;flex:none}",
-        ".@-kpi-l .@-ico{opacity:.7}",
-        ".@-ghost:hover{border-color:var(--dsw-alias-brand-primary,#4f6ef7);color:var(--dsw-alias-brand-primary,#4f6ef7)}",
-        ".@-muted{color:var(--dsw-alias-label-tertiary,#8f959e);font-size:12px}",
-        ".@-sgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}",
-        ".@-scard{grid-column:span 6;min-width:0;background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:12px;padding:14px 16px}",
-        ".@-span-3{grid-column:span 3}.@-span-4{grid-column:span 4}.@-span-6{grid-column:span 6}.@-span-8{grid-column:span 8}.@-span-12{grid-column:span 12}",
-        ".@-chead{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}",
-        ".@-ctitle{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary,#1f2329)}",
-        ".@-cnote{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e)}",
-        ".@-kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}",
-        ".@-kpi{background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:12px;padding:12px 14px;min-width:0}",
-        ".@-kpi-l{font-size:12px;color:var(--dsw-alias-label-tertiary,#8f959e);display:flex;align-items:center;gap:6px}",
-        ".@-kpi-v{font-size:26px;line-height:1.25;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}",
-        ".@-kpi-u{font-size:12px;font-weight:400;color:var(--dsw-alias-label-tertiary,#8f959e);margin-left:3px}",
-        ".@-kpi-h{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e);margin-top:3px}",
-        ".@-kpi.@-danger .@-kpi-v{color:var(--dsw-alias-state-error-primary,#d9534f)}",
-        ".@-kpi.@-warn .@-kpi-v{color:var(--dsw-alias-state-warn-primary,#d99100)}",
-        ".@-kpi.@-ok .@-kpi-v{color:var(--dsw-alias-state-success-primary,#2f9e6e)}",
-        ".@-donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap}",
-        ".@-donut svg{flex:0 0 auto}",
-        ".@-legend{display:flex;flex-direction:column;gap:7px;min-width:120px;flex:1}",
-        ".@-leg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dsw-alias-label-secondary,#646a73)}",
-        ".@-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}",
-        ".@-leg b{margin-left:auto;font-weight:600;color:var(--dsw-alias-label-primary,#1f2329);font-variant-numeric:tabular-nums}",
-        ".@-bars{display:flex;flex-direction:column;gap:9px}",
-        ".@-bar{display:grid;grid-template-columns:minmax(72px,1.2fr) 3fr auto;gap:8px;align-items:center;font-size:12px}",
-        ".@-bar-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary,#646a73)}",
-        ".@-bar-t{display:block;height:8px;border-radius:6px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);overflow:hidden}",
-        ".@-bar-f{display:block;height:100%;border-radius:6px;background:var(--dsw-alias-state-business-primary,#4f6ef7);min-width:2px}",
-        ".@-bar-v{font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary,#1f2329);font-weight:600;min-width:34px;text-align:right}",
-        ".@-stack{display:flex;flex-direction:column;gap:10px}",
-        ".@-srow-l{font-size:12px;color:var(--dsw-alias-label-secondary,#646a73);margin-bottom:4px;display:flex}",
-        ".@-srow-l b{margin-left:auto;color:var(--dsw-alias-label-primary,#1f2329);font-variant-numeric:tabular-nums}",
-        ".@-strack{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--dsw-alias-bg-skeleton,#f2f3f5)}",
-        ".@-seg-f{height:100%}",
-        ".@-hist{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:16px}",
-        ".@-hbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0;height:100%}",
-        ".@-hbar-v{font-size:11px;color:var(--dsw-alias-label-secondary,#646a73);font-variant-numeric:tabular-nums}",
-        ".@-hbar-f{width:100%;max-width:44px;border-radius:5px 5px 0 0;background:var(--dsw-alias-state-business-primary,#4f6ef7);min-height:2px}",
-        ".@-hbar-l{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}",
-        ".@-trend{width:100%;height:auto;display:block}",
-        ".@-tlegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e)}",
-        ".@-trend-wrap{position:relative}",
-        ".@-trend-hit{fill:transparent}",
-        ".@-trend-slot{fill:transparent;cursor:crosshair}",
-        ".@-trend-cross{stroke:var(--dsw-alias-border-l2,#e5e6eb);stroke-width:1;stroke-dasharray:3 3}",
-        ".@-tlegend{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e)}",
-        ".@-tleg-item{appearance:none;border:0;background:transparent;color:inherit;font:inherit;display:inline-flex;align-items:center;gap:5px;padding:2px 4px;border-radius:5px;cursor:pointer}",
-        ".@-tleg-item.off{opacity:.45;text-decoration:line-through}",
-        ".@-tleg-item:hover{background:var(--dsw-alias-bg-skeleton,#f2f3f5)}",
-        ".@-table-scroll{max-width:100%;overflow-x:auto}.@-table{width:100%;border-collapse:collapse;font-size:12px}",
-        ".@-table th{text-align:left;font-weight:500;color:var(--dsw-alias-label-tertiary,#8f959e);padding:6px 8px;border-bottom:1px solid var(--dsw-alias-border-l2,#e5e6eb);white-space:nowrap}",
-        ".@-table td{padding:7px 8px;border-bottom:1px solid var(--dsw-alias-border-l1,#f2f3f5);color:var(--dsw-alias-label-secondary,#646a73);vertical-align:top}",
-        ".@-table tr:last-child td{border-bottom:0}",
-        ".@-table th.@-num,.@-table td.@-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}",
-        ".@-empty{padding:26px 8px;text-align:center;color:var(--dsw-alias-label-tertiary,#8f959e);font-size:12px}",
-        ".@-err{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d9534f) 8%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#d9534f) 30%,transparent);color:var(--dsw-alias-state-error-primary,#d9534f);border-radius:10px;padding:10px 12px;font-size:12px}",
-        ".@-warn{grid-column:span 12;border:1px dashed var(--dsw-alias-state-warn-primary,#d99100);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--dsw-alias-state-warn-primary,#d99100);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d99100) 6%,transparent)}",
-        ".@-sk{height:14px;border-radius:6px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);margin:7px 0;animation:@-pulse 1.2s ease-in-out infinite}",
-        "@keyframes @-pulse{0%,100%{opacity:.55}50%{opacity:1}}",
-        "@media (max-width:900px){.@-scard{grid-column:span 12}.@-span-3,.@-span-4,.@-span-6,.@-span-8{grid-column:span 12}.@-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}",
-        "@media (max-width:600px){.@-stats{padding-bottom:16px}.@-hist{height:130px}.@-kpi-v{font-size:22px}}",
-        "@media (prefers-reduced-motion:reduce){.@-sk{animation:none}}"
-      ].concat(extra || []).concat([require_date_picker_styles()(prefix)]).join("\n").replace(/@-/g, prefix + "-");
+  "wb-shared:stats-charts"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Astats-charts \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    function primitives(prefix, options) {
-      var opts = options || {};
-      var ICONS = opts.icons || {};
-      var showNote = !!opts.showNote;
-      function ico(name, size) {
-        var C = ICONS[name];
-        if (!C) return null;
-        return h(C, { size: size || 13, strokeWidth: 2, "aria-hidden": "true", className: prefix + "-ico" });
-      }
-      function num(lang, n) {
-        var v = Number(n);
-        if (!isFinite(v)) return "\u2014";
-        try {
-          return new Intl.NumberFormat(lang === "en" ? "en-US" : "zh-CN").format(v);
-        } catch (e) {
-          return String(v);
-        }
-      }
-      function pct(v, digits) {
-        if (v === null || v === void 0 || !isFinite(Number(v))) return "\u2014";
-        return (Number(v) * 100).toFixed(digits === void 0 ? 1 : digits) + "%";
-      }
-      function timeText(ms) {
-        if (!ms) return "";
-        var d = new Date(Number(ms));
-        function p(n) {
-          return String(n).padStart(2, "0");
-        }
-        return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
-      }
-      function dateText(ms) {
-        if (!ms) return "\u2014";
-        var d = new Date(Number(ms));
-        function p(n) {
-          return String(n).padStart(2, "0");
-        }
-        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-      }
-      function Card(props) {
-        var cls = prefix + "-scard" + (props.span ? " " + prefix + "-span-" + props.span : "");
-        return h(
-          "section",
-          { className: cls },
-          props.title || props.right ? h(
-            "div",
-            { className: prefix + "-chead" },
-            h("span", { className: prefix + "-ctitle" }, props.title),
-            props.note ? h("span", { className: prefix + "-cnote" }, props.note) : null,
-            props.right ? h("span", { style: { marginLeft: "auto" } }, props.right) : null
-          ) : null,
-          props.children
-        );
-      }
-      function Kpi(props) {
-        var tone = props.tone ? " " + prefix + "-" + props.tone : "";
-        return h(
-          "div",
-          { className: prefix + "-kpi" + tone },
-          h("div", { className: prefix + "-kpi-l" }, ico(props.icon, 13), props.label),
-          h(
-            "div",
-            { className: prefix + "-kpi-v" },
-            props.value === null || props.value === void 0 ? "\u2014" : typeof props.value === "number" ? num(props.lang, props.value) : props.value,
-            props.unit ? h("span", { className: prefix + "-kpi-u" }, props.unit) : null
-          ),
-          props.hint ? h("div", { className: prefix + "-kpi-h" }, props.hint) : null
-        );
-      }
-      function Donut(props) {
-        var data = (props.data || []).filter(function(d) {
-          return Number(d.count) > 0;
-        });
-        var total = Number(props.total || 0);
-        var size = props.size || 168;
-        var r = size / 2 - 16;
-        var c = 2 * Math.PI * r;
-        var offset = 0;
-        var aria = props.aria || data.map(function(d) {
-          return d.label + " " + d.count;
-        }).join("\uFF0C");
-        return h(
-          "div",
-          { className: prefix + "-donut" },
-          h(
-            "svg",
-            { width: size, height: size, viewBox: "0 0 " + size + " " + size, role: "img", "aria-label": aria },
-            h("circle", { cx: size / 2, cy: size / 2, r, fill: "none", stroke: "var(--dsw-alias-bg-skeleton,#f2f3f5)", strokeWidth: 18 }),
-            total > 0 ? data.map(function(d, i) {
-              var len = Number(d.count) / total * c;
-              var seg = h("circle", {
-                key: d.key || d.label || i,
-                cx: size / 2,
-                cy: size / 2,
-                r,
-                fill: "none",
-                stroke: d.color || COLORS[i % COLORS.length],
-                strokeWidth: 18,
-                strokeDasharray: len + " " + (c - len),
-                strokeDashoffset: -offset,
-                transform: "rotate(-90 " + size / 2 + " " + size / 2 + ")",
-                strokeLinecap: "butt"
-              }, h("title", null, d.label + "\uFF1A" + d.count + (showNote && d.note ? "\uFF08" + d.note + "\uFF09" : "")));
-              offset += len;
-              return seg;
-            }) : null,
-            h("text", { x: size / 2, y: size / 2 - 2, textAnchor: "middle", fill: "var(--dsw-alias-label-primary,#1f2329)", fontSize: 24, fontWeight: 650 }, num(props.lang, total)),
-            h("text", { x: size / 2, y: size / 2 + 18, textAnchor: "middle", fill: "var(--dsw-alias-label-tertiary,#8f959e)", fontSize: 11 }, props.centerLabel || "")
-          ),
-          h("div", { className: prefix + "-legend" }, (props.data || []).map(function(d, i) {
-            return h(
-              "div",
-              { key: d.key || d.label || i, className: prefix + "-leg" },
-              h("span", { className: prefix + "-dot", style: { background: d.color || COLORS[i % COLORS.length] } }),
-              h("span", null, d.label, showNote && d.note ? h("i", { className: prefix + "-leg-note" }, "\xB7 " + d.note) : null),
-              h("b", null, num(props.lang, d.count))
-            );
-          }))
-        );
-      }
-      function BarList(props) {
-        var data = props.data || [];
-        var max = Number(props.max || 0) || data.reduce(function(m, d) {
-          return Math.max(m, Number(d.value || 0));
-        }, 0) || 1;
-        return h("div", { className: prefix + "-bars" }, data.map(function(d, i) {
-          var v = Number(d.value || 0);
-          return h(
-            "div",
-            { key: d.key || d.label || i, className: prefix + "-bar" },
-            h("span", { className: prefix + "-bar-l", title: d.title || d.label }, d.label),
-            h("span", { className: prefix + "-bar-t" }, h("span", { className: prefix + "-bar-f", style: { width: Math.max(2, v / max * 100) + "%", background: d.color || props.color || COLORS[0] } })),
-            h("span", { className: prefix + "-bar-v" }, props.format ? props.format(v) : num(props.lang, v))
-          );
-        }));
-      }
-      function StackedRows(props) {
-        var rows = props.rows || [];
-        var keys = props.keys || [];
-        return h("div", { className: prefix + "-stack" }, rows.map(function(row, ri) {
-          var total = Number(row.total || 0) || 1;
-          return h(
-            "div",
-            { key: row.key || ri },
-            h("div", { className: prefix + "-srow-l" }, h("span", null, row.label), h("b", null, num(props.lang, row.total))),
-            h("div", { className: prefix + "-strack" }, keys.map(function(k, i) {
-              var v = Number(row.parts && row.parts[k.key] || 0);
-              if (v <= 0) return null;
-              return h("span", {
-                key: k.key,
-                className: prefix + "-seg-f",
-                title: k.label + " " + v,
-                style: { width: v / total * 100 + "%", background: k.color || COLORS[i % COLORS.length] }
-              });
-            }))
-          );
-        }));
-      }
-      function useWidth() {
-        if (typeof React.useRef !== "function" || typeof React.useEffect !== "function") return [null, 0];
-        var state = React.useState(0);
-        var ref = React.useRef(null);
-        var setWidth = state[1];
-        var useIso = React.useLayoutEffect || React.useEffect;
-        useIso(function() {
-          var node = ref.current;
-          if (!node) return void 0;
-          function read() {
-            var w = node.clientWidth || 0;
-            if (w > 0) setWidth(w);
-          }
-          read();
-          if (typeof ResizeObserver === "undefined") return void 0;
-          var ro = new ResizeObserver(read);
-          ro.observe(node);
-          return function() {
-            ro.disconnect();
-          };
-        }, []);
-        return [ref, state[0]];
-      }
-      function Trend(props) {
-        var data = props.data || [];
-        var series = props.series || [];
-        var lang = props.lang;
-        var fmt = typeof props.format === "function" ? props.format : function(v) {
-          return num(lang, v);
-        };
-        var visible = props.visible || null;
-        var shown = series.filter(function(s) {
-          return !visible || visible[s.key] !== false;
-        });
-        if (!data.length) return h("div", { className: prefix + "-empty" }, props.emptyText || "\u6682\u65E0\u6570\u636E");
-        var size = useWidth();
-        var width = Math.max(260, size[1] || props.width || 640);
-        var height = props.height || 200;
-        var left = props.left || 60, right = 12, top = 14, bottom = 26;
-        var pw = width - left - right, ph = height - top - bottom;
-        var max = 0;
-        data.forEach(function(d) {
-          shown.forEach(function(s) {
-            max = Math.max(max, Math.abs(Number(d[s.key] || 0)));
-          });
-        });
-        var raw = Math.max(max, 1) / 4;
-        var exp = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
-        var norm = raw / exp;
-        var mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
-        var step = mult * exp;
-        var axisMax = step * 4;
-        function x(i2) {
-          return left + (data.length <= 1 ? pw / 2 : i2 / (data.length - 1) * pw);
-        }
-        function y(v) {
-          return top + ph - Math.max(0, Number(v) || 0) / axisMax * ph;
-        }
-        var active = typeof props.active === "number" ? props.active : null;
-        var band = data.length > 1 ? pw / (data.length - 1) : pw;
-        var labelIdx = [];
-        var labelStep = Math.max(1, Math.ceil(data.length / 8));
-        for (var i = 0; i < data.length; i += labelStep) labelIdx.push(i);
-        if (labelIdx[labelIdx.length - 1] !== data.length - 1) labelIdx.push(data.length - 1);
-        var aria = props.aria || shown.map(function(s) {
-          return s.label + " " + data.reduce(function(n, d) {
-            return n + Number(d[s.key] || 0);
-          }, 0);
-        }).join("\uFF0C");
-        var ticks = [];
-        for (var t = 0; t <= 4; t++) ticks.push(step * t);
-        var children = [];
-        if (typeof props.onHover === "function") {
-          children.push(h("rect", {
-            key: "hit-area",
-            x: left,
-            y: top,
-            width: pw,
-            height: ph,
-            className: prefix + "-trend-hit",
-            onMouseLeave: function() {
-              props.onHover(null);
-            }
-          }));
-          data.forEach(function(d, di) {
-            children.push(h("rect", {
-              key: "hit" + di,
-              x: x(di) - band / 2,
-              y: top,
-              width: band,
-              height: ph,
-              className: prefix + "-trend-slot",
-              onMouseEnter: function() {
-                props.onHover(di);
-              }
-            }));
-          });
-        }
-        ticks.forEach(function(v, ti) {
-          children.push(h(
-            "g",
-            { key: "t" + ti },
-            h("line", { x1: left, x2: width - right, y1: y(v), y2: y(v), stroke: "var(--dsw-alias-border-l1,#f2f3f5)", strokeWidth: 1 }),
-            h("text", { x: left - 8, y: y(v) + 3, textAnchor: "end", fontSize: 11, fill: "var(--dsw-alias-label-tertiary,#8f959e)" }, fmt(v))
-          ));
-        });
-        if (active !== null && data[active]) {
-          children.push(h("line", {
-            key: "cross",
-            x1: x(active),
-            y1: top,
-            x2: x(active),
-            y2: top + ph,
-            className: prefix + "-trend-cross"
-          }));
-        }
-        shown.forEach(function(s, si) {
-          var color = s.color || COLORS[series.indexOf(s) % COLORS.length];
-          var pts = data.map(function(d, di) {
-            return x(di) + "," + y(d[s.key]);
-          }).join(" ");
-          if (data.length > 1) {
-            children.push(h("polyline", {
-              key: "line" + s.key,
-              points: pts,
-              fill: "none",
-              stroke: color,
-              strokeWidth: 2,
-              strokeLinejoin: "round",
-              strokeLinecap: "round",
-              // className 供插件用自有色调样式挂靠，也方便测试按系列归类
-              className: prefix + "-trend-line" + (s.className ? " " + s.className : "")
-            }));
-          }
-          data.forEach(function(d, di) {
-            children.push(h("circle", {
-              key: "dot" + s.key + di,
-              cx: x(di),
-              cy: y(d[s.key]),
-              fill: color,
-              r: di === active ? 5 : 3,
-              className: prefix + "-trend-dot" + (di === active ? " is-hot" : "")
-            }, h("title", null, labelOf(d, di) + " \xB7 " + s.label + " " + fmt(d[s.key]) + (props.note ? " \xB7 " + props.note(d) : ""))));
-          });
-        });
-        function labelOf(d, di) {
-          if (typeof props.label === "function") return props.label(d, di);
-          return String(d.bucket === void 0 ? di + 1 : d.bucket).slice(5);
-        }
-        labelIdx.forEach(function(di) {
-          children.push(h("text", { key: "x" + di, x: x(di), y: height - 8, textAnchor: "middle", fontSize: 11, fill: "var(--dsw-alias-label-tertiary,#8f959e)" }, labelOf(data[di], di)));
-        });
-        var legend = props.showLegend === false ? null : h("div", { className: prefix + "-tlegend" }, series.map(function(s, si) {
-          var off = !!(visible && visible[s.key] === false);
-          var color = s.color || COLORS[si % COLORS.length];
-          var inner = [h("span", { key: "d", className: prefix + "-dot", style: { background: color } }), s.label];
-          if (typeof props.onToggle !== "function") {
-            return h("span", { key: s.key, className: prefix + "-tleg-item" + (off ? " off" : "") }, inner);
-          }
-          return h("button", {
-            key: s.key,
-            type: "button",
-            className: prefix + "-tleg-item" + (off ? " off" : ""),
-            "aria-pressed": !off,
-            title: (off ? "\u663E\u793A" : "\u9690\u85CF") + s.label,
-            onClick: function() {
-              props.onToggle(s.key);
-            }
-          }, inner);
-        }));
-        return h(
-          "div",
-          { className: prefix + "-trend-wrap", ref: size[0] },
-          h("svg", { className: prefix + "-trend", viewBox: "0 0 " + width + " " + height, width, height, role: "img", "aria-label": aria }, children),
-          legend
-        );
-      }
-      function Histogram(props) {
-        var data = props.data || [];
-        var max = data.reduce(function(m, d) {
-          return Math.max(m, Number(d.count || 0));
-        }, 0) || 1;
-        return h(
-          "div",
-          { className: prefix + "-hist", role: "img", "aria-label": props.aria || data.map(function(d) {
-            return d.label + " " + d.count;
-          }).join("\uFF0C") },
-          data.map(function(d, i) {
-            return h(
-              "div",
-              { key: d.key || d.label || i, className: prefix + "-hbar", title: d.label + "\uFF1A" + d.count },
-              h("span", { className: prefix + "-hbar-v" }, num(props.lang, d.count)),
-              h("span", { className: prefix + "-hbar-f", style: { height: Math.max(2, Number(d.count || 0) / max * 100) + "%", background: d.color || props.color || COLORS[0] } }),
-              h("span", { className: prefix + "-hbar-l" }, d.label)
-            );
-          })
-        );
-      }
-      function DataTable(props) {
-        var cols = props.columns || [];
-        var rows = props.rows || [];
-        if (!rows.length) return h("div", { className: prefix + "-empty" }, props.empty || "\u6682\u65E0\u6570\u636E");
-        return h("div", { className: prefix + "-table-scroll", tabIndex: 0, role: "region", "aria-label": props.lang === "en" ? "Data table" : "\u6570\u636E\u8868\u683C" }, h(
-          "table",
-          { className: prefix + "-table" },
-          h("thead", null, h("tr", null, cols.map(function(c) {
-            return h("th", { key: c.key, className: c.num ? prefix + "-num" : "" }, c.label);
-          }))),
-          h("tbody", null, rows.map(function(row, ri) {
-            return h("tr", { key: row.id || row.key || ri }, cols.map(function(c) {
-              return h("td", { key: c.key, className: c.num ? prefix + "-num" : "" }, c.render ? c.render(row) : row[c.key]);
-            }));
-          }))
-        ));
-      }
-      function RangeSwitch(props) {
-        var custom = props.custom || null;
-        var from = custom && custom.from ? custom.from : "";
-        var to = custom && custom.to ? custom.to : "";
-        function setDate(key, value) {
-          if (typeof props.onCustomChange !== "function") return;
-          var next = { from, to };
-          next[key] = value;
-          props.onCustomChange(next);
-        }
-        return h(
-          "div",
-          { className: prefix + "-stoolbar" },
-          h("div", { className: prefix + "-seg", role: "group", "aria-label": props.aria || "\u65F6\u95F4\u8303\u56F4" }, (props.options || []).map(function(o) {
-            return h("button", {
-              key: o.key,
-              type: "button",
-              className: o.key === props.value ? prefix + "-on" : "",
-              "aria-pressed": !!props.value && o.key === props.value,
-              onClick: function() {
-                props.onChange(o.key);
-              }
-            }, o.label);
-          })),
-          h(
-            "div",
-            { className: prefix + "-range", role: "group", "aria-label": props.customAria || "\u81EA\u5B9A\u4E49\u65E5\u671F\u8303\u56F4" },
-            h(DP.RangePicker, {
-              React,
-              h,
-              prefix,
-              lang: props.lang,
-              label: props.customAria || "\u81EA\u5B9A\u4E49\u65E5\u671F\u8303\u56F4",
-              value: { from, to },
-              max: props.today || void 0,
-              clearable: false,
-              onChange: function(next) {
-                if (typeof props.onCustomChange !== "function") return;
-                props.onCustomChange({ from: next.from, to: next.to });
-              }
-            }),
-            from || to ? h("button", {
-              type: "button",
-              className: prefix + "-clear",
-              "aria-label": props.clearLabel || "\u6E05\u9664\u81EA\u5B9A\u4E49\u8303\u56F4",
-              title: props.clearLabel || "\u6E05\u9664\u81EA\u5B9A\u4E49\u8303\u56F4",
-              onClick: function() {
-                if (props.onCustomClear) props.onCustomClear();
-              }
-            }, "\xD7") : null
-          ),
-          props.customHint ? h("span", { className: prefix + "-hint", role: "status" }, props.customHint) : null,
-          h("button", { type: "button", className: prefix + "-ghost", disabled: !!props.loading, onClick: props.onRefresh }, ico("refresh", 13), props.refreshLabel || "\u5237\u65B0"),
-          h("span", { className: prefix + "-muted" }, props.generatedAt ? (props.timeLabel || "\u622A\u81F3") + " " + timeText(props.generatedAt) : ""),
-          props.right ? h("span", { style: { marginLeft: "auto" } }, props.right) : null
-        );
-      }
-      function Empty(props) {
-        return h("div", { className: prefix + "-empty" }, props.text || "\u6682\u65E0\u6570\u636E");
-      }
-      function Skeleton() {
-        return h(
-          "div",
-          { className: prefix + "-sgrid" },
-          h("div", { className: prefix + "-kpis" }, [0, 1, 2, 3].map(function(i) {
-            return h(
-              "div",
-              { key: i, className: prefix + "-kpi" },
-              h("div", { className: prefix + "-sk", style: { width: "40%" } }),
-              h("div", { className: prefix + "-sk", style: { width: "65%", height: 26 } })
-            );
-          })),
-          [0, 1].map(function(i) {
-            return h(
-              "div",
-              { key: "c" + i, className: prefix + "-scard " + prefix + "-span-6" },
-              h("div", { className: prefix + "-sk", style: { width: "30%" } }),
-              h("div", { className: prefix + "-sk", style: { height: 120 } })
-            );
-          })
-        );
-      }
-      function ErrorBar(props) {
-        return h(
-          "div",
-          { className: prefix + "-err", role: "alert" },
-          h("span", null, props.message),
-          props.onRetry ? h("button", { type: "button", className: prefix + "-ghost", onClick: props.onRetry }, props.retryLabel || "\u91CD\u8BD5") : null
-        );
-      }
-      function Warnings(props) {
-        var items = props.items || [];
-        if (!items.length) return null;
-        return h("div", { className: prefix + "-warn", role: "status" }, items.map(function(w) {
-          return w.message;
-        }).join("\uFF1B"));
-      }
-      return {
-        Card,
-        Kpi,
-        Donut,
-        BarList,
-        StackedRows,
-        Trend,
-        Histogram,
-        DataTable,
-        RangeSwitch,
-        Empty,
-        Skeleton,
-        ErrorBar,
-        Warnings,
-        num,
-        pct,
-        timeText,
-        dateText,
-        colors: COLORS,
-        useWidth
-      };
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "stats-charts")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 stats-charts\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
     }
-    function makeCharts(prefix, options) {
-      var opts = options || {};
-      if (typeof document !== "undefined" && !document.getElementById(prefix + "-charts-css")) {
-        var el = document.createElement("style");
-        el.id = prefix + "-charts-css";
-        el.textContent = css(prefix, opts.styles);
-        document.head.appendChild(el);
-      }
-      return primitives(prefix, opts);
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["stats-charts"];
+  }
+});
+
+// wb-shared:date-picker-styles
+var require_date_picker_styles = __commonJS({
+  "wb-shared:date-picker-styles"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adate-picker-styles \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    module2.exports = { makeCharts, primitives, css, colors: COLORS };
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "date-picker-styles")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 date-picker-styles\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["date-picker-styles"];
   }
 });
 
@@ -1961,51 +436,135 @@ var require_charts = __commonJS({
     var DP = require_date_picker();
     var LIB = require_stats_charts();
     var COLORS = [
-      "var(--dsw-alias-state-business-primary, #4f6ef7)",
-      "var(--dsw-alias-state-success-primary, #2f9e6e)",
-      "var(--dsw-alias-state-warn-primary, #d99100)",
-      "var(--dsw-alias-state-error-primary, #d9534f)",
-      "var(--dsw-alias-state-done-primary, #7c5cff)",
-      "var(--dsw-alias-state-idle-primary, #8f959e)"
+      "var(--dsw-alias-state-business-primary)",
+      "var(--dsw-alias-state-success-primary)",
+      "var(--dsw-alias-state-warn-primary)",
+      "var(--dsw-alias-state-error-primary)",
+      "var(--dsw-alias-state-done-primary)",
+      "var(--dsw-alias-state-idle-primary)"
     ];
     var STATUS_COLORS = { "0": COLORS[0], "1": COLORS[3], "2": COLORS[1], "4": COLORS[2] };
     function css(prefix) {
       return [
-        ".@-table-link{border:0;padding:0;background:none;font:inherit;color:var(--dsw-alias-brand-primary,#4f6ef7);text-align:left;cursor:pointer}.@-table-link:hover{text-decoration:underline}.@-table-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}.@-recent-difficulty{white-space:nowrap}.@-recent-reason{opacity:.65}",
-        ".@-stats{display:flex;flex-direction:column;gap:18px;padding:4px 2px 24px;color:var(--dsw-alias-label-primary,#1f2329)}",
+        ".@-table-link{border:0;padding:0;background:none;font:inherit;color:var(--dsw-alias-brand-primary);text-align:left;cursor:pointer}.@-table-link:hover{text-decoration:underline}.@-table-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}.@-recent-difficulty{white-space:nowrap}.@-recent-reason{opacity:.65}",
+        ".@-stats{display:flex;flex-direction:column;gap:18px;padding:4px 2px 24px;flex:1;min-height:0;overflow:auto;color:var(--dsw-alias-label-primary)}",
         ".@-stoolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        ".@-seg{display:inline-flex;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:9px;overflow:hidden;background:var(--dsw-alias-bg-layer-1,#fff)}",
-        ".@-seg button{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#646a73);font-size:12px;padding:6px 10px;cursor:pointer;white-space:nowrap}",
-        ".@-seg button.@-on{background:var(--dsw-alias-brand-primary,#4f6ef7);color:var(--dsw-alias-label-primary-inverted,#fff)}",
+        ".@-seg{display:inline-flex;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;overflow:hidden;background:var(--dsw-alias-bg-layer-1)}",
+        ".@-seg button{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font-size:12px;padding:6px 10px;cursor:pointer;white-space:nowrap}",
+        ".@-seg button.@-on{background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-inverted)}",
         ".@-range{display:inline-flex;align-items:center;gap:4px}",
-        ".@-date{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#646a73);font-family:inherit;font-size:12px;padding:4px 2px;width:116px;outline:none}",
+        ".@-date{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:12px;padding:4px 2px;width:116px;outline:none}",
         ".@-date::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}",
-        ".@-dash{color:var(--dsw-alias-label-tertiary,#8f959e);font-size:12px}",
-        ".@-clear{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-tertiary,#8f959e);font-size:14px;line-height:1;padding:2px 4px;cursor:pointer;border-radius:4px}",
-        ".@-clear:hover{color:var(--dsw-alias-state-error-primary,#d9534f);background:var(--dsw-alias-bg-skeleton,#f2f3f5)}",
-        ".@-hint{font-size:11px;color:var(--dsw-alias-state-error-primary,#d9534f);white-space:nowrap}",
-        ".@-ghost{appearance:none;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-secondary,#646a73);border-radius:8px;font-size:12px;padding:6px 10px;cursor:pointer}",
-        ".@-ghost:hover{border-color:var(--dsw-alias-brand-primary,#4f6ef7);color:var(--dsw-alias-brand-primary,#4f6ef7)}",
-        ".@-muted{color:var(--dsw-alias-label-tertiary,#8f959e);font-size:12px}",
+        ".@-dash{color:var(--dsw-alias-label-tertiary);font-size:12px}",
+        ".@-clear{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);font-size:14px;line-height:1;padding:2px 4px;cursor:pointer;border-radius:4px}",
+        ".@-clear:hover{color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-skeleton)}",
+        ".@-hint{font-size:11px;color:var(--dsw-alias-state-error-primary);white-space:nowrap}",
+        ".@-ghost{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);border-radius:8px;font-size:12px;padding:6px 10px;cursor:pointer}",
+        ".@-ghost:hover{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}",
+        ".@-muted{color:var(--dsw-alias-label-tertiary);font-size:12px}",
+        // 时间线排行：条数选择、粘顶表头、斑马纹与零值收敛，颜色全部来自主题 token。
+        ".@-tl-limit{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
+        ".@-tl-limit-l{opacity:.75}",
+        ".@-tl-select{appearance:none;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;padding:4px 8px;cursor:pointer}",
+        ".@-tl-select:hover{border-color:var(--dsw-alias-brand-primary)}",
+        ".@-tl-select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
+        ".@-tl-count{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dsw-alias-label-tertiary);margin:2px 0 6px;flex-wrap:wrap}",
+        ".@-tl-trunc{color:var(--dsw-alias-state-warn-primary)}",
+        ".@-tl-scroll{max-width:100%;overflow-x:auto;border-radius:10px}",
+        ".@-tl-scroll:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
+        ".@-tl-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}",
+        ".@-tl-table thead th{position:sticky;top:0;z-index:1;background:var(--dsw-alias-bg-layer-1)}",
+        ".@-tl-th-name{text-align:left}",
+        ".@-tl-th-act{text-align:left}",
+        ".@-tl-row td{transition:background .12s ease}",
+        ".@-tl-row.alt td{background:color-mix(in oklab,var(--dsw-alias-label-primary) 3%,transparent)}",
+        ".@-tl-row:hover td{background:color-mix(in oklab,var(--dsw-alias-brand-primary) 6%,transparent)}",
+        ".@-tl-row.on td{background:color-mix(in oklab,var(--dsw-alias-brand-primary) 9%,transparent)}",
+        ".@-tl-name{min-width:200px;max-width:420px}",
+        ".@-tl-toggle{appearance:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;border:0;background:none;padding:0;margin:0;font:inherit;color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left}",
+        ".@-tl-toggle svg{flex:none;opacity:.5}",
+        ".@-tl-toggle:hover .@-tl-title{color:var(--dsw-alias-brand-primary)}",
+        ".@-tl-toggle:hover svg{opacity:.9}",
+        ".@-tl-toggle:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:3px;border-radius:6px}",
+        ".@-tl-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:520}",
+        ".@-tl-zero{color:var(--dsw-alias-label-tertiary);opacity:.55;font-variant-numeric:tabular-nums}",
+        ".@-tl-rate-cell{width:132px}",
+        ".@-tl-rate{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;width:100%}",
+        ".@-tl-rate-track{position:relative;flex:1;min-width:38px;max-width:72px;height:5px;border-radius:3px;background:color-mix(in oklab,var(--dsw-alias-label-primary) 10%,transparent);overflow:hidden}",
+        ".@-tl-rate-fill{display:block;height:100%;border-radius:3px;background:var(--dsw-alias-state-idle-primary);transition:width .2s ease}",
+        ".@-tl-rate.ok .@-tl-rate-fill{background:var(--dsw-alias-state-business-primary)}",
+        ".@-tl-rate.full .@-tl-rate-fill{background:var(--dsw-alias-state-success-primary)}",
+        ".@-tl-rate.low .@-tl-rate-fill{background:var(--dsw-alias-state-warn-primary)}",
+        ".@-tl-rate-v{font-variant-numeric:tabular-nums;font-size:12px;color:var(--dsw-alias-label-secondary);min-width:44px;text-align:right}",
+        ".@-tl-badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--dsw-alias-state-error-primary);background:color-mix(in oklab,var(--dsw-alias-state-error-primary) 14%,transparent)}",
+        ".@-tl-act{white-space:nowrap;color:var(--dsw-alias-label-tertiary)}",
+        ".@-tl-members-row td{background:color-mix(in oklab,var(--dsw-alias-label-primary) 4%,transparent);border-bottom:1px solid var(--dsw-alias-border-l2)}",
+        ".@-tl-members{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 2px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
+        ".@-tl-mem-label{font-weight:600;color:var(--dsw-alias-label-tertiary);font-size:11.5px}",
+        ".@-tl-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}",
+        ".@-tl-chip{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:11.5px}",
+        ".@-tl-mem-more{color:var(--dsw-alias-label-tertiary);font-size:11.5px}",
+        ".@-tl-mem-hint{color:var(--dsw-alias-label-tertiary)}",
+        ":where([data-wb-lt760]) .@-tl-table{min-width:620px}:where([data-wb-lt760]) .@-tl-name{min-width:170px;max-width:240px}:where([data-wb-lt760]) .@-tl-rate-cell{width:104px}",
+        // 窄档表格收起「限额 / 操作」这些次要列：结构差异跟着变体类名走，不再按宽度藏。
+        /* tl-limit-l/tl-act/tl-th-act 由统计页内嵌的时间线排行区（stats/timeline-section.cjs）渲染，
+           属 stats 窄档结构：跟统计壳类名走。timeline 视图自己的假 compact 整改见 client.src.cjs 的 TODO(69§9)。 */
+        ".wbt-stats-compact .@-tl-limit-l,.wbt-stats-compact .@-tl-act,.wbt-stats-compact .@-tl-th-act,.wbt-stats-narrow .@-tl-limit-l,.wbt-stats-narrow .@-tl-act,.wbt-stats-narrow .@-tl-th-act{display:none}",
+        // 「任务节点」全局范围选择器：按钮 + 可搜索树形浮层，颜色全部来自主题 token。
+        ".@-nsp{position:relative;display:inline-flex}",
+        ".@-nsp-trigger{appearance:none;display:inline-flex;align-items:center;gap:6px;max-width:240px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);border-radius:8px;font:inherit;font-size:12px;padding:5px 9px;cursor:pointer}",
+        ".@-nsp-trigger:hover,.@-nsp-trigger.on{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary)}",
+        ".@-nsp-trigger:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
+        ".@-nsp-trigger-label{opacity:.55;font-size:11px;white-space:nowrap}",
+        ".@-nsp-trigger-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}",
+        ".@-nsp-caret{opacity:.45;font-size:10px}",
+        ".@-nsp-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:288px;max-width:min(88vw,320px);display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);box-shadow:0 12px 30px color-mix(in oklab,var(--dsw-alias-label-primary) 18%,transparent)}",
+        ".@-nsp-search{box-sizing:border-box;width:100%;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;padding:5px 8px}",
+        ".@-nsp-search:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
+        ".@-nsp-list{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:1px}",
+        ".@-nsp-list:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;border-radius:7px}",
+        ".@-nsp-row{display:flex;align-items:center;gap:6px;min-height:28px;padding:3px 6px;border-radius:7px;cursor:pointer;color:var(--dsw-alias-label-primary);font-size:12.5px}",
+        ".@-nsp-row:hover{background:color-mix(in oklab,var(--dsw-alias-label-primary) 6%,transparent)}",
+        ".@-nsp-row.keyboard{background:color-mix(in oklab,var(--dsw-alias-brand-primary) 10%,transparent)}",
+        ".@-nsp-row.on{background:color-mix(in oklab,var(--dsw-alias-brand-primary) 13%,transparent)}",
+        ".@-nsp-row.on .@-nsp-name{color:var(--dsw-alias-brand-primary);font-weight:620}",
+        ".@-nsp-ic{display:inline-flex;align-items:center;justify-content:center;width:16px;flex:none;opacity:.55;color:inherit}",
+        ".@-nsp-row.on .@-nsp-ic{opacity:.95}",
+        ".@-nsp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+        ".@-nsp-check{display:inline-flex;align-items:center;color:var(--dsw-alias-brand-primary);flex:none}",
+        ".@-nsp-empty{padding:10px 8px;color:var(--dsw-alias-label-tertiary);font-size:12px;text-align:center}",
+        ".@-nsp-scope{padding:2px 2px 0;color:var(--dsw-alias-label-tertiary);font-size:11.5px;overflow-wrap:anywhere}",
+        ":where([data-wb-lt760]) .@-nsp-trigger{max-width:170px}:where([data-wb-lt760]) .@-nsp-trigger-value{max-width:96px}:where([data-wb-lt760]) .@-nsp-pop{width:min(84vw,300px)}",
         // 难度分布的口径切换：轻量 tablist，视觉上与页首时间范围分段保持一致。
         ".@-dims{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}",
         ".@-dims button{appearance:none;border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-size:11.5px;padding:3px 8px;border-radius:6px;cursor:pointer;opacity:.7;white-space:nowrap}",
-        ".@-dims button:hover{background:var(--dsw-alias-bg-skeleton,#f2f3f5);opacity:1}",
-        ".@-dims button[aria-selected=true]{border-color:var(--dsw-alias-border-l2,#e5e6eb);background:var(--dsw-alias-bg-skeleton,#f2f3f5);font-weight:600;opacity:1}",
-        ".@-dims button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:1px}",
+        ".@-dims button:hover{background:var(--dsw-alias-bg-skeleton);opacity:1}",
+        ".@-dims button[aria-selected=true]{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-skeleton);font-weight:600;opacity:1}",
+        ".@-dims button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
         ".@-sgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}",
+        /* 窄档：12 列栅格收成单列，图表与宽表在卡片内横向滚，不再挤压。 */
+        /* 中档只把跨 6 列的并排卡收成整行堆叠；12 栅格与其余跨列保持宽档。 */
+        ".wbt-stats-mid .@-span-6{grid-column:span 12}",
+        /* 单列堆叠是 compact/narrow 两壳的结构：跟壳类名走，不再跟宽度或 isCompact 走。 */
+        ".wbt-stats-compact .@-sgrid,.wbt-stats-narrow .@-sgrid{display:flex;flex-direction:column;gap:12px}",
+        ".wbt-stats-compact .@-sgrid>*,.wbt-stats-narrow .@-sgrid>*{grid-column:auto;min-width:0}",
+        /* 分区体本身也要收单列：只把外层 sgrid 收成 flex，卡片仍按 span 落进 12 轨栅格，
+           窄档里每张卡只剩一轨（约 20px）宽，展开折叠区后就是一条条碎片。 */
+        ".wbt-stats-compact .@-sect-body,.wbt-stats-narrow .@-sect-body{display:flex;flex-direction:column;gap:12px}",
+        ".wbt-stats-compact .@-sect-body>*,.wbt-stats-narrow .@-sect-body>*{grid-column:auto;min-width:0}",
+        ".wbt-stats-compact .@-card,.wbt-stats-narrow .@-card{overflow-x:auto}",
         // 分区容器：把 12 栅格切成「一眼看清 → 结构 → 风险 → 排行 → 明细」几段，
         // 每段自己一条标题带，卡片之间仍按 span 排；段与段之间用更大的间距制造阅读停顿。
         ".@-sect{grid-column:span 12;display:flex;flex-direction:column;gap:8px;min-width:0}",
         ".@-sect-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:2px 2px 0}",
-        ".@-sect-title{margin:0;font-size:13px;font-weight:650;letter-spacing:.2px;color:var(--dsw-alias-label-primary,#1f2329)}",
-        ".@-sect-note{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e)}",
+        ".@-sect-title{margin:0;font-size:13px;font-weight:650;letter-spacing:.2px;color:var(--dsw-alias-label-primary)}",
+        ".@-sect-note{font-size:11px;color:var(--dsw-alias-label-tertiary)}",
         ".@-sect-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;min-width:0}",
-        ".@-scard{grid-column:span 6;min-width:0;background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:12px;padding:14px 16px}",
+        ".@-scard{grid-column:span 6;min-width:0;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:14px 16px}",
         ".@-span-3{grid-column:span 3}.@-span-4{grid-column:span 4}.@-span-6{grid-column:span 6}.@-span-8{grid-column:span 8}.@-span-12{grid-column:span 12}",
         ".@-chead{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}",
-        ".@-ctitle{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary,#1f2329)}",
-        ".@-cnote{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e)}",
+        ".@-ctitle{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}",
+        ".@-cnote{font-size:11px;color:var(--dsw-alias-label-tertiary)}",
         ".@-kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}",
         // 核心指标与次级指标分两行：核心 4 张给足字号，次级 4 张收紧，避免 8 张 KPI 抢同一层的视觉重量。
         ".@-kpis-main{grid-template-columns:repeat(4,minmax(0,1fr))}",
@@ -2016,69 +575,81 @@ var require_charts = __commonJS({
         ".@-kpi-sm .@-kpi-l{font-size:11.5px}",
         ".@-kpi-sm .@-kpi-v{font-size:19px}",
         ".@-kpi-sm .@-kpi-h{font-size:10.5px;margin-top:1px}",
-        ".@-kpi{background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:12px;padding:12px 14px;min-width:0}",
-        ".@-kpi-l{font-size:12px;color:var(--dsw-alias-label-tertiary,#8f959e);display:flex;align-items:center;gap:6px}",
+        ".@-kpi{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:12px 14px;min-width:0}",
+        ".@-kpi-l{font-size:12px;color:var(--dsw-alias-label-tertiary);display:flex;align-items:center;gap:6px}",
         ".@-kpi-v{font-size:26px;line-height:1.25;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}",
-        ".@-kpi-u{font-size:12px;font-weight:400;color:var(--dsw-alias-label-tertiary,#8f959e);margin-left:3px}",
-        ".@-kpi-h{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e);margin-top:3px}",
-        ".@-kpi.@-kpi-tone-danger .@-kpi-v{color:var(--dsw-alias-state-error-primary,#d9534f)}",
-        ".@-kpi.@-kpi-tone-warn .@-kpi-v{color:var(--dsw-alias-state-warn-primary,#d99100)}",
-        ".@-kpi.@-kpi-tone-ok .@-kpi-v{color:var(--dsw-alias-state-success-primary,#2f9e6e)}",
+        ".@-kpi-u{font-size:12px;font-weight:400;color:var(--dsw-alias-label-tertiary);margin-left:3px}",
+        ".@-kpi-h{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:3px}",
+        ".@-kpi.@-kpi-tone-danger .@-kpi-v{color:var(--dsw-alias-state-error-primary)}",
+        ".@-kpi.@-kpi-tone-warn .@-kpi-v{color:var(--dsw-alias-state-warn-primary)}",
+        ".@-kpi.@-kpi-tone-ok .@-kpi-v{color:var(--dsw-alias-state-success-primary)}",
         ".@-donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap}",
         ".@-donut svg{flex:0 0 auto}",
         ".@-legend{display:flex;flex-direction:column;gap:7px;min-width:120px;flex:1}",
-        ".@-leg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dsw-alias-label-secondary,#646a73)}",
+        ".@-leg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
         ".@-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}",
-        ".@-leg b{margin-left:auto;font-weight:600;color:var(--dsw-alias-label-primary,#1f2329);font-variant-numeric:tabular-nums}",
+        ".@-leg b{margin-left:auto;font-weight:600;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}",
         ".@-bars{display:flex;flex-direction:column;gap:9px}",
         ".@-bar{display:grid;grid-template-columns:minmax(72px,1.2fr) 3fr auto;gap:8px;align-items:center;font-size:12px}",
-        ".@-bar-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary,#646a73)}",
-        ".@-bar-t{display:block;height:8px;border-radius:6px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);overflow:hidden}",
-        ".@-bar-f{display:block;height:100%;border-radius:6px;background:var(--dsw-alias-state-business-primary,#4f6ef7);min-width:2px}",
-        ".@-bar-v{font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary,#1f2329);font-weight:600;min-width:34px;text-align:right}",
+        ".@-bar-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary)}",
+        ".@-bar-t{display:block;height:8px;border-radius:6px;background:var(--dsw-alias-bg-skeleton);overflow:hidden}",
+        ".@-bar-f{display:block;height:100%;border-radius:6px;background:var(--dsw-alias-state-business-primary);min-width:2px}",
+        ".@-bar-v{font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary);font-weight:600;min-width:34px;text-align:right}",
         ".@-stack{display:flex;flex-direction:column;gap:10px}",
-        ".@-srow-l{font-size:12px;color:var(--dsw-alias-label-secondary,#646a73);margin-bottom:4px;display:flex}",
-        ".@-srow-l b{margin-left:auto;color:var(--dsw-alias-label-primary,#1f2329);font-variant-numeric:tabular-nums}",
-        ".@-strack{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--dsw-alias-bg-skeleton,#f2f3f5)}",
+        ".@-srow-l{font-size:12px;color:var(--dsw-alias-label-secondary);margin-bottom:4px;display:flex}",
+        ".@-srow-l b{margin-left:auto;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}",
+        ".@-strack{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--dsw-alias-bg-skeleton)}",
         ".@-seg-f{height:100%}",
         ".@-hist{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:16px}",
         ".@-hbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0;height:100%}",
-        ".@-hbar-v{font-size:11px;color:var(--dsw-alias-label-secondary,#646a73);font-variant-numeric:tabular-nums}",
-        ".@-hbar-f{width:100%;max-width:44px;border-radius:5px 5px 0 0;background:var(--dsw-alias-state-business-primary,#4f6ef7);min-height:2px}",
-        ".@-hbar-l{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}",
+        ".@-hbar-v{font-size:11px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}",
+        ".@-hbar-f{width:100%;max-width:44px;border-radius:5px 5px 0 0;background:var(--dsw-alias-state-business-primary);min-height:2px}",
+        ".@-hbar-l{font-size:11px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}",
         ".@-hbar-link{cursor:pointer;border-radius:6px;padding-top:2px}",
-        ".@-hbar-link:hover{background:var(--dsw-alias-bg-skeleton,#f2f3f5)}",
-        ".@-hbar-link:hover .@-hbar-l,.@-hbar-link:focus-visible .@-hbar-l{color:var(--dsw-alias-brand-primary,#4f6ef7)}",
-        ".@-hbar-link:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}",
+        ".@-hbar-link:hover{background:var(--dsw-alias-bg-skeleton)}",
+        ".@-hbar-link:hover .@-hbar-l,.@-hbar-link:focus-visible .@-hbar-l{color:var(--dsw-alias-brand-primary)}",
+        ".@-hbar-link:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
         ".@-trend{width:100%;height:auto;display:block}",
-        ".@-tlegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e)}",
+        ".@-tlegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--dsw-alias-label-tertiary)}",
         ".@-trend-wrap{position:relative}",
         ".@-trend-box{position:relative;border-radius:10px}",
-        ".@-trend-box:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}",
-        ".@-trend-tip{position:absolute;top:4px;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:2px;min-width:104px;padding:6px 8px;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:8px;background:var(--dsw-alias-bg-layer-1,#fff);box-shadow:0 6px 20px color-mix(in srgb,var(--dsw-alias-label-primary,#1f2329) 16%,transparent);font-size:11px;color:var(--dsw-alias-label-primary,#1f2329)}",
+        ".@-trend-box:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
+        ".@-trend-tip{position:absolute;top:4px;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:2px;min-width:104px;padding:6px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1);box-shadow:0 6px 20px color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);font-size:11px;color:var(--dsw-alias-label-primary)}",
         ".@-tip-day{font-size:11.5px;margin-bottom:2px}",
         ".@-tip-row{display:flex;align-items:center;gap:6px;white-space:nowrap}",
-        ".@-tip-name{color:var(--dsw-alias-label-secondary,#646a73)}",
+        ".@-tip-name{color:var(--dsw-alias-label-secondary)}",
         ".@-tip-row b{margin-left:auto;font-variant-numeric:tabular-nums}",
         ".@-tlegend-item{display:inline-flex;align-items:center;gap:5px;appearance:none;border:0;background:none;padding:2px 0;font:inherit;font-size:11px;color:inherit;cursor:pointer;border-radius:4px}",
-        ".@-tlegend-item:hover:not(:disabled){color:var(--dsw-alias-label-primary,#1f2329)}",
+        ".@-tlegend-item:hover:not(:disabled){color:var(--dsw-alias-label-primary)}",
         ".@-tlegend-item[aria-pressed=false]{opacity:.45}",
         ".@-tlegend-item[aria-pressed=false] .@-dot{background:transparent;border:1px solid currentColor}",
         ".@-tlegend-item:disabled{cursor:default}",
-        ".@-tlegend-item:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}",
+        ".@-tlegend-item:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
         ".@-dot-off{width:8px;height:8px;border-radius:50%;border:1px solid;flex:0 0 auto}",
         ".@-table-scroll{max-width:100%;overflow-x:auto}.@-table{width:100%;border-collapse:collapse;font-size:12px}",
-        ".@-table th{text-align:left;font-weight:500;color:var(--dsw-alias-label-tertiary,#8f959e);padding:6px 8px;border-bottom:1px solid var(--dsw-alias-border-l2,#e5e6eb);white-space:nowrap}",
-        ".@-table td{padding:7px 8px;border-bottom:1px solid var(--dsw-alias-border-l1,#f2f3f5);color:var(--dsw-alias-label-secondary,#646a73);vertical-align:top}",
+        // 窄档按列裁剪：统计页的两张排行/明细表在窄档只保留主列与关键数值列。
+        // 收哪些列属于结构差异，跟着变体类名走，剩下的纯像素收窄仍按宽度。
+        ".wbt-stats-compact .@-table .wbt-c-total, .wbt-stats-compact .@-table .wbt-c-open, .wbt-stats-compact .@-table .wbt-c-difficulty, .wbt-stats-compact .@-table .wbt-c-tabletitle, .wbt-stats-narrow .@-table .wbt-c-total, .wbt-stats-narrow .@-table .wbt-c-open, .wbt-stats-narrow .@-table .wbt-c-difficulty, .wbt-stats-narrow .@-table .wbt-c-tabletitle{display:none}",
+        // 窄档不出需要横向滚动的表格：允许表头折行、取消只读表的横滚容器。
+        ".wbt-stats-narrow .@-table-scroll,.wbt-stats-compact .@-table-scroll{overflow-x:visible}",
+        ".wbt-stats-narrow .@-table th,.wbt-stats-compact .@-table th{white-space:normal}",
+        ":where([data-wb-lt600]) .@-table th, :where([data-wb-lt600]) .@-table td{padding-left:6px;padding-right:6px}:where([data-wb-lt600]) .@-table .wbt-table-link{white-space:normal;text-align:left}",
+        ".@-table th{text-align:left;font-weight:500;color:var(--dsw-alias-label-tertiary);padding:6px 8px;border-bottom:1px solid var(--dsw-alias-border-l2);white-space:nowrap}",
+        ".@-table td{padding:7px 8px;border-bottom:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);vertical-align:top}",
         ".@-table tr:last-child td{border-bottom:0}",
         ".@-table th.@-num,.@-table td.@-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}",
-        ".@-empty{padding:26px 8px;text-align:center;color:var(--dsw-alias-label-tertiary,#8f959e);font-size:12px}",
-        ".@-err{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d9534f) 8%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#d9534f) 30%,transparent);color:var(--dsw-alias-state-error-primary,#d9534f);border-radius:10px;padding:10px 12px;font-size:12px}",
-        ".@-warnbar{grid-column:span 12;border:1px dashed var(--dsw-alias-state-warn-primary,#d99100);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--dsw-alias-state-warn-primary,#d99100);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d99100) 6%,transparent)}",
-        ".@-sk{height:14px;border-radius:6px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);margin:7px 0;animation:@-pulse 1.2s ease-in-out infinite}",
+        ".@-empty{padding:26px 8px;text-align:center;color:var(--dsw-alias-label-tertiary);font-size:12px}",
+        ".@-err{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 8%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 30%,transparent);color:var(--dsw-alias-state-error-primary);border-radius:10px;padding:10px 12px;font-size:12px}",
+        ".@-warnbar{grid-column:span 12;border:1px dashed var(--dsw-alias-state-warn-primary);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--dsw-alias-state-warn-primary);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 6%,transparent)}",
+        ".@-sk{height:14px;border-radius:6px;background:var(--dsw-alias-bg-skeleton);margin:7px 0;animation:@-pulse 1.2s ease-in-out infinite}",
         "@keyframes @-pulse{0%,100%{opacity:.55}50%{opacity:1}}",
-        "@media (max-width:900px){.@-scard{grid-column:span 12}.@-span-3,.@-span-4,.@-span-6,.@-span-8{grid-column:span 12}.@-kpis,.@-kpis-main,.@-kpis-sub{grid-template-columns:repeat(2,minmax(0,1fr))}}",
-        "@media (max-width:600px){.@-stats{padding-bottom:16px;gap:14px}.@-hist{height:130px}.@-kpi-v{font-size:22px}.@-kpi-lg .@-kpi-v{font-size:24px}.@-kpi-sm .@-kpi-v{font-size:18px}}",
+        /* 卡片跨列与 KPI 排布由窄档壳类名承担（.wbt-stats-compact/.wbt-stats-narrow），媒体查询只留字号与高度这类像素细节。 */
+        ".wbt-stats-compact .@-scard,.wbt-stats-compact .@-span-3,.wbt-stats-compact .@-span-4,.wbt-stats-compact .@-span-6,.wbt-stats-compact .@-span-8,.wbt-stats-narrow .@-scard,.wbt-stats-narrow .@-span-3,.wbt-stats-narrow .@-span-4,.wbt-stats-narrow .@-span-6,.wbt-stats-narrow .@-span-8{grid-column:auto}",
+        ".wbt-stats-compact .@-kpis,.wbt-stats-compact .@-kpis-main,.wbt-stats-compact .@-kpis-sub,.wbt-stats-narrow .@-kpis,.wbt-stats-narrow .@-kpis-main,.wbt-stats-narrow .@-kpis-sub{grid-template-columns:repeat(2,minmax(0,1fr))}",
+        // 两列排布下 KPI 常是奇数个：末张独占整行，避免右下角留一块空洞。
+        ".wbt-stats-compact .@-kpis > *:last-child:nth-child(odd),.wbt-stats-narrow .@-kpis > *:last-child:nth-child(odd){grid-column:1/-1}",
+        ".@-stats-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
+        ":where([data-wb-lt600]) .@-stats{padding-bottom:16px;gap:14px}:where([data-wb-lt600]) .@-hist{height:130px}:where([data-wb-lt600]) .@-kpi-v{font-size:22px}:where([data-wb-lt600]) .@-kpi-lg .@-kpi-v{font-size:24px}:where([data-wb-lt600]) .@-kpi-sm .@-kpi-v{font-size:18px}",
         "@media (prefers-reduced-motion:reduce){.@-sk{animation:none}}",
         require_date_picker_styles()(prefix)
       ].join("\n").replace(/@-/g, prefix + "-");
@@ -2094,27 +665,14 @@ var require_charts = __commonJS({
       var num = base.num, pct = base.pct, timeText = base.timeText, dateText = base.dateText;
       var Donut = base.Donut, BarList = base.BarList, StackedRows = base.StackedRows;
       var ErrorBar = base.ErrorBar, Empty = base.Empty, Skeleton = base.Skeleton;
-      function Card(props) {
-        var cls = prefix + "-scard" + (props.span ? " " + prefix + "-span-" + props.span : "");
-        return h(
-          "section",
-          { className: cls },
-          props.title || props.right ? h(
-            "div",
-            { className: prefix + "-chead" },
-            h("span", { className: prefix + "-ctitle" }, props.title),
-            props.note ? h("span", { className: prefix + "-cnote" }, props.note) : null,
-            props.right ? h("span", { style: { marginLeft: "auto" } }, props.right) : null
-          ) : null,
-          props.children
-        );
-      }
+      var Card = base.Card, Histogram = base.Histogram, DataTable = base.DataTable, Missing = base.Missing;
       function Section(props) {
         var body = props.children || [];
         var list = Array.isArray(body) ? body.filter(function(n) {
           return n !== null && n !== void 0 && n !== false;
         }) : body;
         if (Array.isArray(list) && !list.length) return null;
+        if (props.bare) return h("section", { className: prefix + "-sect" }, h("div", { className: prefix + "-sect-body" }, list));
         return h(
           "section",
           { className: prefix + "-sect", "aria-label": props.title },
@@ -2231,8 +789,8 @@ var require_charts = __commonJS({
                 return h(
                   "g",
                   { key: "t" + i2 },
-                  h("line", { x1: left, x2: width - right, y1: y(v), y2: y(v), stroke: "var(--dsw-alias-border-l1,#f2f3f5)", strokeWidth: 1 }),
-                  h("text", { x: left - 6, y: y(v) + 3, textAnchor: "end", fontSize: 11, fill: "var(--dsw-alias-label-tertiary,#8f959e)" }, num(props.lang, v))
+                  h("line", { x1: left, x2: width - right, y1: y(v), y2: y(v), stroke: "var(--dsw-alias-border-l1)", strokeWidth: 1 }),
+                  h("text", { x: left - 6, y: y(v) + 3, textAnchor: "end", fontSize: 11, fill: "var(--dsw-alias-label-tertiary)" }, num(props.lang, v))
                 );
               }),
               activeRow ? h("line", {
@@ -2241,7 +799,7 @@ var require_charts = __commonJS({
                 x2: x(active),
                 y1: top,
                 y2: top + ph,
-                stroke: "var(--dsw-alias-border-l2,#c9cdd4)",
+                stroke: "var(--dsw-alias-border-l2)",
                 strokeWidth: 1,
                 strokeDasharray: "3 3"
               }) : null,
@@ -2261,7 +819,7 @@ var require_charts = __commonJS({
               }),
               labelIdx.map(function(i2) {
                 var textAnchor = i2 === data.length - 1 ? "end" : "middle";
-                return h("text", { key: "x" + i2, x: x(i2), y: height - 6, textAnchor, fontSize: 9, fill: "var(--dsw-alias-label-tertiary,#8f959e)" }, String(data[i2].bucket).slice(5));
+                return h("text", { key: "x" + i2, x: x(i2), y: height - 6, textAnchor, fontSize: 9, fill: "var(--dsw-alias-label-tertiary)" }, String(data[i2].bucket).slice(5));
               }),
               data.map(function(d, i2) {
                 var box = bandBox(i2);
@@ -2306,64 +864,6 @@ var require_charts = __commonJS({
             );
           }))
         );
-      }
-      function Histogram(props) {
-        var data = props.data || [];
-        var max = data.reduce(function(m, d) {
-          return Math.max(m, Number(d.count || 0));
-        }, 0) || 1;
-        var interactive = typeof props.onSelect === "function";
-        var hint = props.selectHint || "";
-        return h(
-          "div",
-          { className: prefix + "-hist", role: interactive ? "group" : "img", "aria-label": props.aria || data.map(function(d) {
-            return d.label + " " + d.count;
-          }).join("\uFF0C") },
-          data.map(function(d, i) {
-            var count = Number(d.count || 0), canPick = interactive && count > 0;
-            return h(
-              "div",
-              {
-                key: d.key || d.label || i,
-                className: prefix + "-hbar" + (canPick ? " " + prefix + "-hbar-link" : ""),
-                title: canPick && hint ? d.label + "\uFF1A" + count + " \xB7 " + hint : d.label + "\uFF1A" + count,
-                role: canPick ? "button" : void 0,
-                tabIndex: canPick ? 0 : void 0,
-                "aria-label": canPick ? d.label + "\uFF1A" + count + (hint ? "\uFF0C" + hint : "") : void 0,
-                onClick: canPick ? function() {
-                  props.onSelect(d);
-                } : void 0,
-                onKeyDown: canPick ? function(e) {
-                  if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-                    e.preventDefault();
-                    props.onSelect(d);
-                  }
-                } : void 0
-              },
-              h("span", { className: prefix + "-hbar-v" }, num(props.lang, d.count)),
-              h("span", { className: prefix + "-hbar-f", style: { height: Math.max(2, count / max * 100) + "%", background: d.color || props.color || COLORS[0] } }),
-              h("span", { className: prefix + "-hbar-l" }, d.label)
-            );
-          })
-        );
-      }
-      function DataTable(props) {
-        var cols = props.columns || [];
-        var rows = props.rows || [];
-        if (props.missing) return h(Missing, { text: props.missingText });
-        if (!rows.length) return h("div", { className: prefix + "-empty" }, props.empty || "\u6682\u65E0\u6570\u636E");
-        return h("div", { className: prefix + "-table-scroll", tabIndex: 0, role: "region", "aria-label": props.lang === "en" ? "Data table" : "\u6570\u636E\u8868\u683C" }, h(
-          "table",
-          { className: prefix + "-table" },
-          h("thead", null, h("tr", null, cols.map(function(c) {
-            return h("th", { key: c.key, className: c.num ? prefix + "-num" : "" }, c.label);
-          }))),
-          h("tbody", null, rows.map(function(row, ri) {
-            return h("tr", { key: row.id || row.key || ri }, cols.map(function(c) {
-              return h("td", { key: c.key, className: c.num ? prefix + "-num" : "" }, c.render ? c.render(row) : row[c.key]);
-            }));
-          }))
-        ));
       }
       function DateRangePicker(props) {
         var custom = props.custom || null;
@@ -2423,9 +923,6 @@ var require_charts = __commonJS({
           props.right ? h("span", { style: { marginLeft: "auto" } }, props.right) : null
         );
       }
-      function Missing(props) {
-        return h("div", { className: prefix + "-empty " + prefix + "-missing", role: "status" }, props.text || "\u6682\u65E0\u6570\u636E");
-      }
       function Warnings(props) {
         var items = props.items || [];
         if (!items.length) return null;
@@ -2458,764 +955,201 @@ var require_charts = __commonJS({
         statusColors: STATUS_COLORS
       };
     }
-    module2.exports = { makeCharts };
+    module2.exports = { makeCharts, stylesFor: css };
   }
 });
 
-// packages/addons/lib/switch.cjs
-var require_switch = __commonJS({
-  "packages/addons/lib/switch.cjs"(exports2, module2) {
+// packages/addons/tasks/client/stats/store/bus.cjs
+var require_bus = __commonJS({
+  "packages/addons/tasks/client/stats/store/bus.cjs"(exports2, module2) {
     "use strict";
-    var SWITCH_STYLES = [
-      ".wbctl-switch{display:inline-flex;align-items:center;gap:7px;min-height:24px;padding:2px;border:0;background:transparent;font:inherit;font-size:12px;color:var(--wb-muted,#6b7280);cursor:pointer;user-select:none;border-radius:999px}",
-      ".wbctl-switch-track{position:relative;display:inline-flex;align-items:center;box-sizing:border-box;width:34px;height:20px;padding:2px;border-radius:999px;background:color-mix(in oklab,currentColor 22%,transparent);transition:background .16s ease;flex:none}",
-      ".wbctl-switch-knob{display:block;width:16px;height:16px;border-radius:50%;background:var(--wb-card,#fff);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .16s ease}",
-      ".wbctl-switch[aria-checked=true]{color:var(--wb-accent,#2563eb)}",
-      ".wbctl-switch[aria-checked=true] .wbctl-switch-track{background:var(--wb-accent,#2563eb)}",
-      ".wbctl-switch[aria-checked=true] .wbctl-switch-knob{transform:translateX(14px)}",
-      ".wbctl-switch:hover:not(:disabled) .wbctl-switch-track{outline:1px solid var(--wb-accent,#2563eb)}",
-      ".wbctl-switch:focus-visible{outline:2px solid var(--wb-accent,#2563eb);outline-offset:2px}",
-      ".wbctl-switch:disabled{opacity:.45;cursor:not-allowed}",
-      ".wbctl-switch-text{white-space:nowrap}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-switch-track,.wbctl-switch-knob{transition:none}}"
-    ];
-    function Switch(props) {
-      var h = props.h;
-      var on = props.checked === true || props.checked === "true";
-      var disabled = !!props.disabled;
-      var text = props.label;
-      if (props.showState) text = on ? props.onText || "\u5F00" : props.offText || "\u5173";
-      return h(
-        "button",
-        {
-          type: "button",
-          role: "switch",
-          "aria-checked": on ? "true" : "false",
-          className: "wbctl-switch" + (props.className ? " " + props.className : ""),
-          disabled,
-          title: props.title,
-          "aria-label": text ? void 0 : props.ariaLabel,
-          onClick: function(e) {
-            e.preventDefault();
-            if (disabled) return;
-            if (typeof props.onChange === "function") props.onChange(!on);
-          }
-        },
-        h(
-          "span",
-          { className: "wbctl-switch-track", "aria-hidden": "true" },
-          h("span", { className: "wbctl-switch-knob" })
-        ),
-        text ? h("span", { className: "wbctl-switch-text" }, text) : null
-      );
-    }
-    module2.exports = { Switch, styles: SWITCH_STYLES };
-  }
-});
-
-// packages/addons/lib/number-field.cjs
-var require_number_field = __commonJS({
-  "packages/addons/lib/number-field.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var NUM = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
-    var TEXT = {
-      zh: {
-        required: "\u8BF7\u586B\u5199\u6570\u5B57",
-        invalid: "\u8BF7\u8F93\u5165\u6570\u5B57",
-        integer: "\u9700\u8981\u662F\u6574\u6570",
-        min: "\u4E0D\u80FD\u5C0F\u4E8E {min}",
-        max: "\u4E0D\u80FD\u5927\u4E8E {max}",
-        range: "\u9700\u8981\u5728 {min}\u2013{max} \u4E4B\u95F4",
-        step: "\u9700\u8981\u662F {step} \u7684\u500D\u6570",
-        unit: "\u5355\u4F4D"
-      },
-      en: {
-        required: "Please enter a number",
-        invalid: "Please enter a number",
-        integer: "Must be a whole number",
-        min: "Must be at least {min}",
-        max: "Must be at most {max}",
-        range: "Must be between {min} and {max}",
-        step: "Must be a multiple of {step}",
-        unit: "unit"
+    function create(initial) {
+      var state = initial;
+      var listeners = [];
+      function get() {
+        return state;
       }
-    };
-    function messages(lang) {
-      return lang === "en" ? TEXT.en : TEXT.zh;
+      function set(patch) {
+        var next = typeof patch === "function" ? Object.assign({}, state, patch(state)) : Object.assign({}, state, patch);
+        if (next === state) return;
+        state = next;
+        var list = listeners.slice();
+        for (var i = 0; i < list.length; i += 1) {
+          try {
+            list[i]();
+          } catch (error) {
+            if (typeof console !== "undefined") console.error("[tasks-stats-store] \u8BA2\u9605\u8005\u629B\u9519", error);
+          }
+        }
+      }
+      function subscribe(fn) {
+        listeners.push(fn);
+        return function() {
+          var index = listeners.indexOf(fn);
+          if (index >= 0) listeners.splice(index, 1);
+        };
+      }
+      return { get, set, subscribe };
     }
-    function fill(text, vars) {
-      return String(text).replace(/\{(\w+)\}/g, function(m, key) {
-        return vars && vars[key] !== void 0 ? String(vars[key]) : m;
+    function useSnapshot(React, bus) {
+      var pair = React.useState(0);
+      var bump = pair[1];
+      React.useEffect(function() {
+        return bus.subscribe(function() {
+          bump(function(n) {
+            return n + 1;
+          });
+        });
+      }, []);
+      return bus.get();
+    }
+    module2.exports = { create, useSnapshot };
+  }
+});
+
+// packages/addons/tasks/client/stats/store/index.cjs
+var require_store = __commonJS({
+  "packages/addons/tasks/client/stats/store/index.cjs"(exports2, module2) {
+    "use strict";
+    var busLib = require_bus();
+    var RANGES = ["7d", "30d", "90d", "365d", "all"];
+    function seed() {
+      return {
+        loaded: false,
+        range: "30d",
+        custom: null,
+        dimension: "all",
+        recentType: "publish",
+        nodeId: "",
+        data: null,
+        error: "",
+        loading: true,
+        tree: null,
+        treeFail: false,
+        lastArgsKey: ""
+      };
+    }
+    var bus = busLib.create(seed());
+    var runtime = { api: null, seq: 0 };
+    function get() {
+      return bus.get();
+    }
+    function set(patch) {
+      if (patch && typeof patch === "object" && Object.keys(patch).length === 0) return;
+      bus.set(patch);
+    }
+    function reportArgs(st) {
+      var customFrom = st.custom && st.custom.from ? st.custom.from : "";
+      var customTo = st.custom && st.custom.to ? st.custom.to : "";
+      var customOk = !!(customFrom && customTo && customFrom <= customTo);
+      var args = { dimension: st.dimension };
+      if (st.nodeId) args.nodeId = st.nodeId;
+      if (customOk) {
+        args.from = customFrom;
+        args.to = customTo;
+      } else {
+        args.range = st.range;
+      }
+      return { args, customOk, customFrom, customTo };
+    }
+    function load(api, extra, silent) {
+      if (!api) return Promise.resolve();
+      var st = get();
+      var prepared = reportArgs(st);
+      if ((prepared.customFrom || prepared.customTo) && !prepared.customOk) {
+        set({ loading: false });
+        return Promise.resolve();
+      }
+      var args = Object.assign({}, prepared.args, extra || {});
+      var key = JSON.stringify(args);
+      var my = ++runtime.seq;
+      void st.lastArgsKey;
+      if (!silent) set({ loading: true });
+      return Promise.resolve(api.call("tasks.statsReport", args)).then(function(r) {
+        return r && r.result !== void 0 ? r.result : r;
+      }).then(function(d) {
+        if (my !== runtime.seq) return;
+        set({ data: d, error: "", loading: false, lastArgsKey: key });
+      }).catch(function(e) {
+        if (my !== runtime.seq) return;
+        set({ error: String(e && e.message || e || "load failed"), loading: false });
+      }).then(void 0, function() {
       });
     }
-    function validateNumber(raw, opts) {
-      var o = opts || {};
-      var M = messages(o.lang);
-      var text = raw === null || raw === void 0 ? "" : String(raw).trim();
-      if (text === "") {
-        return o.allowEmpty ? { ok: true, value: null, error: "" } : { ok: false, value: null, error: M.required };
-      }
-      if (!NUM.test(text)) return { ok: false, value: null, error: M.invalid };
-      var n = Number(text);
-      if (!isFinite(n)) return { ok: false, value: null, error: M.invalid };
-      if (o.integer && Math.round(n) !== n) return { ok: false, value: null, error: M.integer };
-      var hasMin = o.min !== void 0 && o.min !== null && o.min !== "";
-      var hasMax = o.max !== void 0 && o.max !== null && o.max !== "";
-      if (hasMin && hasMax && n >= o.min && n <= o.max) {
-      } else if (hasMin && hasMax) {
-        return { ok: false, value: null, error: fill(M.range, { min: o.min, max: o.max }) };
-      } else if (hasMin && n < o.min) {
-        return { ok: false, value: null, error: fill(M.min, { min: o.min }) };
-      } else if (hasMax && n > o.max) {
-        return { ok: false, value: null, error: fill(M.max, { max: o.max }) };
-      }
-      if (o.step && Number(o.step) > 0) {
-        var q = n / Number(o.step);
-        if (Math.abs(q - Math.round(q)) > 1e-9) {
-          return { ok: false, value: null, error: fill(M.step, { step: o.step }) };
-        }
-      }
-      return { ok: true, value: n, error: "" };
-    }
-    function rangeHint(opts, lang) {
-      var o = opts || {};
-      var M = messages(lang);
-      var en = lang === "en";
-      var hasMin = o.min !== void 0 && o.min !== null && o.min !== "";
-      var hasMax = o.max !== void 0 && o.max !== null && o.max !== "";
-      var parts = [];
-      if (hasMin && hasMax) parts.push(String(o.min) + "\u2013" + String(o.max));
-      else if (hasMin) parts.push((en ? "\u2265 " : "\u2265 ") + String(o.min));
-      else if (hasMax) parts.push((en ? "\u2264 " : "\u2264 ") + String(o.max));
-      if (o.integer) parts.push(en ? "whole numbers" : "\u6574\u6570");
-      else if (o.step && Number(o.step) > 0) parts.push((en ? "step " : "\u6B65\u957F ") + String(o.step));
-      return parts.join(en ? ", " : "\uFF0C");
-    }
-    function NumberField(props) {
-      var h = props.h || React.createElement;
-      var lang = props.lang;
-      var M = messages(lang);
-      var text = props.value === null || props.value === void 0 ? "" : String(props.value);
-      var draftS = React.useState(text);
-      var draft = draftS[0];
-      var setDraft = draftS[1];
-      var focusS = React.useState(false);
-      var focused = focusS[0];
-      var setFocused = focusS[1];
-      var errS = React.useState("");
-      var err = errS[0];
-      var setErr = errS[1];
-      var lastRef = React.useRef(text);
-      var skipBlurRef = React.useRef(false);
-      React.useEffect(
-        function() {
-          if (focused) return;
-          if (lastRef.current === text) return;
-          lastRef.current = text;
-          setDraft(text);
-          setErr("");
-        },
-        [text, focused]
-      );
-      function commit(raw) {
-        var r = validateNumber(raw, props);
-        if (!r.ok) {
-          setErr(r.error);
-          if (typeof props.onValidChange === "function") props.onValidChange(false, r.error);
-          return false;
-        }
-        setErr("");
-        if (typeof props.onValidChange === "function") props.onValidChange(true, "");
-        var cur = props.value === null || props.value === void 0 ? null : Number(props.value);
-        if (r.value !== cur) {
-          lastRef.current = r.value === null ? "" : String(r.value);
-          if (typeof props.onCommit === "function") props.onCommit(r.value);
-        }
-        return true;
-      }
-      var hint = props.hint !== void 0 ? props.hint : rangeHint(props, lang);
-      var shown = props.hint === false ? "" : hint;
-      return h(
-        "span",
-        { className: "wbctl-num" + (props.wide ? " is-wide" : "") + (props.className ? " " + props.className : "") },
-        h(
-          "span",
-          { className: "wbctl-num-box" },
-          h("input", {
-            className: "wbctl-num-input" + (err ? " is-invalid" : ""),
-            type: "text",
-            inputMode: props.integer || Number(props.step) === 1 ? "numeric" : "decimal",
-            value: draft,
-            disabled: !!props.disabled,
-            placeholder: props.placeholder,
-            title: props.title,
-            "aria-label": props.ariaLabel,
-            "aria-invalid": err ? "true" : void 0,
-            onFocus: function() {
-              setFocused(true);
-            },
-            onChange: function(e) {
-              setDraft(e.target.value);
-              if (err) setErr("");
-              if (typeof props.onDraft === "function") props.onDraft(e.target.value);
-            },
-            onBlur: function() {
-              setFocused(false);
-              if (skipBlurRef.current) {
-                skipBlurRef.current = false;
-                return;
-              }
-              commit(draft);
-            },
-            onKeyDown: function(e) {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                if (e.target && e.target.blur) e.target.blur();
-              } else if (e.key === "Escape") {
-                e.preventDefault();
-                skipBlurRef.current = true;
-                setDraft(text);
-                setErr("");
-                if (e.target && e.target.blur) e.target.blur();
-              }
-            }
-          }),
-          props.unit ? h("span", { className: "wbctl-num-unit" }, props.unit) : null
-        ),
-        err ? h("span", { className: "wbctl-num-err", role: "alert" }, err) : shown ? h("span", { className: "wbctl-num-hint" }, shown) : null
-      );
-    }
-    var NUMBER_STYLES = [
-      ".wbctl-num{display:inline-flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}",
-      ".wbctl-num.is-wide{display:flex;width:100%}",
-      ".wbctl-num-box{display:inline-flex;align-items:center;gap:6px;min-width:0}",
-      ".wbctl-num-input{box-sizing:border-box;width:96px;min-width:0;padding:6px 9px;border:1px solid var(--wb-line,rgba(127,127,127,.35));border-radius:6px;background:var(--wb-surface,var(--wb-card,transparent));color:inherit;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;transition:border-color .14s ease,outline-color .14s ease}",
-      ".wbctl-num-input:hover:not(:disabled){border-color:var(--wb-border,var(--wb-line))}",
-      ".wbctl-num-input:focus{outline:2px solid color-mix(in oklab,var(--wb-accent,#2563eb) 55%,transparent);outline-offset:1px;border-color:var(--wb-accent,#2563eb)}",
-      ".wbctl-num-input.is-invalid{border-color:var(--wb-danger,#dc2626)}",
-      ".wbctl-num-input.is-invalid:focus{outline-color:color-mix(in oklab,var(--wb-danger,#dc2626) 55%,transparent)}",
-      ".wbctl-num-input:disabled{opacity:.5;cursor:not-allowed}",
-      ".wbctl-num-unit{color:var(--wb-muted,inherit);font-size:12px;white-space:nowrap}",
-      ".wbctl-num-hint{color:var(--wb-muted,inherit);font-size:11px;line-height:1.4}",
-      ".wbctl-num-err{color:var(--wb-danger,#dc2626);font-size:11px;line-height:1.4}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-num-input{transition:none}}"
-    ];
-    module2.exports = {
-      NumberField,
-      validateNumber,
-      rangeHint,
-      messages,
-      styles: NUMBER_STYLES
-    };
-  }
-});
-
-// packages/addons/tasks/client/views/config.cjs
-var require_config = __commonJS({
-  "packages/addons/tasks/client/views/config.cjs"(exports2, module2) {
-    var React = require("react");
-    var h = React.createElement;
-    var SW = require_switch();
-    var NF = require_number_field();
-    var DOMAIN = "tasks";
-    var PREFIX = "wbt";
-    var COPY = {
-      zh: {
-        title: "\u914D\u7F6E",
-        note: "\u8FD9\u4E9B\u504F\u597D\u53EA\u4FDD\u5B58\u5728\u672C\u673A\uFF0C\u4E0D\u53C2\u4E0E\u4E91\u7AEF\u540C\u6B65",
-        loading: "\u8BFB\u53D6\u914D\u7F6E\u4E2D\u2026",
-        loadFail: "\u914D\u7F6E\u670D\u52A1\u672A\u5C31\u7EEA\uFF08\u63D2\u4EF6\u7248\u672C\u8FC7\u65E7\uFF1F\uFF09",
-        retry: "\u91CD\u8BD5",
-        saveFail: "\u4FDD\u5B58\u5931\u8D25\uFF1A",
-        saved: "\u5DF2\u4FDD\u5B58",
-        saving: "\u4FDD\u5B58\u4E2D\u2026",
-        reset: "\u6062\u590D\u9ED8\u8BA4",
-        resetAll: "\u5168\u90E8\u6062\u590D\u9ED8\u8BA4",
-        resetting: "\u6062\u590D\u4E2D\u2026",
-        modified: "\u5DF2\u4FEE\u6539",
-        defaultValue: "\u9ED8\u8BA4",
-        allDefault: "\u5168\u90E8\u4F7F\u7528\u9ED8\u8BA4\u503C",
-        on: "\u5F00",
-        off: "\u5173",
-        empty: "\u6CA1\u6709\u53EF\u914D\u7F6E\u9879",
-        confirmResetAll: "\u786E\u5B9A\u628A\u5168\u90E8\u914D\u7F6E\u6062\u590D\u9ED8\u8BA4\u503C\uFF1F",
-        min: "\u6700\u5C0F",
-        max: "\u6700\u5927"
-      },
-      en: {
-        title: "Config",
-        note: "Preferences stay on this machine; they are not synced to the cloud",
-        loading: "Loading config\u2026",
-        loadFail: "Config service not ready (plugin too old?)",
-        retry: "Retry",
-        saveFail: "Save failed: ",
-        saved: "Saved",
-        saving: "Saving\u2026",
-        reset: "Reset",
-        resetAll: "Reset all",
-        resetting: "Resetting\u2026",
-        modified: "Modified",
-        defaultValue: "Default",
-        allDefault: "All defaults",
-        on: "On",
-        off: "Off",
-        empty: "Nothing to configure",
-        confirmResetAll: "Reset every setting to its default?",
-        min: "Min",
-        max: "Max"
-      }
-    };
-    var CSS = [
-      ".__P__-cfg{--cfg-line:var(--wb-line,var(--dsw-alias-border-l2,color-mix(in oklab,currentColor 16%,transparent)));--cfg-surface:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));--cfg-muted:var(--dsw-alias-label-secondary,color-mix(in oklab,currentColor 62%,transparent));--cfg-faint:var(--dsw-alias-label-tertiary,color-mix(in oklab,currentColor 42%,transparent));--cfg-hover:var(--dsw-alias-interactive-bg-hover,color-mix(in oklab,currentColor 5%,transparent));display:flex;flex-direction:column;gap:16px;width:100%;min-width:0;padding-bottom:6px;color:inherit;font-size:13.5px}",
-      ".__P__-cfg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}",
-      ".__P__-cfg-headmain{min-width:0}",
-      ".__P__-cfg-head h2{margin:0;font-size:17px;font-weight:660;letter-spacing:.1px}",
-      ".__P__-cfg-note{font-size:12px;color:var(--cfg-muted);margin-top:5px;line-height:1.6}",
-      ".__P__-cfg-status{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--cfg-line);border-radius:999px;background:var(--cfg-surface);font-size:11.5px;color:var(--cfg-muted);max-width:100%;line-height:1.4}",
-      ".__P__-cfg-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-success-primary,currentColor);flex:none}",
-      ".__P__-cfg-status.err{color:var(--dsw-alias-state-error-primary,inherit);border-color:color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 35%,var(--cfg-line))}",
-      ".__P__-cfg-status.err::before{background:var(--dsw-alias-state-error-primary,currentColor)}",
-      ".__P__-cfg-group{border:1px solid var(--cfg-line);border-radius:14px;background:var(--cfg-surface);overflow:hidden;box-shadow:0 1px 2px color-mix(in oklab,currentColor 3%,transparent)}",
-      ".__P__-cfg-gtitle{display:flex;align-items:center;gap:8px;padding:12px 18px;background:color-mix(in oklab,currentColor 3%,transparent);border-bottom:1px solid var(--cfg-line);font-size:12.5px;font-weight:660;letter-spacing:.1px}",
-      ".__P__-cfg-gcount{margin-left:auto;font-size:11px;font-weight:500;color:var(--cfg-muted);font-variant-numeric:tabular-nums}",
-      ".__P__-cfg-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);gap:28px;align-items:center;padding:15px 18px;border-top:1px solid color-mix(in oklab,currentColor 7%,transparent);transition:background .12s ease}",
-      ".__P__-cfg-gtitle+.__P__-cfg-row{border-top:none}",
-      ".__P__-cfg-row:hover{background:var(--cfg-hover)}",
-      ".__P__-cfg-label{min-width:0}",
-      ".__P__-cfg-name{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;line-height:1.4;flex-wrap:wrap}",
-      ".__P__-cfg-hint{font-size:12px;color:var(--cfg-muted);line-height:1.55;margin-top:4px}",
-      ".__P__-cfg-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--cfg-muted);margin-top:5px;letter-spacing:.2px;word-break:break-all}",
-      ".__P__-cfg-control{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex-wrap:wrap}",
-      ".__P__-cfg-select,.__P__-cfg-input{border:1px solid var(--cfg-line);background:var(--dsw-alias-bg-base,transparent);color:inherit;border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;line-height:1.4;outline:none;min-width:132px;max-width:100%;transition:border-color .15s ease,box-shadow .15s ease}",
-      ".__P__-cfg-select:hover,.__P__-cfg-input:hover{border-color:color-mix(in oklab,currentColor 28%,var(--cfg-line))}",
-      ".__P__-cfg-select:focus,.__P__-cfg-input:focus{border-color:var(--dsw-alias-brand-primary,currentColor);box-shadow:0 0 0 3px color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 14%,transparent)}",
-      ".__P__-cfg-select{min-width:152px;padding-right:10px}",
-      ".__P__-cfg-input{width:132px}",
-      ".__P__-cfg-multi{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:100%}",
-      ".__P__-cfg-multi label{position:relative;display:inline-flex;align-items:center;padding:5px 11px;border:1px solid var(--cfg-line);border-radius:999px;font-size:12px;color:var(--cfg-muted);cursor:pointer;line-height:1.4;transition:color .12s ease,border-color .12s ease,background .12s ease}",
-      ".__P__-cfg-multi label:hover{background:var(--cfg-hover);color:var(--dsw-alias-label-primary,inherit)}",
-      ".__P__-cfg-multi input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}",
-      ".__P__-cfg-multi label:has(input:checked){color:var(--dsw-alias-label-primary,inherit);border-color:color-mix(in oklab,currentColor 40%,var(--cfg-line));background:color-mix(in oklab,currentColor 7%,transparent);font-weight:600}",
-      ".__P__-cfg-multi input:focus-visible+span{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px;border-radius:4px}",
-      ".__P__-cfg-chip{font-size:10.5px;line-height:1.5;padding:1px 7px;border-radius:999px;background:color-mix(in oklab,currentColor 8%,transparent);color:var(--cfg-muted);font-weight:600;white-space:nowrap}",
-      ".__P__-cfg-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;background:transparent;color:var(--cfg-muted);border-radius:8px;padding:5px 9px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease}",
-      ".__P__-cfg-btn:hover{background:var(--cfg-hover);color:var(--dsw-alias-label-primary,inherit)}",
-      ".__P__-cfg-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px}",
-      ".__P__-cfg-btn:disabled{opacity:.45;cursor:not-allowed}",
-      ".__P__-cfg-btn-outline{border-color:var(--cfg-line);color:var(--dsw-alias-label-primary,inherit)}",
-      ".__P__-cfg-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:2px 2px 0;min-height:32px}",
-      ".__P__-cfg-changed{font-size:12px;color:var(--cfg-muted)}",
-      ".__P__-cfg-grow{flex:1}",
-      ".__P__-cfg-loading{display:flex;flex-direction:column;gap:10px;padding:6px 2px}",
-      ".__P__-cfg-sk{height:14px;border-radius:7px;background:var(--dsw-alias-bg-skeleton,color-mix(in oklab,currentColor 6%,transparent));animation:__P__-cfg-pulse 1.4s ease-in-out infinite}",
-      ".__P__-cfg-sk:nth-child(3){width:72%}",
-      ".__P__-cfg-sk:nth-child(4){width:48%}",
-      "@keyframes __P__-cfg-pulse{0%,100%{opacity:.65}50%{opacity:1}}",
-      ".__P__-cfg-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
-      ".__P__-cfg-empty{border:1px dashed var(--cfg-line);border-radius:14px;padding:40px 16px;text-align:center;font-size:12.5px;color:var(--cfg-muted)}",
-      ".__P__-cfg-error{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 32%,var(--cfg-line));border-radius:10px;padding:10px 13px;color:var(--dsw-alias-state-error-primary,inherit);font-size:12.5px;line-height:1.5}",
-      "@media (max-width:820px){.__P__-cfg-row{grid-template-columns:1fr;gap:10px;padding:13px 16px}.__P__-cfg-control{justify-content:flex-start}.__P__-cfg-multi{justify-content:flex-start}.__P__-cfg-gtitle{padding:11px 16px}}",
-      "@media (prefers-reduced-motion:reduce){.__P__-cfg-sk{animation:none;transition:none}}"
-    ].concat(SW.styles).concat(NF.styles).join("\n").split("__P__").join(PREFIX);
-    function injectCss() {
-      if (typeof document === "undefined") return;
-      var old = document.getElementById("wb-addon-" + DOMAIN + "-config-css");
-      if (old) {
-        old.textContent = CSS;
+    function ensure(api, extra) {
+      if (runtime.api !== api) {
+        runtime.api = api;
+        runtime.seq = 0;
+        var next = seed();
+        if (extra && extra.range && RANGES.indexOf(extra.range) >= 0) next.range = extra.range;
+        bus.set(next);
+        load(api, extra, true);
         return;
       }
-      var s = document.createElement("style");
-      s.id = "wb-addon-" + DOMAIN + "-config-css";
-      s.setAttribute("data-wb-addon", "wb-addon-" + DOMAIN);
-      s.textContent = CSS;
-      document.head.appendChild(s);
+      var st = get();
+      if (!st.loaded) set({ loaded: true });
+      if (!st.data && !st.loading) load(api, extra, true);
     }
-    function unwrap(r) {
-      return r && r.result !== void 0 ? r.result : r;
+    function refresh(api, extra) {
+      if (!api) return;
+      load(api, extra, true);
     }
-    function optionLabel(opt, lang) {
-      return lang === "en" ? String(opt.en || opt.zh || opt.value) : String(opt.zh || opt.en || opt.value);
+    function setRange(api, value, extra) {
+      set({ range: value, custom: null });
+      load(api, extra);
     }
-    function sameValue(a, b) {
-      return JSON.stringify(a) === JSON.stringify(b);
+    function setCustom(api, next, extra) {
+      set({ custom: next });
+      load(api, extra);
     }
-    function useConfig(api, fallback) {
-      var fb = fallback || {};
-      var stateS = React.useState({
-        ready: false,
-        values: Object.assign({}, fb),
-        items: [],
-        groups: [],
-        overrides: {},
-        error: "",
-        state: null
-      });
-      var state = stateS[0], setState = stateS[1];
-      React.useEffect(function() {
-        var alive = true;
-        Promise.resolve(api.call(DOMAIN + ".configGet")).then(function(r) {
-          if (!alive) return;
-          var body = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "load failed");
-          if (!body || !body.values) throw new Error("empty config");
-          setState({
-            ready: true,
-            values: Object.assign({}, fb, body.values),
-            items: body.items || [],
-            groups: body.groups || [],
-            overrides: body.overrides || {},
-            error: "",
-            state: body
-          });
-        }).catch(function(e) {
-          if (!alive) return;
-          setState({
-            ready: true,
-            values: Object.assign({}, fb),
-            items: [],
-            groups: [],
-            overrides: {},
-            error: String(e && e.message || e),
-            state: null
-          });
-        });
-        return function() {
-          alive = false;
-        };
-      }, [api]);
-      return state;
+    function setDimension(api, value, extra) {
+      set({ dimension: value });
+      load(api, extra);
     }
-    function ConfigView(props) {
-      var api = props.api;
-      var lang = props.lang === "en" ? "en" : "zh";
-      var t = COPY[lang];
-      var loadS = React.useState(true);
-      var loading = loadS[0], setLoading = loadS[1];
-      var stateS = React.useState(null);
-      var state = stateS[0], setState = stateS[1];
-      var errS = React.useState("");
-      var err = errS[0], setErr = errS[1];
-      var noticeS = React.useState({ id: "", text: "", error: false });
-      var notice = noticeS[0], setNotice = noticeS[1];
-      var savingS = React.useState("");
-      var savingId = savingS[0], setSavingId = savingS[1];
-      var busyS = React.useState(false);
-      var busy = busyS[0], setBusy = busyS[1];
-      var requestLock = React.useRef(false), mounted = React.useRef(true);
-      React.useEffect(function() {
-        mounted.current = true;
-        return function() {
-          mounted.current = false;
-        };
-      }, []);
-      var locked = loading || busy || !!savingId;
-      function acquire() {
-        if (requestLock.current) return false;
-        requestLock.current = true;
-        return true;
-      }
-      function release() {
-        requestLock.current = false;
-      }
-      React.useEffect(function() {
-        injectCss();
-      }, []);
-      var load = React.useCallback(function() {
-        if (!acquire()) return;
-        setLoading(true);
-        return Promise.resolve().then(function() {
-          return api.call(DOMAIN + ".configGet");
-        }).then(function(r) {
-          var body2 = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "load failed");
-          setState(body2 || null);
-          setErr("");
-          setLoading(false);
-        }).catch(function(e) {
-          setErr(String(e && e.message || e));
-          setLoading(false);
-        }).finally(release);
-      }, [api]);
-      React.useEffect(function() {
-        load();
-      }, [load]);
-      function setValueLocal(id, value) {
-        setState(function(prev) {
-          if (!prev) return prev;
-          var values = Object.assign({}, prev.values);
-          values[id] = value;
-          var overrides = Object.assign({}, prev.overrides);
-          overrides[id] = value;
-          return Object.assign({}, prev, { values, overrides });
-        });
-      }
-      function save(id, value) {
-        if (!acquire()) return;
-        var prevState = state;
-        setSavingId(id);
-        setNotice({ id, text: t.saving, error: false });
-        setValueLocal(id, value);
-        return Promise.resolve().then(function() {
-          return api.call(DOMAIN + ".configSet", { values: (function() {
-            var o = {};
-            o[id] = value;
-            return o;
-          })() });
-        }).then(function(r) {
-          var body2 = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "save failed");
-          setSavingId("");
-          if (mounted.current && body2 && body2.state) setState(body2.state);
-          setNotice({ id, text: t.saved, error: false });
-        }).catch(function(e) {
-          setSavingId("");
-          if (prevState) setState(prevState);
-          setNotice({ id, text: t.saveFail + String(e && e.message || e), error: true });
-        }).finally(release);
-      }
-      function resetItem(id) {
-        if (!acquire()) return;
-        var prevState = state;
-        setBusy(true);
-        setNotice({ id, text: t.resetting, error: false });
-        return Promise.resolve().then(function() {
-          return api.call(DOMAIN + ".configReset", { ids: [id] });
-        }).then(function(r) {
-          var body2 = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "reset failed");
-          setBusy(false);
-          if (mounted.current && body2 && body2.state) setState(body2.state);
-          setNotice({ id, text: t.defaultValue, error: false });
-        }).catch(function(e) {
-          setBusy(false);
-          if (prevState) setState(prevState);
-          setNotice({ id, text: String(e && e.message || e), error: true });
-        }).finally(release);
-      }
-      function resetAll() {
-        if (requestLock.current) return;
-        if (typeof window !== "undefined" && window.confirm && !window.confirm(t.confirmResetAll)) return;
-        if (!acquire()) return;
-        var prevState = state;
-        setBusy(true);
-        setNotice({ id: "", text: t.resetting, error: false });
-        return Promise.resolve().then(function() {
-          return api.call(DOMAIN + ".configReset", {});
-        }).then(function(r) {
-          var body2 = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "reset failed");
-          setBusy(false);
-          if (mounted.current && body2 && body2.state) setState(body2.state);
-          setNotice({ id: "", text: t.allDefault, error: false });
-        }).catch(function(e) {
-          setBusy(false);
-          if (prevState) setState(prevState);
-          setNotice({ id: "", text: String(e && e.message || e), error: true });
-        }).finally(release);
-      }
-      function renderControl(item) {
-        var value = state.values[item.id];
-        var label = lang === "en" ? item.en : item.zh;
-        if (item.type === "bool") {
-          return h(SW.Switch, {
-            h,
-            checked: value === true,
-            disabled: locked,
-            showState: true,
-            onText: t.on,
-            offText: t.off,
-            onChange: function(next) {
-              save(item.id, next);
-            }
-          });
-        }
-        if (item.type === "enum") {
-          return h("select", {
-            className: PREFIX + "-cfg-select",
-            disabled: locked,
-            value: String(value),
-            onChange: function(e) {
-              var hit = (item.options || []).filter(function(o) {
-                return String(o.value) === e.target.value;
-              })[0];
-              if (hit) save(item.id, hit.value);
-            }
-          }, (item.options || []).map(function(o) {
-            return h("option", { key: String(o.value), value: String(o.value) }, optionLabel(o, lang));
-          }));
-        }
-        if (item.type === "int") {
-          return h(NF.NumberField, {
-            h,
-            lang,
-            value: value === void 0 ? "" : value,
-            min: item.min,
-            max: item.max,
-            integer: true,
-            disabled: locked,
-            ariaLabel: label,
-            onCommit: function(next) {
-              save(item.id, next);
-            }
-          });
-        }
-        if (item.type === "multi") {
-          var picked = Array.isArray(value) ? value : [];
-          return h("div", { className: PREFIX + "-cfg-multi" }, (item.options || []).map(function(o) {
-            var on = picked.indexOf(o.value) >= 0;
-            return h(
-              "label",
-              { key: String(o.value) },
-              h("input", {
-                type: "checkbox",
-                disabled: locked,
-                checked: on,
-                onChange: function() {
-                  var next = picked.slice();
-                  if (on) {
-                    if (next.length <= 1) return;
-                    next = next.filter(function(x) {
-                      return x !== o.value;
-                    });
-                  } else next.push(o.value);
-                  save(item.id, next);
-                }
-              }),
-              h("span", null, optionLabel(o, lang))
-            );
-          }));
-        }
-        return h("input", {
-          className: PREFIX + "-cfg-input",
-          disabled: locked,
-          type: "text",
-          defaultValue: value === void 0 ? "" : String(value),
-          onBlur: function(e) {
-            if (!sameValue(e.target.value, value)) save(item.id, e.target.value);
-          }
-        });
-      }
-      var body = [];
-      if (loading && !state) body.push(h(
-        "div",
-        { key: "loading", className: PREFIX + "-cfg-loading", "aria-busy": "true" },
-        h("span", { className: PREFIX + "-cfg-sr" }, t.loading),
-        h("div", { className: PREFIX + "-cfg-sk" }),
-        h("div", { className: PREFIX + "-cfg-sk" }),
-        h("div", { className: PREFIX + "-cfg-sk" })
-      ));
-      if (!loading && err && !state) {
-        body.push(h(
-          "div",
-          { key: "err", className: PREFIX + "-cfg-error" },
-          h("span", null, t.loadFail + " " + err),
-          h("button", { type: "button", className: PREFIX + "-cfg-btn", onClick: load }, t.retry)
-        ));
-      }
-      if (state) {
-        var items = state.items || [];
-        var groups = state.groups || [];
-        var byGroup = {};
-        items.forEach(function(item) {
-          (byGroup[item.group] = byGroup[item.group] || []).push(item);
-        });
-        var order = groups.length ? groups : Object.keys(byGroup).map(function(id) {
-          return { id, zh: id, en: id };
-        });
-        order.forEach(function(g) {
-          var list = byGroup[g.id] || [];
-          if (!list.length) return;
-          body.push(h(
-            "section",
-            { key: "g-" + g.id, className: PREFIX + "-cfg-group" },
-            h(
-              "div",
-              { className: PREFIX + "-cfg-gtitle" },
-              h("span", null, lang === "en" ? g.en : g.zh),
-              h("span", { className: PREFIX + "-cfg-gcount" }, list.length + (lang === "en" ? " items" : " \u9879"))
-            ),
-            list.map(function(item) {
-              var overridden = state.overrides && state.overrides[item.id] !== void 0;
-              var isSaving = savingId === item.id;
-              return h(
-                "div",
-                { key: item.id, className: PREFIX + "-cfg-row" },
-                h(
-                  "div",
-                  { className: PREFIX + "-cfg-label" },
-                  h(
-                    "div",
-                    { className: PREFIX + "-cfg-name" },
-                    h("span", null, lang === "en" ? item.en : item.zh),
-                    overridden ? h("span", { className: PREFIX + "-cfg-chip" }, t.modified) : null,
-                    isSaving ? h("span", { className: PREFIX + "-cfg-chip" }, t.saving) : null
-                  ),
-                  (lang === "en" ? item.hintEn : item.hintZh) ? h("div", { className: PREFIX + "-cfg-hint" }, lang === "en" ? item.hintEn : item.hintZh) : null,
-                  h("div", { className: PREFIX + "-cfg-id" }, item.id)
-                ),
-                h(
-                  "div",
-                  { className: PREFIX + "-cfg-control" },
-                  renderControl(item),
-                  overridden ? h("button", {
-                    type: "button",
-                    className: PREFIX + "-cfg-btn",
-                    disabled: locked,
-                    onClick: function() {
-                      resetItem(item.id);
-                    },
-                    title: t.reset
-                  }, t.reset) : null
-                )
-              );
-            })
-          ));
-        });
-        if (!items.length && !loading) body.push(h("div", { key: "empty", className: PREFIX + "-cfg-empty" }, t.empty));
-        var anyOverride = Object.keys(state.overrides || {}).length > 0;
-        body.push(h(
-          "div",
-          { key: "foot", className: PREFIX + "-cfg-foot" },
-          h(
-            "span",
-            { className: PREFIX + "-cfg-changed" },
-            anyOverride ? Object.keys(state.overrides || {}).length + (lang === "en" ? " changed" : " \u9879\u5DF2\u4FEE\u6539") : lang === "en" ? "All preferences are at their defaults" : "\u5168\u90E8\u914D\u7F6E\u5747\u4E3A\u9ED8\u8BA4\u503C"
-          ),
-          h("span", { className: PREFIX + "-cfg-grow" }),
-          anyOverride ? h("button", { type: "button", className: PREFIX + "-cfg-btn " + PREFIX + "-cfg-btn-outline", disabled: locked, onClick: resetAll }, busy ? t.resetting : t.resetAll) : null
-        ));
-        var warn = (state.warnings || []).filter(function(w) {
-          return w && w.message;
-        });
-        if (warn.length) {
-          body.push(h(
-            "div",
-            { key: "warn", className: PREFIX + "-cfg-error" },
-            h("span", null, warn.map(function(w) {
-              return w.message;
-            }).join("\uFF1B"))
-          ));
-        }
-      }
-      return h(
-        "div",
-        { className: PREFIX + "-cfg" },
-        h(
-          "div",
-          { className: PREFIX + "-cfg-head" },
-          h(
-            "div",
-            { className: PREFIX + "-cfg-headmain" },
-            h("h2", null, t.title),
-            h("div", { className: PREFIX + "-cfg-note" }, t.note)
-          ),
-          notice.text ? h("div", { key: "notice", className: PREFIX + "-cfg-status" + (notice.error ? " err" : ""), role: "status" }, notice.text) : null
-        ),
-        body
-      );
+    function setNodeId(api, value, extra) {
+      set({ nodeId: value });
+      load(api, extra);
     }
-    module2.exports = { ConfigView, useConfig, DOMAIN };
+    function setRecentType(value) {
+      set({ recentType: value });
+    }
+    function reset() {
+      runtime.api = null;
+      runtime.seq = 0;
+      bus.set(seed());
+    }
+    module2.exports = {
+      bus,
+      useSnapshot: busLib.useSnapshot,
+      get,
+      set,
+      ensure,
+      refresh,
+      load,
+      reportArgs,
+      setRange,
+      setCustom,
+      setDimension,
+      setNodeId,
+      setRecentType,
+      reset
+    };
+  }
+});
+
+// wb-shared:config-client
+var require_config_client = __commonJS({
+  "wb-shared:config-client"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aconfig-client \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "config-client")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 config-client\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["config-client"];
   }
 });
 
@@ -3251,11 +1185,11 @@ var require_recent_columns = __commonJS({
     var React = require("react");
     var h = React.createElement;
     var taskTitle = require_task_link();
-    module2.exports = function recentColumns(t, lang, onNavigate) {
+    module2.exports = function recentColumns(t, lang, onNavigate, options) {
       var en = lang === "en";
-      return [
+      var cols = [
         { key: "title", label: t.colTitle, render: taskTitle(lang, onNavigate) },
-        { key: "difficulty", label: en ? "Difficulty" : "\u96BE\u5EA6", render: function(row) {
+        { key: "difficulty", label: en ? "Difficulty" : "\u96BE\u5EA6", className: "wbt-c-difficulty", render: function(row) {
           var n = Number(row.difficulty);
           if (!(n > 0)) return "\u2014";
           var bounded = Math.min(5, n), full = Math.floor(bounded), half = bounded - full >= 0.5;
@@ -3266,7 +1200,7 @@ var require_recent_columns = __commonJS({
             " " + n
           );
         } },
-        { key: "tableTitle", label: t.colTable, render: function(row) {
+        { key: "tableTitle", label: t.colTable, className: "wbt-c-tabletitle", render: function(row) {
           if (row.tableDeleted || !row.tableId) return h("span", { title: en ? "Task table deleted; cannot open" : "\u4EFB\u52A1\u8868\u5DF2\u5220\u9664\uFF0C\u65E0\u6CD5\u6253\u5F00" }, row.tableTitle || (en ? "Deleted task table" : "\u5DF2\u5220\u9664\u4EFB\u52A1\u8868"));
           if (typeof onNavigate !== "function") return row.tableTitle;
           return h("button", {
@@ -3282,6 +1216,18 @@ var require_recent_columns = __commonJS({
           return row.date || "\u2014";
         } }
       ];
+      if (options && options.owner) {
+        cols.splice(2, 0, {
+          key: "owner",
+          label: t.colOwner || (en ? "Claimed by" : "\u63A5\u53D6\u4EBA"),
+          className: "wbt-c-owner",
+          render: function(row) {
+            var who = row.owner === null || row.owner === void 0 ? "" : String(row.owner).trim();
+            return who || "\u2014";
+          }
+        });
+      }
+      return cols;
     };
   }
 });
@@ -3381,13 +1327,13 @@ var require_heatmap_styles = __commonJS({
       // 作为统计页「活动与趋势」分区的一员时占满一行；脱离栅格容器时该声明无副作用。
       "grid-column:span 12;",
       "--hm-gap:3px;",
-      "--hm-hue-done:var(--wb-ok,#18a058);",
-      "--hm-hue-publish:var(--wbt-accent,var(--wb-accent,#11a89b));",
-      "--hm-hue-shutdown:var(--wb-danger,#e5484d);",
-      "--hm-hue-claimed:var(--wb-warn,#d48806);",
+      "--hm-hue-done:var(--wb-ok);",
+      "--hm-hue-publish:var(--wbt-accent,var(--wb-accent));",
+      "--hm-hue-shutdown:var(--wb-danger);",
+      "--hm-hue-claimed:var(--wb-warn);",
       // 目标是计划口径，用中性灰蓝，弱于四类彩色事件；灰阶在浅底上对比度低，
       // 四档取 26/42/58/74%（比四类事件更高），保证与空白格、与相邻档都能分辨。
-      "--hm-hue-target:var(--wb-muted,#8b8f96);",
+      "--hm-hue-target:var(--wb-muted);",
       "--hm-surface:var(--wbt-surface,color-mix(in oklab,currentColor 4%,transparent));",
       "--hm-empty:color-mix(in oklab,var(--wbt-line,color-mix(in oklab,currentColor 18%,transparent)) 55%,var(--hm-surface));",
       "--hm-done-1:color-mix(in oklab,var(--hm-hue-done) 14%,var(--hm-surface));",
@@ -3475,27 +1421,31 @@ var require_heatmap = __commonJS({
       var cache = React.useMemo(function() {
         return /* @__PURE__ */ new Map();
       }, [props.api]);
+      var scopeKey = String(props.nodeId || "");
+      var key = year + "|" + scopeKey;
       React.useEffect(function() {
         if (props.active === false) return;
         var alive = true;
         setResult(null);
         setError(false);
         setTip("");
-        if (!cache.has(year)) {
+        if (!cache.has(key)) {
+          var args = { year };
+          if (scopeKey) args.nodeId = scopeKey;
           var request = Promise.resolve().then(function() {
-            return props.api.call("tasks.activityCalendar", { year });
+            return props.api.call("tasks.activityCalendar", args);
           }).then(function(r) {
             if (!r || r.ok === false) throw new Error("calendar unavailable");
             var data = r.result === void 0 ? r : r.result;
             if (data.year !== year || !Array.isArray(data.days)) throw new Error("invalid calendar");
             return data;
           });
-          cache.set(year, request);
+          cache.set(key, request);
           request.catch(function() {
-            if (cache.get(year) === request) cache.delete(year);
+            if (cache.get(key) === request) cache.delete(key);
           });
         }
-        cache.get(year).then(function(data) {
+        cache.get(key).then(function(data) {
           if (alive) setResult(data);
         }, function() {
           if (alive) setError(true);
@@ -3503,7 +1453,7 @@ var require_heatmap = __commonJS({
         return function() {
           alive = false;
         };
-      }, [props.api, props.active, year, cache, refresh]);
+      }, [props.api, props.active, year, key, scopeKey, cache, refresh]);
       React.useEffect(function() {
         if (!props.api.subscribe) return;
         return props.api.subscribe(function(p) {
@@ -3525,7 +1475,7 @@ var require_heatmap = __commonJS({
       }, 0) : 0;
       var content;
       if (error) content = h("div", { className: "wbt-hm-state", role: "alert" }, t.error, " \xB7 ", h("button", { className: "wbt-hm-control", onClick: function() {
-        cache.delete(year);
+        cache.delete(key);
         setRefresh(function(n) {
           return n + 1;
         });
@@ -3683,11 +1633,1421 @@ var require_today = __commonJS({
   }
 });
 
+// wb-shared:dropdown-select
+var require_dropdown_select = __commonJS({
+  "wb-shared:dropdown-select"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adropdown-select \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "dropdown-select")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 dropdown-select\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["dropdown-select"];
+  }
+});
+
+// packages/addons/lib/icon-label.cjs
+var require_icon_label = __commonJS({
+  "packages/addons/lib/icon-label.cjs"(exports2, module2) {
+    "use strict";
+    var VISUALLY_HIDDEN = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+    module2.exports = function iconLabel(h, Icon2, text, options) {
+      var opts = options || {};
+      var cls = "wb-icon-label" + (opts.short ? " wb-icon-label-short" : "") + (Icon2 ? "" : " wb-icon-label-fallback");
+      return h(
+        "span",
+        { className: cls, title: typeof text === "string" ? text : void 0 },
+        Icon2 ? h(Icon2, { size: 14, strokeWidth: 2, "aria-hidden": true, focusable: false }) : null,
+        h("span", { className: "wb-icon-label-text" }, text)
+      );
+    };
+    module2.exports.styles = ".wb-icon-label{display:inline-flex;align-items:center;gap:5px;max-width:100%;vertical-align:middle;text-align:start}.wb-icon-label>svg{flex:none}.wb-icon-label>span{min-width:0;overflow-wrap:anywhere}button .wb-icon-label:not(.wb-icon-label-fallback) .wb-icon-label-text{" + VISUALLY_HIDDEN + "}button .wb-icon-label.wb-icon-label-short .wb-icon-label-text{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}";
+  }
+});
+
+// packages/addons/lib/icons.cjs
+var require_icons = __commonJS({
+  "packages/addons/lib/icons.cjs"(exports2, module2) {
+    "use strict";
+    var h = require("react").createElement;
+    function create(prefix, glyphs, options) {
+      var opts = options || {};
+      var ICONS = Object.assign({}, glyphs);
+      function Icon2(props) {
+        var C = ICONS[props.name] || (opts.fallback ? ICONS[opts.fallback] : null);
+        if (!C) return null;
+        var size = typeof opts.sizeOf === "function" ? opts.sizeOf(props) : props.size || 14;
+        var cls = prefix + "-svg" + (opts.classNameAppend && props.className ? " " + props.className : "");
+        var attrs = {
+          size,
+          strokeWidth: props.strokeWidth || 2,
+          "aria-hidden": "true",
+          className: cls
+        };
+        if (opts.focusable) attrs.focusable = false;
+        return h(C, attrs);
+      }
+      var set = { ICONS, Icon: Icon2 };
+      set.label = function(name, text, options2) {
+        return require_icon_label()(h, function NamedIcon(props) {
+          return h(Icon2, Object.assign({ name }, props));
+        }, text, options2);
+      };
+      if (opts.tabIcon) {
+        set.tabIcon = function(name) {
+          return function TabIcon() {
+            return h(Icon2, { name, size: 14 });
+          };
+        };
+      }
+      return set;
+    }
+    module2.exports = { create };
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
+var toKebabCase;
+var init_toKebabCase = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs"() {
+    toKebabCase = (string) => string?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
+function toLucideIconData(iconName, iconNode, aliases = []) {
+  if (iconNode == null) {
+    throw new Error("[lucide]: iconNode is required when icon name is used");
+  }
+  return {
+    name: toKebabCase(iconName),
+    size: 24,
+    node: iconNode,
+    ...aliases.length > 0 ? { aliases } : {}
+  };
+}
+var init_toLucideIconData = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs"() {
+    init_toKebabCase();
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
+var toCamelCase;
+var init_toCamelCase = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs"() {
+    toCamelCase = (string) => {
+      let out = "";
+      let upperNext = false;
+      for (const ch of string) {
+        if (ch === "-" || ch === "_" || ch <= " ") {
+          upperNext = out.length > 0;
+          continue;
+        }
+        if (out.length === 0) {
+          out += ch.toLowerCase();
+        } else {
+          out += upperNext ? ch.toUpperCase() : ch;
+        }
+        upperNext = false;
+      }
+      return out;
+    };
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
+var toPascalCase;
+var init_toPascalCase = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs"() {
+    init_toCamelCase();
+    toPascalCase = (string) => {
+      const camelCase = toCamelCase(string);
+      return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
+    };
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
+var mergeClasses;
+var init_mergeClasses = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs"() {
+    mergeClasses = (...classes) => classes.filter((className, index, array) => {
+      return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
+    }).join(" ").trim();
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
+var defaultAttributes;
+var init_defaultAttributes = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs"() {
+    defaultAttributes = {
+      xmlns: "http://www.w3.org/2000/svg",
+      width: 24,
+      height: 24,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    };
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
+function isDefined(value) {
+  return value !== null && value !== void 0;
+}
+function buildLucideIconNode(icon, params = {}) {
+  const attributeNames = params.attributeNames ?? {};
+  const getAttributeName = (attributeName) => attributeNames[attributeName] ?? attributeName;
+  const viewBoxWidth = icon.size ?? icon.width ?? defaultAttributes["width"];
+  const viewBoxHeight = icon.size ?? icon.height ?? defaultAttributes["height"];
+  const aliasClassNames = icon.aliases?.filter((alias) => typeof alias === "string" && alias.trim() !== "").map((alias) => `lucide-${alias}`) ?? [];
+  const iconClassNames = [...icon.name ? [`lucide-${icon.name}`] : [], ...aliasClassNames];
+  const classNamesFromClassName = params.className?.split(" ").filter(Boolean) ?? [];
+  const className = params.includeDefaultClasses === false ? mergeClasses(...classNamesFromClassName) : mergeClasses("lucide", ...iconClassNames, ...classNamesFromClassName);
+  const calculatedStrokeWidth = params.absoluteStrokeWidth ? Number(params.strokeWidth ?? defaultAttributes["stroke-width"]) * Number(icon.size ?? icon.width ?? defaultAttributes["width"]) / Number(params.size ?? params.width ?? defaultAttributes["width"]) : params.strokeWidth ?? defaultAttributes["stroke-width"];
+  const attributes = {
+    ...Object.entries(defaultAttributes).reduce((attrs, [attrName, value]) => {
+      attrs[getAttributeName(attrName)] = value;
+      return attrs;
+    }, {}),
+    ..."color" in params && params.color && {
+      [getAttributeName("stroke")]: params.color
+    },
+    ..."size" in params && isDefined(params.size) && {
+      [getAttributeName("width")]: params.size,
+      [getAttributeName("height")]: params.size
+    },
+    ..."width" in params && isDefined(params.width) && {
+      [getAttributeName("width")]: params.width
+    },
+    ..."height" in params && isDefined(params.height) && {
+      [getAttributeName("height")]: params.height
+    },
+    [getAttributeName("stroke-width")]: calculatedStrokeWidth,
+    ...className && {
+      [getAttributeName("class")]: className
+    },
+    [getAttributeName("viewBox")]: `0 0 ${viewBoxWidth} ${viewBoxHeight}`,
+    ...params.hasA11yProp === false ? {
+      [getAttributeName("aria-hidden")]: "true"
+    } : {},
+    ..."attributes" in params && params.attributes
+  };
+  return [
+    "svg",
+    attributes,
+    icon.node.map((child) => {
+      const [name, attrs, children] = child;
+      const nextAttrs = params.nonScalingStroke ? { [getAttributeName("vector-effect")]: "non-scaling-stroke", ...attrs } : attrs;
+      return children ? [name, nextAttrs, children] : [name, nextAttrs];
+    })
+  ];
+}
+var init_buildLucideIconNode = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs"() {
+    init_defaultAttributes();
+    init_mergeClasses();
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
+function buildLucideIconForReact(icon, params = {}) {
+  return buildLucideIconNode(icon, {
+    ...params,
+    attributeNames: {
+      ...params.attributeNames,
+      class: "className",
+      "stroke-width": "strokeWidth",
+      "stroke-linecap": "strokeLinecap",
+      "stroke-linejoin": "strokeLinejoin",
+      "vector-effect": "vectorEffect"
+    }
+  });
+}
+var init_buildLucideIconForReact = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs"() {
+    init_buildLucideIconNode();
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
+var hasA11yProp;
+var init_hasA11yProp = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
+    hasA11yProp = (props) => {
+      for (const prop in props) {
+        if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
+          return true;
+        }
+      }
+      return false;
+    };
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/context.mjs
+var import_react, LucideContext, useLucideContext;
+var init_context = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/context.mjs"() {
+    "use strict";
+    "use client";
+    import_react = require("react");
+    LucideContext = (0, import_react.createContext)({});
+    useLucideContext = () => (0, import_react.useContext)(LucideContext);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
+var import_react2, Icon;
+var init_Icon = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/Icon.mjs"() {
+    "use strict";
+    "use client";
+    import_react2 = require("react");
+    init_mergeClasses();
+    init_buildLucideIconForReact();
+    init_hasA11yProp();
+    init_context();
+    Icon = (0, import_react2.forwardRef)(
+      ({
+        color,
+        size,
+        width,
+        height,
+        strokeWidth,
+        absoluteStrokeWidth,
+        nonScalingStroke,
+        className = "",
+        children,
+        iconNode = [],
+        icon = {
+          node: iconNode,
+          aliases: [],
+          size: 24
+        },
+        ...rest
+      }, ref) => {
+        const {
+          size: contextSize = 24,
+          strokeWidth: contextStrokeWidth = 2,
+          absoluteStrokeWidth: contextAbsoluteStrokeWidth = false,
+          nonScalingStroke: contextNonScalingStroke = false,
+          color: contextColor = "currentColor",
+          className: contextClass = ""
+        } = useLucideContext() ?? {};
+        const hasAccessibleProp = Boolean(children) || hasA11yProp(rest);
+        const [name, svgAttributes, builtIconNode = []] = buildLucideIconForReact(icon, {
+          color: color ?? contextColor,
+          width: width ?? size ?? contextSize,
+          height: height ?? size ?? contextSize,
+          strokeWidth: strokeWidth ?? contextStrokeWidth,
+          absoluteStrokeWidth: absoluteStrokeWidth ?? contextAbsoluteStrokeWidth,
+          nonScalingStroke: nonScalingStroke ?? contextNonScalingStroke,
+          className: mergeClasses(contextClass, className),
+          hasA11yProp: hasAccessibleProp,
+          attributes: rest
+        });
+        return (0, import_react2.createElement)(
+          name,
+          {
+            ref,
+            ...svgAttributes
+          },
+          [
+            ...builtIconNode.map(([tag, attrs]) => (0, import_react2.createElement)(tag, attrs)),
+            ...Array.isArray(children) ? children : [children]
+          ]
+        );
+      }
+    );
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
+function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
+  const iconData = typeof iconDataOrName === "string" ? toLucideIconData(iconDataOrName, iconNode, aliases) : iconDataOrName;
+  const Component = (0, import_react3.forwardRef)(
+    ({ className, ...props }, ref) => (0, import_react3.createElement)(Icon, {
+      ref,
+      icon: iconData,
+      className,
+      ...props
+    })
+  );
+  if (iconData.name) {
+    Component.displayName = toPascalCase(iconData.name);
+  }
+  return Component;
+}
+var import_react3;
+var init_createLucideIcon = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs"() {
+    import_react3 = require("react");
+    init_toLucideIconData();
+    init_toPascalCase();
+    init_Icon();
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/sliders-horizontal.mjs
+var sliders_horizontal_exports = {};
+__export(sliders_horizontal_exports, {
+  __iconData: () => __iconData,
+  default: () => SlidersHorizontal
+});
+var __iconData, SlidersHorizontal;
+var init_sliders_horizontal = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/sliders-horizontal.mjs"() {
+    init_createLucideIcon();
+    __iconData = {
+      name: "sliders-horizontal",
+      size: 24,
+      node: [
+        ["path", { d: "M10 5H3", key: "1qgfaw" }],
+        ["path", { d: "M12 19H3", key: "yhmn1j" }],
+        ["path", { d: "M14 3v4", key: "1sua03" }],
+        ["path", { d: "M16 17v4", key: "1q0r14" }],
+        ["path", { d: "M21 12h-9", key: "1o4lsq" }],
+        ["path", { d: "M21 19h-5", key: "1rlt1p" }],
+        ["path", { d: "M21 5h-7", key: "1oszz2" }],
+        ["path", { d: "M8 10v4", key: "tgpxqk" }],
+        ["path", { d: "M8 12H3", key: "a7s4jb" }]
+      ]
+    };
+    __iconData.node;
+    SlidersHorizontal = createLucideIcon(__iconData);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chart-column.mjs
+var chart_column_exports = {};
+__export(chart_column_exports, {
+  __iconData: () => __iconData2,
+  default: () => ChartColumn
+});
+var __iconData2, ChartColumn;
+var init_chart_column = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chart-column.mjs"() {
+    init_createLucideIcon();
+    __iconData2 = {
+      name: "chart-column",
+      size: 24,
+      node: [
+        ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
+        ["path", { d: "M18 17V9", key: "2bz60n" }],
+        ["path", { d: "M13 17V5", key: "1frdt8" }],
+        ["path", { d: "M8 17v-3", key: "17ska0" }]
+      ],
+      aliases: ["bar-chart-3"]
+    };
+    __iconData2.node;
+    ChartColumn = createLucideIcon(__iconData2);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/settings.mjs
+var settings_exports = {};
+__export(settings_exports, {
+  __iconData: () => __iconData3,
+  default: () => Settings
+});
+var __iconData3, Settings;
+var init_settings = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/settings.mjs"() {
+    init_createLucideIcon();
+    __iconData3 = {
+      name: "settings",
+      size: 24,
+      node: [
+        [
+          "path",
+          {
+            d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915",
+            key: "1i5ecw"
+          }
+        ],
+        ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
+      ]
+    };
+    __iconData3.node;
+    Settings = createLucideIcon(__iconData3);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/database.mjs
+var database_exports = {};
+__export(database_exports, {
+  __iconData: () => __iconData4,
+  default: () => Database
+});
+var __iconData4, Database;
+var init_database = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/database.mjs"() {
+    init_createLucideIcon();
+    __iconData4 = {
+      name: "database",
+      size: 24,
+      node: [
+        ["ellipse", { cx: "12", cy: "5", rx: "9", ry: "3", key: "msslwz" }],
+        ["path", { d: "M3 5V19A9 3 0 0 0 21 19V5", key: "1wlel7" }],
+        ["path", { d: "M3 12A9 3 0 0 0 21 12", key: "mv7ke4" }]
+      ]
+    };
+    __iconData4.node;
+    Database = createLucideIcon(__iconData4);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/calendar-days.mjs
+var calendar_days_exports = {};
+__export(calendar_days_exports, {
+  __iconData: () => __iconData5,
+  default: () => CalendarDays
+});
+var __iconData5, CalendarDays;
+var init_calendar_days = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/calendar-days.mjs"() {
+    init_createLucideIcon();
+    __iconData5 = {
+      name: "calendar-days",
+      size: 24,
+      node: [
+        ["path", { d: "M8 2v3", key: "1ioesn" }],
+        ["path", { d: "M16 2v3", key: "otl347" }],
+        ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }],
+        ["path", { d: "M3 9h18", key: "1pudct" }],
+        ["path", { d: "M8 13h.01", key: "1sbv64" }],
+        ["path", { d: "M12 13h.01", key: "y0uutt" }],
+        ["path", { d: "M16 13h.01", key: "wip0gl" }],
+        ["path", { d: "M8 17h.01", key: "p3bg7i" }],
+        ["path", { d: "M12 17h.01", key: "p32p05" }],
+        ["path", { d: "M16 17h.01", key: "ql8jdd" }]
+      ]
+    };
+    __iconData5.node;
+    CalendarDays = createLucideIcon(__iconData5);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/code-xml.mjs
+var code_xml_exports = {};
+__export(code_xml_exports, {
+  __iconData: () => __iconData6,
+  default: () => CodeXml
+});
+var __iconData6, CodeXml;
+var init_code_xml = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/code-xml.mjs"() {
+    init_createLucideIcon();
+    __iconData6 = {
+      name: "code-xml",
+      size: 24,
+      node: [
+        ["path", { d: "m18 16 4-4-4-4", key: "1inbqp" }],
+        ["path", { d: "m6 8-4 4 4 4", key: "15zrgr" }],
+        ["path", { d: "m14.5 4-5 16", key: "e7oirm" }]
+      ],
+      aliases: ["code-2"]
+    };
+    __iconData6.node;
+    CodeXml = createLucideIcon(__iconData6);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/terminal.mjs
+var terminal_exports = {};
+__export(terminal_exports, {
+  __iconData: () => __iconData7,
+  default: () => Terminal
+});
+var __iconData7, Terminal;
+var init_terminal = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/terminal.mjs"() {
+    init_createLucideIcon();
+    __iconData7 = {
+      name: "terminal",
+      size: 24,
+      node: [
+        ["path", { d: "M12 19h8", key: "baeox8" }],
+        ["path", { d: "m4 17 6-6-6-6", key: "1yngyt" }]
+      ]
+    };
+    __iconData7.node;
+    Terminal = createLucideIcon(__iconData7);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/pilcrow.mjs
+var pilcrow_exports = {};
+__export(pilcrow_exports, {
+  __iconData: () => __iconData8,
+  default: () => Pilcrow
+});
+var __iconData8, Pilcrow;
+var init_pilcrow = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/pilcrow.mjs"() {
+    init_createLucideIcon();
+    __iconData8 = {
+      name: "pilcrow",
+      size: 24,
+      node: [
+        ["path", { d: "M13 4v16", key: "8vvj80" }],
+        ["path", { d: "M17 4v16", key: "7dpous" }],
+        ["path", { d: "M19 4H9.5a4.5 4.5 0 0 0 0 9H13", key: "sh4n9v" }]
+      ]
+    };
+    __iconData8.node;
+    Pilcrow = createLucideIcon(__iconData8);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/plus.mjs
+var plus_exports = {};
+__export(plus_exports, {
+  __iconData: () => __iconData9,
+  default: () => Plus
+});
+var __iconData9, Plus;
+var init_plus = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/plus.mjs"() {
+    init_createLucideIcon();
+    __iconData9 = {
+      name: "plus",
+      size: 24,
+      node: [
+        ["path", { d: "M5 12h14", key: "1ays0h" }],
+        ["path", { d: "M12 5v14", key: "s699le" }]
+      ]
+    };
+    __iconData9.node;
+    Plus = createLucideIcon(__iconData9);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/minus.mjs
+var minus_exports = {};
+__export(minus_exports, {
+  __iconData: () => __iconData10,
+  default: () => Minus
+});
+var __iconData10, Minus;
+var init_minus = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/minus.mjs"() {
+    init_createLucideIcon();
+    __iconData10 = {
+      name: "minus",
+      size: 24,
+      node: [["path", { d: "M5 12h14", key: "1ays0h" }]]
+    };
+    __iconData10.node;
+    Minus = createLucideIcon(__iconData10);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/check.mjs
+var check_exports = {};
+__export(check_exports, {
+  __iconData: () => __iconData11,
+  default: () => Check
+});
+var __iconData11, Check;
+var init_check = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/check.mjs"() {
+    init_createLucideIcon();
+    __iconData11 = {
+      name: "check",
+      size: 24,
+      node: [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]]
+    };
+    __iconData11.node;
+    Check = createLucideIcon(__iconData11);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/square.mjs
+var square_exports = {};
+__export(square_exports, {
+  __iconData: () => __iconData12,
+  default: () => Square
+});
+var __iconData12, Square;
+var init_square = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/square.mjs"() {
+    init_createLucideIcon();
+    __iconData12 = {
+      name: "square",
+      size: 24,
+      node: [["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }]]
+    };
+    __iconData12.node;
+    Square = createLucideIcon(__iconData12);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs
+var rotate_ccw_exports = {};
+__export(rotate_ccw_exports, {
+  __iconData: () => __iconData13,
+  default: () => RotateCcw
+});
+var __iconData13, RotateCcw;
+var init_rotate_ccw = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs"() {
+    init_createLucideIcon();
+    __iconData13 = {
+      name: "rotate-ccw",
+      size: 24,
+      node: [
+        ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }],
+        ["path", { d: "M3 3v5h5", key: "1xhq8a" }]
+      ]
+    };
+    __iconData13.node;
+    RotateCcw = createLucideIcon(__iconData13);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list-tree.mjs
+var list_tree_exports = {};
+__export(list_tree_exports, {
+  __iconData: () => __iconData14,
+  default: () => ListTree
+});
+var __iconData14, ListTree;
+var init_list_tree = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list-tree.mjs"() {
+    init_createLucideIcon();
+    __iconData14 = {
+      name: "list-tree",
+      size: 24,
+      node: [
+        ["path", { d: "M8 5h13", key: "1pao27" }],
+        ["path", { d: "M13 12h8", key: "h98zly" }],
+        ["path", { d: "M13 19h8", key: "c3s6r1" }],
+        ["path", { d: "M3 10a2 2 0 0 0 2 2h3", key: "1npucw" }],
+        ["path", { d: "M3 5v12a2 2 0 0 0 2 2h3", key: "x1gjn2" }]
+      ]
+    };
+    __iconData14.node;
+    ListTree = createLucideIcon(__iconData14);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-tree.mjs
+var folder_tree_exports = {};
+__export(folder_tree_exports, {
+  __iconData: () => __iconData15,
+  default: () => FolderTree
+});
+var __iconData15, FolderTree;
+var init_folder_tree = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-tree.mjs"() {
+    init_createLucideIcon();
+    __iconData15 = {
+      name: "folder-tree",
+      size: 24,
+      node: [
+        [
+          "path",
+          {
+            d: "M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z",
+            key: "hod4my"
+          }
+        ],
+        [
+          "path",
+          {
+            d: "M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z",
+            key: "w4yl2u"
+          }
+        ],
+        ["path", { d: "M3 5a2 2 0 0 0 2 2h3", key: "f2jnh7" }],
+        ["path", { d: "M3 3v13a2 2 0 0 0 2 2h3", key: "k8epm1" }]
+      ]
+    };
+    __iconData15.node;
+    FolderTree = createLucideIcon(__iconData15);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/search.mjs
+var search_exports = {};
+__export(search_exports, {
+  __iconData: () => __iconData16,
+  default: () => Search
+});
+var __iconData16, Search;
+var init_search = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/search.mjs"() {
+    init_createLucideIcon();
+    __iconData16 = {
+      name: "search",
+      size: 24,
+      node: [
+        ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
+        ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
+      ]
+    };
+    __iconData16.node;
+    Search = createLucideIcon(__iconData16);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/layout-grid.mjs
+var layout_grid_exports = {};
+__export(layout_grid_exports, {
+  __iconData: () => __iconData17,
+  default: () => LayoutGrid
+});
+var __iconData17, LayoutGrid;
+var init_layout_grid = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/layout-grid.mjs"() {
+    init_createLucideIcon();
+    __iconData17 = {
+      name: "layout-grid",
+      size: 24,
+      node: [
+        ["rect", { width: "7", height: "7", x: "3", y: "3", rx: "1", key: "1g98yp" }],
+        ["rect", { width: "7", height: "7", x: "14", y: "3", rx: "1", key: "6d4xhi" }],
+        ["rect", { width: "7", height: "7", x: "14", y: "14", rx: "1", key: "nxv5o0" }],
+        ["rect", { width: "7", height: "7", x: "3", y: "14", rx: "1", key: "1bb6yr" }]
+      ]
+    };
+    __iconData17.node;
+    LayoutGrid = createLucideIcon(__iconData17);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list.mjs
+var list_exports = {};
+__export(list_exports, {
+  __iconData: () => __iconData18,
+  default: () => List
+});
+var __iconData18, List;
+var init_list = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list.mjs"() {
+    init_createLucideIcon();
+    __iconData18 = {
+      name: "list",
+      size: 24,
+      node: [
+        ["path", { d: "M3 5h.01", key: "18ugdj" }],
+        ["path", { d: "M3 12h.01", key: "nlz23k" }],
+        ["path", { d: "M3 19h.01", key: "noohij" }],
+        ["path", { d: "M8 5h13", key: "1pao27" }],
+        ["path", { d: "M8 12h13", key: "1za7za" }],
+        ["path", { d: "M8 19h13", key: "m83p4d" }]
+      ]
+    };
+    __iconData18.node;
+    List = createLucideIcon(__iconData18);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list-checks.mjs
+var list_checks_exports = {};
+__export(list_checks_exports, {
+  __iconData: () => __iconData19,
+  default: () => ListChecks
+});
+var __iconData19, ListChecks;
+var init_list_checks = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list-checks.mjs"() {
+    init_createLucideIcon();
+    __iconData19 = {
+      name: "list-checks",
+      size: 24,
+      node: [
+        ["path", { d: "M13 5h8", key: "a7qcls" }],
+        ["path", { d: "M13 12h8", key: "h98zly" }],
+        ["path", { d: "M13 19h8", key: "c3s6r1" }],
+        ["path", { d: "m3 17 2 2 4-4", key: "1jhpwq" }],
+        ["path", { d: "m3 7 2 2 4-4", key: "1obspn" }]
+      ]
+    };
+    __iconData19.node;
+    ListChecks = createLucideIcon(__iconData19);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/square-check-big.mjs
+var square_check_big_exports = {};
+__export(square_check_big_exports, {
+  __iconData: () => __iconData20,
+  default: () => SquareCheckBig
+});
+var __iconData20, SquareCheckBig;
+var init_square_check_big = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/square-check-big.mjs"() {
+    init_createLucideIcon();
+    __iconData20 = {
+      name: "square-check-big",
+      size: 24,
+      node: [
+        [
+          "path",
+          { d: "M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344", key: "2acyp4" }
+        ],
+        ["path", { d: "m9 11 3 3L22 4", key: "1pflzl" }]
+      ],
+      aliases: ["check-square"]
+    };
+    __iconData20.node;
+    SquareCheckBig = createLucideIcon(__iconData20);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
+var chevron_left_exports = {};
+__export(chevron_left_exports, {
+  __iconData: () => __iconData21,
+  default: () => ChevronLeft
+});
+var __iconData21, ChevronLeft;
+var init_chevron_left = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-left.mjs"() {
+    init_createLucideIcon();
+    __iconData21 = {
+      name: "chevron-left",
+      size: 24,
+      node: [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]]
+    };
+    __iconData21.node;
+    ChevronLeft = createLucideIcon(__iconData21);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
+var chevron_right_exports = {};
+__export(chevron_right_exports, {
+  __iconData: () => __iconData22,
+  default: () => ChevronRight
+});
+var __iconData22, ChevronRight;
+var init_chevron_right = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-right.mjs"() {
+    init_createLucideIcon();
+    __iconData22 = {
+      name: "chevron-right",
+      size: 24,
+      node: [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]]
+    };
+    __iconData22.node;
+    ChevronRight = createLucideIcon(__iconData22);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder.mjs
+var folder_exports = {};
+__export(folder_exports, {
+  __iconData: () => __iconData23,
+  default: () => Folder
+});
+var __iconData23, Folder;
+var init_folder = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder.mjs"() {
+    init_createLucideIcon();
+    __iconData23 = {
+      name: "folder",
+      size: 24,
+      node: [
+        [
+          "path",
+          {
+            d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+            key: "1kt360"
+          }
+        ]
+      ]
+    };
+    __iconData23.node;
+    Folder = createLucideIcon(__iconData23);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-open.mjs
+var folder_open_exports = {};
+__export(folder_open_exports, {
+  __iconData: () => __iconData24,
+  default: () => FolderOpen
+});
+var __iconData24, FolderOpen;
+var init_folder_open = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-open.mjs"() {
+    init_createLucideIcon();
+    __iconData24 = {
+      name: "folder-open",
+      size: 24,
+      node: [
+        [
+          "path",
+          {
+            d: "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
+            key: "usdka0"
+          }
+        ]
+      ]
+    };
+    __iconData24.node;
+    FolderOpen = createLucideIcon(__iconData24);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/table-2.mjs
+var table_2_exports = {};
+__export(table_2_exports, {
+  __iconData: () => __iconData25,
+  default: () => Table2
+});
+var __iconData25, Table2;
+var init_table_2 = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/table-2.mjs"() {
+    init_createLucideIcon();
+    __iconData25 = {
+      name: "table-2",
+      size: 24,
+      node: [
+        ["path", { d: "M3 9h18", key: "1pudct" }],
+        ["path", { d: "M9 3v18", key: "fh3hqa" }],
+        ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }]
+      ]
+    };
+    __iconData25.node;
+    Table2 = createLucideIcon(__iconData25);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/house.mjs
+var house_exports = {};
+__export(house_exports, {
+  __iconData: () => __iconData26,
+  default: () => House
+});
+var __iconData26, House;
+var init_house = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/house.mjs"() {
+    init_createLucideIcon();
+    __iconData26 = {
+      name: "house",
+      size: 24,
+      node: [
+        ["path", { d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", key: "5wwlr5" }],
+        [
+          "path",
+          {
+            d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+            key: "r6nss1"
+          }
+        ]
+      ],
+      aliases: ["home"]
+    };
+    __iconData26.node;
+    House = createLucideIcon(__iconData26);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-plus.mjs
+var folder_plus_exports = {};
+__export(folder_plus_exports, {
+  __iconData: () => __iconData27,
+  default: () => FolderPlus
+});
+var __iconData27, FolderPlus;
+var init_folder_plus = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-plus.mjs"() {
+    init_createLucideIcon();
+    __iconData27 = {
+      name: "folder-plus",
+      size: 24,
+      node: [
+        ["path", { d: "M12 10v6", key: "1bos4e" }],
+        ["path", { d: "M9 13h6", key: "1uhe8q" }],
+        [
+          "path",
+          {
+            d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+            key: "1kt360"
+          }
+        ]
+      ]
+    };
+    __iconData27.node;
+    FolderPlus = createLucideIcon(__iconData27);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/file-plus.mjs
+var file_plus_exports = {};
+__export(file_plus_exports, {
+  __iconData: () => __iconData28,
+  default: () => FilePlus
+});
+var __iconData28, FilePlus;
+var init_file_plus = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/file-plus.mjs"() {
+    init_createLucideIcon();
+    __iconData28 = {
+      name: "file-plus",
+      size: 24,
+      node: [
+        [
+          "path",
+          {
+            d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+            key: "1oefj6"
+          }
+        ],
+        ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "wfsgrz" }],
+        ["path", { d: "M9 15h6", key: "cctwl0" }],
+        ["path", { d: "M12 18v-6", key: "17g6i2" }]
+      ]
+    };
+    __iconData28.node;
+    FilePlus = createLucideIcon(__iconData28);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/pencil.mjs
+var pencil_exports = {};
+__export(pencil_exports, {
+  __iconData: () => __iconData29,
+  default: () => Pencil
+});
+var __iconData29, Pencil;
+var init_pencil = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/pencil.mjs"() {
+    init_createLucideIcon();
+    __iconData29 = {
+      name: "pencil",
+      size: 24,
+      node: [
+        [
+          "path",
+          {
+            d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+            key: "1a8usu"
+          }
+        ],
+        ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
+      ]
+    };
+    __iconData29.node;
+    Pencil = createLucideIcon(__iconData29);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/trash.mjs
+var __iconData30, Trash;
+var init_trash = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/trash.mjs"() {
+    init_createLucideIcon();
+    __iconData30 = {
+      name: "trash",
+      size: 24,
+      node: [
+        ["path", { d: "M10 11v6", key: "nco0om" }],
+        ["path", { d: "M14 11v6", key: "outv1u" }],
+        ["path", { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6", key: "miytrc" }],
+        ["path", { d: "M3 6h18", key: "d0wm0j" }],
+        ["path", { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2", key: "e791ji" }]
+      ],
+      aliases: ["trash-2"]
+    };
+    __iconData30.node;
+    Trash = createLucideIcon(__iconData30);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/trash-2.mjs
+var trash_2_exports = {};
+__export(trash_2_exports, {
+  default: () => Trash
+});
+var init_trash_2 = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/trash-2.mjs"() {
+    init_trash();
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/x.mjs
+var x_exports = {};
+__export(x_exports, {
+  __iconData: () => __iconData31,
+  default: () => X
+});
+var __iconData31, X;
+var init_x = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/x.mjs"() {
+    init_createLucideIcon();
+    __iconData31 = {
+      name: "x",
+      size: 24,
+      node: [
+        ["path", { d: "M18 6 6 18", key: "1bl5f8" }],
+        ["path", { d: "m6 6 12 12", key: "d8bk6v" }]
+      ]
+    };
+    __iconData31.node;
+    X = createLucideIcon(__iconData31);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
+var chevron_down_exports = {};
+__export(chevron_down_exports, {
+  __iconData: () => __iconData32,
+  default: () => ChevronDown
+});
+var __iconData32, ChevronDown;
+var init_chevron_down = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-down.mjs"() {
+    init_createLucideIcon();
+    __iconData32 = {
+      name: "chevron-down",
+      size: 24,
+      node: [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]]
+    };
+    __iconData32.node;
+    ChevronDown = createLucideIcon(__iconData32);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/tag.mjs
+var tag_exports = {};
+__export(tag_exports, {
+  __iconData: () => __iconData33,
+  default: () => Tag
+});
+var __iconData33, Tag;
+var init_tag = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/tag.mjs"() {
+    init_createLucideIcon();
+    __iconData33 = {
+      name: "tag",
+      size: 24,
+      node: [
+        [
+          "path",
+          {
+            d: "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z",
+            key: "vktsd0"
+          }
+        ],
+        ["circle", { cx: "7.5", cy: "7.5", r: ".5", fill: "currentColor", key: "kqv944" }]
+      ]
+    };
+    __iconData33.node;
+    Tag = createLucideIcon(__iconData33);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs
+var clock_exports = {};
+__export(clock_exports, {
+  __iconData: () => __iconData34,
+  default: () => Clock
+});
+var __iconData34, Clock;
+var init_clock = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs"() {
+    init_createLucideIcon();
+    __iconData34 = {
+      name: "clock",
+      size: 24,
+      node: [
+        ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+        ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }]
+      ]
+    };
+    __iconData34.node;
+    Clock = createLucideIcon(__iconData34);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
+var refresh_cw_exports = {};
+__export(refresh_cw_exports, {
+  __iconData: () => __iconData35,
+  default: () => RefreshCw
+});
+var __iconData35, RefreshCw;
+var init_refresh_cw = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs"() {
+    init_createLucideIcon();
+    __iconData35 = {
+      name: "refresh-cw",
+      size: 24,
+      node: [
+        ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+        ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+        ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+        ["path", { d: "M8 16H3v5", key: "1cv678" }]
+      ]
+    };
+    __iconData35.node;
+    RefreshCw = createLucideIcon(__iconData35);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/ellipsis.mjs
+var ellipsis_exports = {};
+__export(ellipsis_exports, {
+  __iconData: () => __iconData36,
+  default: () => Ellipsis
+});
+var __iconData36, Ellipsis;
+var init_ellipsis = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/ellipsis.mjs"() {
+    init_createLucideIcon();
+    __iconData36 = {
+      name: "ellipsis",
+      size: 24,
+      node: [
+        ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
+        ["circle", { cx: "19", cy: "12", r: "1", key: "1wjl8i" }],
+        ["circle", { cx: "5", cy: "12", r: "1", key: "1pcz8c" }]
+      ],
+      aliases: ["more-horizontal"]
+    };
+    __iconData36.node;
+    Ellipsis = createLucideIcon(__iconData36);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-up.mjs
+var chevron_up_exports = {};
+__export(chevron_up_exports, {
+  __iconData: () => __iconData37,
+  default: () => ChevronUp
+});
+var __iconData37, ChevronUp;
+var init_chevron_up = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-up.mjs"() {
+    init_createLucideIcon();
+    __iconData37 = {
+      name: "chevron-up",
+      size: 24,
+      node: [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]]
+    };
+    __iconData37.node;
+    ChevronUp = createLucideIcon(__iconData37);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/layers.mjs
+var layers_exports = {};
+__export(layers_exports, {
+  __iconData: () => __iconData38,
+  default: () => Layers
+});
+var __iconData38, Layers;
+var init_layers = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/layers.mjs"() {
+    init_createLucideIcon();
+    __iconData38 = {
+      name: "layers",
+      size: 24,
+      node: [
+        [
+          "path",
+          {
+            d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+            key: "zw3jo"
+          }
+        ],
+        [
+          "path",
+          {
+            d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+            key: "1wduqc"
+          }
+        ],
+        [
+          "path",
+          {
+            d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+            key: "kqbvx6"
+          }
+        ]
+      ],
+      aliases: ["layers-3"]
+    };
+    __iconData38.node;
+    Layers = createLucideIcon(__iconData38);
+  }
+});
+
+// packages/addons/tasks/client/ui/icons.cjs
+var require_icons2 = __commonJS({
+  "packages/addons/tasks/client/ui/icons.cjs"(exports2, module2) {
+    "use strict";
+    var icons = require_icons();
+    var set = icons.create("wbt", {
+      filter: (init_sliders_horizontal(), __toCommonJS(sliders_horizontal_exports)).default,
+      chart: (init_chart_column(), __toCommonJS(chart_column_exports)).default,
+      settings: (init_settings(), __toCommonJS(settings_exports)).default,
+      database: (init_database(), __toCommonJS(database_exports)).default,
+      calendar: (init_calendar_days(), __toCommonJS(calendar_days_exports)).default,
+      "code-2": (init_code_xml(), __toCommonJS(code_xml_exports)).default,
+      terminal: (init_terminal(), __toCommonJS(terminal_exports)).default,
+      pilcrow: (init_pilcrow(), __toCommonJS(pilcrow_exports)).default,
+      plus: (init_plus(), __toCommonJS(plus_exports)).default,
+      minus: (init_minus(), __toCommonJS(minus_exports)).default,
+      check: (init_check(), __toCommonJS(check_exports)).default,
+      stop: (init_square(), __toCommonJS(square_exports)).default,
+      restart: (init_rotate_ccw(), __toCommonJS(rotate_ccw_exports)).default,
+      timeline: (init_list_tree(), __toCommonJS(list_tree_exports)).default,
+      tree: (init_folder_tree(), __toCommonJS(folder_tree_exports)).default,
+      search: (init_search(), __toCommonJS(search_exports)).default,
+      grid: (init_layout_grid(), __toCommonJS(layout_grid_exports)).default,
+      list: (init_list(), __toCommonJS(list_exports)).default,
+      "list-checks": (init_list_checks(), __toCommonJS(list_checks_exports)).default,
+      select: (init_square_check_big(), __toCommonJS(square_check_big_exports)).default,
+      left: (init_chevron_left(), __toCommonJS(chevron_left_exports)).default,
+      right: (init_chevron_right(), __toCommonJS(chevron_right_exports)).default,
+      folder: (init_folder(), __toCommonJS(folder_exports)).default,
+      folderOpen: (init_folder_open(), __toCommonJS(folder_open_exports)).default,
+      table: (init_table_2(), __toCommonJS(table_2_exports)).default,
+      house: (init_house(), __toCommonJS(house_exports)).default,
+      folderPlus: (init_folder_plus(), __toCommonJS(folder_plus_exports)).default,
+      filePlus: (init_file_plus(), __toCommonJS(file_plus_exports)).default,
+      pencil: (init_pencil(), __toCommonJS(pencil_exports)).default,
+      trash: (init_trash_2(), __toCommonJS(trash_2_exports)).default,
+      close: (init_x(), __toCommonJS(x_exports)).default,
+      down: (init_chevron_down(), __toCommonJS(chevron_down_exports)).default,
+      tag: (init_tag(), __toCommonJS(tag_exports)).default,
+      clock: (init_clock(), __toCommonJS(clock_exports)).default,
+      refresh: (init_refresh_cw(), __toCommonJS(refresh_cw_exports)).default,
+      // 窄屏顶栏与 chips 行：更多用三点、展开用上下折角、目录入口用叠层。
+      more: (init_ellipsis(), __toCommonJS(ellipsis_exports)).default,
+      up: (init_chevron_up(), __toCommonJS(chevron_up_exports)).default,
+      layers: (init_layers(), __toCommonJS(layers_exports)).default
+      // 「原邮件」回链：从邮件建出来的任务要能跳回去看一眼原文。
+    }, {});
+    module2.exports = { ICONS: set.ICONS, Icon: set.Icon, label: set.label };
+  }
+});
+
 // packages/addons/tasks/client/stats/timeline-section.cjs
 var require_timeline_section = __commonJS({
   "packages/addons/tasks/client/stats/timeline-section.cjs"(exports2, module2) {
+    var DS = require_dropdown_select();
     var React = require("react");
     var h = React.createElement;
+    var Icon2 = require_icons2().Icon;
+    var LIMIT_OPTIONS = [10, 20, 50, 100];
+    var DEFAULT_LIMIT = 20;
+    var MEMBER_CHIP_LIMIT = 10;
     var COPY = {
       zh: {
         title: "\u65F6\u95F4\u7EBF",
@@ -3702,9 +3062,15 @@ var require_timeline_section = __commonJS({
         distribution: "\u89C4\u6A21\u5206\u5E03",
         distributionNote: "\u6309\u6BCF\u6761\u7EBF\u6709\u6548\u4EFB\u52A1\u6570",
         ranking: "\u65F6\u95F4\u7EBF\u6392\u884C",
-        rankingNote: "\u5168\u91CF\u805A\u5408\u540E\u53D6\u524D 100\uFF0C\u540C\u6570\u6309 id \u5347\u5E8F",
+        rankingNote: "\u6309\u6709\u6548\u4EFB\u52A1\u6570\u964D\u5E8F\uFF0C\u540C\u6570\u6309 id \u5347\u5E8F",
+        limitLabel: "\u663E\u793A",
+        limitUnit: "\u6761",
+        limitAria: "\u6392\u884C\u663E\u793A\u6761\u6570",
+        countAll: "\u5171 {n} \u6761\u6709\u4EFB\u52A1\u7684\u65F6\u95F4\u7EBF",
+        countShown: "\u663E\u793A\u524D {m} \u6761",
+        hintWithTasks: "\u6709\u4EFB\u52A1 {n}",
         overdue: "\u903E\u671F\u65F6\u95F4\u7EBF",
-        overdueNote: "\u6309\u903E\u671F\u4EFB\u52A1\u6570\u964D\u5E8F",
+        overdueNote: "\u6309\u903E\u671F\u4EFB\u52A1\u6570\u964D\u5E8F\uFF0C\u6700\u591A 20 \u6761",
         trend: "\u8303\u56F4\u5185\u8D8B\u52BF",
         trendNote: "\u53EA\u7EDF\u8BA1\u8303\u56F4\u5185\u4E8B\u4EF6\uFF0C\u4E0D\u6539\u53D8\u5B58\u91CF",
         colName: "\u65F6\u95F4\u7EBF",
@@ -3715,7 +3081,11 @@ var require_timeline_section = __commonJS({
         colRate: "\u5B8C\u6210\u7387",
         colOverdue: "\u903E\u671F",
         colActivity: "\u6700\u8FD1\u6D3B\u52A8",
+        openLabel: "\u5C55\u5F00\u6210\u5458",
+        closeLabel: "\u6536\u8D77\u6210\u5458",
         members: "\u6210\u5458",
+        memberCount: "\u6210\u5458 {n}",
+        moreMembers: "\u8FD8\u6709 {n} \u6761",
         memberEmpty: "\u6CA1\u6709\u6709\u6548\u6210\u5458",
         loadFail: "\u65F6\u95F4\u7EBF\u7EDF\u8BA1\u6682\u4E0D\u53EF\u7528",
         noData: "\u8FD8\u6CA1\u6709\u65F6\u95F4\u7EBF\u3002\u5728\u300C\u65F6\u95F4\u7EBF\u300D\u91CC\u521B\u5EFA\u540E\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC",
@@ -3737,9 +3107,15 @@ var require_timeline_section = __commonJS({
         distribution: "Size distribution",
         distributionNote: "By active tasks per line",
         ranking: "Timeline ranking",
-        rankingNote: "Full aggregation, top 100, ties by id",
+        rankingNote: "Sorted by active tasks, ties by id",
+        limitLabel: "Show",
+        limitUnit: "rows",
+        limitAria: "Ranking rows shown",
+        countAll: "{n} timelines with tasks",
+        countShown: "showing first {m}",
+        hintWithTasks: "{n} with tasks",
         overdue: "Overdue timelines",
-        overdueNote: "By overdue count",
+        overdueNote: "By overdue count, up to 20",
         trend: "In-range trend",
         trendNote: "Events only; stock unchanged",
         colName: "Timeline",
@@ -3750,7 +3126,11 @@ var require_timeline_section = __commonJS({
         colRate: "Completion",
         colOverdue: "Overdue",
         colActivity: "Last activity",
+        openLabel: "Show members",
+        closeLabel: "Hide members",
         members: "Members",
+        memberCount: "{n} members",
+        moreMembers: "{n} more",
         memberEmpty: "No active members",
         loadFail: "Timeline stats unavailable",
         noData: "No timelines yet. Create one and it appears here.",
@@ -3766,80 +3146,164 @@ var require_timeline_section = __commonJS({
     function fmt(v) {
       return v === null || v === void 0 ? "\u2014" : v;
     }
+    function fill(template, key, value) {
+      return String(template).replace("{" + key + "}", String(value));
+    }
+    function numCell(value, extra) {
+      var zero = !value;
+      return h("td", { className: "num" + (zero ? " wbt-tl-zero" : "") + (extra ? " " + extra : "") }, zero ? 0 : value);
+    }
+    function rateCell(ch, line) {
+      if (line.doneRate === null || line.doneRate === void 0) {
+        return h("td", { className: "num wbt-tl-zero" }, "\u2014");
+      }
+      var pct = Math.max(0, Math.min(100, Number(line.doneRate)));
+      var tone = pct >= 100 ? " full" : pct >= 60 ? " ok" : " low";
+      return h(
+        "td",
+        { className: "num wbt-tl-rate-cell" },
+        h(
+          "span",
+          { className: "wbt-tl-rate" + tone },
+          h(
+            "span",
+            { className: "wbt-tl-rate-track", "aria-hidden": "true" },
+            h("span", { className: "wbt-tl-rate-fill", style: { width: pct + "%" } })
+          ),
+          h("span", { className: "wbt-tl-rate-v" }, ch.pct(pct / 100))
+        )
+      );
+    }
+    function overdueCell(count) {
+      if (!count) return h("td", { className: "num wbt-tl-zero" }, 0);
+      return h("td", { className: "num" }, h("span", { className: "wbt-tl-badge" }, count));
+    }
+    function memberBlock(ch, t, line, memberRows) {
+      if (memberRows === void 0) return h("div", { className: "wbt-tl-members" }, h("span", { className: "wbt-tl-mem-hint" }, "\u2026"));
+      if (!memberRows.length) return h("div", { className: "wbt-tl-members" }, h("span", { className: "wbt-tl-mem-hint" }, t.memberEmpty));
+      var shown = memberRows.slice(0, MEMBER_CHIP_LIMIT);
+      var rest = memberRows.length - shown.length;
+      return h(
+        "div",
+        { className: "wbt-tl-members" },
+        h("span", { className: "wbt-tl-mem-label" }, fill(t.memberCount, "n", memberRows.length)),
+        h("span", { className: "wbt-tl-chips" }, shown.map(function(task, i) {
+          return h(
+            "span",
+            { key: task && task.id || i, className: "wbt-tl-chip", title: task && task.title ? String(task.title) : "" },
+            task && task.title || "\u2014"
+          );
+        })),
+        rest > 0 ? h("span", { className: "wbt-tl-mem-more" }, fill(t.moreMembers, "n", rest)) : null
+      );
+    }
     function buildSection(data, ctx) {
       var ch = ctx.ch, t = ctx.t, lang = ctx.lang;
       var members = ctx.members || {}, openId = ctx.openId || "", toggle = ctx.toggle || function() {
       };
+      var limit = Number(ctx.limit) > 0 ? Number(ctx.limit) : DEFAULT_LIMIT;
+      var onLimit = typeof ctx.onLimit === "function" ? ctx.onLimit : function() {
+      };
       var totals = data.totals || {};
-      var rows = data.top && data.top.records || [];
+      var top = data.top || {};
+      var rows = top.records || [];
+      var withTasks = top.total === void 0 || top.total === null ? rows.length : Number(top.total);
+      var truncated = top.truncated === true || withTasks > rows.length;
       var children = [];
       children.push(h(
         ch.Card,
-        { key: "tl", span: 12, title: t.title, note: t.note },
+        {
+          key: "tl",
+          span: 12,
+          title: t.title,
+          note: t.note,
+          right: h(
+            "label",
+            { className: "wbt-tl-limit" },
+            h("span", { className: "wbt-tl-limit-l" }, t.limitLabel),
+            h(DS.Select, {
+              className: "wbt-select wbt-tl-select",
+              value: String(limit),
+              "aria-label": t.limitAria,
+              onChange: function(e) {
+                onLimit(Number(e.target.value));
+              }
+            }, LIMIT_OPTIONS.map(function(n) {
+              return h("option", { key: n, value: String(n) }, n + " " + t.limitUnit);
+            }))
+          )
+        },
         h(
           "div",
           { className: "wbt-kpis" },
           h(ch.Kpi, { label: t.lines, value: fmt(totals.timelines), hint: t.emptyRatio + " " + fmt(totals.emptyRatio) + (totals.emptyRatio === null ? "" : "%"), lang }),
           h(ch.Kpi, { label: t.withTasks, value: fmt(totals.timelinesWithTasks), hint: t.empty + " " + fmt(totals.emptyTimelines), lang }),
-          h(ch.Kpi, { label: t.empty, value: fmt(totals.emptyTimelines), tone: totals.emptyTimelines > 0 ? "warn" : "", hint: t.emptyRatio + " " + fmt(totals.emptyRatio) + (totals.emptyRatio === null ? "" : "%"), lang }),
-          h(ch.Kpi, { label: t.coverage, value: totals.coverage === null || totals.coverage === void 0 ? "\u2014" : ch.pct(totals.coverage / 100), hint: t.unassigned.replace("{n}", String(fmt(totals.unassignedTasks))) + " / " + fmt(totals.tasks), lang })
+          h(ch.Kpi, { label: t.empty, value: fmt(totals.emptyTimelines), tone: totals.emptyTimelines > 0 ? "warn" : "", hint: fill(t.hintWithTasks, "n", fmt(totals.timelinesWithTasks)), lang }),
+          h(ch.Kpi, { label: t.coverage, value: totals.coverage === null || totals.coverage === void 0 ? "\u2014" : ch.pct(totals.coverage / 100), hint: fill(t.unassigned, "n", fmt(totals.unassignedTasks)) + " / " + fmt(totals.tasks), lang })
         ),
         totals.timelines === 0 ? h(ch.Empty, { text: t.noData }) : null,
         totals.timelines > 0 ? h(
-          "table",
-          { className: "wbt-table", "data-ranking": t.ranking },
-          h("thead", null, h(
-            "tr",
-            null,
-            h("th", null, t.colName),
-            h("th", null, t.colTotal),
-            h("th", null, t.colOpen),
-            h("th", null, t.colDone),
-            h("th", null, t.colShutdown),
-            h("th", null, t.colRate),
-            h("th", null, t.colOverdue),
-            h("th", null, t.colActivity)
-          )),
-          h("tbody", null, rows.map(function(line) {
-            var memberRows = members[line.id];
-            var expanded = openId === line.id;
-            return h(
-              React.Fragment,
-              { key: line.id },
-              h(
-                "tr",
-                null,
-                h("td", null, h("button", {
-                  type: "button",
-                  className: "wbt-btn ghost",
-                  "aria-expanded": expanded,
-                  onClick: function() {
-                    toggle(line);
-                  }
-                }, line.title || line.id)),
-                h("td", { className: "num" }, line.taskCount),
-                h("td", { className: "num" }, line.openCount),
-                h("td", { className: "num" }, line.doneCount),
-                h("td", { className: "num" }, line.shutdownCount),
-                h("td", { className: "num" }, line.doneRate === null || line.doneRate === void 0 ? "\u2014" : ch.pct(line.doneRate / 100)),
-                h("td", { className: "num" }, line.overdueCount),
-                h("td", null, line.lastActivityDate || "\u2014")
-              ),
-              expanded ? h("tr", { key: line.id + "-members" }, h(
-                "td",
-                { colSpan: 8 },
+          "div",
+          { className: "wbt-tl-count" },
+          h("span", null, fill(t.countAll, "n", withTasks)),
+          truncated ? h("span", { className: "wbt-tl-trunc" }, "\xB7 " + fill(t.countShown, "m", rows.length)) : null
+        ) : null,
+        totals.timelines > 0 ? h(
+          "div",
+          { className: "wbt-tl-scroll", tabIndex: 0, role: "region", "aria-label": t.ranking },
+          h(
+            "table",
+            { className: "wbt-table wbt-tl-table", "data-ranking": t.ranking },
+            h("thead", null, h(
+              "tr",
+              null,
+              h("th", { className: "wbt-tl-th-name" }, t.colName),
+              h("th", { className: "num" }, t.colTotal),
+              h("th", { className: "num" }, t.colOpen),
+              h("th", { className: "num" }, t.colDone),
+              h("th", { className: "num" }, t.colShutdown),
+              h("th", { className: "num" }, t.colRate),
+              h("th", { className: "num" }, t.colOverdue),
+              h("th", { className: "wbt-tl-th-act" }, t.colActivity)
+            )),
+            h("tbody", null, rows.map(function(line, index) {
+              var expanded = openId === line.id;
+              return h(
+                React.Fragment,
+                { key: line.id },
                 h(
-                  "div",
-                  { className: "wbt-tl-members" },
-                  h("strong", null, t.members + "\uFF1A"),
-                  memberRows === void 0 ? h("span", null, "\u2026") : memberRows.length === 0 ? h("span", null, t.memberEmpty) : h("span", null, memberRows.map(function(task) {
-                    return task.title;
-                  }).join("\u3001"))
-                )
-              )) : null
-            );
-          })),
-          h("caption", null, (data.top && data.top.truncated ? lang === "en" ? "Showing the first " + rows.length + ". " : "\u4EC5\u663E\u793A\u524D " + rows.length + " \u6761\u3002" : "") + t.rankingNote)
+                  "tr",
+                  { className: "wbt-tl-row" + (expanded ? " on" : "") + (index % 2 ? " alt" : "") },
+                  h("td", { className: "wbt-tl-name" }, h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "wbt-tl-toggle",
+                      "aria-expanded": expanded,
+                      "aria-label": (expanded ? t.closeLabel : t.openLabel) + "\uFF1A" + (line.title || line.id),
+                      onClick: function() {
+                        toggle(line);
+                      }
+                    },
+                    h(Icon2, { name: expanded ? "down" : "right", size: 13 }),
+                    h("span", { className: "wbt-tl-title" }, line.title || line.id)
+                  )),
+                  numCell(line.taskCount),
+                  numCell(line.openCount),
+                  numCell(line.doneCount),
+                  numCell(line.shutdownCount),
+                  rateCell(ch, line),
+                  overdueCell(line.overdueCount),
+                  h("td", { className: "wbt-tl-act" }, line.lastActivityDate || h("span", { className: "wbt-tl-zero" }, "\u2014"))
+                ),
+                expanded ? h(
+                  "tr",
+                  { key: line.id + "-members", className: "wbt-tl-members-row" },
+                  h("td", { colSpan: 8 }, memberBlock(ch, t, line, members[line.id]))
+                ) : null
+              );
+            }))
+          )
         ) : null
       ));
       if (totals.timelines > 0) {
@@ -3893,8 +3357,10 @@ var require_timeline_section = __commonJS({
       var openId = openPair[0], setOpenId = openPair[1];
       var memberPair = React.useState({});
       var members = memberPair[0], setMembers = memberPair[1];
+      var limitPair = React.useState(DEFAULT_LIMIT);
+      var limit = limitPair[0], setLimit = limitPair[1];
       var load = React.useCallback(function() {
-        return Promise.resolve(api.call("tasks.timelineStats", { topLimit: 100 })).then(function(r) {
+        return Promise.resolve(api.call("tasks.timelineStats", { topLimit: limit })).then(function(r) {
           return r && r.result !== void 0 ? r.result : r;
         }).then(function(d) {
           setData(d || null);
@@ -3902,7 +3368,7 @@ var require_timeline_section = __commonJS({
         }).catch(function(e) {
           setErr(String(e && e.message || e || "load failed"));
         });
-      }, [api]);
+      }, [api, limit]);
       React.useEffect(function() {
         if (props.active !== false) load();
       }, [load, props.active]);
@@ -3946,9 +3412,18 @@ var require_timeline_section = __commonJS({
         return h(ch.Card, { key: "tlerr", span: 12, title: t.title }, h(ch.Empty, { text: t.loadFail }));
       }
       if (!data) return h(ch.Card, { key: "tlsk", span: 12, title: t.title }, h(ch.Skeleton, {}));
-      return h(React.Fragment, null, buildSection(data, { ch, t, lang, members, openId, toggle }));
+      return h(React.Fragment, null, buildSection(data, {
+        ch,
+        t,
+        lang,
+        members,
+        openId,
+        toggle,
+        limit,
+        onLimit: setLimit
+      }));
     }
-    module2.exports = { TimelineSection, buildSection, text };
+    module2.exports = { TimelineSection, buildSection, text, LIMIT_OPTIONS, DEFAULT_LIMIT, MEMBER_CHIP_LIMIT };
   }
 });
 
@@ -3976,13 +3451,325 @@ var require_list_state = __commonJS({
   }
 });
 
+// packages/addons/tasks/client/stats/node-scope-picker.cjs
+var require_node_scope_picker = __commonJS({
+  "packages/addons/tasks/client/stats/node-scope-picker.cjs"(exports2, module2) {
+    "use strict";
+    var React = require("react");
+    var h = React.createElement;
+    var Icon2 = require_icons2().Icon;
+    function walk(nodes, depth, prefix, out) {
+      (nodes || []).forEach(function(n) {
+        var name = String(n.name || "");
+        var path = prefix.concat(name);
+        var type = String(n.type) === "1" ? "1" : "0";
+        out.push({ id: String(n.id), name, type, depth, path: path.join(" / ") });
+        if (type !== "1") walk(n.children, depth + 1, path, out);
+      });
+      return out;
+    }
+    function flatten(tree, allLabel) {
+      var nodes = tree || [];
+      var prefix = [];
+      if (nodes.length && String(nodes[0].id) === "1") {
+        prefix = [String(nodes[0].name || "")];
+        nodes = [].concat(nodes[0].children || []);
+      }
+      return [{ id: "1", name: allLabel, type: "root", depth: 0, path: allLabel }].concat(walk(nodes, 0, prefix, []));
+    }
+    function match(row, keyword) {
+      if (!keyword) return true;
+      return row.path.toLowerCase().indexOf(keyword) >= 0 || row.name.toLowerCase().indexOf(keyword) >= 0;
+    }
+    function filterRows(rows, query) {
+      var keyword = String(query || "").trim().toLowerCase();
+      return (rows || []).filter(function(row) {
+        return match(row, keyword);
+      });
+    }
+    function moveActive(shown, activeId, currentId, delta) {
+      if (!shown || !shown.length) return "";
+      var at = -1;
+      shown.forEach(function(row, i) {
+        if (row.id === activeId) at = i;
+      });
+      if (at < 0) shown.forEach(function(row, i) {
+        if (row.id === currentId) at = i;
+      });
+      var base = at < 0 ? delta > 0 ? -1 : 0 : at;
+      return shown[(base + delta + shown.length) % shown.length].id;
+    }
+    module2.exports = function NodeScopePicker(props) {
+      var labels = props.labels || {};
+      var rows = React.useMemo(function() {
+        return flatten(props.tree, labels.all || "\u5168\u90E8");
+      }, [props.tree, labels.all]);
+      var openPair = React.useState(false);
+      var open = openPair[0], setOpen = openPair[1];
+      var queryPair = React.useState("");
+      var query = queryPair[0], setQuery = queryPair[1];
+      var activePair = React.useState("");
+      var active = activePair[0], setActive = activePair[1];
+      var box = React.useRef(null), input = React.useRef(null), list = React.useRef(null), uid = React.useId();
+      var current = rows.find(function(r) {
+        return r.id === (props.value || "1");
+      }) || rows[0];
+      var focusId = active || "";
+      var shown = filterRows(rows, query);
+      function optionId(row) {
+        return uid + "-node-" + row.id;
+      }
+      React.useEffect(function() {
+        if (!open) return void 0;
+        if (input.current && input.current.focus) input.current.focus();
+        function onDown(e) {
+          if (box.current && !box.current.contains(e.target)) {
+            setOpen(false);
+            setQuery("");
+          }
+        }
+        document.addEventListener("mousedown", onDown);
+        return function() {
+          document.removeEventListener("mousedown", onDown);
+        };
+      }, [open]);
+      React.useEffect(function() {
+        if (!open || !list.current) return;
+        var id = optionId({ id: active || current.id });
+        var node = list.current.ownerDocument.getElementById(id);
+        if (node && node.scrollIntoView) node.scrollIntoView({ block: "nearest" });
+      }, [open, active, query]);
+      function pick(row) {
+        setOpen(false);
+        setQuery("");
+        setActive("");
+        if (props.onChange && row.id !== (props.value || "1")) props.onChange(row.id);
+      }
+      function key(e) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setOpen(false);
+          setQuery("");
+          return;
+        }
+        if (!open || e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Enter") return;
+        if (e.key === "Enter") {
+          var hit = shown.find(function(r) {
+            return r.id === (active || current.id);
+          }) || shown[0];
+          if (hit) {
+            e.preventDefault();
+            pick(hit);
+          }
+          return;
+        }
+        e.preventDefault();
+        var delta = e.key === "ArrowDown" ? 1 : -1;
+        setActive(function(prev) {
+          return moveActive(shown, prev, current.id, delta) || prev;
+        });
+      }
+      var trigger = h(
+        "button",
+        {
+          type: "button",
+          className: "wbt-nsp-trigger" + (open ? " on" : ""),
+          "aria-haspopup": "listbox",
+          "aria-expanded": open,
+          "aria-label": (labels.trigger || "\u4EFB\u52A1\u8282\u70B9") + "\uFF1A" + current.path,
+          title: current.path,
+          onClick: function() {
+            setOpen(!open);
+            if (open) setQuery("");
+          }
+        },
+        h("span", { className: "wbt-nsp-trigger-label" }, labels.trigger || "\u4EFB\u52A1\u8282\u70B9"),
+        h("span", { className: "wbt-nsp-trigger-value" }, current.name),
+        h("span", { className: "wbt-nsp-caret", "aria-hidden": true }, "\u25BE")
+      );
+      if (!open) return h("div", { className: "wbt-nsp" }, trigger);
+      return h(
+        "div",
+        { className: "wbt-nsp", ref: box, onKeyDown: key },
+        trigger,
+        h(
+          "div",
+          { className: "wbt-nsp-pop" },
+          h("input", {
+            ref: input,
+            className: "wbt-nsp-search",
+            type: "text",
+            value: query,
+            placeholder: labels.search || "\u641C\u7D22\u4EFB\u52A1\u7EC4\u6216\u4EFB\u52A1\u8868",
+            "aria-label": labels.search || "\u641C\u7D22\u4EFB\u52A1\u7EC4\u6216\u4EFB\u52A1\u8868",
+            onChange: function(e) {
+              setQuery(e.target.value);
+              setActive("");
+            }
+          }),
+          h("div", {
+            ref: list,
+            className: "wbt-nsp-list",
+            role: "listbox",
+            "aria-label": labels.trigger || "\u4EFB\u52A1\u8282\u70B9",
+            tabIndex: 0,
+            "aria-activedescendant": shown.length && active ? optionId({ id: active }) : void 0
+          }, shown.map(function(row) {
+            var selected = row.id === (props.value || "1");
+            var isActive = !!active && row.id === active;
+            return h(
+              "div",
+              {
+                key: row.id,
+                id: optionId(row),
+                role: "option",
+                "aria-selected": selected,
+                title: row.path,
+                className: "wbt-nsp-row" + (row.type === "1" ? " table" : "") + (row.type === "0" ? " group" : "") + (selected ? " on" : "") + (isActive ? " keyboard" : ""),
+                style: { paddingLeft: 8 + row.depth * 14 + "px" },
+                onClick: function() {
+                  pick(row);
+                }
+              },
+              h(
+                "span",
+                { className: "wbt-nsp-ic", "aria-hidden": true },
+                h(Icon2, { name: row.type === "1" ? "table" : row.type === "0" ? "folder" : "tree", size: 13 })
+              ),
+              h("span", { className: "wbt-nsp-name" }, row.name),
+              selected ? h("span", { className: "wbt-nsp-check" }, h(Icon2, { name: "check", size: 13 })) : null
+            );
+          }), !shown.length ? h("div", { className: "wbt-nsp-empty", role: "status" }, labels.empty || "\u6CA1\u6709\u5339\u914D\u7684\u4EFB\u52A1\u8282\u70B9") : null)
+        )
+      );
+    };
+    module2.exports.flatten = flatten;
+    module2.exports.filterRows = filterRows;
+    module2.exports.moveActive = moveActive;
+  }
+});
+
+// wb-shared:panel-host
+var require_panel_host = __commonJS({
+  "wb-shared:panel-host"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Apanel-host \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "panel-host")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 panel-host\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["panel-host"];
+  }
+});
+
+// packages/addons/tasks/client/views/stats/narrow-shell.cjs
+var require_narrow_shell = __commonJS({
+  "packages/addons/tasks/client/views/stats/narrow-shell.cjs"(exports2, module2) {
+    "use strict";
+    var statsView = require_stats();
+    var panelHost = require_panel_host();
+    module2.exports = function TasksStatsNarrowShell(props) {
+      var React = require("react");
+      var h = props.h || React.createElement;
+      var stackRef = React.useRef(null);
+      if (!stackRef.current) stackRef.current = panelHost.createStore();
+      var stack = stackRef.current;
+      function openFilters(parts) {
+        stack.push({
+          id: "stats-filters",
+          kind: "bottom",
+          title: props.lang === "en" ? "Filters" : "\u7EDF\u8BA1\u8303\u56F4",
+          render: function() {
+            return h("div", { className: "wbt-stats-panel", style: { display: "flex", flexDirection: "column", gap: "12px", padding: "12px" } }, parts.picker, parts.nodePicker);
+          }
+        });
+      }
+      var body = statsView.TasksStatsBody(Object.assign({}, props, {
+        shellOpts: {
+          shellClass: "wbt-stats-narrow",
+          // 柱形图总高 128 = 16 顶部留白 + 数值行 16 + 柱形区 70 + 标签行 16 + 两个 5px 间距；
+          // 柱形区留到 70px，展开折叠区后柱高差异仍看得清，不会被压成一条。
+          histHeight: 128,
+          donutLegendBottom: true,
+          toolbarMode: "panel",
+          inlineNodePicker: false,
+          layoutTag: "narrow",
+          // 窄档图表逐项展开：正文只留今日与健康度，其余四个分析分区收成折叠头。
+          foldSections: true,
+          openFilters
+        }
+      }));
+      return h(panelHost.PanelHost, { h, React, store: stack }, body);
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/stats/compact-shell.cjs
+var require_compact_shell = __commonJS({
+  "packages/addons/tasks/client/views/stats/compact-shell.cjs"(exports2, module2) {
+    "use strict";
+    var statsView = require_stats();
+    module2.exports = function TasksStatsCompactShell(props) {
+      return statsView.TasksStatsBody(Object.assign({}, props, {
+        shellOpts: { shellClass: "wbt-stats-compact", histHeight: 120, layoutTag: "compact" }
+      }));
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/stats/mid-shell.cjs
+var require_mid_shell = __commonJS({
+  "packages/addons/tasks/client/views/stats/mid-shell.cjs"(exports2, module2) {
+    "use strict";
+    var statsView = require_stats();
+    module2.exports = function TasksStatsMidShell(props) {
+      return statsView.TasksStatsBody(Object.assign({}, props, { shellOpts: { shellClass: "wbt-stats-mid", layoutTag: "mid" } }));
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/stats/wide-shell.cjs
+var require_wide_shell = __commonJS({
+  "packages/addons/tasks/client/views/stats/wide-shell.cjs"(exports2, module2) {
+    "use strict";
+    var statsView = require_stats();
+    module2.exports = function TasksStatsWideShell(props) {
+      return statsView.TasksStatsBody(Object.assign({}, props, { shellOpts: {} }));
+    };
+  }
+});
+
+// wb-shared:disclosure
+var require_disclosure = __commonJS({
+  "wb-shared:disclosure"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adisclosure \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "disclosure")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 disclosure\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["disclosure"];
+  }
+});
+
 // packages/addons/tasks/client/views/stats.cjs
 var require_stats = __commonJS({
   "packages/addons/tasks/client/views/stats.cjs"(exports2, module2) {
     var React = require("react");
     var h = React.createElement;
     var charts = require_charts();
-    var configView = require_config();
+    var statsStore = null;
+    try {
+      statsStore = require_store();
+    } catch (e) {
+    }
+    var configClient = require_config_client();
     var recentColumns = require_recent_columns();
     var taskTitle = require_task_link();
     var rankingName = require_ranking_name();
@@ -3990,6 +3777,7 @@ var require_stats = __commonJS({
     var Today = require_today();
     var TimelineSection = require_timeline_section().TimelineSection;
     var listState = require_list_state();
+    var NodeScopePicker = require_node_scope_picker();
     var COPY = {
       zh: {
         title: "\u4EFB\u52A1\u7EDF\u8BA1",
@@ -3999,11 +3787,11 @@ var require_stats = __commonJS({
         range365: "\u8FD1 1 \u5E74",
         rangeAll: "\u5168\u90E8",
         secToday: "\u4ECA\u65E5",
-        secTodayNote: "\u670D\u52A1\u7AEF\u5F53\u65E5\u5FEB\u7167\uFF0C\u4E0D\u968F\u4E0A\u65B9\u65F6\u95F4\u8303\u56F4\u53D8\u5316",
+        secTodayNote: "\u670D\u52A1\u7AEF\u5F53\u65E5\u5FEB\u7167\uFF0C\u4E0D\u968F\u4E0A\u65B9\u65F6\u95F4\u8303\u56F4\u53D8\u5316\uFF1B\u8DDF\u968F\u4E0A\u65B9\u4EFB\u52A1\u8282\u70B9\u8303\u56F4",
         secHealth: "\u603B\u4F53\u5065\u5EB7\u5EA6",
         secHealthNote: "\u5B58\u91CF\u53E3\u5F84\uFF1B\u300C\u8303\u56F4\u5185\u300D\u4E24\u9879\u8DDF\u968F\u65F6\u95F4\u8303\u56F4",
         secActivity: "\u6D3B\u52A8\u4E0E\u8D8B\u52BF",
-        secActivityNote: "\u4E8B\u4EF6\u8D8B\u52BF\u8DDF\u968F\u65F6\u95F4\u8303\u56F4\uFF0C\u5E74\u5EA6\u6D3B\u52A8\u8986\u76D6\u6574\u5E74",
+        secActivityNote: "\u4E8B\u4EF6\u8D8B\u52BF\u8DDF\u968F\u65F6\u95F4\u8303\u56F4\uFF0C\u5E74\u5EA6\u6D3B\u52A8\u8986\u76D6\u6574\u5E74\uFF1B\u4E24\u8005\u90FD\u8DDF\u968F\u4EFB\u52A1\u8282\u70B9\u8303\u56F4",
         secDist: "\u5206\u5E03",
         secDistNote: "\u5F53\u524D\u5B58\u91CF\u7ED3\u6784\uFF0C\u70B9\u67F1\u5F62\u53EF\u4E0B\u94BB\u5230\u8BB0\u5F55\u9875",
         secRisk: "\u98CE\u9669",
@@ -4020,6 +3808,14 @@ var require_stats = __commonJS({
         rangeCustom: "\u81EA\u5B9A\u4E49\u65E5\u671F\u8303\u56F4",
         rangeIncomplete: "\u8BF7\u9009\u62E9\u5B8C\u6574\u7684\u8D77\u59CB\u4E0E\u7EC8\u6B62\u65E5\u671F",
         rangeInvalid: "\u8D77\u59CB\u65E5\u671F\u4E0D\u80FD\u665A\u4E8E\u7EC8\u6B62\u65E5\u671F",
+        nodeScope: "\u4EFB\u52A1\u8282\u70B9",
+        nodeScopeAll: "\u5168\u90E8",
+        nodeScopeSearch: "\u641C\u7D22\u4EFB\u52A1\u7EC4\u6216\u4EFB\u52A1\u8868",
+        nodeScopeEmpty: "\u6CA1\u6709\u5339\u914D\u7684\u4EFB\u52A1\u8282\u70B9",
+        nodeScopeAria: "\u4EFB\u52A1\u8282\u70B9\u8303\u56F4\uFF1A\u4F5C\u7528\u4E8E\u672C\u9875\u5168\u90E8\u7EDF\u8BA1",
+        nodeScopeTables: "{n} \u5F20\u4EFB\u52A1\u8868",
+        nodeScopeTreeFail: "\u8282\u70B9\u6811\u8BFB\u53D6\u5931\u8D25\uFF0C\u5DF2\u6309\u300C\u5168\u90E8\u300D\u7EDF\u8BA1",
+        noDataScope: "\u6240\u9009\u4EFB\u52A1\u8282\u70B9\u4E0B\u8FD8\u6CA1\u6709\u4EFB\u52A1\u3002\u6362\u4E00\u4E2A\u8282\u70B9\uFF0C\u6216\u5728\u300C\u8BB0\u5F55\u300D\u91CC\u521B\u5EFA\u4EFB\u52A1",
         total: "\u603B\u4EFB\u52A1",
         active: "\u5DF2\u5F00\u542F",
         overdue: "\u903E\u671F",
@@ -4082,7 +3878,7 @@ var require_stats = __commonJS({
         colAge: "\u903E\u671F\u5929\u6570",
         colTable: "\u4EFB\u52A1\u8868",
         recentTasks: "\u6700\u8FD1\u4EFB\u52A1",
-        recentTasksNote: "\u5207\u6362\u7EF4\u5EA6\u67E5\u770B\u6700\u8FD1\u53D1\u5E03 / \u5B8C\u6210 / \u5173\u95ED / \u63A5\u53D6\u7684\u4EFB\u52A1",
+        recentTasksNote: "\u5207\u6362\u7EF4\u5EA6\u67E5\u770B\u6700\u8FD1\u53D1\u5E03 / \u5B8C\u6210 / \u5173\u95ED / \u63A5\u53D6\u7684\u4EFB\u52A1\uFF1B\u63A5\u53D6\u7EF4\u5EA6\u4E5F\u542B\u5DF2\u5B8C\u6210\u3001\u5DF2\u5173\u95ED\u4EFB\u52A1\u7684\u771F\u5B9E\u63A5\u53D6\u65F6\u95F4",
         recentTabPublish: "\u6700\u8FD1\u53D1\u5E03",
         recentTabDone: "\u6700\u8FD1\u5B8C\u6210",
         recentTabShutdown: "\u6700\u8FD1\u5173\u95ED",
@@ -4095,9 +3891,10 @@ var require_stats = __commonJS({
         recentShutdown: "\u6700\u8FD1\u5173\u95ED",
         recentShutdownNote: "\u6309\u5173\u95ED\u65E5\u671F\u5012\u5E8F",
         colDate: "\u65E5\u671F",
+        colOwner: "\u63A5\u53D6\u4EBA\xB7\u529E\u7ED3\u4EBA",
         noRecentDone: "\u8FD8\u6CA1\u6709\u5DF2\u5B8C\u6210\u7684\u4EFB\u52A1",
         noRecentShutdown: "\u8FD8\u6CA1\u6709\u5DF2\u5173\u95ED\u7684\u4EFB\u52A1",
-        noRecentClaimed: "\u8FD8\u6CA1\u6709\u5DF2\u63A5\u53D6\u7684\u4EFB\u52A1\uFF08\u63A5\u53D6\u65F6\u95F4\u53EA\u8BB0\u5F55 5.2.15 \u4E4B\u540E\u7684\u64CD\u4F5C\uFF09",
+        noRecentClaimed: "\u8FD8\u6CA1\u6709\u53EF\u67E5\u7684\u63A5\u53D6\u8BB0\u5F55\uFF085.8.0 \u524D\u5B8C\u6210\u6216\u5173\u95ED\u7684\u4EFB\u52A1\uFF0C\u63A5\u53D6\u65F6\u95F4\u66FE\u88AB\u6E05\u7A7A\uFF0C\u53EF\u7528\u5237\u65B0\u811A\u672C\u6309\u53D1\u5E03\u65E5\u671F\u56DE\u586B\uFF09",
         noOverdue: "\u6CA1\u6709\u903E\u671F\u4EFB\u52A1",
         noData: "\u8FD8\u6CA1\u6709\u4EFB\u52A1\u3002\u5728\u300C\u8BB0\u5F55\u300D\u91CC\u521B\u5EFA\u540E\uFF0C\u8FD9\u91CC\u4F1A\u81EA\u52A8\u6C47\u603B",
         open: "\u5DF2\u5F00\u542F",
@@ -4113,11 +3910,11 @@ var require_stats = __commonJS({
         range365: "1 year",
         rangeAll: "All",
         secToday: "Today",
-        secTodayNote: "Server-side snapshot for today; the range above does not affect it",
+        secTodayNote: "Server-side snapshot for today; the range above does not affect it, the task node scope does",
         secHealth: "Health",
         secHealthNote: "Current stock; the two in-range figures follow the range above",
         secActivity: "Activity & trend",
-        secActivityNote: "The event trend follows the range; annual activity covers the whole year",
+        secActivityNote: "Event trend follows the range and the whole year for annual activity; both follow the task node scope",
         secDist: "Distribution",
         secDistNote: "Current stock; click a bar to list matching tasks",
         secRisk: "Risk",
@@ -4134,6 +3931,14 @@ var require_stats = __commonJS({
         rangeCustom: "Custom date range",
         rangeIncomplete: "Pick both start and end dates",
         rangeInvalid: "Start date must not be after end date",
+        nodeScope: "Task node",
+        nodeScopeAll: "All",
+        nodeScopeSearch: "Search task groups or tables",
+        nodeScopeEmpty: "No matching task node",
+        nodeScopeAria: "Task node scope: applies to every figure on this page",
+        nodeScopeTables: "{n} task tables",
+        nodeScopeTreeFail: "Could not load the node tree; counting all tasks",
+        noDataScope: "No tasks under the selected task node. Pick another node or create tasks in Tasks",
         total: "Tasks",
         active: "Active",
         overdue: "Overdue",
@@ -4196,7 +4001,7 @@ var require_stats = __commonJS({
         colAge: "Days late",
         colTable: "Table",
         recentTasks: "Recent tasks",
-        recentTasksNote: "Switch the dimension: recently published / completed / closed / claimed",
+        recentTasksNote: "Switch the dimension: recently published / completed / closed / claimed; claimed also lists finished tasks by their real claim time",
         recentTabPublish: "Published",
         recentTabDone: "Completed",
         recentTabShutdown: "Closed",
@@ -4209,9 +4014,10 @@ var require_stats = __commonJS({
         recentShutdown: "Recently closed",
         recentShutdownNote: "Newest closure first",
         colDate: "Date",
+        colOwner: "Claimed / closed by",
         noRecentDone: "No completed tasks yet",
         noRecentShutdown: "No closed tasks yet",
-        noRecentClaimed: "No claimed tasks yet (claim time is only recorded after 5.2.15)",
+        noRecentClaimed: "No claim records yet (tasks finished before 5.8.0 lost their claim time; the refresh script can backfill it from the publish date)",
         noOverdue: "No overdue tasks",
         noData: "No tasks yet. Create one in Tasks and the summary appears here.",
         open: "Active",
@@ -4262,13 +4068,19 @@ var require_stats = __commonJS({
     var CFG_FALLBACK = { "stats.range": "30d", "stats.top": 10, "stats.showKpi": true, "stats.recentPublishLimit": 10, "stats.recentDoneLimit": 10, "stats.recentShutdownLimit": 10, "stats.recentClaimedLimit": 10 };
     function TasksStatsView(props) {
       var lang = props.lang === "en" ? "en" : "zh";
-      var cfg = configView.useConfig(props.api, CFG_FALLBACK);
+      var cfg = configClient.useConfig(props.api, "tasks", CFG_FALLBACK);
       if (!cfg.ready) {
         return h("div", { style: { padding: "48px", textAlign: "center", fontSize: "12.5px", opacity: 0.6 } }, lang === "en" ? "Loading\u2026" : "\u8F7D\u5165\u4E2D\u2026");
       }
-      return h(TasksStatsBody, Object.assign({}, props, { cfg: cfg.values }));
+      var injectedReact = props.React && typeof props.React.useState === "function" ? props.React : null;
+      if (typeof document === "undefined" || !injectedReact) {
+        return TasksStatsBody(Object.assign({}, props, { React: injectedReact || React, cfg: cfg.values, shellOpts: {} }));
+      }
+      var Shell = props.variant === "narrow" ? require_narrow_shell() : props.variant === "compact" ? require_compact_shell() : props.variant === "mid" ? require_mid_shell() : require_wide_shell();
+      return h(Shell, props);
     }
     function TasksStatsBody(props) {
+      var R = props.React || (React && React.useState ? React : globalThis.React);
       var lang = props.lang === "en" ? "en" : "zh";
       var t = COPY[lang];
       var api = props.api;
@@ -4281,31 +4093,21 @@ var require_stats = __commonJS({
       function sectionOn(key) {
         return !cfgSections || cfgSections.indexOf(key) >= 0;
       }
-      var ch = React.useMemo(function() {
-        return charts.makeCharts("wbt");
-      }, []);
-      var rangePair = React.useState(cfgRange);
-      var range = rangePair[0], setRange = rangePair[1];
-      var dimPair = React.useState("all");
-      var dimension = dimPair[0], setDimension = dimPair[1];
-      var recentPair = React.useState("publish");
-      var recentType = recentPair[0], setRecentType = recentPair[1];
-      var dataPair = React.useState(null);
-      var data = dataPair[0], setData = dataPair[1];
-      var errPair = React.useState("");
-      var err = errPair[0], setErr = errPair[1];
-      var loadPair = React.useState(true);
-      var loading = loadPair[0], setLoading = loadPair[1];
-      var req = React.useRef(0);
-      var customPair = React.useState(null);
-      var custom = customPair[0], setCustom = customPair[1];
-      var todayDay = React.useMemo(function() {
-        var d = /* @__PURE__ */ new Date();
-        function p(n) {
-          return String(n).padStart(2, "0");
-        }
-        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-      }, []);
+      var ch = charts.makeCharts("wbt");
+      var store = statsStore || require_store();
+      var st = store.useSnapshot(R, store.bus);
+      var range = st.range;
+      var dimension = st.dimension;
+      var recentType = st.recentType;
+      var data = st.data;
+      var err = st.error;
+      var loading = st.loading;
+      var nodeId = st.nodeId;
+      var tree = st.tree;
+      var treeFail = st.treeFail;
+      var custom = st.custom;
+      var todayD = /* @__PURE__ */ new Date();
+      var todayDay = todayD.getFullYear() + "-" + String(todayD.getMonth() + 1).padStart(2, "0") + "-" + String(todayD.getDate()).padStart(2, "0");
       var customFrom = custom && custom.from ? custom.from : "";
       var customTo = custom && custom.to ? custom.to : "";
       var customOk = !!(customFrom && customTo && customFrom <= customTo);
@@ -4318,41 +4120,43 @@ var require_stats = __commonJS({
         if (!Number.isFinite(n)) return 10;
         return Math.max(1, Math.min(50, Math.floor(n)));
       }
-      var load = React.useCallback(function(silent) {
-        if ((customFrom || customTo) && !customOk) return Promise.resolve();
-        var id = ++req.current;
-        if (!silent) setLoading(true);
-        var args = {
-          dimension,
+      function loadExtra() {
+        return {
           top: cfgTop,
           recentPublishLimit: cfgLimit("stats.recentPublishLimit"),
           recentDoneLimit: cfgLimit("stats.recentDoneLimit"),
           recentShutdownLimit: cfgLimit("stats.recentShutdownLimit"),
           recentClaimedLimit: cfgLimit("stats.recentClaimedLimit")
         };
-        if (customOk) {
-          args.from = customFrom;
-          args.to = customTo;
-        } else {
-          args.range = range;
-        }
-        return Promise.resolve(api.call("tasks.statsReport", args)).then(function(r) {
-          return r && r.result !== void 0 ? r.result : r;
-        }).then(function(d) {
-          if (id !== req.current) return;
-          setData(d);
-          setErr("");
-        }).catch(function(e) {
-          if (id !== req.current) return;
-          setErr(String(e && e.message || e || "load failed"));
-        }).then(function() {
-          if (id === req.current) setLoading(false);
+      }
+      function load(silent) {
+        return store.load(api, loadExtra(), silent);
+      }
+      R.useEffect(function() {
+        if (props.active === false) return;
+        store.ensure(api, Object.assign({ range: cfgRange }, loadExtra()));
+      }, [api]);
+      R.useEffect(function() {
+        if (st.loaded && props.active !== false) store.refresh(api, loadExtra());
+      }, [dimension, nodeId, range, custom]);
+      R.useEffect(function() {
+        if (props.active === false || tree) return void 0;
+        var alive = true;
+        Promise.resolve().then(function() {
+          return api.call("taskNodes.tree", {});
+        }).then(function(r) {
+          if (!alive) return;
+          var payload = r && r.result !== void 0 ? r.result : r;
+          var nodes = payload && Array.isArray(payload.tree) ? payload.tree : Array.isArray(payload) ? payload : [];
+          store.set({ tree: nodes, treeFail: false });
+        }).catch(function() {
+          if (alive) store.set({ tree: [], treeFail: true });
         });
-      }, [api, range, dimension, customOk, customFrom, customTo, cfgTop, cfg]);
-      React.useEffect(function() {
-        if (props.active !== false) load(true);
-      }, [load, props.active]);
-      React.useEffect(function() {
+        return function() {
+          alive = false;
+        };
+      }, [api, props.active, tree]);
+      R.useEffect(function() {
         if (props.active === false || !api || typeof api.subscribe !== "function") return void 0;
         var timer = null;
         var pending = false;
@@ -4380,10 +4184,21 @@ var require_stats = __commonJS({
           if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
           if (typeof off === "function") off();
         };
-      }, [api, load, props.active]);
+      }, [api, props.active]);
       var options = RANGES.map(function(key) {
         return { key, label: t["range" + (key === "all" ? "All" : key.replace("d", ""))] };
       });
+      var opts = props.shellOpts || {};
+      var Disclosure = null;
+      function part(key, title, note, body) {
+        if (!opts.foldSections) return h(ch.Section, { key, title, note }, body);
+        if (!Disclosure) Disclosure = require_disclosure().createDisclosure(React).Disclosure;
+        return h(
+          Disclosure,
+          { key, title, meta: note, stacked: true, className: "wbt-fold", attrs: { "data-section": key } },
+          h(ch.Section, { bare: true }, body)
+        );
+      }
       var children = [];
       var totals = data ? data.totals || {} : {};
       var rates = data ? data.rates || {} : {};
@@ -4400,7 +4215,7 @@ var require_stats = __commonJS({
         ));
       }
       if (data && totals.total === 0) {
-        children.push(h(ch.Card, { key: "empty", span: 12 }, h(ch.Empty, { text: t.noData })));
+        children.push(h(ch.Card, { key: "empty", span: 12 }, h(ch.Empty, { text: nodeId ? t.noDataScope : t.noData })));
       }
       if (data && totals.total > 0) {
         if (cfg["stats.showKpi"] !== false) {
@@ -4443,8 +4258,8 @@ var require_stats = __commonJS({
             })
           ));
         }
-        activity.push(h(Heatmap, { key: "heatmap", api, lang, active: props.active, onNavigate: props.onNavigate }));
-        children.push(h(ch.Section, { key: "activity", title: t.secActivity, note: t.secActivityNote }, activity));
+        activity.push(h(Heatmap, { key: "heatmap", api, lang, active: props.active, nodeId, onNavigate: props.onNavigate }));
+        children.push(part("activity", t.secActivity, t.secActivityNote, activity));
         var dist = [];
         if (sectionOn("status")) {
           var statusData = (b.status || []).filter(function(s) {
@@ -4459,6 +4274,7 @@ var require_stats = __commonJS({
             ch.Card,
             { key: "status", span: 4, title: t.status, note: t.statusNote },
             h(ch.Donut, {
+              legendBottom: !!opts.donutLegendBottom,
               data: statusData,
               total: statusTotal,
               lang,
@@ -4473,7 +4289,7 @@ var require_stats = __commonJS({
           dist.push(h(
             ch.Card,
             { key: "priority", span: 4, title: t.priority, note: t.priorityNote },
-            h(ch.Histogram, { data: visibleBins(b.priority), lang, color: ch.colors[0], onSelect: priorityPicker(props.onNavigate), selectHint: lang === "en" ? "click to list" : "\u70B9\u51FB\u67E5\u770B\u4EFB\u52A1" })
+            h(ch.Histogram, { data: visibleBins(b.priority), lang, height: opts.histHeight, color: ch.colors[0], onSelect: priorityPicker(props.onNavigate), selectHint: lang === "en" ? "click to list" : "\u70B9\u51FB\u67E5\u770B\u4EFB\u52A1" })
           ));
         }
         if (sectionOn("difficulty")) {
@@ -4497,12 +4313,12 @@ var require_stats = __commonJS({
                   className: "wbt-dims-tab",
                   "aria-selected": dimension === item[0],
                   onClick: function() {
-                    setDimension(item[0]);
+                    store.setDimension(api, item[0], loadExtra());
                   }
                 }, item[1]);
               })
             ),
-            h(ch.Histogram, { data: (b.difficulty || []).map(function(bin) {
+            h(ch.Histogram, { height: opts.histHeight, data: (b.difficulty || []).map(function(bin) {
               return bin.key === "unset" ? Object.assign({}, bin, { label: lang === "en" ? "Unset" : "\u672A\u8BBE\u7F6E" }) : bin;
             }), lang, color: ch.colors[4], onSelect: difficultyPicker(props.onNavigate, dimension, dims.length ? data.range || null : null), selectHint: lang === "en" ? "click to list" : "\u70B9\u51FB\u67E5\u770B\u4EFB\u52A1" }),
             h(
@@ -4516,13 +4332,13 @@ var require_stats = __commonJS({
             )
           ));
         }
-        children.push(h(ch.Section, { key: "distribution", title: t.secDist, note: t.secDistNote }, dist));
+        children.push(part("distribution", t.secDist, t.secDistNote, dist));
         var risk = [];
         if (sectionOn("aging")) {
           risk.push(h(
             ch.Card,
             { key: "aging", span: 6, title: t.aging, note: t.agingNote },
-            h(ch.Histogram, { data: data.aging || [], lang, color: ch.colors[2] })
+            h(ch.Histogram, { data: data.aging || [], lang, height: opts.histHeight, color: ch.colors[2] })
           ));
         }
         if (sectionOn("overdue")) {
@@ -4541,7 +4357,7 @@ var require_stats = __commonJS({
             }))
           ));
         }
-        children.push(h(ch.Section, { key: "risk", title: t.secRisk, note: t.secRiskNote }, risk));
+        children.push(part("risk", t.secRisk, t.secRiskNote, risk));
         var rank = [];
         if (sectionOn("tables")) {
           rank.push(h(
@@ -4552,8 +4368,8 @@ var require_stats = __commonJS({
               lang,
               columns: [
                 rankingName(t, lang, props.onNavigate, "table"),
-                { key: "total", label: t.colTotal, num: true },
-                { key: "open", label: t.colOpen, num: true },
+                { key: "total", label: t.colTotal, num: true, className: "wbt-c-total" },
+                { key: "open", label: t.colOpen, num: true, className: "wbt-c-open" },
                 { key: "overdue", label: t.colOverdue, num: true },
                 { key: "completion", label: t.colRate, num: true, render: function(r) {
                   return ch.pct(r.completion);
@@ -4571,8 +4387,8 @@ var require_stats = __commonJS({
               lang,
               columns: [
                 rankingName(t, lang, props.onNavigate, "group"),
-                { key: "total", label: t.colTotal, num: true },
-                { key: "open", label: t.colOpen, num: true },
+                { key: "total", label: t.colTotal, num: true, className: "wbt-c-total" },
+                { key: "open", label: t.colOpen, num: true, className: "wbt-c-open" },
                 { key: "overdue", label: t.colOverdue, num: true },
                 { key: "completion", label: t.colRate, num: true, render: function(r) {
                   return ch.pct(r.completion);
@@ -4596,8 +4412,9 @@ var require_stats = __commonJS({
               empty: t.noWorkspacesEmpty,
               columns: [
                 rankingName(t, lang, props.onNavigate, "workspace"),
-                { key: "total", label: t.colTotal, num: true },
-                { key: "open", label: t.colOpen, num: true },
+                // 窄屏按列裁剪：≤600px 只留「名称 / 逾期 / 完成率」，总数与已开启收进 逾期 的语义里。
+                { key: "total", label: t.colTotal, num: true, className: "wbt-c-total" },
+                { key: "open", label: t.colOpen, num: true, className: "wbt-c-open" },
                 { key: "overdue", label: t.colOverdue, num: true },
                 { key: "completion", label: t.colRate, num: true, render: function(r) {
                   return ch.pct(r.completion);
@@ -4606,12 +4423,11 @@ var require_stats = __commonJS({
             })
           ));
         }
-        children.push(h(ch.Section, { key: "rank", title: t.secRank, note: t.secRankNote }, rank));
+        children.push(part("rank", t.secRank, t.secRankNote, rank));
         if (sectionOn("timeline")) {
           children.push(h(TimelineSection, { key: "timeline", api, lang, active: props.active, ch }));
         }
         if (sectionOn("recent")) {
-          var recentCols = recentColumns(t, lang, props.onNavigate);
           var recentTabs = [
             ["publish", t.recentTabPublish, "recentPublish", t.noRecentPublish],
             ["done", t.recentTabDone, "recentDone", t.noRecentDone],
@@ -4622,6 +4438,7 @@ var require_stats = __commonJS({
           recentTabs.forEach(function(item) {
             if (item[0] === recentType) recentTab = item;
           });
+          var recentCols = recentColumns(t, lang, props.onNavigate, { owner: recentTab[0] === "claimed" });
           children.push(h(
             ch.Card,
             { key: "recent", span: 12, title: t.recentTasks, note: t.recentTasksNote },
@@ -4636,7 +4453,7 @@ var require_stats = __commonJS({
                   className: "wbt-dims-tab",
                   "aria-selected": recentType === item[0],
                   onClick: function() {
-                    setRecentType(item[0]);
+                    store.setRecentType(item[0]);
                   }
                 }, item[1]);
               })
@@ -4646,22 +4463,71 @@ var require_stats = __commonJS({
         }
       }
       if (data) children.push(h(ch.Warnings, { key: "warn", items: data.warnings || [] }));
-      return h(
-        "div",
-        { className: "wbt-stats" },
-        h(ch.RangeSwitch, {
+      function statsToolbar() {
+        var picker = h(ch.DateRangePicker, {
+          lang,
           options,
           value: customFrom || customTo ? null : range,
           onChange: function(key) {
-            setCustom(null);
-            setRange(key);
+            store.setRange(api, key, loadExtra());
           },
           custom: { from: customFrom, to: customTo },
           onCustomChange: function(next) {
-            setCustom({ from: next.from || "", to: next.to || "" });
+            var c = { from: next.from || "", to: next.to || "" };
+            store.setCustom(api, c, loadExtra());
           },
           onCustomClear: function() {
-            setCustom(null);
+            store.setCustom(api, null, loadExtra());
+          },
+          customHint,
+          today: todayDay,
+          fromLabel: t.rangeFrom,
+          toLabel: t.rangeTo,
+          clearLabel: t.rangeClear,
+          customAria: t.rangeCustom
+        });
+        function nodePicker() {
+          return h(NodeScopePicker, {
+            tree: tree || [],
+            value: nodeId,
+            onChange: function(value) {
+              store.setNodeId(api, value, loadExtra());
+            },
+            labels: {
+              trigger: t.nodeScope,
+              all: t.nodeScopeAll,
+              search: t.nodeScopeSearch,
+              empty: t.nodeScopeEmpty,
+              aria: t.nodeScopeAria
+            }
+          });
+        }
+        if (opts.toolbarMode === "panel") {
+          return h(
+            "div",
+            { className: "wbt-stats-bar" },
+            h("button", { type: "button", className: "wbt-ghost", disabled: !!loading, onClick: function() {
+              load(false);
+            } }, t.refresh),
+            h("span", { className: "wbt-muted" }, data && data.generatedAt ? t.asOf + " " + ch.timeText(data.generatedAt) : ""),
+            h("button", { type: "button", className: "wbt-btn", onClick: function() {
+              opts.openFilters({ picker, nodePicker: nodePicker() });
+            } }, t.rangeCustom)
+          );
+        }
+        return h(ch.RangeSwitch, {
+          options,
+          value: customFrom || customTo ? null : range,
+          onChange: function(key) {
+            store.setRange(api, key, loadExtra());
+          },
+          custom: { from: customFrom, to: customTo },
+          onCustomChange: function(next) {
+            var c = { from: next.from || "", to: next.to || "" };
+            store.setCustom(api, c, loadExtra());
+          },
+          onCustomClear: function() {
+            store.setCustom(api, null, loadExtra());
           },
           customHint,
           today: todayDay,
@@ -4675,1803 +4541,43 @@ var require_stats = __commonJS({
           loading,
           generatedAt: data && data.generatedAt,
           refreshLabel: t.refresh,
-          timeLabel: t.asOf
-        }),
+          timeLabel: t.asOf,
+          right: opts.inlineNodePicker === false ? null : nodePicker()
+        });
+      }
+      return h(
+        "div",
+        { className: "wbt-stats" + (opts.shellClass ? " " + opts.shellClass : ""), "data-wb-layout": opts.layoutTag || "wide" },
+        opts.toolbarHidden ? null : statsToolbar(),
+        data && data.scope && !data.scope.isRoot ? h(
+          "div",
+          { className: "wbt-nsp-scope", role: "status" },
+          t.nodeScope + "\uFF1A" + (data.scope.nodePath || data.scope.nodeTitle) + " \xB7 " + t.nodeScopeTables.replace("{n}", String(data.scope.tableCount))
+        ) : null,
+        treeFail ? h("div", { className: "wbt-nsp-scope", role: "status" }, t.nodeScopeTreeFail) : null,
         err && data ? h(ch.ErrorBar, { message: err, onRetry: function() {
           load(false);
         }, retryLabel: t.retry }) : null,
         h("div", { className: "wbt-sgrid" }, children)
       );
     }
-    module2.exports = { TasksStatsView };
+    module2.exports = { TasksStatsView, TasksStatsBody, COPY, RANGES };
   }
 });
 
-// packages/addons/lib/data-copy.cjs
-var require_data_copy = __commonJS({
-  "packages/addons/lib/data-copy.cjs"(exports2, module2) {
-    "use strict";
-    var COPY = {
-      zh: {
-        title: "\u6570\u636E",
-        subtitle: "\u53EA\u8BFB\u6D4F\u89C8\u672C\u63D2\u4EF6\u8D1F\u8D23\u7684\u8868\uFF1B\u7CFB\u7EDF\u5217\u4E0E\u5DF2\u5220\u9664\u884C\u9ED8\u8BA4\u9690\u85CF",
-        tables: "\u8868",
-        rows: "\u884C",
-        deleted: "\u5DF2\u5220\u9664",
-        rowCount: "\u5171 {n} \u884C",
-        deletedCount: "\u5176\u4E2D {n} \u884C\u5DF2\u5220\u9664",
-        search: "\u641C\u7D22\u6240\u6709\u6587\u672C\u5217\u2026",
-        pageSize: "\u6BCF\u9875",
-        includeDeleted: "\u542B\u5DF2\u5220\u9664",
-        showSystem: "\u7CFB\u7EDF\u5217",
-        refresh: "\u5237\u65B0",
-        loading: "\u8F7D\u5165\u4E2D\u2026",
-        empty: "\u8FD9\u5F20\u8868\u8FD8\u6CA1\u6709\u6570\u636E",
-        emptyTable: "\u6CA1\u6709\u53EF\u5C55\u793A\u7684\u8868",
-        loadFail: "\u6570\u636E\u670D\u52A1\u4E0D\u53EF\u7528\uFF08\u63D2\u4EF6\u7248\u672C\u8FC7\u65E7\uFF1F\uFF09",
-        retry: "\u91CD\u8BD5",
-        queryFail: "\u67E5\u8BE2\u5931\u8D25\uFF1A",
-        noRows: "\u6CA1\u6709\u5339\u914D\u7684\u884C",
-        prev: "\u4E0A\u4E00\u9875",
-        next: "\u4E0B\u4E00\u9875",
-        pageInfo: "\u7B2C {page} / {pages} \u9875",
-        jump: "\u8DF3\u8F6C",
-        total: "\u5171 {n} \u884C",
-        copied: "\u5DF2\u590D\u5236",
-        copy: "\u590D\u5236",
-        close: "\u5173\u95ED",
-        drawerTitle: "{column} \xB7 \u7B2C {row} \u884C",
-        nullText: "NULL",
-        emptyText: "\u7A7A",
-        yes: "\u662F",
-        no: "\u5426",
-        json: "JSON",
-        queryTime: "{n} ms",
-        sortAsc: "\u5347\u5E8F",
-        sortDesc: "\u964D\u5E8F",
-        filterCol: "\u7B5B\u9009\u2026",
-        filterClear: "\u6E05\u9664\u7B5B\u9009",
-        index: "\u8868\u7D22\u5F15",
-        indexSub: "\u5F53\u524D\u9009\u4E2D\u8868\u7684\u7D22\u5F15\uFF08\u53EA\u8BFB\uFF09\uFF1B\u884C\u6570\u4E3A\u6240\u5C5E\u8868\u603B\u884C\u6570\uFF0C\u4E0D\u662F\u7D22\u5F15\u6761\u76EE\u6570",
-        idxName: "\u7D22\u5F15\u540D",
-        idxColumns: "\u5217",
-        idxType: "\u7C7B\u578B",
-        idxSource: "\u6765\u6E90",
-        idxUnique: "\u552F\u4E00",
-        idxNormal: "\u666E\u901A",
-        idxAuto: "\u81EA\u52A8",
-        idxCreated: "\u663E\u5F0F\u521B\u5EFA",
-        idxCount: "\u5171 {n} \u4E2A\u7D22\u5F15",
-        idxNoExtra: "\u8BE5\u8868\u9664\u4E3B\u952E\u5916\u6CA1\u6709\u989D\u5916\u7D22\u5F15",
-        idxRowsHelp: "\u6240\u5C5E\u8868\u603B\u884C\u6570\uFF08\u542B\u5DF2\u5220\u9664\u884C\uFF09\uFF0C\u4E0D\u662F\u7D22\u5F15\u6761\u76EE\u6570",
-        idxTable: "\u8868",
-        idxRows: "\u884C\u6570",
-        idxCols: "\u5217\u6570",
-        idxKey: "\u4E3B\u952E",
-        idxIndexes: "\u7D22\u5F15",
-        idxLastWrite: "\u6700\u8FD1\u5199\u5165",
-        idxNone: "\u65E0",
-        idxEmpty: "\u5F53\u524D\u8868\u6CA1\u6709\u53EF\u7528\u7684\u7D22\u5F15\u7EDF\u8BA1",
-        idxTables: "\u8868",
-        idxAt: "\u7EDF\u8BA1\u65F6\u95F4"
-      },
-      en: {
-        title: "Data",
-        subtitle: "Read-only view of this plugin's tables; system and deleted rows are hidden by default",
-        tables: "Tables",
-        rows: "rows",
-        deleted: "deleted",
-        rowCount: "{n} rows",
-        deletedCount: "{n} deleted",
-        search: "Search all text columns\u2026",
-        pageSize: "Rows",
-        includeDeleted: "Deleted",
-        showSystem: "System",
-        refresh: "Refresh",
-        loading: "Loading\u2026",
-        empty: "This table has no rows yet",
-        emptyTable: "No tables to show",
-        loadFail: "Data service unavailable (plugin too old?)",
-        retry: "Retry",
-        queryFail: "Query failed: ",
-        noRows: "No matching rows",
-        prev: "Previous",
-        next: "Next",
-        pageInfo: "Page {page} / {pages}",
-        jump: "Jump",
-        total: "{n} rows",
-        copied: "Copied",
-        copy: "Copy",
-        close: "Close",
-        drawerTitle: "{column} \xB7 row {row}",
-        nullText: "NULL",
-        emptyText: "empty",
-        yes: "Yes",
-        no: "No",
-        json: "JSON",
-        queryTime: "{n} ms",
-        sortAsc: "ascending",
-        sortDesc: "descending",
-        filterCol: "Filter\u2026",
-        filterClear: "Clear filter",
-        index: "Table index",
-        indexSub: "Indexes of the selected table (read-only); rows are the table total, not index entries",
-        idxName: "Index name",
-        idxColumns: "Columns",
-        idxType: "Type",
-        idxSource: "Source",
-        idxUnique: "Unique",
-        idxNormal: "Normal",
-        idxAuto: "Automatic",
-        idxCreated: "Explicit",
-        idxCount: "{n} indexes",
-        idxNoExtra: "This table has no indexes other than its primary key",
-        idxRowsHelp: "Total table rows (including deleted rows), not index entries",
-        idxTable: "Table",
-        idxRows: "Rows",
-        idxCols: "Cols",
-        idxKey: "Primary key",
-        idxIndexes: "Indexes",
-        idxLastWrite: "Last write",
-        idxNone: "\u2014",
-        idxEmpty: "No index statistics available for this table",
-        idxTables: "Tables",
-        idxAt: "Generated"
-      }
-    };
-    module2.exports = COPY;
-  }
-});
-
-// packages/addons/lib/visual-tokens.cjs
-var require_visual_tokens = __commonJS({
-  "packages/addons/lib/visual-tokens.cjs"(exports2, module2) {
-    module2.exports = `
-:where(.wbt-root,.wbi-root,.wbi-cfg,.wbt-data,.wbs-data,.wbg-data,.wbi-data,.wb-desc){--wb-radius-sm:8px;--wb-radius-card:12px;--wb-space-sm:8px;--wb-space-md:14px;--wb-border:var(--dsw-alias-border-l2,color-mix(in oklab,currentColor 16%,transparent));--wb-description-bg:color-mix(in oklab,var(--dsw-alias-brand-primary,#5b7fd6) 7%,transparent);--wb-description-line:color-mix(in oklab,var(--dsw-alias-brand-primary,#5b7fd6) 34%,transparent);--wb-motion:140ms;--wb-btn-bg:transparent;--wb-btn-hover-bg:color-mix(in oklab,currentColor 6%,transparent);--wb-btn-active-bg:color-mix(in oklab,currentColor 11%,transparent);--wb-btn-primary-bg:var(--dsw-alias-brand-primary,#2563eb);--wb-btn-primary-fg:var(--dsw-alias-label-primary-inverted,#fff);--wb-btn-danger-fg:var(--dsw-alias-state-error-primary,#b91c1c);--wb-btn-size-sm:32px;--wb-btn-focus:2px solid var(--dsw-alias-brand-primary,#2563eb);--wb-btn-focus-offset:2px}
-.wb-desc{background:var(--wb-description-bg);border-left-color:var(--wb-description-line);border-radius:0 var(--wb-radius-sm) var(--wb-radius-sm) 0}
-`;
-  }
-});
-
-// packages/addons/lib/data-style.cjs
-var require_data_style = __commonJS({
-  "packages/addons/lib/data-style.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(DOMAIN, PREFIX) {
-      var P = PREFIX + "-data";
-      var CSS = [
-        require_visual_tokens(),
-        "." + P + "-search:has(.wbi-svg) input{padding-left:30px}." + P + "-search>.wbi-svg{position:absolute;left:10px;top:50%;transform:translateY(-50%)}",
-        "." + P + "-btn{transition:background var(--wb-motion),border-color var(--wb-motion)}",
-        "@media(max-width:480px){." + P + "-head>." + P + "-btn:has(.wbi-svg){width:32px;height:32px;padding:0;justify-content:center}." + P + "-head>." + P + "-btn:has(.wbi-svg) ." + P + "-btnlabel{display:none}}",
-        "." + P + "{--cfg-line:var(--wb-border);--cfg-surface:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));--cfg-muted:var(--dsw-alias-label-secondary,color-mix(in oklab,currentColor 62%,transparent));--cfg-faint:var(--dsw-alias-label-tertiary,color-mix(in oklab,currentColor 42%,transparent));--cfg-hover:var(--dsw-alias-interactive-bg-hover,color-mix(in oklab,currentColor 5%,transparent));display:grid;grid-template-columns:216px minmax(0,1fr);gap:16px;width:100%;min-width:0;color:inherit;font-size:13px;align-items:start}",
-        "." + P + "-side{position:sticky;top:12px;display:flex;flex-direction:column;gap:3px;border:1px solid var(--cfg-line);border-radius:var(--wb-radius-card);background:var(--cfg-surface);padding:8px;box-shadow:0 1px 2px color-mix(in oklab,currentColor 3%,transparent)}",
-        "." + P + "-sidetitle{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 8px;font-size:11px;font-weight:660;letter-spacing:.6px;text-transform:uppercase;color:var(--cfg-faint)}",
-        "." + P + "-stab{display:flex;flex-direction:column;gap:3px;align-items:stretch;border:1px solid transparent;background:transparent;border-radius:9px;padding:8px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;transition:background .12s ease,border-color .12s ease}",
-        "." + P + "-stab:hover{background:var(--cfg-hover)}",
-        "." + P + "-stab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px}",
-        "." + P + "-stab.on{background:color-mix(in oklab,currentColor 6%,transparent);border-color:var(--cfg-line)}",
-        "." + P + "-stab.on::before{content:'';position:absolute;left:-1px;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--dsw-alias-brand-primary,currentColor)}",
-        "." + P + "-stabname{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;line-height:1.4;min-width:0}",
-        "." + P + "-stabname span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-        "." + P + "-sidetable{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--cfg-muted);margin-top:3px;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-        "." + P + "-sidecount{margin-left:auto;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--cfg-muted);background:color-mix(in oklab,currentColor 8%,transparent);border-radius:999px;padding:1px 7px;flex:none}",
-        "." + P + "-main{display:flex;flex-direction:column;gap:10px;min-width:0;border:1px solid var(--cfg-line);border-radius:var(--wb-radius-card);background:var(--cfg-surface);padding:14px 16px 12px;box-shadow:0 1px 2px color-mix(in oklab,currentColor 3%,transparent)}",
-        "." + P + "-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}",
-        "." + P + "-headmain{min-width:0;flex:1}",
-        "." + P + "-head h2{margin:0;font-size:16px;font-weight:660;letter-spacing:.1px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:500;color:var(--cfg-muted);background:color-mix(in oklab,currentColor 6%,transparent);border-radius:6px;padding:2px 6px}",
-        "." + P + "-sub{font-size:11.5px;color:var(--cfg-muted);line-height:1.55;margin-top:4px}",
-        "." + P + "-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0 4px}",
-        "." + P + "-search{position:relative;flex:1;min-width:180px;max-width:340px}",
-        "." + P + "-search input{width:100%;border:1px solid var(--cfg-line);background:var(--dsw-alias-bg-base,transparent);color:inherit;border-radius:9px;padding:8px 11px;font:inherit;font-size:12.5px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}",
-        "." + P + "-search input:hover{border-color:color-mix(in oklab,currentColor 28%,var(--cfg-line))}",
-        "." + P + "-search input:focus{border-color:var(--dsw-alias-brand-primary,currentColor);box-shadow:0 0 0 3px color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 14%,transparent)}",
-        "." + P + "-select{border:1px solid var(--cfg-line);background:var(--dsw-alias-bg-base,transparent);color:inherit;border-radius:9px;padding:7px 10px;font:inherit;font-size:12px;outline:none}",
-        "." + P + "-select:focus{border-color:var(--dsw-alias-brand-primary,currentColor);box-shadow:0 0 0 3px color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 14%,transparent)}",
-        "." + P + "-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--cfg-line);background:transparent;color:var(--cfg-muted);border-radius:8px;padding:6px 10px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease}",
-        "." + P + "-btn:hover{background:var(--cfg-hover);color:var(--dsw-alias-label-primary,inherit)}",
-        "." + P + "-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px}",
-        "." + P + "-btn:disabled{opacity:.45;cursor:not-allowed}",
-        "." + P + "-btn[aria-busy='true']{opacity:.6}",
-        "." + P + "-tablewrap{overflow:auto;max-height:calc(100vh - 300px);border:1px solid var(--cfg-line);border-radius:11px;background:var(--dsw-alias-bg-base,transparent)}",
-        "." + P + "-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12.5px}",
-        "." + P + "-table th{position:sticky;top:0;z-index:2;background:var(--cfg-surface);border-bottom:1px solid var(--cfg-line);padding:0;text-align:left;font-weight:600;white-space:nowrap}",
-        "." + P + "-thbtn{display:flex;align-items:baseline;gap:6px;width:100%;border:0;background:transparent;color:inherit;font:inherit;font-size:11.5px;font-weight:660;letter-spacing:.2px;padding:9px 12px;cursor:pointer;text-align:left;white-space:nowrap}",
-        "." + P + "-thbtn:hover{background:var(--cfg-hover)}",
-        "." + P + "-thbtn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:-2px}",
-        "." + P + "-coltype{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;font-weight:500;color:var(--cfg-faint);letter-spacing:.3px}",
-        "." + P + "-sortmark{color:var(--dsw-alias-brand-primary,currentColor);font-size:10px}",
-        "." + P + "-rownum{position:sticky;left:0;z-index:1;background:var(--cfg-surface);color:var(--cfg-faint);text-align:right;font-variant-numeric:tabular-nums;font-size:10.5px;padding:0 8px;width:1%;white-space:nowrap;border-right:1px solid color-mix(in oklab,currentColor 7%,transparent)}",
-        "." + P + "-table thead ." + P + "-rownum{z-index:3}",
-        "." + P + "-cell{padding:7px 12px;border-bottom:1px solid color-mix(in oklab,currentColor 6%,transparent);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default;vertical-align:top}",
-        "." + P + "-table tbody tr:hover ." + P + "-cell{background:var(--cfg-hover)}",
-        "." + P + "-table tbody tr:nth-child(even) ." + P + "-cell,." + P + "-table tbody tr:nth-child(even) ." + P + "-rownum{background:color-mix(in oklab,currentColor 2.5%,transparent)}",
-        "." + P + "-cell.num{text-align:right;font-variant-numeric:tabular-nums}",
-        "." + P + "-cell.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}",
-        "." + P + "-cell.null{color:var(--cfg-faint);font-style:italic}",
-        "." + P + "-cell.json .v{color:var(--dsw-alias-brand-primary,inherit)}",
-        "." + P + "-tr.deleted ." + P + "-cell,." + P + "-tr.deleted ." + P + "-rownum{opacity:.55}",
-        "." + P + "-tr.deleted ." + P + "-cell .v{text-decoration:line-through;text-decoration-color:color-mix(in oklab,currentColor 35%,transparent)}",
-        "." + P + "-delbadge{display:inline-block;margin-left:6px;font-size:9.5px;line-height:1.5;padding:0 5px;border-radius:999px;background:color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 14%,transparent);color:var(--dsw-alias-state-error-primary,inherit);vertical-align:middle}",
-        "." + P + "-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px;font-size:11.5px;color:var(--cfg-muted)}",
-        "." + P + "-grow{flex:1}",
-        "." + P + "-pageinfo{font-variant-numeric:tabular-nums}",
-        "." + P + "-jump .wbctl-num-input{width:56px;padding:4px 7px;font-size:11.5px;text-align:right}",
-        "." + P + "-jump .wbctl-num-hint{display:none}",
-        "." + P + "-empty{border:1px dashed var(--cfg-line);border-radius:11px;padding:44px 16px;text-align:center;font-size:12.5px;color:var(--cfg-muted)}",
-        "." + P + "-err{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 32%,var(--cfg-line));border-radius:10px;padding:9px 12px;color:var(--dsw-alias-state-error-primary,inherit);font-size:12px;line-height:1.5}",
-        "." + P + "-skwrap{display:flex;flex-direction:column;gap:1px;padding:2px}",
-        "." + P + "-sk{height:26px;border-radius:4px;background:var(--dsw-alias-bg-skeleton,color-mix(in oklab,currentColor 6%,transparent));animation:" + PREFIX + "-data-pulse 1.4s ease-in-out infinite}",
-        "@keyframes " + PREFIX + "-data-pulse{0%,100%{opacity:.6}50%{opacity:1}}",
-        "." + P + "-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:40;background:var(--dsw-alias-bg-layer-1,var(--cfg-surface));border:1px solid var(--cfg-line);border-radius:999px;padding:7px 14px;font-size:12px;color:var(--dsw-alias-label-primary,inherit);box-shadow:0 6px 24px color-mix(in oklab,currentColor 18%,transparent)}",
-        "." + P + "-mask{position:fixed;inset:0;z-index:30;background:color-mix(in oklab,currentColor 26%,transparent)}",
-        "." + P + "-drawer{position:fixed;top:0;right:0;bottom:0;z-index:31;width:min(520px,92vw);display:flex;flex-direction:column;gap:12px;background:var(--dsw-alias-bg-layer-1,var(--cfg-surface));border-left:1px solid var(--cfg-line);box-shadow:-8px 0 28px color-mix(in oklab,currentColor 16%,transparent);padding:18px 20px}",
-        "." + P + "-drawer h3{margin:0;font-size:14px;font-weight:660;display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-drawer pre{margin:0;flex:1;overflow:auto;border:1px solid var(--cfg-line);border-radius:10px;background:var(--dsw-alias-bg-base,transparent);padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word}",
-        "." + P + "-drawerfoot{display:flex;gap:8px;justify-content:flex-end}",
-        "." + P + "-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
-        "@media (max-width:900px){." + P + "{grid-template-columns:minmax(0,1fr)}." + P + "-side{position:static;flex-direction:row;flex-wrap:wrap;gap:6px;padding:6px}." + P + "-sidetitle{display:none}." + P + "-stab{padding:6px 10px;flex:none}." + P + "-sidecount{display:none}." + P + "-tablewrap{max-height:calc(100vh - 260px)}}",
-        "@media (prefers-reduced-motion:reduce){." + P + " *,." + P + "-track,." + P + "-track::after,." + P + "-sk,." + P + "-drawer{transition:none;animation:none}}",
-        "." + P + "-idxsub{font-size:11.5px;color:var(--cfg-muted);line-height:1.55}",
-        "." + P + "-idxsum{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--cfg-muted)}",
-        "." + P + "-idxsum b{font-weight:660;color:var(--dsw-alias-label-primary,inherit);font-variant-numeric:tabular-nums}",
-        "." + P + "-idxtable{width:100%;table-layout:fixed}." + P + "-idxtable ." + P + "-cell{white-space:normal;overflow-wrap:anywhere;max-width:none}." + P + "-idxtable th:first-child{width:30%}." + P + "-idxtable th:nth-child(2){width:28%}",
-        "." + P + "-idxtags{display:flex;flex-wrap:wrap;gap:4px;max-width:280px}",
-        "." + P + "-idxchip{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1.6;border-radius:999px;padding:0 7px;background:color-mix(in oklab,currentColor 7%,transparent);color:var(--cfg-muted);white-space:nowrap}",
-        "." + P + "-idxchip.u{background:color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 15%,transparent);color:var(--dsw-alias-brand-primary,inherit)}",
-        "." + P + "-idxnone{color:var(--cfg-faint)}",
-        "." + P + "-frow th{padding:0 8px 6px;border-bottom:1px solid var(--cfg-line)}",
-        "." + P + "-fcell{position:relative;display:block;min-width:96px}",
-        "." + P + "-finput{width:100%;box-sizing:border-box;border:1px solid transparent;border-radius:6px;background:color-mix(in oklab,currentColor 4%,transparent);color:inherit;font:inherit;font-size:11.5px;padding:3px 18px 3px 6px;min-width:0}",
-        "." + P + "-finput:hover{background:color-mix(in oklab,currentColor 7%,transparent)}",
-        "." + P + "-finput:focus{outline:none;border-color:var(--dsw-alias-brand-primary,currentColor);background:var(--cfg-surface)}",
-        "." + P + "-fclear{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--cfg-muted);cursor:pointer;font-size:13px;line-height:1;padding:2px 4px;border-radius:4px}",
-        "." + P + "-fclear:hover{color:inherit;background:var(--cfg-hover)}",
-        "." + P + "-emptycell{padding:22px 12px;text-align:center;color:var(--cfg-muted)}",
-        "." + P + " *{box-sizing:border-box}",
-        "." + P + "-tabs{display:flex;gap:6px;border-bottom:1px solid var(--cfg-line);padding-bottom:9px}",
-        "." + P + "-tabs [aria-selected=true]{background:var(--cfg-hover);color:inherit;font-weight:660}",
-        "." + P + "-images{display:flex;gap:5px;align-items:center}",
-        "." + P + "-images img{width:36px;height:36px;object-fit:cover;border-radius:5px}",
-        "." + P + "-gallery{display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1}",
-        "." + P + "-gallery img{width:100%;height:auto;object-fit:contain;border-radius:8px}"
-      ].concat(require_switch().styles).concat(require_number_field().styles).join("\n");
-      if (DOMAIN === "storage") {
-        var buttons = "." + P + " :is(button)";
-        CSS += buttons + "{border:none;background:var(--wb-btn-bg);min-height:var(--wb-btn-size-sm);min-width:var(--wb-btn-size-sm)}" + buttons + ":enabled:hover{background:var(--wb-btn-hover-bg)}" + buttons + ":enabled:active{background:var(--wb-btn-active-bg)}" + buttons + ":disabled{background:var(--wb-btn-bg);color:var(--cfg-muted)}" + buttons + ":focus-visible{outline:var(--wb-btn-focus);outline-offset:var(--wb-btn-focus-offset)}." + P + "-fcell:has(button) input{padding-right:34px}";
-      }
-      function injectCss() {
-        if (typeof document === "undefined") return;
-        var old = document.getElementById("wb-addon-" + DOMAIN + "-data-css");
-        if (old) {
-          old.textContent = CSS;
-          return;
-        }
-        var style = document.createElement("style");
-        style.id = "wb-addon-" + DOMAIN + "-data-css";
-        style.setAttribute("data-wb-addon", "wb-addon-" + DOMAIN);
-        style.textContent = CSS;
-        document.head.appendChild(style);
-      }
-      return injectCss;
-    };
-  }
-});
-
-// packages/addons/lib/data-view.cjs
-var require_data_view = __commonJS({
-  "packages/addons/lib/data-view.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var NF = require_number_field();
-    var h = React.createElement;
-    var COPY = require_data_copy();
-    var SW = require_switch();
-    module2.exports = function createDataView(options) {
-      var DOMAIN = options.domain;
-      function icon(name) {
-        return options.Icon ? h(options.Icon, { name }) : null;
-      }
-      var P = options.prefix + "-data";
-      var configView = { useConfig: options.useConfig };
-      var columnHooks = options.columns || {};
-      var injectCss = require_data_style()(DOMAIN, options.prefix);
-      var CFG_FALLBACK = {
-        "data.pageSize": 50,
-        "data.showSystemColumns": false,
-        "data.includeDeleted": false
-      };
-      var PAGE_SIZES = [10, 25, 50, 100, 200];
-      function unwrap(r) {
-        return r && r.result !== void 0 ? r.result : r;
-      }
-      function fmt(template, vars) {
-        return String(template).replace(/\{(\w+)\}/g, function(m, key) {
-          return vars[key] === void 0 ? m : String(vars[key]);
-        });
-      }
-      function pad2(n) {
-        return n < 10 ? "0" + n : String(n);
-      }
-      function timeText(ms) {
-        var d = new Date(Number(ms));
-        if (!Number.isFinite(d.getTime())) return String(ms);
-        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-      }
-      function looksJson(value) {
-        var text = String(value).trim();
-        if (!text || text[0] !== "{" && text[0] !== "[") return false;
-        try {
-          JSON.parse(text);
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
-      function rawText(value, col) {
-        if (value === null || value === void 0) return "";
-        return String(value);
-      }
-      function DataView(props) {
-        var api = props.api;
-        var lang = props.lang === "en" ? "en" : "zh";
-        var t = Object.assign({}, COPY[lang], { indexSub: fmt(COPY[lang].indexSub, { tables: options.tables.join(" / "), domain: DOMAIN }) });
-        var cfgWrap = configView.useConfig(api, CFG_FALLBACK);
-        var cfg = cfgWrap.values;
-        var tablesS = React.useState(null);
-        var tables = tablesS[0], setTables = tablesS[1];
-        var activeS = React.useState("");
-        var active = activeS[0], setActive = activeS[1];
-        var dataS = React.useState(null);
-        var data = dataS[0], setData = dataS[1];
-        var loadingS = React.useState(false);
-        var loadingRows = loadingS[0], setLoadingRows = loadingS[1];
-        var loadingTablesS = React.useState(true);
-        var loadingTables = loadingTablesS[0], setLoadingTables = loadingTablesS[1];
-        var errorS = React.useState("");
-        var error = errorS[0], setError = errorS[1];
-        var pageS = React.useState(1);
-        var page = pageS[0], setPage = pageS[1];
-        var sizeS = React.useState(0);
-        var pageSize = sizeS[0], setPageSize = sizeS[1];
-        var sortS = React.useState("");
-        var sort = sortS[0], setSort = sortS[1];
-        var orderS = React.useState("desc");
-        var order = orderS[0], setOrder = orderS[1];
-        var searchDraftS = React.useState("");
-        var searchDraft = searchDraftS[0], setSearchDraft = searchDraftS[1];
-        var searchS = React.useState("");
-        var search = searchS[0], setSearch = searchS[1];
-        var filterDraftS = React.useState({});
-        var filterDraft = filterDraftS[0], setFilterDraft = filterDraftS[1];
-        var filtersS = React.useState({});
-        var filters = filtersS[0], setFilters = filtersS[1];
-        var includeDeletedS = React.useState(null);
-        var includeDeletedRaw = includeDeletedS[0], setIncludeDeleted = includeDeletedS[1];
-        var showSystemS = React.useState(null);
-        var showSystemRaw = showSystemS[0], setShowSystem = showSystemS[1];
-        var drawerS = React.useState(null);
-        var drawer = drawerS[0], setDrawer = drawerS[1];
-        var toastS = React.useState("");
-        var toast = toastS[0], setToast = toastS[1];
-        var filtersKey = JSON.stringify(filters);
-        var reqRef = React.useRef(0);
-        var toastTimer = React.useRef(null);
-        var refreshS = React.useState(0);
-        function refresh() {
-          loadTables();
-          refreshS[1](function(n) {
-            return n + 1;
-          });
-        }
-        var indexReqRef = React.useRef(0);
-        var indexS = React.useState(null);
-        var index = indexS[0], setIndex = indexS[1];
-        var indexBusyS = React.useState(false);
-        var indexBusy = indexBusyS[0], setIndexBusy = indexBusyS[1];
-        var cfgSize = Number(cfg["data.pageSize"]) || 50;
-        var size = pageSize || (PAGE_SIZES.indexOf(cfgSize) >= 0 ? cfgSize : 50);
-        var includeDeleted = includeDeletedRaw === null ? cfg["data.includeDeleted"] === true : includeDeletedRaw;
-        var showSystem = showSystemRaw === null ? cfg["data.showSystemColumns"] === true : showSystemRaw;
-        function say(text) {
-          setToast(text);
-          if (toastTimer.current) clearTimeout(toastTimer.current);
-          toastTimer.current = setTimeout(function() {
-            setToast("");
-          }, 1600);
-        }
-        function loadTables() {
-          setLoadingTables(true);
-          Promise.resolve((options.tablesLoader || function(a) {
-            return a.call(DOMAIN + ".dataTables");
-          })(api)).then(function(r) {
-            if (r && r.ok === false) throw new Error(r && r.error || t.loadFail);
-            var body = unwrap(r);
-            if (!body || !Array.isArray(body.tables)) throw new Error(t.loadFail);
-            setTables(body.tables);
-            setError("");
-            if (!active && body.tables.length) setActive(body.tables[0].name);
-          }).catch(function(e) {
-            setError(String(e && e.message || e) || t.loadFail);
-          }).then(function() {
-            setLoadingTables(false);
-          });
-        }
-        React.useEffect(function() {
-          injectCss();
-          loadTables();
-          return function() {
-            indexReqRef.current++;
-            if (toastTimer.current) clearTimeout(toastTimer.current);
-          };
-        }, []);
-        function selectTable(name) {
-          if (name === active) return;
-          reqRef.current++;
-          setActive(name);
-          setData(null);
-          setDrawer(null);
-          setError("");
-          setLoadingRows(true);
-          setPage(1);
-          setSort("");
-          setOrder("desc");
-          setSearch("");
-          setSearchDraft("");
-          setFilterDraft({});
-          setFilters({});
-        }
-        React.useEffect(function() {
-          if (searchDraft === search) return void 0;
-          var timer = setTimeout(function() {
-            setSearch(searchDraft);
-            setPage(1);
-          }, 280);
-          return function() {
-            clearTimeout(timer);
-          };
-        }, [searchDraft]);
-        React.useEffect(function() {
-          if (JSON.stringify(filterDraft) === JSON.stringify(filters)) return void 0;
-          var timer = setTimeout(function() {
-            setFilters(filterDraft);
-            setPage(1);
-          }, 280);
-          return function() {
-            clearTimeout(timer);
-          };
-        }, [filterDraft]);
-        React.useEffect(function() {
-          if (!active || !cfgWrap.ready || index) return void 0;
-          var req = ++reqRef.current;
-          setLoadingRows(true);
-          var args = { table: active, page, pageSize: size, order, includeDeleted };
-          if (sort) args.sort = sort;
-          if (search) args.search = search;
-          if (Object.keys(filters).length) args.filters = filters;
-          Promise.resolve((options.query || function(a, q) {
-            return a.call(DOMAIN + ".dataQuery", q);
-          })(api, args)).then(function(r) {
-            if (req !== reqRef.current) return;
-            if (r && r.ok === false) throw new Error(r && r.error || t.queryFail);
-            var body = unwrap(r);
-            if (!body) throw new Error(t.queryFail);
-            setData(body);
-            setError("");
-            if (body.page !== page) setPage(body.page);
-          }).catch(function(e) {
-            if (req !== reqRef.current) return;
-            setError(String(e && e.message || e) || t.queryFail);
-          }).then(function() {
-            if (req === reqRef.current) setLoadingRows(false);
-          });
-          return function() {
-            reqRef.current++;
-          };
-        }, [active, page, size, sort, order, search, includeDeleted, cfgWrap.ready, filtersKey, refreshS[0], !!index]);
-        React.useEffect(function() {
-          if (!drawer) return void 0;
-          function onKey(e) {
-            if (e.key === "Escape") setDrawer(null);
-          }
-          document.addEventListener("keydown", onKey);
-          return function() {
-            document.removeEventListener("keydown", onKey);
-          };
-        }, [drawer]);
-        var current = null;
-        if (tables) {
-          for (var i = 0; i < tables.length; i++) if (tables[i].name === active) current = tables[i];
-        }
-        function leaveIndex() {
-          indexReqRef.current++;
-          setIndex(null);
-          setIndexBusy(false);
-          setError("");
-        }
-        function loadIndex() {
-          reqRef.current++;
-          setError("");
-          var req = ++indexReqRef.current;
-          setIndex([]);
-          setIndexBusy(true);
-          Promise.resolve(api.call(DOMAIN + ".dataTables", { stats: true })).then(function(r) {
-            if (req !== indexReqRef.current) return;
-            if (r && r.ok === false) throw new Error(r.error || t.loadFail);
-            var payload = unwrap(r) || {};
-            var rows = (payload.tables || []).map(function(tb) {
-              return { table: tb, stats: tb.stats || null };
-            });
-            setIndex(rows);
-            setError("");
-            setIndexBusy(false);
-          }).catch(function(e) {
-            if (req !== indexReqRef.current) return;
-            setError(String(e.message || e));
-            setIndex([]);
-            setIndexBusy(false);
-          });
-        }
-        function renderIndex() {
-          var row = (index || []).filter(function(r) {
-            return r.table.name === active;
-          })[0];
-          var tb = row ? row.table : current;
-          var st = row && row.stats;
-          var indexes = st ? st.indexes || [] : [];
-          var hasExtra = indexes.some(function(ix) {
-            return ix.origin !== "pk";
-          });
-          var count = st && st.rows !== void 0 ? st.rows : tb && tb.count;
-          return h(
-            "div",
-            { className: P + "-idx" },
-            h(
-              "div",
-              { className: P + "-head" },
-              h(
-                "div",
-                { className: P + "-headmain" },
-                h("h2", null, icon("database"), tableLabel(tb), h("span", { className: P + "-code" }, active)),
-                h("div", { className: P + "-idxsub" }, t.indexSub)
-              ),
-              h("button", {
-                type: "button",
-                className: P + "-btn",
-                "aria-label": t.refresh,
-                title: t.refresh,
-                "aria-busy": indexBusy ? "true" : "false",
-                onClick: function() {
-                  loadIndex();
-                }
-              }, icon("refresh"), h("span", { className: P + "-btnlabel" }, t.refresh))
-            ),
-            st ? h(
-              "div",
-              { className: P + "-idxsum" },
-              h("span", null, t.idxRows, " ", h("b", null, String(count))),
-              h("span", null, t.idxCols, " ", h("b", null, String(st.columnCount === void 0 ? (tb.columns || []).length : st.columnCount))),
-              h("span", null, fmt(t.idxCount, { n: indexes.length }))
-            ) : null,
-            indexBusy ? options.Skeleton ? h(options.Skeleton, { lang, label: t.loading }) : h("div", { className: P + "-empty", role: "status", "aria-busy": "true" }, t.loading) : !st ? h("div", { className: P + "-empty" }, t.idxEmpty) : !hasExtra ? h("div", { className: P + "-empty" }, t.idxNoExtra) : h(
-              "div",
-              { className: P + "-tablewrap" },
-              h(
-                "table",
-                { className: P + "-table " + P + "-idxtable" },
-                h("thead", null, h(
-                  "tr",
-                  null,
-                  [t.idxName, t.idxColumns, t.idxType, t.idxSource, t.idxRows].map(function(label) {
-                    return h("th", { scope: "col", key: label }, h("span", { className: P + "-thbtn" }, label));
-                  })
-                )),
-                h("tbody", null, indexes.map(function(ix) {
-                  return h(
-                    "tr",
-                    { className: P + "-tr", key: ix.name },
-                    h("td", { className: P + "-cell mono" }, ix.name),
-                    h("td", { className: P + "-cell mono" }, (ix.columns || []).join(", ") || t.idxNone),
-                    h("td", { className: P + "-cell" }, ix.origin === "pk" ? t.idxKey : ix.unique ? t.idxUnique : t.idxNormal),
-                    h("td", { className: P + "-cell" }, /^sqlite_autoindex_/.test(ix.name) ? t.idxAuto : t.idxCreated),
-                    h("td", { className: P + "-cell num", title: t.idxRowsHelp }, String(count))
-                  );
-                }))
-              )
-            )
-          );
-        }
-        function tableLabel(tb) {
-          if (!tb || !tb.label) return "";
-          return lang === "en" ? tb.label.en || tb.label.zh : tb.label.zh || tb.label.en;
-        }
-        function colLabel(col) {
-          if (!col.label) return col.name;
-          return lang === "en" ? col.label.en || col.label.zh : col.label.zh || col.label.en;
-        }
-        function visibleColumns() {
-          var cols = data && data.columns ? data.columns.map(function(col) {
-            var hook = columnHooks[col.name];
-            return hook && hook.kind ? Object.assign({}, col, { kind: hook.kind, type: hook.type || col.type }) : col;
-          }) : [];
-          return cols.filter(function(c) {
-            return showSystem || !c.system;
-          });
-        }
-        function toggleSort(name) {
-          if (sort !== name) {
-            setSort(name);
-            setOrder("desc");
-            return;
-          }
-          if (order === "desc") {
-            setOrder("asc");
-            return;
-          }
-          setSort("");
-          setOrder("desc");
-        }
-        function ariaSort(name) {
-          if (sort !== name) return "none";
-          return order === "asc" ? "ascending" : "descending";
-        }
-        function copyCell(value) {
-          var text = value === null || value === void 0 ? "" : String(value);
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
-            else {
-              var ta = document.createElement("textarea");
-              ta.value = text;
-              ta.style.position = "fixed";
-              ta.style.opacity = "0";
-              document.body.appendChild(ta);
-              ta.select();
-              document.execCommand("copy");
-              document.body.removeChild(ta);
-            }
-            say(t.copied);
-          } catch (e) {
-          }
-        }
-        function cellText(col, value) {
-          if (value === null || value === void 0) return null;
-          if (col.kind === "bool") return value ? t.yes : t.no;
-          if (col.kind === "timestamp") return timeText(value);
-          return String(value);
-        }
-        function cellClass(col, value) {
-          var cls = P + "-cell";
-          if (value === null || value === void 0) return cls + " null";
-          if (col.kind === "number") return cls + " num";
-          if (col.kind === "id" || col.kind === "path") return cls + " mono";
-          if (col.kind === "text" && looksJson(value)) return cls + " json";
-          return cls;
-        }
-        function cellTitle(col, value) {
-          if (value === null || value === void 0) return t.nullText;
-          if (col.kind === "timestamp") return String(value);
-          if (col.kind === "bool") return value ? "1" : "0";
-          return String(value);
-        }
-        function renderCell(row, col) {
-          var value = row[col.name];
-          var hook = columnHooks[col.name];
-          function openDetail() {
-            setDrawer({ column: colLabel(col), name: col.name, row: (data.page - 1) * data.pageSize + row.__i + 1, value });
-          }
-          var text = cellText(col, value);
-          var content;
-          if (text === null) content = h("span", { className: "v" }, t.nullText);
-          else if (text === "") content = h("span", { className: "v" }, '""');
-          else content = h("span", { className: "v" }, text);
-          if (hook && hook.render) content = hook.render({ value, row, col, lang, prefix: P, openDetail });
-          return h("td", {
-            key: col.name,
-            className: cellClass(col, value),
-            title: cellTitle(col, value),
-            onClick: function() {
-              copyCell(value);
-            },
-            onDoubleClick: openDetail
-          }, content);
-        }
-        function activeFilterCount() {
-          var n = 0;
-          for (var k in filters) if (Object.prototype.hasOwnProperty.call(filters, k)) n++;
-          return n;
-        }
-        function filterCell(col) {
-          var val = filterDraft[col.name] === void 0 ? "" : filterDraft[col.name];
-          return h(
-            "th",
-            { key: col.name, scope: "col", className: P + "-fth" },
-            h(
-              "span",
-              { className: P + "-fcell" },
-              h("input", {
-                className: P + "-finput",
-                type: "search",
-                value: val,
-                placeholder: t.filterCol,
-                "aria-label": t.filterCol + " " + colLabel(col),
-                title: colLabel(col) + " \xB7 " + t.filterCol,
-                onChange: function(e) {
-                  var v = e.target.value;
-                  setFilterDraft(function(prev) {
-                    var next = Object.assign({}, prev);
-                    if (v) next[col.name] = v;
-                    else delete next[col.name];
-                    return next;
-                  });
-                }
-              }),
-              val ? h("button", {
-                type: "button",
-                className: P + "-fclear",
-                title: t.filterClear,
-                "aria-label": t.filterClear + " " + colLabel(col),
-                onClick: function() {
-                  setFilterDraft(function(prev) {
-                    var next = Object.assign({}, prev);
-                    delete next[col.name];
-                    return next;
-                  });
-                }
-              }, "\xD7") : null
-            )
-          );
-        }
-        function renderRows() {
-          if (loadingRows && !data && options.Skeleton) return h(options.Skeleton, { lang, label: t.loading });
-          if (loadingRows && !data) {
-            return h(
-              "div",
-              { className: P + "-skwrap", "aria-busy": "true" },
-              h("span", { className: P + "-sr" }, t.loading),
-              [0, 1, 2, 3, 4, 5, 6, 7].map(function(i2) {
-                return h("div", { key: i2, className: P + "-sk" });
-              })
-            );
-          }
-          if (error) {
-            return h(
-              "div",
-              { className: P + "-err", role: "alert" },
-              h("span", null, t.queryFail + error),
-              h("button", { type: "button", className: P + "-btn", onClick: refresh }, t.retry)
-            );
-          }
-          if (!data) return h("div", { className: P + "-empty" }, t.empty);
-          var cols = visibleColumns();
-          var rows = data.rows || [];
-          var narrowing = !!search || activeFilterCount() > 0;
-          return h(
-            "div",
-            { className: P + "-tablewrap" },
-            h(
-              "table",
-              { className: P + "-table" },
-              h(
-                "thead",
-                null,
-                h(
-                  "tr",
-                  null,
-                  h("th", { className: P + "-rownum", scope: "col" }, "#"),
-                  cols.map(function(col) {
-                    return h(
-                      "th",
-                      { key: col.name, scope: "col", "aria-sort": ariaSort(col.name) },
-                      h(
-                        "button",
-                        {
-                          type: "button",
-                          className: P + "-thbtn",
-                          title: colLabel(col) + " \xB7 " + col.type,
-                          onClick: function() {
-                            toggleSort(col.name);
-                          }
-                        },
-                        h("span", null, colLabel(col)),
-                        h("span", { className: P + "-coltype" }, String(col.type || "").toLowerCase()),
-                        sort === col.name ? h("span", { className: P + "-sortmark", "aria-hidden": "true" }, order === "asc" ? "\u25B2" : "\u25BC") : null
-                      )
-                    );
-                  })
-                ),
-                h(
-                  "tr",
-                  { className: P + "-frow" },
-                  h("th", { className: P + "-rownum", scope: "col" }, ""),
-                  cols.map(filterCell)
-                )
-              ),
-              h("tbody", null, rows.length ? rows.map(function(row, idx) {
-                row.__i = idx;
-                var deleted = row.deleted_at !== null && row.deleted_at !== void 0;
-                return h(
-                  "tr",
-                  { key: row.id || idx, className: P + "-tr" + (deleted ? " deleted" : "") },
-                  h("td", { className: P + "-rownum" }, (data.page - 1) * data.pageSize + idx + 1),
-                  cols.map(function(col) {
-                    var cell = renderCell(row, col);
-                    if (deleted && col.name === "id") {
-                      return React.cloneElement(cell, { key: col.name }, cell.props.children, h("span", { className: P + "-delbadge" }, t.deleted));
-                    }
-                    return cell;
-                  })
-                );
-              }) : h("tr", null, h("td", { className: P + "-emptycell", colSpan: cols.length + 1 }, narrowing ? t.noRows : t.empty)))
-            )
-          );
-        }
-        function renderFoot() {
-          var pages = data ? data.pages : 1;
-          var total = data ? data.total : 0;
-          return h(
-            "div",
-            { className: P + "-foot" },
-            h("span", null, fmt(t.total, { n: total })),
-            h("span", { className: P + "-grow" }),
-            h("button", { type: "button", className: P + "-btn", disabled: !data || page <= 1, onClick: function() {
-              setPage(Math.max(1, page - 1));
-            } }, "\u2039 " + t.prev),
-            h("span", { className: P + "-pageinfo" }, fmt(t.pageInfo, { page: data ? data.page : 1, pages })),
-            h("button", { type: "button", className: P + "-btn", disabled: !data || page >= pages, onClick: function() {
-              setPage(Math.min(pages, page + 1));
-            } }, t.next + " \u203A"),
-            h(NF.NumberField, {
-              h,
-              lang,
-              className: P + "-jump",
-              value: page,
-              min: 1,
-              max: pages,
-              integer: true,
-              ariaLabel: t.jump,
-              hint: false,
-              onCommit: function(next) {
-                if (next !== null) setPage(next);
-              }
-            }),
-            data && data.queryMs !== void 0 ? h("span", null, fmt(t.queryTime, { n: data.queryMs })) : null
-          );
-        }
-        if (!tables && loadingTables && options.Skeleton) return h(options.Skeleton, { lang, label: t.loading });
-        if (!tables && loadingTables) {
-          return h("div", { className: P + "-skwrap", "aria-busy": "true" }, h("span", { className: P + "-sr" }, t.loading), [0, 1, 2, 3].map(function(i2) {
-            return h("div", { key: i2, className: P + "-sk" });
-          }));
-        }
-        if (!tables) {
-          return h("div", { className: P + "-err", role: "alert" }, h("span", null, t.loadFail), h("button", { type: "button", className: P + "-btn", onClick: loadTables }, t.retry));
-        }
-        if (!tables.length) return h("div", { className: P + "-empty" }, t.emptyTable);
-        return h(
-          "div",
-          { className: P },
-          h(
-            "div",
-            { className: P + "-side" },
-            h("div", { className: P + "-sidetitle" }, h("span", null, icon("table"), t.tables), h("span", null, String(tables.length))),
-            tables.map(function(tb) {
-              return h(
-                "button",
-                {
-                  key: tb.name,
-                  type: "button",
-                  className: P + "-stab" + (tb.name === active ? " on" : ""),
-                  "aria-pressed": tb.name === active,
-                  onClick: function() {
-                    selectTable(tb.name);
-                  }
-                },
-                h(
-                  "span",
-                  { className: P + "-stabname" },
-                  h("span", null, tableLabel(tb)),
-                  h("span", { className: P + "-sidecount" }, tb.count === void 0 || tb.count === null ? "" : String(tb.count))
-                ),
-                h("span", { className: P + "-sidetable" }, tb.name)
-              );
-            })
-          ),
-          h(
-            "div",
-            { className: P + "-main" },
-            h(
-              "div",
-              { className: P + "-tabs", role: "tablist", "aria-label": t.title },
-              h("button", { type: "button", role: "tab", className: P + "-btn", "aria-selected": !index, onClick: leaveIndex }, icon("list"), lang === "en" ? "Row data" : "\u884C\u6570\u636E"),
-              h("button", { type: "button", role: "tab", className: P + "-btn", "aria-selected": !!index, onClick: loadIndex }, icon("database"), t.index)
-            ),
-            index && error ? h("div", { className: P + "-err", role: "alert" }, error) : null,
-            index ? renderIndex() : [
-              h(
-                "div",
-                { className: P + "-head" },
-                h(
-                  "div",
-                  { className: P + "-headmain" },
-                  h("h2", null, icon("database"), tableLabel(current), h("span", { className: P + "-code" }, active)),
-                  h(
-                    "div",
-                    { className: P + "-sub" },
-                    current && data && data.total !== void 0 ? fmt(t.rowCount, { n: data.total }) : "",
-                    current && current.deletedCount ? " \xB7 " + fmt(t.deletedCount, { n: current.deletedCount }) : "",
-                    " \xB7 " + t.subtitle
-                  )
-                ),
-                h("button", {
-                  type: "button",
-                  className: P + "-btn",
-                  "aria-label": t.refresh,
-                  title: t.refresh,
-                  "aria-busy": loadingRows ? "true" : "false",
-                  onClick: refresh
-                }, icon("refresh"), h("span", { className: P + "-btnlabel" }, t.refresh))
-              ),
-              h(
-                "div",
-                { className: P + "-toolbar" },
-                h(
-                  "div",
-                  { className: P + "-search" },
-                  icon("search"),
-                  h("input", {
-                    type: "search",
-                    value: searchDraft,
-                    placeholder: t.search,
-                    "aria-label": t.search,
-                    onChange: function(e) {
-                      setSearchDraft(e.target.value);
-                    }
-                  })
-                ),
-                h(SW.Switch, {
-                  h,
-                  checked: includeDeleted,
-                  label: t.includeDeleted,
-                  onChange: function(next) {
-                    setIncludeDeleted(next);
-                    setPage(1);
-                  }
-                }),
-                h(SW.Switch, {
-                  h,
-                  checked: showSystem,
-                  label: t.showSystem,
-                  onChange: function(next) {
-                    setShowSystem(next);
-                  }
-                }),
-                h("span", { className: P + "-grow" }),
-                h(
-                  "label",
-                  { style: { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11.5px", color: "var(--cfg-muted)" } },
-                  h("span", null, t.pageSize),
-                  h("select", {
-                    className: P + "-select",
-                    value: size,
-                    onChange: function(e) {
-                      setPageSize(Number(e.target.value));
-                      setPage(1);
-                    }
-                  }, PAGE_SIZES.map(function(n) {
-                    return h("option", { key: n, value: n }, String(n));
-                  }))
-                )
-              ),
-              renderRows(),
-              renderFoot()
-            ]
-          ),
-          drawer ? h(
-            "div",
-            null,
-            h("div", { className: P + "-mask", onClick: function() {
-              setDrawer(null);
-            } }),
-            h(
-              "aside",
-              { className: P + "-drawer", role: "dialog", "aria-modal": "true", "aria-label": drawer.column },
-              h("h3", null, fmt(t.drawerTitle, { column: drawer.column, row: drawer.row }), h("span", { className: P + "-code" }, drawer.name)),
-              columnHooks[drawer.name] && columnHooks[drawer.name].detail ? columnHooks[drawer.name].detail({ value: drawer.value, lang, prefix: P }) : h("pre", null, drawerText(drawer.value)),
-              h(
-                "div",
-                { className: P + "-drawerfoot" },
-                h("button", { type: "button", className: P + "-btn", onClick: function() {
-                  copyCell(drawer.value);
-                } }, t.copy),
-                h("button", { type: "button", className: P + "-btn", onClick: function() {
-                  setDrawer(null);
-                } }, t.close)
-              )
-            )
-          ) : null,
-          toast ? h("div", { className: P + "-toast", role: "status" }, toast) : null
-        );
-      }
-      function drawerText(value) {
-        if (value === null || value === void 0) return "NULL";
-        if (typeof value === "string" && looksJson(value)) {
-          try {
-            return JSON.stringify(JSON.parse(value), null, 2);
-          } catch (e) {
-            return value;
-          }
-        }
-        if (typeof value === "object") {
-          try {
-            return JSON.stringify(value, null, 2);
-          } catch (e) {
-            return String(value);
-          }
-        }
-        return String(value);
-      }
-      return { DataView, DOMAIN };
-    };
-  }
-});
-
-// packages/addons/tasks/client/views/data.cjs
-var require_data = __commonJS({
-  "packages/addons/tasks/client/views/data.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = require_data_view()({
-      domain: "tasks",
-      prefix: "wbt",
-      tables: ["task", "task_node"],
-      useConfig: require_config().useConfig
-    });
-  }
-});
-
-// packages/addons/lib/highlight.cjs
-var require_highlight = __commonJS({
-  "packages/addons/lib/highlight.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(React) {
-      var h = React.createElement;
-      function sourceOf(keyword) {
-        var pattern = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        return pattern.replace(/[a-zA-Z]/g, function(letter) {
-          return "[" + letter.toLowerCase() + letter.toUpperCase() + "]";
-        });
-      }
-      return function createHighlight(prefix) {
-        var className = String(prefix || "wb") + "-hit";
-        function hit(rawText, rawKeyword) {
-          var text = rawText == null ? "" : String(rawText);
-          var keyword = rawKeyword == null ? "" : String(rawKeyword);
-          if (!keyword) return text;
-          var matcher, match, end = 0, parts = [];
-          try {
-            matcher = new RegExp(sourceOf(keyword), "g");
-          } catch (error) {
-            return text;
-          }
-          while (match = matcher.exec(text)) {
-            if (match.index > end) parts.push(text.slice(end, match.index));
-            parts.push(h("mark", { className, key: match.index }, match[0]));
-            end = match.index + match[0].length;
-            if (!match[0]) matcher.lastIndex += 1;
-          }
-          if (!parts.length) return text;
-          if (end < text.length) parts.push(text.slice(end));
-          return parts;
-        }
-        function Highlight(props) {
-          return hit(props.text, props.keyword);
-        }
-        Highlight.hit = hit;
-        return Highlight;
-      };
-    };
-  }
-});
-
-// packages/addons/lib/action-schema-style.cjs
-var require_action_schema_style = __commonJS({
-  "packages/addons/lib/action-schema-style.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(PREFIX, DOMAIN) {
-      var P = PREFIX + "-as";
-      var CSS = [
-        "." + P + "{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;font-size:13px;color:inherit}",
-        "." + P + "-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-title{font-size:15px;font-weight:660;margin:0}",
-        "." + P + "-badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--wb-border,#e3e5e9);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--dsw-alias-label-secondary,currentColor);font-variant-numeric:tabular-nums}",
-        "." + P + "-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}",
-        "." + P + "-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-search{position:relative;flex:1 1 220px;min-width:0;display:flex;align-items:center}",
-        "." + P + "-search input{width:100%;border:1px solid var(--wb-border,#e3e5e9);border-radius:8px;background:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));color:inherit;font:inherit;padding:6px 10px 6px 30px}",
-        "." + P + "-search input:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:1px}",
-        "." + P + "-search .wbi-svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--dsw-alias-label-tertiary,inherit)}",
-        "." + P + " select{border:1px solid var(--wb-border,#e3e5e9);border-radius:8px;background:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));color:inherit;font:inherit;padding:6px 8px}",
-        "." + P + " select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:1px}",
-        "." + P + "-list{display:flex;flex-direction:column;gap:8px}",
-        "." + P + "-card{border:1px solid var(--wb-border,#e3e5e9);border-radius:10px;padding:10px 12px;background:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));display:flex;flex-direction:column;gap:8px;min-width:0}",
-        "." + P + "-cardhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}",
-        "." + P + "-cardmeta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;min-height:24px}",
-        "." + P + "-cardhead code{font-weight:640;overflow-wrap:anywhere;min-width:0}",
-        "." + P + "-hintline{margin:0;color:var(--dsw-alias-label-tertiary,inherit);font-size:11.5px;line-height:1.5}",
-        "." + P + "-origins{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}",
-        "." + P + "-origins-label{font-size:11px;color:var(--wb-muted);white-space:nowrap}",
-        "." + P + "-origin{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--wb-muted);cursor:pointer;user-select:none}",
-        // 该 action 本身不支持的来源：整项置灰、不可点，示意「不是没开，是开不了」。
-        "." + P + "-origin-off{opacity:.55;cursor:not-allowed}",
-        "." + P + "-origin input[type=checkbox]{width:13px;height:13px;margin:0;accent-color:var(--wb-accent);cursor:inherit}",
-        "." + P + "-origin input[type=checkbox]:focus-visible{outline:2px solid var(--wb-accent);outline-offset:2px}",
-        "." + P + "-locked{border-color:var(--wb-warn,#b7791f);color:var(--wb-warn,#b7791f)}",
-        "." + P + "-desc{margin:0;color:var(--dsw-alias-label-secondary,inherit);line-height:1.55;font-size:12.5px}",
-        // 搜索命中：用品牌色透明度叠加而不是写死浅色，深浅主题都可读；继承文字颜色、不覆盖 ::selection。
-        "." + P + " mark." + P + "-hit{background:color-mix(in oklab,var(--dsw-alias-brand-primary,#4f6ef7) 22%,transparent);color:inherit;border-radius:2px;padding:0;font:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}",
-        "." + P + "-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:auto}",
-        "." + P + "-table th{text-align:left;font-weight:620;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,inherit);padding:4px 8px 4px 0;white-space:nowrap}",
-        "." + P + "-table td{padding:4px 8px 4px 0;vertical-align:top;border-top:1px solid color-mix(in oklab,currentColor 8%,transparent);line-height:1.5}",
-        "." + P + "-req{color:var(--dsw-alias-state-error-primary,#d9534f);font-weight:620}",
-        "." + P + "-opt{color:var(--dsw-alias-label-tertiary,inherit)}",
-        "." + P + "-none{color:var(--dsw-alias-label-tertiary,inherit);font-size:12px}",
-        "." + P + "-example{position:relative;display:flex;flex-direction:column;gap:4px}",
-        "." + P + "-examplehead{display:flex;align-items:center;justify-content:space-between;gap:8px}",
-        "." + P + "-pre{margin:0;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);color:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.5;overflow:auto;max-height:280px;white-space:pre-wrap;word-break:break-word}",
-        "." + P + "-copy{border:1px solid var(--wb-border,#e3e5e9);border-radius:7px;background:transparent;color:inherit;font:inherit;font-size:11.5px;padding:2px 8px;cursor:pointer}",
-        "." + P + "-copy:hover{background:var(--dsw-alias-interactive-bg-hover,color-mix(in oklab,currentColor 5%,transparent))}",
-        "." + P + "-copy:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}",
-        "." + P + " details>summary{cursor:pointer;font-size:11.5px;color:var(--dsw-alias-label-secondary,inherit);width:max-content}",
-        "." + P + " details>summary:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}",
-        "." + P + "-empty{padding:24px;text-align:center;border:1px dashed var(--wb-border,#e3e5e9);border-radius:10px;color:var(--dsw-alias-label-tertiary,inherit)}",
-        "." + P + "-error{padding:12px;border:1px solid var(--dsw-alias-state-error-primary,#d9534f);border-radius:10px;color:var(--dsw-alias-state-error-primary,#d9534f);display:flex;gap:10px;align-items:center}",
-        "." + P + "-toast{position:sticky;bottom:8px;align-self:flex-start;border-radius:999px;padding:3px 10px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);font-size:11.5px}",
-        "@media(max-width:600px){." + P + "-table thead{display:none}." + P + "-table td{display:block;border-top:0;padding:2px 0}." + P + "-table tr{display:block;border-top:1px solid color-mix(in oklab,currentColor 8%,transparent);padding:4px 0}}"
-      ].join("\n");
-      return function injectCss() {
-        if (typeof document === "undefined") return;
-        var id = "wb-addon-" + DOMAIN + "-actions-css";
-        var old = document.getElementById(id);
-        if (old) {
-          old.textContent = CSS;
-          return;
-        }
-        var style = document.createElement("style");
-        style.id = id;
-        style.setAttribute("data-wb-addon", "wb-addon-" + DOMAIN);
-        style.textContent = CSS;
-        document.head.appendChild(style);
-      };
-    };
-  }
-});
-
-// packages/addons/lib/action-schema-view.cjs
-var require_action_schema_view = __commonJS({
-  "packages/addons/lib/action-schema-view.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var createHighlight = require_highlight()(React);
-    var h = React.createElement;
-    var COPY = {
-      zh: {
-        title: "Action",
-        hint: "\u8FD0\u884C\u65F6\u6CE8\u518C \xB7 \u53EA\u8BFB",
-        switchHint: "\u5141\u8BB8\u6765\u6E90\u843D\u672C\u673A\u3001\u5373\u6539\u5373\u751F\u6548\uFF1A\u52FE\u4E0A\u7684\u6765\u6E90\u624D\u80FD\u8C03\u7528\u8BE5 action\uFF0C\u5176\u4F59\u4F1A\u88AB ACTION_ORIGIN_DENIED \u62E6\u4E0B\u3002",
-        hostHint: "\u5BBF\u4E3B action \u7684\u5141\u8BB8\u6765\u6E90\uFF1B\u6807\u300C\u6765\u6E90\u56FA\u5B9A\u300D\u7684\u4E0D\u53EF\u4FEE\u6539\u3002",
-        originsLabel: "\u5141\u8BB8\u6765\u6E90",
-        originUi: "\u754C\u9762",
-        originPlugin: "\u63D2\u4EF6",
-        originAgent: "agent",
-        originSync: "\u540C\u6B65",
-        originsSaving: "\u4FDD\u5B58\u4E2D\u2026",
-        originsToast: "\u5DF2\u66F4\u65B0\u5141\u8BB8\u6765\u6E90",
-        originsFail: "\u66F4\u65B0\u5141\u8BB8\u6765\u6E90\u5931\u8D25",
-        originsEmpty: "\u81F3\u5C11\u8981\u4FDD\u7559\u4E00\u4E2A\u6765\u6E90",
-        originsUnsupported: "\u8BE5 action \u672C\u8EAB\u4E0D\u652F\u6301\u8FD9\u4E2A\u6765\u6E90",
-        originsPinned: "\u6765\u6E90\u56FA\u5B9A",
-        originsPinnedHint: "\u8BE5 action \u7684\u5141\u8BB8\u6765\u6E90\u88AB\u56FA\u5B9A\uFF08\u5B89\u5168\u7EA6\u675F\uFF09\uFF0C\u4E0D\u80FD\u4FEE\u6539",
-        domain: "\u57DF",
-        versionLabel: "\u7248\u672C",
-        shell: "\u5BBF\u4E3B",
-        count: function(shown, total) {
-          return shown + " / " + total + " \u4E2A action";
-        },
-        search: "\u641C\u7D22\u540D\u79F0\u3001\u63CF\u8FF0\u3001\u53C2\u6570\uFF08\u547D\u4E2D\u5904\u9AD8\u4EAE\uFF09",
-        filterReq: "\u5FC5\u586B\u7B5B\u9009",
-        all: "\u5168\u90E8",
-        onlyRequired: "\u542B\u5FC5\u586B\u9879",
-        onlyOptional: "\u65E0\u5FC5\u586B\u9879",
-        filterType: "\u53C2\u6570\u7C7B\u578B",
-        allTypes: "\u5168\u90E8\u7C7B\u578B",
-        filterOrigin: "\u5141\u8BB8\u6765\u6E90",
-        allOrigins: "\u5168\u90E8\u6765\u6E90",
-        colName: "\u53C2\u6570",
-        colType: "\u7C7B\u578B",
-        colReq: "\u5FC5\u586B",
-        colExtra: "\u9ED8\u8BA4 / \u679A\u4E3E / \u7EA6\u675F",
-        colDesc: "\u8BF4\u660E",
-        required: "\u5FC5\u586B",
-        optional: "\u53EF\u9009",
-        noParams: "\u65E0\u53C2\u6570",
-        paramCount: function(n) {
-          return n + " \u4E2A\u53C2\u6570";
-        },
-        examples: "\u793A\u4F8B",
-        noExamples: "\u65E0\u793A\u4F8B",
-        copy: "\u590D\u5236",
-        copied: "\u5DF2\u590D\u5236",
-        raw: "\u539F\u59CB JSON Schema",
-        loading: "\u8F7D\u5165\u4E2D\u2026",
-        loadFail: "\u8BFB\u53D6 action schema \u5931\u8D25",
-        retry: "\u91CD\u8BD5",
-        empty: "\u6CA1\u6709\u5339\u914D\u7684 action",
-        emptyRegistry: "\u8BE5\u57DF\u6CA1\u6709\u6CE8\u518C action",
-        envelope: "\u9ED8\u8BA4",
-        enumLabel: "\u679A\u4E3E",
-        range: "\u8303\u56F4",
-        length: "\u957F\u5EA6",
-        pattern: "\u6B63\u5219",
-        format: "\u683C\u5F0F",
-        items: "\u5143\u7D20\u6570"
-      },
-      en: {
-        title: "Actions",
-        hint: "runtime registry \xB7 read-only",
-        switchHint: "Allowed origins are stored locally and apply immediately: only checked origins may call the action; others get ACTION_ORIGIN_DENIED.",
-        hostHint: "Allowed origins for host actions; items marked pinned cannot be changed.",
-        originsLabel: "Origins",
-        originUi: "UI",
-        originPlugin: "Plugin",
-        originAgent: "Agent",
-        originSync: "Sync",
-        originsSaving: "Saving\u2026",
-        originsToast: "Allowed origins updated",
-        originsFail: "Failed to update allowed origins",
-        originsEmpty: "Keep at least one origin",
-        originsUnsupported: "This action does not support this origin",
-        originsPinned: "Pinned",
-        originsPinnedHint: "Allowed origins are pinned for this action (security constraint) and cannot be changed",
-        originsDefaultOn: "Allowed by default",
-        originsDefaultOff: "Off by default, can be enabled",
-        domain: "Domain",
-        versionLabel: "Version",
-        shell: "Host",
-        count: function(shown, total) {
-          return shown + " / " + total + " actions";
-        },
-        search: "Search name, description, params (matches highlighted)",
-        filterReq: "Required",
-        all: "All",
-        onlyRequired: "Has required",
-        onlyOptional: "No required",
-        filterType: "Param type",
-        allTypes: "All types",
-        filterOrigin: "Origins",
-        allOrigins: "All origins",
-        colName: "Param",
-        colType: "Type",
-        colReq: "Required",
-        colExtra: "Default / enum / constraints",
-        colDesc: "Description",
-        required: "required",
-        optional: "optional",
-        noParams: "No parameters",
-        paramCount: function(n) {
-          return n + " params";
-        },
-        examples: "Examples",
-        noExamples: "No examples",
-        copy: "Copy",
-        copied: "Copied",
-        raw: "Raw JSON Schema",
-        loading: "Loading\u2026",
-        loadFail: "Failed to read action schema",
-        retry: "Retry",
-        empty: "No matching action",
-        emptyRegistry: "This domain has no registered action",
-        envelope: "Default",
-        enumLabel: "Enum",
-        range: "Range",
-        length: "Length",
-        pattern: "Pattern",
-        format: "Format",
-        items: "Items"
-      }
-    };
-    function typeLabel(schema) {
-      if (!schema || typeof schema !== "object") return "";
-      if (Array.isArray(schema.type)) return schema.type.join(" | ");
-      if (typeof schema.type === "string") {
-        if (schema.type === "array" && schema.items) {
-          var inner = typeLabel(schema.items);
-          return inner ? inner + "[]" : "array";
-        }
-        return schema.type;
-      }
-      if (Array.isArray(schema.oneOf)) return schema.oneOf.map(typeLabel).filter(Boolean).join(" | ");
-      if (Array.isArray(schema.anyOf)) return schema.anyOf.map(typeLabel).filter(Boolean).join(" | ");
-      return "";
-    }
-    function typeNames(schema) {
-      var label = typeLabel(schema);
-      if (!label) return [];
-      return label.split("|").map(function(x) {
-        return x.trim().replace(/\[\]$/, "");
-      }).filter(Boolean);
-    }
-    function scalar(value) {
-      if (typeof value === "string") return JSON.stringify(value);
-      return String(value);
-    }
-    function extraText(schema, t) {
-      if (!schema || typeof schema !== "object") return "";
-      var parts = [];
-      if (Object.prototype.hasOwnProperty.call(schema, "default")) {
-        parts.push(t.envelope + " " + scalar(schema.default));
-      }
-      if (Array.isArray(schema.enum)) {
-        parts.push(t.enumLabel + " " + schema.enum.map(scalar).join(" / "));
-      }
-      if (typeof schema.minimum === "number" || typeof schema.maximum === "number") {
-        var lo = typeof schema.minimum === "number" ? schema.minimum : null;
-        var hi = typeof schema.maximum === "number" ? schema.maximum : null;
-        if (lo !== null && hi !== null) parts.push(t.range + " \u2265" + lo + " \u4E14 \u2264" + hi);
-        else if (lo !== null) parts.push(t.range + " \u2265" + lo);
-        else parts.push(t.range + " \u2264" + hi);
-      }
-      if (typeof schema.minLength === "number" || typeof schema.maxLength === "number") {
-        parts.push(t.length + " " + (schema.minLength ?? 0) + "\u2013" + (schema.maxLength ?? "\u221E"));
-      }
-      if (typeof schema.minItems === "number" || typeof schema.maxItems === "number") {
-        parts.push(t.items + " " + (schema.minItems ?? 0) + "\u2013" + (schema.maxItems ?? "\u221E"));
-      }
-      if (typeof schema.pattern === "string") parts.push(t.pattern + " " + schema.pattern);
-      if (typeof schema.format === "string") parts.push(t.format + " " + schema.format);
-      return parts.join(" \xB7 ");
-    }
-    function paramRows(action) {
-      var input = action && action.input && typeof action.input === "object" ? action.input : {};
-      var props = input.properties && typeof input.properties === "object" ? input.properties : {};
-      var required = Array.isArray(input.required) ? input.required : [];
-      return Object.keys(props).map(function(key) {
-        var schema = props[key] && typeof props[key] === "object" ? props[key] : {};
-        return {
-          name: key,
-          schema,
-          type: typeLabel(schema),
-          types: typeNames(schema),
-          required: required.indexOf(key) >= 0,
-          description: typeof schema.description === "string" ? schema.description : ""
-        };
-      });
-    }
-    module2.exports = function createActionSchemaView(options) {
-      var raw = String(options.domain || "");
-      var SOURCE = options.source === "actions.list" ? "actions.list" : "actionSchema";
-      var DOMAIN = SOURCE === "actions.list" ? raw : raw.indexOf("wb-addon-") === 0 ? raw : "wb-addon-" + raw;
-      var LIST_DOMAIN = options.listDomain ? String(options.listDomain) : DOMAIN;
-      var prefix = options.prefix;
-      var P = prefix + "-as";
-      var Icon2 = options.Icon || null;
-      var injectCss = require_action_schema_style()(prefix, DOMAIN);
-      var Highlight = createHighlight(P);
-      function icon(name, size) {
-        return Icon2 ? h(Icon2, { name, size: size || 14 }) : null;
-      }
-      function plainCopy(text) {
-        if (typeof document === "undefined") return;
-        var area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "readonly");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        try {
-          document.execCommand("copy");
-        } catch (e) {
-        }
-        document.body.removeChild(area);
-      }
-      function ActionSchemaView(props) {
-        var lang = props.lang === "en" ? "en" : "zh";
-        var t = COPY[lang];
-        var api = props.api;
-        var snapState = React.useState(null);
-        var snap = snapState[0], setSnap = snapState[1];
-        var errState = React.useState("");
-        var err = errState[0], setErr = errState[1];
-        var loadingState = React.useState(true);
-        var loading = loadingState[0], setLoading = loadingState[1];
-        var reloadState = React.useState(0);
-        var reload = reloadState[0], setReload = reloadState[1];
-        var queryState = React.useState("");
-        var query = queryState[0], setQuery = queryState[1];
-        var reqState = React.useState("all");
-        var reqMode = reqState[0], setReqMode = reqState[1];
-        var typeState = React.useState("");
-        var typePick = typeState[0], setTypePick = typeState[1];
-        var originFilterState = React.useState("");
-        var originPick = originFilterState[0], setOriginPick = originFilterState[1];
-        var toastState = React.useState("");
-        var toast = toastState[0], setToast = toastState[1];
-        var savingState = React.useState("");
-        var saving = savingState[0], setSaving = savingState[1];
-        React.useEffect(function() {
-          injectCss();
-        }, []);
-        React.useEffect(function() {
-          var alive = true;
-          setLoading(true);
-          setErr("");
-          var pending;
-          var actionName = SOURCE === "actions.list" ? "actions.list" : DOMAIN.replace(/^wb-addon-/, "") + ".actionSchema";
-          var callArgs = SOURCE === "actions.list" ? { detail: true, domain: LIST_DOMAIN } : void 0;
-          if (api && typeof api.call === "function") {
-            pending = Promise.resolve(api.call(actionName, callArgs)).then(function(r) {
-              if (r && r.ok === false) return r;
-              return r && r.result || r;
-            });
-          } else {
-            pending = Promise.reject(new Error("no call api"));
-          }
-          Promise.resolve(pending).then(function(r) {
-            if (!alive) return;
-            if (!r || r.ok === false) {
-              setSnap(null);
-              setErr(String(r && (r.error || r.text) || t.loadFail));
-            } else {
-              setSnap(r);
-            }
-            setLoading(false);
-          }, function(e) {
-            if (!alive) return;
-            setSnap(null);
-            setErr(String(e && e.message || e || t.loadFail));
-            setLoading(false);
-          });
-          return function() {
-            alive = false;
-          };
-        }, [reload]);
-        function copy(text) {
-          var done = function() {
-            setToast(t.copied);
-          };
-          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-            navigator.clipboard.writeText(text).then(done, function() {
-              plainCopy(text);
-              done();
-            });
-            return;
-          }
-          plainCopy(text);
-          done();
-        }
-        var ORIGINS = ["ui", "plugin", "agent", "sync"];
-        var originText = { ui: t.originUi, plugin: t.originPlugin, agent: t.originAgent, sync: t.originSync };
-        function setOrigins(action, origin) {
-          var name = action.name;
-          var current = Array.isArray(action.origins) ? action.origins.slice() : [];
-          var index = current.indexOf(origin);
-          var next = index >= 0 ? current.filter(function(o) {
-            return o !== origin;
-          }) : current.concat([origin]);
-          if (next.length === 0) {
-            setToast(t.originsEmpty);
-            return;
-          }
-          next = ORIGINS.filter(function(o) {
-            return next.indexOf(o) >= 0;
-          });
-          setSaving(name);
-          setToast("");
-          var fail = function(e) {
-            setSaving("");
-            setToast(t.originsFail + "\uFF1A" + String(e && e.message || e || ""));
-          };
-          var done = function(r) {
-            setSaving("");
-            var payload = r && typeof r === "object" && Object.prototype.hasOwnProperty.call(r, "result") ? r.result : r;
-            if (r && r.ok === false) {
-              setToast(t.originsFail + "\uFF1A" + String(r.error || r.text || ""));
-              return;
-            }
-            var value = payload && Array.isArray(payload.origins) ? payload.origins : next;
-            var source = payload && typeof payload.source === "string" ? payload.source : action.originsSource;
-            setSnap(function(prev) {
-              if (!prev || !Array.isArray(prev.actions)) return prev;
-              return Object.assign({}, prev, {
-                actions: prev.actions.map(function(a) {
-                  if (!a || a.name !== name) return a;
-                  return Object.assign({}, a, { origins: value, originsSource: source });
-                })
-              });
-            });
-            setToast(t.originsToast);
-          };
-          if (!api || typeof api.call !== "function") {
-            fail(new Error("no call api"));
-            return;
-          }
-          Promise.resolve(api.call("actions.setActionOrigins", { action: name, origins: next })).then(done, fail);
-        }
-        var all = snap && Array.isArray(snap.actions) ? snap.actions.filter(function(a) {
-          return a && a.domain === DOMAIN;
-        }) : [];
-        var info = snap && Array.isArray(snap.domains) ? snap.domains.filter(function(d) {
-          return d && d.id === DOMAIN;
-        })[0] || null : null;
-        var typeOptions = [];
-        all.forEach(function(a) {
-          paramRows(a).forEach(function(row) {
-            row.types.forEach(function(name) {
-              if (typeOptions.indexOf(name) < 0) typeOptions.push(name);
-            });
-          });
-        });
-        typeOptions.sort();
-        var kw = String(query || "").trim();
-        var q = kw.toLowerCase();
-        var visible = all.filter(function(a) {
-          var rows = paramRows(a);
-          if (q) {
-            var hay = [a.name || "", a.description || ""].concat(rows.map(function(row) {
-              return row.name + " " + row.type + " " + row.description;
-            })).join(" ").toLowerCase();
-            if (hay.indexOf(q) < 0) return false;
-          }
-          var hasRequired = rows.some(function(row) {
-            return row.required;
-          });
-          if (reqMode === "required" && !hasRequired) return false;
-          if (reqMode === "optional" && hasRequired) return false;
-          if (typePick && !rows.some(function(row) {
-            return row.types.indexOf(typePick) >= 0;
-          })) return false;
-          if (originPick && (!Array.isArray(a.origins) || a.origins.indexOf(originPick) < 0)) return false;
-          return true;
-        });
-        function paramRow(row) {
-          var extra = extraText(row.schema, t);
-          return h(
-            "tr",
-            { key: row.name },
-            h("td", { className: P + "-mono" }, Highlight.hit(row.name, kw)),
-            h("td", { className: P + "-mono" }, Highlight.hit(row.type, kw)),
-            h("td", { className: row.required ? P + "-req" : P + "-opt" }, row.required ? t.required : t.optional),
-            // extra（默认 / 枚举 / 约束）不在过滤 haystack 里，因此也不高亮，保持「显示即命中」口径。
-            h("td", { className: P + "-mono" }, extra),
-            h("td", null, Highlight.hit(row.description, kw))
-          );
-        }
-        function originsChips(action) {
-          if (!Array.isArray(action.origins)) return null;
-          if (action.originsSource === "invalid") {
-            return h("span", { className: P + "-badge " + P + "-locked", title: t.originsPinnedHint, "data-origins-invalid": action.name }, t.originsPinned);
-          }
-          var busy = saving === action.name;
-          var pinned = action.name === "actions.setActionOrigins";
-          var supported = Array.isArray(action.originsDeclared) ? action.originsDeclared : action.origins;
-          return h(
-            "div",
-            { className: P + "-origins", "data-origins-row": action.name },
-            h("span", { className: P + "-origins-label" }, t.originsLabel),
-            ORIGINS.map(function(origin) {
-              var on = action.origins.indexOf(origin) >= 0;
-              var allowed = supported.indexOf(origin) >= 0;
-              var preset = Array.isArray(action.originsDefault) ? action.originsDefault : supported;
-              var byDefault = preset.indexOf(origin) >= 0;
-              return h(
-                "label",
-                {
-                  key: origin,
-                  className: P + "-origin" + (allowed ? "" : " " + P + "-origin-off"),
-                  title: pinned ? t.originsPinnedHint : !allowed ? t.originsUnsupported : originText[origin] + " \xB7 " + action.name + " \xB7 " + (byDefault ? t.originsDefaultOn : t.originsDefaultOff)
-                },
-                h("input", {
-                  type: "checkbox",
-                  checked: on,
-                  disabled: busy || pinned || !allowed,
-                  "data-origin": origin,
-                  "data-origin-row": action.name,
-                  "data-origin-supported": allowed ? "1" : "0",
-                  onChange: function() {
-                    setOrigins(action, origin);
-                  }
-                }),
-                h("span", null, originText[origin])
-              );
-            }),
-            busy ? h("span", { className: P + "-origins-label" }, t.originsSaving) : null
-          );
-        }
-        function card(action) {
-          var rows = paramRows(action);
-          var examples = Array.isArray(action.examples) ? action.examples : [];
-          return h(
-            "div",
-            { className: P + "-card", key: action.name },
-            h(
-              "div",
-              { className: P + "-cardhead" },
-              h(
-                "div",
-                { className: P + "-cardmeta" },
-                h("code", { className: P + "-mono" }, Highlight.hit(action.name, kw)),
-                h("span", { className: P + "-badge" }, rows.length ? t.paramCount(rows.length) : t.noParams),
-                rows.some(function(row) {
-                  return row.required;
-                }) ? h("span", { className: P + "-badge " + P + "-req" }, t.required) : null
-              ),
-              originsChips(action)
-            ),
-            action.description ? h("p", { className: P + "-desc" }, Highlight.hit(action.description, kw)) : null,
-            rows.length ? h(
-              "table",
-              { className: P + "-table" },
-              h("thead", null, h(
-                "tr",
-                null,
-                h("th", null, t.colName),
-                h("th", null, t.colType),
-                h("th", null, t.colReq),
-                h("th", null, t.colExtra),
-                h("th", null, t.colDesc)
-              )),
-              h("tbody", null, rows.map(paramRow))
-            ) : h("div", { className: P + "-none" }, t.noParams),
-            h(
-              "div",
-              { className: P + "-example" },
-              h(
-                "div",
-                { className: P + "-examplehead" },
-                h("span", { className: P + "-none" }, t.examples),
-                examples.length ? h("button", {
-                  type: "button",
-                  className: P + "-copy",
-                  "data-copy-example": action.name,
-                  onClick: function() {
-                    copy(JSON.stringify(examples.length === 1 ? examples[0] : examples, null, 2));
-                  }
-                }, t.copy) : null
-              ),
-              examples.length ? examples.map(function(example, index) {
-                return h("pre", { className: P + "-pre", key: index }, JSON.stringify(example, null, 2));
-              }) : h("div", { className: P + "-none" }, t.noExamples)
-            ),
-            h(
-              "details",
-              null,
-              h("summary", null, t.raw),
-              h("pre", { className: P + "-pre" }, JSON.stringify(action.input || {}, null, 2))
-            )
-          );
-        }
-        var body;
-        if (loading) {
-          body = h("div", { className: P + "-empty", role: "status" }, t.loading);
-        } else if (err) {
-          body = h(
-            "div",
-            { className: P + "-error", role: "alert" },
-            h("span", null, t.loadFail + "\uFF1A" + err),
-            h("button", { type: "button", className: P + "-copy", onClick: function() {
-              setReload(reload + 1);
-            } }, t.retry)
-          );
-        } else if (!all.length) {
-          body = h("div", { className: P + "-empty" }, t.emptyRegistry);
-        } else if (!visible.length) {
-          body = h("div", { className: P + "-empty" }, t.empty);
-        } else {
-          body = h("div", { className: P + "-list" }, visible.map(card));
-        }
-        return h(
-          "div",
-          { className: P },
-          h(
-            "div",
-            { className: P + "-head" },
-            h("h3", { className: P + "-title" }, t.title),
-            h("span", { className: P + "-badge" }, t.domain + " " + DOMAIN),
-            info && info.version ? h("span", { className: P + "-badge" }, t.versionLabel + " v" + info.version) : null,
-            snap && snap.shellVersion ? h("span", { className: P + "-badge" }, t.shell + " v" + snap.shellVersion) : null,
-            h("span", { className: P + "-badge" }, t.count(visible.length, all.length)),
-            h("span", { className: P + "-none" }, t.hint)
-          ),
-          h("p", { className: P + "-hintline" }, SOURCE === "actions.list" ? t.hostHint : t.switchHint),
-          snap ? h(
-            "div",
-            { className: P + "-toolbar" },
-            h(
-              "label",
-              { className: P + "-search" },
-              icon("search", 14),
-              h("input", {
-                type: "search",
-                value: query,
-                placeholder: t.search,
-                "aria-label": t.search,
-                onChange: function(e) {
-                  setQuery(e.target.value);
-                }
-              })
-            ),
-            h(
-              "label",
-              { className: P + "-none" },
-              t.filterReq + " ",
-              h(
-                "select",
-                { value: reqMode, "aria-label": t.filterReq, onChange: function(e) {
-                  setReqMode(e.target.value);
-                } },
-                h("option", { value: "all" }, t.all),
-                h("option", { value: "required" }, t.onlyRequired),
-                h("option", { value: "optional" }, t.onlyOptional)
-              )
-            ),
-            h(
-              "label",
-              { className: P + "-none" },
-              t.filterType + " ",
-              h(
-                "select",
-                { value: typePick, "aria-label": t.filterType, onChange: function(e) {
-                  setTypePick(e.target.value);
-                } },
-                h("option", { value: "" }, t.allTypes),
-                typeOptions.map(function(name) {
-                  return h("option", { value: name, key: name }, name);
-                })
-              )
-            ),
-            h(
-              "label",
-              { className: P + "-none" },
-              t.filterOrigin + " ",
-              h(
-                "select",
-                { value: originPick, "aria-label": t.filterOrigin, "data-origin-filter": "", onChange: function(e) {
-                  setOriginPick(e.target.value);
-                } },
-                h("option", { value: "" }, t.allOrigins),
-                ORIGINS.map(function(origin) {
-                  return h("option", { value: origin, key: origin }, originText[origin]);
-                })
-              )
-            )
-          ) : null,
-          body,
-          toast ? h("div", { className: P + "-toast", role: "status" }, toast) : null
-        );
-      }
-      return { ActionSchemaView, DOMAIN, typeLabel, paramRows };
-    };
-  }
-});
-
-// packages/addons/tasks/client/views/actions.cjs
-var require_actions = __commonJS({
-  "packages/addons/tasks/client/views/actions.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = require_action_schema_view()({
-      domain: "tasks",
-      prefix: "wbt"
-    });
-  }
-});
-
-// packages/addons/lib/body-copy.cjs
+// wb-shared:body-copy
 var require_body_copy = __commonJS({
-  "packages/addons/lib/body-copy.cjs"(exports2, module2) {
-    module2.exports = {
-      zh: { desc: "\u63CF\u8FF0", markdown: "Markdown \u6E32\u67D3", plainText: "\u7EAF\u6587\u672C", bodyModeToggle: "{field} \xB7 \u5F53\u524D\uFF1A{current}\uFF1B\u5207\u6362\u4E3A{target}" },
-      en: { desc: "Description", markdown: "Rendered Markdown", plainText: "Plain text", bodyModeToggle: "{field} \xB7 Current: {current}; switch to {target}" }
-    };
+  "wb-shared:body-copy"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Abody-copy \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "body-copy")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 body-copy\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["body-copy"];
   }
 });
 
@@ -6514,11 +4620,34 @@ var require_copy = __commonJS({
         search: "\u641C\u7D22\u6807\u9898 / \u63CF\u8FF0 / \u611F\u53D7 / \u4EFB\u52A1 ID",
         newTask: "\u65B0\u5EFA\u4EFB\u52A1",
         tree: "\u4EFB\u52A1\u6811",
+        filter: "\u7B5B\u9009",
+        selectAll: "\u5168\u9009",
+        detail: "\u4EFB\u52A1\u8BE6\u60C5",
         select: "\u9009\u62E9",
         cancelSelect: "\u9000\u51FA\u9009\u62E9",
         all: "\u5168\u90E8",
         empty: "\u8FD9\u4E2A\u89C6\u56FE\u8FD8\u6CA1\u6709\u4EFB\u52A1",
         loading: "\u52A0\u8F7D\u4E2D\u2026",
+        // 窄屏（屏 + 面板栈）专用文案：顶栏、作用域行、底条与选择模式各占一组。
+        records: "\u8BB0\u5F55",
+        dueToday: "\u4ECA\u5929\u5230\u671F",
+        dueTomorrow: "\u660E\u5929\u5230\u671F",
+        back: "\u8FD4\u56DE",
+        more: "\u66F4\u591A",
+        actions: "\u64CD\u4F5C",
+        catalog: "\u76EE\u5F55",
+        perPage: "\u6BCF\u9875",
+        reset: "\u91CD\u7F6E",
+        results: "\u663E\u793A {n} \u6761\u7ED3\u679C",
+        emptyDir: "\u8FD9\u4E2A\u76EE\u5F55\u8FD8\u6CA1\u6709\u4EFB\u52A1",
+        emptySearch: "\u6CA1\u6709\u5339\u914D\u7684\u4EFB\u52A1",
+        pickTask: "\u4ECE\u5DE6\u4FA7\u9009\u4E00\u6761\u4EFB\u52A1\u67E5\u770B\u8BE6\u60C5",
+        daysLeft: "\u8FD8\u5269 {n} \u5929",
+        overdue: "\u5DF2\u903E\u671F {n} \u5929",
+        selectedCount: "\u5DF2\u9009 {n} \u9879",
+        searchCount: "\u641C\u7D22 \xB7 {n} \u6761",
+        viewAll: "\u67E5\u770B\u5168\u90E8",
+        pageOf: "\u7B2C {n} / {total} \u9875",
         error: "\u64CD\u4F5C\u5931\u8D25\uFF1A",
         save: "\u4FDD\u5B58",
         cancel: "\u53D6\u6D88",
@@ -6624,6 +4753,8 @@ var require_copy = __commonJS({
         restart: "\u91CD\u542F",
         complete: "\u5B8C\u6210",
         shutdownOp: "\u5173\u95ED",
+        refreshing: "\u5237\u65B0\u4E2D\u2026",
+        releaseRefresh: "\u677E\u5F00\u5237\u65B0",
         selected: "\u5DF2\u9009",
         selectedTasks: "\u9009\u4E2D\u4EFB\u52A1",
         batchTimeline: "\u5F52\u5E76\u65F6\u95F4\u7EBF",
@@ -6705,11 +4836,34 @@ var require_copy = __commonJS({
         search: "Search title / description / feeling / task ID",
         newTask: "New task",
         tree: "Task tree",
+        filter: "Filter",
+        selectAll: "Select all",
+        detail: "Task details",
         select: "Select",
         cancelSelect: "Exit select",
         all: "All",
         empty: "No tasks in this view",
         loading: "Loading\u2026",
+        // Narrow (screen + panel stack) copy: top bar, scope row, bottom bar, selection mode.
+        records: "Records",
+        dueToday: "Due today",
+        dueTomorrow: "Due tomorrow",
+        back: "Back",
+        more: "More",
+        actions: "Actions",
+        catalog: "Folders",
+        perPage: "Per page",
+        reset: "Reset",
+        results: "Show {n} results",
+        emptyDir: "No tasks in this folder yet",
+        emptySearch: "No matching tasks",
+        pickTask: "Pick a task on the left to see details",
+        daysLeft: "{n} days left",
+        overdue: "{n} days overdue",
+        selectedCount: "{n} selected",
+        searchCount: "Search \xB7 {n}",
+        viewAll: "View all",
+        pageOf: "Page {n} / {total}",
         error: "Failed: ",
         save: "Save",
         cancel: "Cancel",
@@ -6815,6 +4969,8 @@ var require_copy = __commonJS({
         restart: "Restart",
         complete: "Complete",
         shutdownOp: "Close",
+        refreshing: "Refreshing\u2026",
+        releaseRefresh: "Release to refresh",
         selected: "Selected",
         selectedTasks: "Selected tasks",
         batchTimeline: "Merge timeline",
@@ -6867,1377 +5023,135 @@ var require_copy = __commonJS({
   }
 });
 
-// packages/addons/lib/icons.cjs
-var require_icons = __commonJS({
-  "packages/addons/lib/icons.cjs"(exports2, module2) {
-    "use strict";
-    var h = require("react").createElement;
-    function create(prefix, glyphs, options) {
-      var opts = options || {};
-      var ICONS = Object.assign({}, glyphs);
-      function Icon2(props) {
-        var C = ICONS[props.name] || (opts.fallback ? ICONS[opts.fallback] : null);
-        if (!C) return null;
-        var size = typeof opts.sizeOf === "function" ? opts.sizeOf(props) : props.size || 14;
-        var cls = prefix + "-svg" + (opts.classNameAppend && props.className ? " " + props.className : "");
-        var attrs = {
-          size,
-          strokeWidth: props.strokeWidth || 2,
-          "aria-hidden": "true",
-          className: cls
-        };
-        if (opts.focusable) attrs.focusable = false;
-        return h(C, attrs);
-      }
-      var set = { ICONS, Icon: Icon2 };
-      if (opts.tabIcon) {
-        set.tabIcon = function(name) {
-          return function TabIcon() {
-            return h(Icon2, { name, size: 14 });
-          };
-        };
-      }
-      return set;
-    }
-    module2.exports = { create };
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
-var toKebabCase;
-var init_toKebabCase = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs"() {
-    toKebabCase = (string) => string?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
-function toLucideIconData(iconName, iconNode, aliases = []) {
-  if (iconNode == null) {
-    throw new Error("[lucide]: iconNode is required when icon name is used");
-  }
-  return {
-    name: toKebabCase(iconName),
-    size: 24,
-    node: iconNode,
-    ...aliases.length > 0 ? { aliases } : {}
-  };
-}
-var init_toLucideIconData = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs"() {
-    init_toKebabCase();
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
-var toCamelCase;
-var init_toCamelCase = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs"() {
-    toCamelCase = (string) => {
-      let out = "";
-      let upperNext = false;
-      for (const ch of string) {
-        if (ch === "-" || ch === "_" || ch <= " ") {
-          upperNext = out.length > 0;
-          continue;
-        }
-        if (out.length === 0) {
-          out += ch.toLowerCase();
-        } else {
-          out += upperNext ? ch.toUpperCase() : ch;
-        }
-        upperNext = false;
-      }
-      return out;
-    };
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
-var toPascalCase;
-var init_toPascalCase = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs"() {
-    init_toCamelCase();
-    toPascalCase = (string) => {
-      const camelCase = toCamelCase(string);
-      return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
-    };
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
-var mergeClasses;
-var init_mergeClasses = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs"() {
-    mergeClasses = (...classes) => classes.filter((className, index, array) => {
-      return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
-    }).join(" ").trim();
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
-var defaultAttributes;
-var init_defaultAttributes = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs"() {
-    defaultAttributes = {
-      xmlns: "http://www.w3.org/2000/svg",
-      width: 24,
-      height: 24,
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 2,
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round"
-    };
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
-function isDefined(value) {
-  return value !== null && value !== void 0;
-}
-function buildLucideIconNode(icon, params = {}) {
-  const attributeNames = params.attributeNames ?? {};
-  const getAttributeName = (attributeName) => attributeNames[attributeName] ?? attributeName;
-  const viewBoxWidth = icon.size ?? icon.width ?? defaultAttributes["width"];
-  const viewBoxHeight = icon.size ?? icon.height ?? defaultAttributes["height"];
-  const aliasClassNames = icon.aliases?.filter((alias) => typeof alias === "string" && alias.trim() !== "").map((alias) => `lucide-${alias}`) ?? [];
-  const iconClassNames = [...icon.name ? [`lucide-${icon.name}`] : [], ...aliasClassNames];
-  const classNamesFromClassName = params.className?.split(" ").filter(Boolean) ?? [];
-  const className = params.includeDefaultClasses === false ? mergeClasses(...classNamesFromClassName) : mergeClasses("lucide", ...iconClassNames, ...classNamesFromClassName);
-  const calculatedStrokeWidth = params.absoluteStrokeWidth ? Number(params.strokeWidth ?? defaultAttributes["stroke-width"]) * Number(icon.size ?? icon.width ?? defaultAttributes["width"]) / Number(params.size ?? params.width ?? defaultAttributes["width"]) : params.strokeWidth ?? defaultAttributes["stroke-width"];
-  const attributes = {
-    ...Object.entries(defaultAttributes).reduce((attrs, [attrName, value]) => {
-      attrs[getAttributeName(attrName)] = value;
-      return attrs;
-    }, {}),
-    ..."color" in params && params.color && {
-      [getAttributeName("stroke")]: params.color
-    },
-    ..."size" in params && isDefined(params.size) && {
-      [getAttributeName("width")]: params.size,
-      [getAttributeName("height")]: params.size
-    },
-    ..."width" in params && isDefined(params.width) && {
-      [getAttributeName("width")]: params.width
-    },
-    ..."height" in params && isDefined(params.height) && {
-      [getAttributeName("height")]: params.height
-    },
-    [getAttributeName("stroke-width")]: calculatedStrokeWidth,
-    ...className && {
-      [getAttributeName("class")]: className
-    },
-    [getAttributeName("viewBox")]: `0 0 ${viewBoxWidth} ${viewBoxHeight}`,
-    ...params.hasA11yProp === false ? {
-      [getAttributeName("aria-hidden")]: "true"
-    } : {},
-    ..."attributes" in params && params.attributes
-  };
-  return [
-    "svg",
-    attributes,
-    icon.node.map((child) => {
-      const [name, attrs, children] = child;
-      const nextAttrs = params.nonScalingStroke ? { [getAttributeName("vector-effect")]: "non-scaling-stroke", ...attrs } : attrs;
-      return children ? [name, nextAttrs, children] : [name, nextAttrs];
-    })
-  ];
-}
-var init_buildLucideIconNode = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs"() {
-    init_defaultAttributes();
-    init_mergeClasses();
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
-function buildLucideIconForReact(icon, params = {}) {
-  return buildLucideIconNode(icon, {
-    ...params,
-    attributeNames: {
-      ...params.attributeNames,
-      class: "className",
-      "stroke-width": "strokeWidth",
-      "stroke-linecap": "strokeLinecap",
-      "stroke-linejoin": "strokeLinejoin",
-      "vector-effect": "vectorEffect"
-    }
-  });
-}
-var init_buildLucideIconForReact = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs"() {
-    init_buildLucideIconNode();
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
-var hasA11yProp;
-var init_hasA11yProp = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
-    hasA11yProp = (props) => {
-      for (const prop in props) {
-        if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
-          return true;
-        }
-      }
-      return false;
-    };
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/context.mjs
-var import_react, LucideContext, useLucideContext;
-var init_context = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/context.mjs"() {
-    "use strict";
-    "use client";
-    import_react = require("react");
-    LucideContext = (0, import_react.createContext)({});
-    useLucideContext = () => (0, import_react.useContext)(LucideContext);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/Icon.mjs
-var import_react2, Icon;
-var init_Icon = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/Icon.mjs"() {
-    "use strict";
-    "use client";
-    import_react2 = require("react");
-    init_mergeClasses();
-    init_buildLucideIconForReact();
-    init_hasA11yProp();
-    init_context();
-    Icon = (0, import_react2.forwardRef)(
-      ({
-        color,
-        size,
-        width,
-        height,
-        strokeWidth,
-        absoluteStrokeWidth,
-        nonScalingStroke,
-        className = "",
-        children,
-        iconNode = [],
-        icon = {
-          node: iconNode,
-          aliases: [],
-          size: 24
-        },
-        ...rest
-      }, ref) => {
-        const {
-          size: contextSize = 24,
-          strokeWidth: contextStrokeWidth = 2,
-          absoluteStrokeWidth: contextAbsoluteStrokeWidth = false,
-          nonScalingStroke: contextNonScalingStroke = false,
-          color: contextColor = "currentColor",
-          className: contextClass = ""
-        } = useLucideContext() ?? {};
-        const hasAccessibleProp = Boolean(children) || hasA11yProp(rest);
-        const [name, svgAttributes, builtIconNode = []] = buildLucideIconForReact(icon, {
-          color: color ?? contextColor,
-          width: width ?? size ?? contextSize,
-          height: height ?? size ?? contextSize,
-          strokeWidth: strokeWidth ?? contextStrokeWidth,
-          absoluteStrokeWidth: absoluteStrokeWidth ?? contextAbsoluteStrokeWidth,
-          nonScalingStroke: nonScalingStroke ?? contextNonScalingStroke,
-          className: mergeClasses(contextClass, className),
-          hasA11yProp: hasAccessibleProp,
-          attributes: rest
-        });
-        return (0, import_react2.createElement)(
-          name,
-          {
-            ref,
-            ...svgAttributes
-          },
-          [
-            ...builtIconNode.map(([tag, attrs]) => (0, import_react2.createElement)(tag, attrs)),
-            ...Array.isArray(children) ? children : [children]
-          ]
-        );
-      }
-    );
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
-function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
-  const iconData = typeof iconDataOrName === "string" ? toLucideIconData(iconDataOrName, iconNode, aliases) : iconDataOrName;
-  const Component = (0, import_react3.forwardRef)(
-    ({ className, ...props }, ref) => (0, import_react3.createElement)(Icon, {
-      ref,
-      icon: iconData,
-      className,
-      ...props
-    })
-  );
-  if (iconData.name) {
-    Component.displayName = toPascalCase(iconData.name);
-  }
-  return Component;
-}
-var import_react3;
-var init_createLucideIcon = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/createLucideIcon.mjs"() {
-    import_react3 = require("react");
-    init_toLucideIconData();
-    init_toPascalCase();
-    init_Icon();
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/sliders-horizontal.mjs
-var sliders_horizontal_exports = {};
-__export(sliders_horizontal_exports, {
-  __iconData: () => __iconData,
-  default: () => SlidersHorizontal
-});
-var __iconData, SlidersHorizontal;
-var init_sliders_horizontal = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/sliders-horizontal.mjs"() {
-    init_createLucideIcon();
-    __iconData = {
-      name: "sliders-horizontal",
-      size: 24,
-      node: [
-        ["path", { d: "M10 5H3", key: "1qgfaw" }],
-        ["path", { d: "M12 19H3", key: "yhmn1j" }],
-        ["path", { d: "M14 3v4", key: "1sua03" }],
-        ["path", { d: "M16 17v4", key: "1q0r14" }],
-        ["path", { d: "M21 12h-9", key: "1o4lsq" }],
-        ["path", { d: "M21 19h-5", key: "1rlt1p" }],
-        ["path", { d: "M21 5h-7", key: "1oszz2" }],
-        ["path", { d: "M8 10v4", key: "tgpxqk" }],
-        ["path", { d: "M8 12H3", key: "a7s4jb" }]
-      ]
-    };
-    __iconData.node;
-    SlidersHorizontal = createLucideIcon(__iconData);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chart-column.mjs
-var chart_column_exports = {};
-__export(chart_column_exports, {
-  __iconData: () => __iconData2,
-  default: () => ChartColumn
-});
-var __iconData2, ChartColumn;
-var init_chart_column = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chart-column.mjs"() {
-    init_createLucideIcon();
-    __iconData2 = {
-      name: "chart-column",
-      size: 24,
-      node: [
-        ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
-        ["path", { d: "M18 17V9", key: "2bz60n" }],
-        ["path", { d: "M13 17V5", key: "1frdt8" }],
-        ["path", { d: "M8 17v-3", key: "17ska0" }]
-      ],
-      aliases: ["bar-chart-3"]
-    };
-    __iconData2.node;
-    ChartColumn = createLucideIcon(__iconData2);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/settings.mjs
-var settings_exports = {};
-__export(settings_exports, {
-  __iconData: () => __iconData3,
-  default: () => Settings
-});
-var __iconData3, Settings;
-var init_settings = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/settings.mjs"() {
-    init_createLucideIcon();
-    __iconData3 = {
-      name: "settings",
-      size: 24,
-      node: [
-        [
-          "path",
-          {
-            d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915",
-            key: "1i5ecw"
-          }
-        ],
-        ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
-      ]
-    };
-    __iconData3.node;
-    Settings = createLucideIcon(__iconData3);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/database.mjs
-var database_exports = {};
-__export(database_exports, {
-  __iconData: () => __iconData4,
-  default: () => Database
-});
-var __iconData4, Database;
-var init_database = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/database.mjs"() {
-    init_createLucideIcon();
-    __iconData4 = {
-      name: "database",
-      size: 24,
-      node: [
-        ["ellipse", { cx: "12", cy: "5", rx: "9", ry: "3", key: "msslwz" }],
-        ["path", { d: "M3 5V19A9 3 0 0 0 21 19V5", key: "1wlel7" }],
-        ["path", { d: "M3 12A9 3 0 0 0 21 12", key: "mv7ke4" }]
-      ]
-    };
-    __iconData4.node;
-    Database = createLucideIcon(__iconData4);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/calendar-days.mjs
-var calendar_days_exports = {};
-__export(calendar_days_exports, {
-  __iconData: () => __iconData5,
-  default: () => CalendarDays
-});
-var __iconData5, CalendarDays;
-var init_calendar_days = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/calendar-days.mjs"() {
-    init_createLucideIcon();
-    __iconData5 = {
-      name: "calendar-days",
-      size: 24,
-      node: [
-        ["path", { d: "M8 2v3", key: "1ioesn" }],
-        ["path", { d: "M16 2v3", key: "otl347" }],
-        ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }],
-        ["path", { d: "M3 9h18", key: "1pudct" }],
-        ["path", { d: "M8 13h.01", key: "1sbv64" }],
-        ["path", { d: "M12 13h.01", key: "y0uutt" }],
-        ["path", { d: "M16 13h.01", key: "wip0gl" }],
-        ["path", { d: "M8 17h.01", key: "p3bg7i" }],
-        ["path", { d: "M12 17h.01", key: "p32p05" }],
-        ["path", { d: "M16 17h.01", key: "ql8jdd" }]
-      ]
-    };
-    __iconData5.node;
-    CalendarDays = createLucideIcon(__iconData5);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/code-xml.mjs
-var code_xml_exports = {};
-__export(code_xml_exports, {
-  __iconData: () => __iconData6,
-  default: () => CodeXml
-});
-var __iconData6, CodeXml;
-var init_code_xml = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/code-xml.mjs"() {
-    init_createLucideIcon();
-    __iconData6 = {
-      name: "code-xml",
-      size: 24,
-      node: [
-        ["path", { d: "m18 16 4-4-4-4", key: "1inbqp" }],
-        ["path", { d: "m6 8-4 4 4 4", key: "15zrgr" }],
-        ["path", { d: "m14.5 4-5 16", key: "e7oirm" }]
-      ],
-      aliases: ["code-2"]
-    };
-    __iconData6.node;
-    CodeXml = createLucideIcon(__iconData6);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/terminal.mjs
-var terminal_exports = {};
-__export(terminal_exports, {
-  __iconData: () => __iconData7,
-  default: () => Terminal
-});
-var __iconData7, Terminal;
-var init_terminal = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/terminal.mjs"() {
-    init_createLucideIcon();
-    __iconData7 = {
-      name: "terminal",
-      size: 24,
-      node: [
-        ["path", { d: "M12 19h8", key: "baeox8" }],
-        ["path", { d: "m4 17 6-6-6-6", key: "1yngyt" }]
-      ]
-    };
-    __iconData7.node;
-    Terminal = createLucideIcon(__iconData7);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/pilcrow.mjs
-var pilcrow_exports = {};
-__export(pilcrow_exports, {
-  __iconData: () => __iconData8,
-  default: () => Pilcrow
-});
-var __iconData8, Pilcrow;
-var init_pilcrow = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/pilcrow.mjs"() {
-    init_createLucideIcon();
-    __iconData8 = {
-      name: "pilcrow",
-      size: 24,
-      node: [
-        ["path", { d: "M13 4v16", key: "8vvj80" }],
-        ["path", { d: "M17 4v16", key: "7dpous" }],
-        ["path", { d: "M19 4H9.5a4.5 4.5 0 0 0 0 9H13", key: "sh4n9v" }]
-      ]
-    };
-    __iconData8.node;
-    Pilcrow = createLucideIcon(__iconData8);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/plus.mjs
-var plus_exports = {};
-__export(plus_exports, {
-  __iconData: () => __iconData9,
-  default: () => Plus
-});
-var __iconData9, Plus;
-var init_plus = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/plus.mjs"() {
-    init_createLucideIcon();
-    __iconData9 = {
-      name: "plus",
-      size: 24,
-      node: [
-        ["path", { d: "M5 12h14", key: "1ays0h" }],
-        ["path", { d: "M12 5v14", key: "s699le" }]
-      ]
-    };
-    __iconData9.node;
-    Plus = createLucideIcon(__iconData9);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/minus.mjs
-var minus_exports = {};
-__export(minus_exports, {
-  __iconData: () => __iconData10,
-  default: () => Minus
-});
-var __iconData10, Minus;
-var init_minus = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/minus.mjs"() {
-    init_createLucideIcon();
-    __iconData10 = {
-      name: "minus",
-      size: 24,
-      node: [["path", { d: "M5 12h14", key: "1ays0h" }]]
-    };
-    __iconData10.node;
-    Minus = createLucideIcon(__iconData10);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/check.mjs
-var check_exports = {};
-__export(check_exports, {
-  __iconData: () => __iconData11,
-  default: () => Check
-});
-var __iconData11, Check;
-var init_check = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/check.mjs"() {
-    init_createLucideIcon();
-    __iconData11 = {
-      name: "check",
-      size: 24,
-      node: [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]]
-    };
-    __iconData11.node;
-    Check = createLucideIcon(__iconData11);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/square.mjs
-var square_exports = {};
-__export(square_exports, {
-  __iconData: () => __iconData12,
-  default: () => Square
-});
-var __iconData12, Square;
-var init_square = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/square.mjs"() {
-    init_createLucideIcon();
-    __iconData12 = {
-      name: "square",
-      size: 24,
-      node: [["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }]]
-    };
-    __iconData12.node;
-    Square = createLucideIcon(__iconData12);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs
-var rotate_ccw_exports = {};
-__export(rotate_ccw_exports, {
-  __iconData: () => __iconData13,
-  default: () => RotateCcw
-});
-var __iconData13, RotateCcw;
-var init_rotate_ccw = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs"() {
-    init_createLucideIcon();
-    __iconData13 = {
-      name: "rotate-ccw",
-      size: 24,
-      node: [
-        ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }],
-        ["path", { d: "M3 3v5h5", key: "1xhq8a" }]
-      ]
-    };
-    __iconData13.node;
-    RotateCcw = createLucideIcon(__iconData13);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/list-tree.mjs
-var list_tree_exports = {};
-__export(list_tree_exports, {
-  __iconData: () => __iconData14,
-  default: () => ListTree
-});
-var __iconData14, ListTree;
-var init_list_tree = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/list-tree.mjs"() {
-    init_createLucideIcon();
-    __iconData14 = {
-      name: "list-tree",
-      size: 24,
-      node: [
-        ["path", { d: "M8 5h13", key: "1pao27" }],
-        ["path", { d: "M13 12h8", key: "h98zly" }],
-        ["path", { d: "M13 19h8", key: "c3s6r1" }],
-        ["path", { d: "M3 10a2 2 0 0 0 2 2h3", key: "1npucw" }],
-        ["path", { d: "M3 5v12a2 2 0 0 0 2 2h3", key: "x1gjn2" }]
-      ]
-    };
-    __iconData14.node;
-    ListTree = createLucideIcon(__iconData14);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-tree.mjs
-var folder_tree_exports = {};
-__export(folder_tree_exports, {
-  __iconData: () => __iconData15,
-  default: () => FolderTree
-});
-var __iconData15, FolderTree;
-var init_folder_tree = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-tree.mjs"() {
-    init_createLucideIcon();
-    __iconData15 = {
-      name: "folder-tree",
-      size: 24,
-      node: [
-        [
-          "path",
-          {
-            d: "M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z",
-            key: "hod4my"
-          }
-        ],
-        [
-          "path",
-          {
-            d: "M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z",
-            key: "w4yl2u"
-          }
-        ],
-        ["path", { d: "M3 5a2 2 0 0 0 2 2h3", key: "f2jnh7" }],
-        ["path", { d: "M3 3v13a2 2 0 0 0 2 2h3", key: "k8epm1" }]
-      ]
-    };
-    __iconData15.node;
-    FolderTree = createLucideIcon(__iconData15);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/search.mjs
-var search_exports = {};
-__export(search_exports, {
-  __iconData: () => __iconData16,
-  default: () => Search
-});
-var __iconData16, Search;
-var init_search = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/search.mjs"() {
-    init_createLucideIcon();
-    __iconData16 = {
-      name: "search",
-      size: 24,
-      node: [
-        ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
-        ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
-      ]
-    };
-    __iconData16.node;
-    Search = createLucideIcon(__iconData16);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/layout-grid.mjs
-var layout_grid_exports = {};
-__export(layout_grid_exports, {
-  __iconData: () => __iconData17,
-  default: () => LayoutGrid
-});
-var __iconData17, LayoutGrid;
-var init_layout_grid = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/layout-grid.mjs"() {
-    init_createLucideIcon();
-    __iconData17 = {
-      name: "layout-grid",
-      size: 24,
-      node: [
-        ["rect", { width: "7", height: "7", x: "3", y: "3", rx: "1", key: "1g98yp" }],
-        ["rect", { width: "7", height: "7", x: "14", y: "3", rx: "1", key: "6d4xhi" }],
-        ["rect", { width: "7", height: "7", x: "14", y: "14", rx: "1", key: "nxv5o0" }],
-        ["rect", { width: "7", height: "7", x: "3", y: "14", rx: "1", key: "1bb6yr" }]
-      ]
-    };
-    __iconData17.node;
-    LayoutGrid = createLucideIcon(__iconData17);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/list.mjs
-var list_exports = {};
-__export(list_exports, {
-  __iconData: () => __iconData18,
-  default: () => List
-});
-var __iconData18, List;
-var init_list = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/list.mjs"() {
-    init_createLucideIcon();
-    __iconData18 = {
-      name: "list",
-      size: 24,
-      node: [
-        ["path", { d: "M3 5h.01", key: "18ugdj" }],
-        ["path", { d: "M3 12h.01", key: "nlz23k" }],
-        ["path", { d: "M3 19h.01", key: "noohij" }],
-        ["path", { d: "M8 5h13", key: "1pao27" }],
-        ["path", { d: "M8 12h13", key: "1za7za" }],
-        ["path", { d: "M8 19h13", key: "m83p4d" }]
-      ]
-    };
-    __iconData18.node;
-    List = createLucideIcon(__iconData18);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/list-checks.mjs
-var list_checks_exports = {};
-__export(list_checks_exports, {
-  __iconData: () => __iconData19,
-  default: () => ListChecks
-});
-var __iconData19, ListChecks;
-var init_list_checks = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/list-checks.mjs"() {
-    init_createLucideIcon();
-    __iconData19 = {
-      name: "list-checks",
-      size: 24,
-      node: [
-        ["path", { d: "M13 5h8", key: "a7qcls" }],
-        ["path", { d: "M13 12h8", key: "h98zly" }],
-        ["path", { d: "M13 19h8", key: "c3s6r1" }],
-        ["path", { d: "m3 17 2 2 4-4", key: "1jhpwq" }],
-        ["path", { d: "m3 7 2 2 4-4", key: "1obspn" }]
-      ]
-    };
-    __iconData19.node;
-    ListChecks = createLucideIcon(__iconData19);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/square-check-big.mjs
-var square_check_big_exports = {};
-__export(square_check_big_exports, {
-  __iconData: () => __iconData20,
-  default: () => SquareCheckBig
-});
-var __iconData20, SquareCheckBig;
-var init_square_check_big = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/square-check-big.mjs"() {
-    init_createLucideIcon();
-    __iconData20 = {
-      name: "square-check-big",
-      size: 24,
-      node: [
-        [
-          "path",
-          { d: "M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344", key: "2acyp4" }
-        ],
-        ["path", { d: "m9 11 3 3L22 4", key: "1pflzl" }]
-      ],
-      aliases: ["check-square"]
-    };
-    __iconData20.node;
-    SquareCheckBig = createLucideIcon(__iconData20);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
-var chevron_left_exports = {};
-__export(chevron_left_exports, {
-  __iconData: () => __iconData21,
-  default: () => ChevronLeft
-});
-var __iconData21, ChevronLeft;
-var init_chevron_left = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-left.mjs"() {
-    init_createLucideIcon();
-    __iconData21 = {
-      name: "chevron-left",
-      size: 24,
-      node: [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]]
-    };
-    __iconData21.node;
-    ChevronLeft = createLucideIcon(__iconData21);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
-var chevron_right_exports = {};
-__export(chevron_right_exports, {
-  __iconData: () => __iconData22,
-  default: () => ChevronRight
-});
-var __iconData22, ChevronRight;
-var init_chevron_right = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-right.mjs"() {
-    init_createLucideIcon();
-    __iconData22 = {
-      name: "chevron-right",
-      size: 24,
-      node: [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]]
-    };
-    __iconData22.node;
-    ChevronRight = createLucideIcon(__iconData22);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder.mjs
-var folder_exports = {};
-__export(folder_exports, {
-  __iconData: () => __iconData23,
-  default: () => Folder
-});
-var __iconData23, Folder;
-var init_folder = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder.mjs"() {
-    init_createLucideIcon();
-    __iconData23 = {
-      name: "folder",
-      size: 24,
-      node: [
-        [
-          "path",
-          {
-            d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
-            key: "1kt360"
-          }
-        ]
-      ]
-    };
-    __iconData23.node;
-    Folder = createLucideIcon(__iconData23);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-open.mjs
-var folder_open_exports = {};
-__export(folder_open_exports, {
-  __iconData: () => __iconData24,
-  default: () => FolderOpen
-});
-var __iconData24, FolderOpen;
-var init_folder_open = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-open.mjs"() {
-    init_createLucideIcon();
-    __iconData24 = {
-      name: "folder-open",
-      size: 24,
-      node: [
-        [
-          "path",
-          {
-            d: "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
-            key: "usdka0"
-          }
-        ]
-      ]
-    };
-    __iconData24.node;
-    FolderOpen = createLucideIcon(__iconData24);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/table-2.mjs
-var table_2_exports = {};
-__export(table_2_exports, {
-  __iconData: () => __iconData25,
-  default: () => Table2
-});
-var __iconData25, Table2;
-var init_table_2 = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/table-2.mjs"() {
-    init_createLucideIcon();
-    __iconData25 = {
-      name: "table-2",
-      size: 24,
-      node: [
-        ["path", { d: "M3 9h18", key: "1pudct" }],
-        ["path", { d: "M9 3v18", key: "fh3hqa" }],
-        ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }]
-      ]
-    };
-    __iconData25.node;
-    Table2 = createLucideIcon(__iconData25);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/house.mjs
-var house_exports = {};
-__export(house_exports, {
-  __iconData: () => __iconData26,
-  default: () => House
-});
-var __iconData26, House;
-var init_house = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/house.mjs"() {
-    init_createLucideIcon();
-    __iconData26 = {
-      name: "house",
-      size: 24,
-      node: [
-        ["path", { d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", key: "5wwlr5" }],
-        [
-          "path",
-          {
-            d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
-            key: "r6nss1"
-          }
-        ]
-      ],
-      aliases: ["home"]
-    };
-    __iconData26.node;
-    House = createLucideIcon(__iconData26);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-plus.mjs
-var folder_plus_exports = {};
-__export(folder_plus_exports, {
-  __iconData: () => __iconData27,
-  default: () => FolderPlus
-});
-var __iconData27, FolderPlus;
-var init_folder_plus = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-plus.mjs"() {
-    init_createLucideIcon();
-    __iconData27 = {
-      name: "folder-plus",
-      size: 24,
-      node: [
-        ["path", { d: "M12 10v6", key: "1bos4e" }],
-        ["path", { d: "M9 13h6", key: "1uhe8q" }],
-        [
-          "path",
-          {
-            d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
-            key: "1kt360"
-          }
-        ]
-      ]
-    };
-    __iconData27.node;
-    FolderPlus = createLucideIcon(__iconData27);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/file-plus.mjs
-var file_plus_exports = {};
-__export(file_plus_exports, {
-  __iconData: () => __iconData28,
-  default: () => FilePlus
-});
-var __iconData28, FilePlus;
-var init_file_plus = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/file-plus.mjs"() {
-    init_createLucideIcon();
-    __iconData28 = {
-      name: "file-plus",
-      size: 24,
-      node: [
-        [
-          "path",
-          {
-            d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
-            key: "1oefj6"
-          }
-        ],
-        ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "wfsgrz" }],
-        ["path", { d: "M9 15h6", key: "cctwl0" }],
-        ["path", { d: "M12 18v-6", key: "17g6i2" }]
-      ]
-    };
-    __iconData28.node;
-    FilePlus = createLucideIcon(__iconData28);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/pencil.mjs
-var pencil_exports = {};
-__export(pencil_exports, {
-  __iconData: () => __iconData29,
-  default: () => Pencil
-});
-var __iconData29, Pencil;
-var init_pencil = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/pencil.mjs"() {
-    init_createLucideIcon();
-    __iconData29 = {
-      name: "pencil",
-      size: 24,
-      node: [
-        [
-          "path",
-          {
-            d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
-            key: "1a8usu"
-          }
-        ],
-        ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
-      ]
-    };
-    __iconData29.node;
-    Pencil = createLucideIcon(__iconData29);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/trash.mjs
-var __iconData30, Trash;
-var init_trash = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/trash.mjs"() {
-    init_createLucideIcon();
-    __iconData30 = {
-      name: "trash",
-      size: 24,
-      node: [
-        ["path", { d: "M10 11v6", key: "nco0om" }],
-        ["path", { d: "M14 11v6", key: "outv1u" }],
-        ["path", { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6", key: "miytrc" }],
-        ["path", { d: "M3 6h18", key: "d0wm0j" }],
-        ["path", { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2", key: "e791ji" }]
-      ],
-      aliases: ["trash-2"]
-    };
-    __iconData30.node;
-    Trash = createLucideIcon(__iconData30);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/trash-2.mjs
-var trash_2_exports = {};
-__export(trash_2_exports, {
-  default: () => Trash
-});
-var init_trash_2 = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/trash-2.mjs"() {
-    init_trash();
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/x.mjs
-var x_exports = {};
-__export(x_exports, {
-  __iconData: () => __iconData31,
-  default: () => X
-});
-var __iconData31, X;
-var init_x = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/x.mjs"() {
-    init_createLucideIcon();
-    __iconData31 = {
-      name: "x",
-      size: 24,
-      node: [
-        ["path", { d: "M18 6 6 18", key: "1bl5f8" }],
-        ["path", { d: "m6 6 12 12", key: "d8bk6v" }]
-      ]
-    };
-    __iconData31.node;
-    X = createLucideIcon(__iconData31);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
-var chevron_down_exports = {};
-__export(chevron_down_exports, {
-  __iconData: () => __iconData32,
-  default: () => ChevronDown
-});
-var __iconData32, ChevronDown;
-var init_chevron_down = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-down.mjs"() {
-    init_createLucideIcon();
-    __iconData32 = {
-      name: "chevron-down",
-      size: 24,
-      node: [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]]
-    };
-    __iconData32.node;
-    ChevronDown = createLucideIcon(__iconData32);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/tag.mjs
-var tag_exports = {};
-__export(tag_exports, {
-  __iconData: () => __iconData33,
-  default: () => Tag
-});
-var __iconData33, Tag;
-var init_tag = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/tag.mjs"() {
-    init_createLucideIcon();
-    __iconData33 = {
-      name: "tag",
-      size: 24,
-      node: [
-        [
-          "path",
-          {
-            d: "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z",
-            key: "vktsd0"
-          }
-        ],
-        ["circle", { cx: "7.5", cy: "7.5", r: ".5", fill: "currentColor", key: "kqv944" }]
-      ]
-    };
-    __iconData33.node;
-    Tag = createLucideIcon(__iconData33);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/clock.mjs
-var clock_exports = {};
-__export(clock_exports, {
-  __iconData: () => __iconData34,
-  default: () => Clock
-});
-var __iconData34, Clock;
-var init_clock = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/clock.mjs"() {
-    init_createLucideIcon();
-    __iconData34 = {
-      name: "clock",
-      size: 24,
-      node: [
-        ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-        ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }]
-      ]
-    };
-    __iconData34.node;
-    Clock = createLucideIcon(__iconData34);
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
-var refresh_cw_exports = {};
-__export(refresh_cw_exports, {
-  __iconData: () => __iconData35,
-  default: () => RefreshCw
-});
-var __iconData35, RefreshCw;
-var init_refresh_cw = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs"() {
-    init_createLucideIcon();
-    __iconData35 = {
-      name: "refresh-cw",
-      size: 24,
-      node: [
-        ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
-        ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
-        ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
-        ["path", { d: "M8 16H3v5", key: "1cv678" }]
-      ]
-    };
-    __iconData35.node;
-    RefreshCw = createLucideIcon(__iconData35);
-  }
-});
-
-// packages/addons/tasks/client/ui/icons.cjs
-var require_icons2 = __commonJS({
-  "packages/addons/tasks/client/ui/icons.cjs"(exports2, module2) {
-    "use strict";
-    var icons = require_icons();
-    var set = icons.create("wbt", {
-      filter: (init_sliders_horizontal(), __toCommonJS(sliders_horizontal_exports)).default,
-      chart: (init_chart_column(), __toCommonJS(chart_column_exports)).default,
-      settings: (init_settings(), __toCommonJS(settings_exports)).default,
-      database: (init_database(), __toCommonJS(database_exports)).default,
-      calendar: (init_calendar_days(), __toCommonJS(calendar_days_exports)).default,
-      "code-2": (init_code_xml(), __toCommonJS(code_xml_exports)).default,
-      terminal: (init_terminal(), __toCommonJS(terminal_exports)).default,
-      pilcrow: (init_pilcrow(), __toCommonJS(pilcrow_exports)).default,
-      plus: (init_plus(), __toCommonJS(plus_exports)).default,
-      minus: (init_minus(), __toCommonJS(minus_exports)).default,
-      check: (init_check(), __toCommonJS(check_exports)).default,
-      stop: (init_square(), __toCommonJS(square_exports)).default,
-      restart: (init_rotate_ccw(), __toCommonJS(rotate_ccw_exports)).default,
-      timeline: (init_list_tree(), __toCommonJS(list_tree_exports)).default,
-      tree: (init_folder_tree(), __toCommonJS(folder_tree_exports)).default,
-      search: (init_search(), __toCommonJS(search_exports)).default,
-      grid: (init_layout_grid(), __toCommonJS(layout_grid_exports)).default,
-      list: (init_list(), __toCommonJS(list_exports)).default,
-      "list-checks": (init_list_checks(), __toCommonJS(list_checks_exports)).default,
-      select: (init_square_check_big(), __toCommonJS(square_check_big_exports)).default,
-      left: (init_chevron_left(), __toCommonJS(chevron_left_exports)).default,
-      right: (init_chevron_right(), __toCommonJS(chevron_right_exports)).default,
-      folder: (init_folder(), __toCommonJS(folder_exports)).default,
-      folderOpen: (init_folder_open(), __toCommonJS(folder_open_exports)).default,
-      table: (init_table_2(), __toCommonJS(table_2_exports)).default,
-      house: (init_house(), __toCommonJS(house_exports)).default,
-      folderPlus: (init_folder_plus(), __toCommonJS(folder_plus_exports)).default,
-      filePlus: (init_file_plus(), __toCommonJS(file_plus_exports)).default,
-      pencil: (init_pencil(), __toCommonJS(pencil_exports)).default,
-      trash: (init_trash_2(), __toCommonJS(trash_2_exports)).default,
-      close: (init_x(), __toCommonJS(x_exports)).default,
-      down: (init_chevron_down(), __toCommonJS(chevron_down_exports)).default,
-      tag: (init_tag(), __toCommonJS(tag_exports)).default,
-      clock: (init_clock(), __toCommonJS(clock_exports)).default,
-      refresh: (init_refresh_cw(), __toCommonJS(refresh_cw_exports)).default
-      // 「原邮件」回链：从邮件建出来的任务要能跳回去看一眼原文。
-    }, {});
-    module2.exports = { ICONS: set.ICONS, Icon: set.Icon };
-  }
-});
-
-// packages/addons/lib/overlay.cjs
+// wb-shared:overlay
 var require_overlay = __commonJS({
-  "packages/addons/lib/overlay.cjs"(exports2, module2) {
+  "wb-shared:overlay"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aoverlay \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "overlay")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 overlay\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["overlay"];
+  }
+});
+
+// packages/addons/tasks/client/views/workspace/copy.cjs
+var require_copy2 = __commonJS({
+  "packages/addons/tasks/client/views/workspace/copy.cjs"(exports2, module2) {
     "use strict";
-    var defaultReact = require("react");
-    var FOCUSABLE = "button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href]";
-    module2.exports = function createOverlay(options) {
-      var opts = options || {};
-      var React = opts.React || defaultReact;
-      var h = React.createElement;
-      var tag = opts.tag || "section";
-      var maskClass = opts.maskClass;
-      var dialogClass = opts.dialogClass;
-      var dialogClassOf = opts.dialogClassOf || function() {
-        return "";
-      };
-      var ariaLabelOf = opts.ariaLabelOf || function(props) {
-        return props["aria-label"] || props.title;
-      };
-      var ariaLabelledByOf = opts.ariaLabelledByOf || function() {
-        return null;
-      };
-      var header = opts.header || null;
-      var closeOnEscape = opts.closeOnEscape || function() {
-        return true;
-      };
-      var closeOnMask = opts.closeOnMask || function() {
-        return true;
-      };
-      var extraKeyDown = opts.onKeyDown || null;
-      var autoFocusDialog = opts.autoFocusDialog !== false;
-      var focusableSelector = opts.focusableSelector || FOCUSABLE;
-      function Modal(props) {
-        var R = props.React || React;
-        var ref = R.useRef(null);
-        R.useEffect(function() {
-          var previous = typeof document !== "undefined" ? document.activeElement : null;
-          var focusIt = props.autoFocus !== void 0 ? props.autoFocus : autoFocusDialog;
-          if (focusIt && ref.current) ref.current.focus();
-          return function() {
-            if (previous && previous.isConnected) previous.focus();
-          };
-        }, []);
-        function onKeyDown(e) {
-          if (extraKeyDown && extraKeyDown(e, props, ref)) return;
-          if (e.key === "Escape") {
-            if (!(props.closeOnEscape !== void 0 ? props.closeOnEscape : closeOnEscape(props))) return;
-            e.preventDefault();
-            e.stopPropagation();
-            if (props.onClose) props.onClose();
-            return;
-          }
-          if (e.key !== "Tab" || !ref.current) return;
-          var els = ref.current.querySelectorAll(focusableSelector);
-          if (!els.length) {
-            e.preventDefault();
-            return;
-          }
-          var first = els[0];
-          var last = els[els.length - 1];
-          if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
-            e.preventDefault();
-            last.focus();
-          }
-          if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
-        var labelledBy = ariaLabelledByOf(props);
-        return h(
-          "div",
-          {
-            className: maskClass,
-            onMouseDown: function(e) {
-              var allowed = props.closeOnMask !== void 0 ? props.closeOnMask : closeOnMask(props);
-              if (e.target === e.currentTarget && props.onClose && allowed) props.onClose();
-            }
-          },
-          h(
-            tag,
-            {
-              className: dialogClass + dialogClassOf(props),
-              role: "dialog",
-              "aria-modal": true,
-              "aria-label": labelledBy ? null : ariaLabelOf(props),
-              "aria-labelledby": labelledBy || null,
-              ref,
-              tabIndex: -1,
-              onKeyDown
-            },
-            header ? header(props) : null,
-            props.children
-          )
-        );
+    var COPY = {
+      zh: {
+        title: "\u5DE5\u4F5C\u533A",
+        hint: "\u76EE\u5F55\u53EA\u4FDD\u5B58\u4E0E\u56DE\u663E\uFF0C\u4E0D\u6821\u9A8C\u662F\u5426\u5B58\u5728\uFF1B\u4EFB\u52A1\u6570\u53EF\u70B9\u5F00\u8BB0\u5F55\u9875",
+        create: "\u65B0\u5EFA\u5DE5\u4F5C\u533A",
+        search: "\u641C\u7D22\u6807\u9898\u3001\u6807\u8BC6\u3001\u76EE\u5F55\u4E0E\u63CF\u8FF0",
+        refresh: "\u5237\u65B0",
+        count: function(n) {
+          return "\u5171 " + n + " \u4E2A";
+        },
+        match: function(n) {
+          return "\u5339\u914D " + n + " \u4E2A";
+        },
+        tasks: function(n) {
+          return n + " \u4E2A\u4EFB\u52A1";
+        },
+        noDir: "\u672A\u8BBE\u7F6E\u76EE\u5F55",
+        edit: "\u7F16\u8F91",
+        del: "\u5220\u9664",
+        cancel: "\u53D6\u6D88",
+        confirm: "\u786E\u8BA4\u5220\u9664",
+        empty: "\u8FD8\u6CA1\u6709\u5DE5\u4F5C\u533A\u3002\u65B0\u5EFA\u4E00\u4E2A\uFF0C\u5C31\u80FD\u5728\u4EFB\u52A1\u91CC\u5173\u8054\u672C\u673A\u4F1A\u8BDD\u76EE\u5F55\u3002",
+        noMatch: "\u6CA1\u6709\u5339\u914D\u7684\u5DE5\u4F5C\u533A\u3002",
+        loading: "\u6B63\u5728\u8BFB\u53D6\u5DE5\u4F5C\u533A\u2026",
+        error: "\u5DE5\u4F5C\u533A\u52A0\u8F7D\u5931\u8D25",
+        retry: "\u91CD\u8BD5",
+        formCreate: "\u65B0\u5EFA\u5DE5\u4F5C\u533A",
+        formEdit: "\u7F16\u8F91\u5DE5\u4F5C\u533A",
+        fTitle: "\u6807\u9898 *",
+        fName: "\u6807\u8BC6\uFF08\u53EF\u7A7A\uFF09",
+        fDir: "\u76EE\u5F55\uFF08\u672C\u673A\u7EDD\u5BF9\u8DEF\u5F84\uFF0C\u53EF\u7A7A\uFF09",
+        fDesc: "\u63CF\u8FF0\uFF08\u53EF\u7A7A\uFF09",
+        save: "\u4FDD\u5B58",
+        titleRequired: "\u6807\u9898\u4E0D\u80FD\u4E3A\u7A7A",
+        dirInvalid: "\u76EE\u5F55\u5FC5\u987B\u662F\u672C\u673A\u7EDD\u5BF9\u8DEF\u5F84\uFF08/ \u6216 X:\\\uFF09",
+        created: "\u5DF2\u521B\u5EFA\u5DE5\u4F5C\u533A",
+        updated: "\u5DF2\u66F4\u65B0\u5DE5\u4F5C\u533A",
+        removed: "\u5DF2\u5220\u9664\u5DE5\u4F5C\u533A",
+        deleteWithTasks: function(title, n) {
+          return "\u5220\u9664\u300C" + title + "\u300D\uFF1F\u5B83\u5173\u8054\u4E86 " + n + " \u4E2A\u4EFB\u52A1\uFF0C\u5220\u9664\u540E\u8FD9\u4E9B\u4EFB\u52A1\u4F1A\u89E3\u9664\u5173\u8054\uFF0C\u4EFB\u52A1\u672C\u8EAB\u4E0D\u4F1A\u88AB\u5220\u9664\u3002";
+        },
+        deletePlain: function(title) {
+          return "\u5220\u9664\u300C" + title + "\u300D\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002";
+        },
+        openTasks: "\u5728\u8BB0\u5F55\u9875\u67E5\u770B\u8BE5\u5DE5\u4F5C\u533A\u7684\u4EFB\u52A1"
+      },
+      en: {
+        title: "Workspaces",
+        hint: "Directories are displayed only, never checked; click a task count to open Records",
+        create: "New workspace",
+        search: "Search title, name, directory and description",
+        refresh: "Refresh",
+        count: function(n) {
+          return n + (n === 1 ? " workspace" : " workspaces");
+        },
+        match: function(n) {
+          return n + " match" + (n === 1 ? "" : "es");
+        },
+        tasks: function(n) {
+          return n + (n === 1 ? " task" : " tasks");
+        },
+        noDir: "No directory",
+        edit: "Edit",
+        del: "Delete",
+        cancel: "Cancel",
+        confirm: "Confirm delete",
+        empty: "No workspaces yet. Create one to link local session directories to tasks.",
+        noMatch: "No matching workspaces.",
+        loading: "Loading workspaces\u2026",
+        error: "Failed to load workspaces",
+        retry: "Retry",
+        formCreate: "New workspace",
+        formEdit: "Edit workspace",
+        fTitle: "Title *",
+        fName: "Name (optional)",
+        fDir: "Directory (absolute local path, optional)",
+        fDesc: "Description (optional)",
+        save: "Save",
+        titleRequired: "Title is required",
+        dirInvalid: "Directory must be an absolute local path (/ or X:\\)",
+        created: "Workspace created",
+        updated: "Workspace updated",
+        removed: "Workspace deleted",
+        deleteWithTasks: function(title, n) {
+          return 'Delete "' + title + '"? ' + n + " task(s) will be unlinked; the tasks themselves are kept.";
+        },
+        deletePlain: function(title) {
+          return 'Delete "' + title + '"? This cannot be undone.';
+        },
+        openTasks: "Open the tasks of this workspace in Records"
       }
-      return Modal;
     };
+    module2.exports = COPY;
+  }
+});
+
+// wb-shared:display-variants
+var require_display_variants = __commonJS({
+  "wb-shared:display-variants"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adisplay-variants \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "display-variants")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 display-variants\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["display-variants"];
   }
 });
 
@@ -8247,6 +5161,7 @@ var require_workspace_view = __commonJS({
     "use strict";
     module2.exports = function(deps) {
       var React = deps.React, h = React.createElement;
+      var DV = require_display_variants();
       var createOverlay = deps.createOverlay;
       var FormOverlay = createOverlay({
         React,
@@ -8261,99 +5176,12 @@ var require_workspace_view = __commonJS({
       function icon(name, size) {
         return Icon2 ? h(Icon2, { name, size: size || 13 }) : null;
       }
-      var COPY = {
-        zh: {
-          title: "\u5DE5\u4F5C\u533A",
-          hint: "\u76EE\u5F55\u53EA\u4FDD\u5B58\u4E0E\u56DE\u663E\uFF0C\u4E0D\u6821\u9A8C\u662F\u5426\u5B58\u5728\uFF1B\u4EFB\u52A1\u6570\u53EF\u70B9\u5F00\u8BB0\u5F55\u9875",
-          create: "\u65B0\u5EFA\u5DE5\u4F5C\u533A",
-          search: "\u641C\u7D22\u6807\u9898\u3001\u6807\u8BC6\u3001\u76EE\u5F55\u4E0E\u63CF\u8FF0",
-          refresh: "\u5237\u65B0",
-          count: function(n) {
-            return "\u5171 " + n + " \u4E2A";
-          },
-          match: function(n) {
-            return "\u5339\u914D " + n + " \u4E2A";
-          },
-          tasks: function(n) {
-            return n + " \u4E2A\u4EFB\u52A1";
-          },
-          noDir: "\u672A\u8BBE\u7F6E\u76EE\u5F55",
-          edit: "\u7F16\u8F91",
-          del: "\u5220\u9664",
-          cancel: "\u53D6\u6D88",
-          confirm: "\u786E\u8BA4\u5220\u9664",
-          empty: "\u8FD8\u6CA1\u6709\u5DE5\u4F5C\u533A\u3002\u65B0\u5EFA\u4E00\u4E2A\uFF0C\u5C31\u80FD\u5728\u4EFB\u52A1\u91CC\u5173\u8054\u672C\u673A\u4F1A\u8BDD\u76EE\u5F55\u3002",
-          noMatch: "\u6CA1\u6709\u5339\u914D\u7684\u5DE5\u4F5C\u533A\u3002",
-          loading: "\u6B63\u5728\u8BFB\u53D6\u5DE5\u4F5C\u533A\u2026",
-          error: "\u5DE5\u4F5C\u533A\u52A0\u8F7D\u5931\u8D25",
-          retry: "\u91CD\u8BD5",
-          formCreate: "\u65B0\u5EFA\u5DE5\u4F5C\u533A",
-          formEdit: "\u7F16\u8F91\u5DE5\u4F5C\u533A",
-          fTitle: "\u6807\u9898 *",
-          fName: "\u6807\u8BC6\uFF08\u53EF\u7A7A\uFF09",
-          fDir: "\u76EE\u5F55\uFF08\u672C\u673A\u7EDD\u5BF9\u8DEF\u5F84\uFF0C\u53EF\u7A7A\uFF09",
-          fDesc: "\u63CF\u8FF0\uFF08\u53EF\u7A7A\uFF09",
-          save: "\u4FDD\u5B58",
-          titleRequired: "\u6807\u9898\u4E0D\u80FD\u4E3A\u7A7A",
-          dirInvalid: "\u76EE\u5F55\u5FC5\u987B\u662F\u672C\u673A\u7EDD\u5BF9\u8DEF\u5F84\uFF08/ \u6216 X:\\\uFF09",
-          created: "\u5DF2\u521B\u5EFA\u5DE5\u4F5C\u533A",
-          updated: "\u5DF2\u66F4\u65B0\u5DE5\u4F5C\u533A",
-          removed: "\u5DF2\u5220\u9664\u5DE5\u4F5C\u533A",
-          deleteWithTasks: function(title, n) {
-            return "\u5220\u9664\u300C" + title + "\u300D\uFF1F\u5B83\u5173\u8054\u4E86 " + n + " \u4E2A\u4EFB\u52A1\uFF0C\u5220\u9664\u540E\u8FD9\u4E9B\u4EFB\u52A1\u4F1A\u89E3\u9664\u5173\u8054\uFF0C\u4EFB\u52A1\u672C\u8EAB\u4E0D\u4F1A\u88AB\u5220\u9664\u3002";
-          },
-          deletePlain: function(title) {
-            return "\u5220\u9664\u300C" + title + "\u300D\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002";
-          },
-          openTasks: "\u5728\u8BB0\u5F55\u9875\u67E5\u770B\u8BE5\u5DE5\u4F5C\u533A\u7684\u4EFB\u52A1"
-        },
-        en: {
-          title: "Workspaces",
-          hint: "Directories are displayed only, never checked; click a task count to open Records",
-          create: "New workspace",
-          search: "Search title, name, directory and description",
-          refresh: "Refresh",
-          count: function(n) {
-            return n + (n === 1 ? " workspace" : " workspaces");
-          },
-          match: function(n) {
-            return n + " match" + (n === 1 ? "" : "es");
-          },
-          tasks: function(n) {
-            return n + (n === 1 ? " task" : " tasks");
-          },
-          noDir: "No directory",
-          edit: "Edit",
-          del: "Delete",
-          cancel: "Cancel",
-          confirm: "Confirm delete",
-          empty: "No workspaces yet. Create one to link local session directories to tasks.",
-          noMatch: "No matching workspaces.",
-          loading: "Loading workspaces\u2026",
-          error: "Failed to load workspaces",
-          retry: "Retry",
-          formCreate: "New workspace",
-          formEdit: "Edit workspace",
-          fTitle: "Title *",
-          fName: "Name (optional)",
-          fDir: "Directory (absolute local path, optional)",
-          fDesc: "Description (optional)",
-          save: "Save",
-          titleRequired: "Title is required",
-          dirInvalid: "Directory must be an absolute local path (/ or X:\\)",
-          created: "Workspace created",
-          updated: "Workspace updated",
-          removed: "Workspace deleted",
-          deleteWithTasks: function(title, n) {
-            return 'Delete "' + title + '"? ' + n + " task(s) will be unlinked; the tasks themselves are kept.";
-          },
-          deletePlain: function(title) {
-            return 'Delete "' + title + '"? This cannot be undone.';
-          },
-          openTasks: "Open the tasks of this workspace in Records"
-        }
-      };
+      var COPY = deps.copy;
       var CSS = [
+        /* 窄档：卡片单列铺满，操作按钮整行靠右，长标题换行不截断。 */
+        ".wbt-compact .wbt-ws-row{flex-direction:column;align-items:stretch;gap:10px}",
+        ".wbt-compact .wbt-ws-titleline{flex-wrap:wrap}",
+        ".wbt-compact .wbt-ws-ops{justify-content:flex-end;width:100%;flex-wrap:wrap}",
         ".wbt-ws-heading{display:flex;flex-direction:column;gap:2px;min-width:0}",
         ".wbt-ws-h2{margin:0;font-size:17px;line-height:1.3;font-weight:600}",
         ".wbt-ws-hint{font-size:12px;line-height:1.4;color:var(--dsw-alias-label-secondary,inherit);overflow-wrap:anywhere}",
@@ -8370,8 +5198,8 @@ var require_workspace_view = __commonJS({
         ".wbt-ws-nodir{color:var(--dsw-alias-label-secondary,inherit)}",
         ".wbt-ws-desc{margin:0;font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary,inherit);overflow-wrap:anywhere}",
         ".wbt-ws-ops{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}",
-        ".wbt-ws-ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px;border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 45%,transparent);border-radius:var(--wb-radius-sm);padding:7px 9px;font-size:12.5px;line-height:1.5}",
-        ".wbt-ws-ask .wbt-btn[data-danger]{color:var(--dsw-alias-state-error-primary,#e5484d)}",
+        ".wbt-ws-ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px;border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary) 45%,transparent);border-radius:var(--wb-radius-sm);padding:7px 9px;font-size:12.5px;line-height:1.5}",
+        ".wbt-ws-ask .wbt-btn[data-danger]{color:var(--dsw-alias-state-error-primary)}",
         ".wbt-ws-toast{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);white-space:nowrap}",
         ".wbt-ws-fields{display:flex;flex-direction:column;gap:8px}",
         ".wbt-ws-fields .wbt-input{width:100%;box-sizing:border-box}",
@@ -8454,6 +5282,7 @@ var require_workspace_view = __commonJS({
       }
       function WorkspaceView(props) {
         var lang = props.lang === "en" ? "en" : "zh", t = COPY[lang];
+        var compact = DV.isCompact(props.display);
         var api = props.api;
         var listS = React.useState(null), records = listS[0], setRecords = listS[1];
         var busyS = React.useState(true), busy = busyS[0], setBusy = busyS[1];
@@ -8600,7 +5429,7 @@ var require_workspace_view = __commonJS({
         else body = shown.map(row);
         return h(
           "div",
-          { className: "wbt-root wbt-ws" },
+          { className: "wbt-root wbt-ws" + (compact ? " wbt-compact" : ""), "data-wb-layout": compact ? "compact" : "wide" },
           h("style", null, CSS),
           h(
             "div",
@@ -8662,887 +5491,378 @@ var require_workspace_view = __commonJS({
   }
 });
 
-// packages/addons/tasks/client/views/commands.cjs
-var require_commands = __commonJS({
-  "packages/addons/tasks/client/views/commands.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(deps) {
-      var React = deps.React, h = React.createElement;
-      var Icon2 = deps.Icon, Body = deps.Body, BodyMode = deps.BodyMode;
-      var bodyCopy = deps.bodyCopy || { zh: {}, en: {} };
-      var BODY_DEFAULT = { "ui.bodyMode": "markdown" };
-      var useConfig = deps.useConfig || function() {
-        return { ready: true, values: BODY_DEFAULT };
-      };
-      var COPY = {
-        zh: {
-          title: "\u547D\u4EE4",
-          hint: "\u53EA\u8BFB \xB7 \u6570\u636E\u6765\u81EA tasks.commands",
-          loading: "\u6B63\u5728\u8BFB\u53D6\u547D\u4EE4\u76EE\u5F55\u2026",
-          empty: "\u672C\u63D2\u4EF6\u8FD8\u6CA1\u6709\u6CE8\u518C\u659C\u6760\u547D\u4EE4\u3002",
-          retry: "\u91CD\u8BD5",
-          error: "\u547D\u4EE4\u76EE\u5F55\u52A0\u8F7D\u5931\u8D25",
-          count: function(n) {
-            return n + " \u6761\u547D\u4EE4";
-          },
-          usage: "\u7528\u6CD5",
-          input: "\u8F93\u5165",
-          examples: "\u793A\u4F8B",
-          limit: "\u4E0A\u9650",
-          attachments: "\u652F\u6301\u9644\u4EF6",
-          noAttachments: "\u4E0D\u652F\u6301\u9644\u4EF6",
-          notes: "\u8BF4\u660E",
-          copy: "\u590D\u5236",
-          copied: "\u5DF2\u590D\u5236",
-          chars: function(n) {
-            return "\u6700\u591A " + n + " \u5B57\u7B26";
-          },
-          template: "\u63D0\u793A\u8BCD\u6A21\u677F",
-          templateHint: "\u53EA\u8BFB \xB7 \u9ED8\u8BA4\u6298\u53E0\uFF0C\u5C55\u5F00\u53EF\u770B\u5168\u6587\uFF1B{\u9700\u6C42\u63CF\u8FF0} \u6362\u6210\u4F60\u7684\u539F\u8BDD\uFF0C<sessionId> \u4E3A\u5F53\u524D\u4F1A\u8BDD id",
-          copyTemplate: "\u590D\u5236\u6A21\u677F",
-          bodyModeToggle: bodyCopy.zh.bodyModeToggle || "{field} \xB7 \u5F53\u524D\uFF1A{current}\uFF1B\u5207\u6362\u4E3A{target}",
-          markdown: bodyCopy.zh.markdown || "Markdown \u6E32\u67D3",
-          plainText: bodyCopy.zh.plainText || "\u7EAF\u6587\u672C"
-        },
-        en: {
-          title: "Commands",
-          hint: "Read-only \xB7 from tasks.commands",
-          loading: "Loading command catalog\u2026",
-          empty: "No slash commands registered yet.",
-          retry: "Retry",
-          error: "Failed to load command catalog",
-          count: function(n) {
-            return n + (n === 1 ? " command" : " commands");
-          },
-          usage: "Usage",
-          input: "Input",
-          examples: "Examples",
-          limit: "Limit",
-          attachments: "Attachments allowed",
-          noAttachments: "No attachments",
-          notes: "Notes",
-          copy: "Copy",
-          copied: "Copied",
-          chars: function(n) {
-            return "up to " + n + " characters";
-          },
-          template: "Prompt template",
-          templateHint: "Read-only \xB7 collapsed by default; {requirement} is replaced by your words and <sessionId> by the current session id",
-          copyTemplate: "Copy template",
-          bodyModeToggle: bodyCopy.en.bodyModeToggle || "{field} \xB7 Current: {current}; switch to {target}",
-          markdown: bodyCopy.en.markdown || "Rendered Markdown",
-          plainText: bodyCopy.en.plainText || "Plain text"
-        }
-      };
-      var CSS = String(deps.bodyStyles || "") + [
-        ".wbt-cmd{display:flex;flex-direction:column;gap:10px;min-height:0}",
-        ".wbt-cmd-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}",
-        ".wbt-cmd-hint,.wbt-cmd-count{color:var(--dsw-alias-label-secondary,inherit);font-size:12px}",
-        ".wbt-cmd-list{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}",
-        ".wbt-cmd-card{border:1px solid var(--wb-border);border-radius:var(--wb-radius-sm);padding:10px 12px;display:flex;flex-direction:column;gap:6px}",
-        ".wbt-cmd-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        ".wbt-cmd-name code{font-size:13px}",
-        ".wbt-cmd-title{font-weight:600}",
-        ".wbt-cmd-badge{border:1px solid var(--wb-border);border-radius:999px;padding:0 8px;font-size:11px;color:var(--dsw-alias-label-secondary,inherit)}",
-        ".wbt-cmd-summary,.wbt-cmd-notes{margin:0;line-height:1.55;font-size:12.5px;color:var(--dsw-alias-label-secondary,inherit)}",
-        ".wbt-cmd-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}",
-        ".wbt-cmd-label{font-size:11.5px;color:var(--dsw-alias-label-secondary,inherit);flex:none}",
-        ".wbt-cmd-row code{min-width:0;overflow-wrap:anywhere;background:var(--dsw-alias-bg-layer-1,color-mix(in oklab,currentColor 4%,transparent));padding:2px 6px;border-radius:4px}",
-        ".wbt-cmd-examples{margin:0;padding-left:18px;font-size:12.5px;display:flex;flex-direction:column;gap:4px}",
-        ".wbt-cmd-examples li{overflow-wrap:anywhere}",
-        ".wbt-cmd-empty,.wbt-cmd-error{padding:12px;border:1px dashed var(--wb-border);border-radius:var(--wb-radius-sm);font-size:12.5px}",
-        ".wbt-cmd-error{border-style:solid;color:var(--dsw-alias-status-danger,inherit)}",
-        ".wbt-cmd-template{border-top:1px dashed var(--wb-border);padding-top:8px;display:flex;flex-direction:column;gap:8px}",
-        ".wbt-cmd-template>summary{cursor:pointer;font-size:12.5px;font-weight:600;list-style:revert}",
-        ".wbt-cmd-template-head{padding-left:0;margin:0}",
-        ".wbt-cmd-bar{display:inline-flex;align-items:center;gap:6px}",
-        ".wbt-cmd-body{max-height:340px;overflow:auto;background:var(--dsw-alias-bg-layer-1,color-mix(in oklab,currentColor 4%,transparent));border-radius:var(--wb-radius-sm);padding:10px}",
-        ".wbt-cmd-body .wb-markdown,.wbt-cmd-body .wb-body-text{font-size:11.5px;line-height:1.55}"
-      ].join("");
-      function result(r) {
-        if (!r || !r.ok) throw new Error(r && r.error || "Request failed");
-        return r.result || {};
-      }
-      function CopyButton(p) {
-        var s = React.useState(false), done = s[0], setDone = s[1];
-        return h("button", {
-          className: "wbt-btn",
-          type: "button",
-          title: p.t.copy,
-          onClick: function() {
-            var clip = typeof navigator !== "undefined" && navigator.clipboard;
-            var write = clip && typeof clip.writeText === "function" ? clip.writeText(p.text) : Promise.reject(new Error("no clipboard"));
-            write.then(function() {
-              setDone(true);
-              if (typeof p.onCopied === "function") p.onCopied(p.text);
-              if (typeof setTimeout === "function") setTimeout(function() {
-                setDone(false);
-              }, 1200);
-            }).catch(function() {
-              setDone(false);
-            });
-          }
-        }, done ? p.t.copied : p.t.copy);
-      }
-      function TemplateBlock(props) {
-        var c = props.command, t = props.t;
-        var text = typeof c.template === "string" ? c.template : "";
-        var s = React.useState(props.mode === "text" ? "text" : "markdown"), mode = s[0], setMode = s[1];
-        if (!text.trim()) return null;
-        return h(
-          "details",
-          { className: "wbt-cmd-template" },
-          h("summary", null, t.template),
-          h("span", { className: "wbt-cmd-hint" }, t.templateHint),
-          h(
-            "div",
-            { className: "wb-body-heading wbt-cmd-template-head" },
-            h("span", { className: "wb-body-label" }, t.template),
-            h(
-              "span",
-              { className: "wbt-cmd-bar" },
-              h(BodyMode, { label: t.template, mode, onChange: setMode, t, Icon: Icon2 }),
-              h(CopyButton, { t, text, onCopied: props.onCopied })
-            )
-          ),
-          h("div", { className: "wbt-cmd-body" }, h(Body, { text, mode }))
-        );
-      }
-      function CommandCard(props) {
-        var c = props.command, t = props.t;
-        var limit = c.limit && c.limit.max ? t.chars(c.limit.max) : "";
-        return h(
-          "article",
-          { className: "wbt-cmd-card" },
-          h(
-            "div",
-            { className: "wbt-cmd-name" },
-            h("code", null, "/" + c.name),
-            h("span", { className: "wbt-cmd-title" }, c.title.zh && t === COPY.zh ? c.title.zh : c.title.en || c.title.zh),
-            h("span", { className: "wbt-cmd-badge" }, c.attachments ? t.attachments : t.noAttachments)
-          ),
-          h("p", { className: "wbt-cmd-summary" }, t === COPY.zh ? c.summary.zh : c.summary.en),
-          h(
-            "div",
-            { className: "wbt-cmd-row" },
-            h("span", { className: "wbt-cmd-label" }, t.usage),
-            h("code", null, t === COPY.zh ? c.usage.zh : c.usage.en),
-            h(CopyButton, { t, text: t === COPY.zh ? c.usage.zh : c.usage.en, onCopied: props.onCopied })
-          ),
-          h(
-            "div",
-            { className: "wbt-cmd-row" },
-            h("span", { className: "wbt-cmd-label" }, t.input),
-            h("code", null, t === COPY.zh ? c.inputHint.zh : c.inputHint.en)
-          ),
-          c.examples && c.examples.length ? h(
-            "div",
-            { className: "wbt-cmd-row", style: { alignItems: "flex-start" } },
-            h("span", { className: "wbt-cmd-label" }, t.examples),
-            h("ul", { className: "wbt-cmd-examples" }, c.examples.map(function(text, i) {
-              return h(
-                "li",
-                { key: i },
-                h("code", null, text),
-                " ",
-                h(CopyButton, { t, text, onCopied: props.onCopied })
-              );
-            }))
-          ) : null,
-          limit ? h("div", { className: "wbt-cmd-row" }, h("span", { className: "wbt-cmd-label" }, t.limit), h("span", null, limit)) : null,
-          c.notes && (t === COPY.zh ? c.notes.zh : c.notes.en) ? h("p", { className: "wbt-cmd-notes" }, t === COPY.zh ? c.notes.zh : c.notes.en) : null,
-          h(TemplateBlock, { command: c, t, mode: props.bodyMode, onCopied: props.onCopied })
-        );
-      }
-      function CommandsView(props) {
-        var lang = props.lang === "en" ? "en" : "zh", t = COPY[lang];
-        var api = props.api;
-        var cfg = useConfig(api, BODY_DEFAULT);
-        var bodyMode = cfg.values && cfg.values["ui.bodyMode"] === "text" ? "text" : "markdown";
-        var dataS = React.useState(null), data = dataS[0], setData = dataS[1];
-        var busyS = React.useState(true), busy = busyS[0], setBusy = busyS[1];
-        var errorS = React.useState(""), error = errorS[0], setError = errorS[1];
-        var refreshS = React.useState(0), refresh = refreshS[0], setRefresh = refreshS[1];
-        var toastS = React.useState(""), toast = toastS[0], setToast = toastS[1];
-        React.useEffect(function() {
-          var cancelled = false;
-          setBusy(true);
-          setError("");
-          api.call("tasks.commands", {}).then(result).then(function(r) {
-            if (cancelled) return;
-            setData(Array.isArray(r.commands) ? r.commands : []);
-            setBusy(false);
-          }).catch(function(e) {
-            if (cancelled) return;
-            setBusy(false);
-            setError(String(e && e.message || e));
-          });
-          return function() {
-            cancelled = true;
-          };
-        }, [api, refresh]);
-        var commands = data || [];
-        var ready = !busy && cfg.ready;
-        return h(
-          "div",
-          { className: "wbt-root wbt-cmd" },
-          h("style", null, CSS),
-          h(
-            "div",
-            { className: "wbt-cmd-head" },
-            h("strong", null, t.title),
-            h("span", { className: "wbt-cmd-hint" }, t.hint),
-            ready && !error ? h("span", { className: "wbt-cmd-count" }, t.count(commands.length)) : null
-          ),
-          !ready && !error ? h("div", { className: "wbt-cmd-empty" }, t.loading) : null,
-          error ? h(
-            "div",
-            { className: "wbt-cmd-error" },
-            t.error + "\uFF1A" + error,
-            h("button", { className: "wbt-btn", type: "button", onClick: function() {
-              setRefresh(refresh + 1);
-            } }, t.retry)
-          ) : null,
-          ready && !error && !commands.length ? h("div", { className: "wbt-cmd-empty" }, t.empty) : null,
-          ready && !error && commands.length ? h("div", { className: "wbt-cmd-list" }, commands.map(function(c) {
-            return h(CommandCard, { key: c.name, command: c, t, bodyMode, onCopied: function(text) {
-              setToast(text);
-            } });
-          })) : null,
-          toast ? h("span", { className: "wbt-cmd-hint", "aria-live": "polite" }, t.copied) : null
-        );
-      }
-      return { CommandsView, CSS };
-    };
-  }
-});
-
-// packages/addons/lib/markdown.cjs
-var require_markdown = __commonJS({
-  "packages/addons/lib/markdown.cjs"(exports2, module2) {
-    "use strict";
-    var cache = /* @__PURE__ */ new Map();
-    var cacheChars = 0;
-    function node(tag, children, props) {
-      return { tag, children, props: props || {} };
-    }
-    function inline(text, depth) {
-      if ((depth || 0) > 8) return [text];
-      var out = [], re = /(\\[\\\x60*\[\]#!_>+-]|!?\[[^\[\]\n]+\]\([^\s)\[\]]*\)|\x60[^\x60\n]+\x60|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g, at = 0, m;
-      while (m = re.exec(text)) {
-        if (m.index > at) out.push(text.slice(at, m.index));
-        var s = m[0], link = /^\[([^\]]+)\]\(([^)]*)\)$/.exec(s);
-        if (s[0] === "\\") out.push(s.slice(1));
-        else if (link && /^(https?:\/\/|mailto:)[^\s\u0000-\u001f\u007f]+$/i.test(link[2]))
-          out.push(node("a", inline(link[1], (depth || 0) + 1), { href: link[2], target: "_blank", rel: "noopener noreferrer nofollow" }));
-        else if (s[0] === "[" || s[0] === "!") out.push(s);
-        else if (s[0] === "`") out.push(node("code", [s.slice(1, -1)]));
-        else if (s.slice(0, 2) === "**") out.push(node("strong", inline(s.slice(2, -2), (depth || 0) + 1)));
-        else out.push(node("em", inline(s.slice(1, -1), (depth || 0) + 1)));
-        at = re.lastIndex;
-      }
-      if (at < text.length) out.push(text.slice(at));
-      return out;
-    }
-    function blocks(lines, depth) {
-      var out = [], i = 0;
-      function listMatch(s) {
-        return /^( *)([-+*]|\d+\.) +(.+)$/.exec(s);
-      }
-      function special(s) {
-        return /^\s*$|^\x60\x60\x60|^#{1,6} +|^> ?|^\s*(?:---+|\*\*\*+|___+)\s*$/.test(s) || listMatch(s);
-      }
-      while (i < lines.length) {
-        var line = lines[i], m;
-        if (!line.trim()) {
-          i++;
-          continue;
-        }
-        if (/^\x60\x60\x60/.test(line)) {
-          var end = i + 1;
-          while (end < lines.length && !/^\x60\x60\x60\s*$/.test(lines[end])) end++;
-          if (end === lines.length) {
-            out.push(node("p", [lines.slice(i).join("\n")]));
-            break;
-          }
-          out.push(node("pre", [node("code", [lines.slice(i + 1, end).join("\n")])]));
-          i = end + 1;
-          continue;
-        }
-        if (m = /^(#{1,6}) +(.+)$/.exec(line)) {
-          out.push(node("h" + m[1].length, inline(m[2])));
-          i++;
-          continue;
-        }
-        if (/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(line)) {
-          out.push(node("hr", []));
-          i++;
-          continue;
-        }
-        if (/^> ?/.test(line) && depth < 2) {
-          var quote = [];
-          while (i < lines.length && /^> ?/.test(lines[i])) quote.push(lines[i++].replace(/^> ?/, ""));
-          out.push(node("blockquote", blocks(quote, depth + 1)));
-          continue;
-        }
-        if ((m = listMatch(line)) && depth < 2) {
-          var base = m[1].length, ordered = /\d/.test(m[2]), items = [], start = parseInt(m[2], 10);
-          while (i < lines.length) {
-            m = listMatch(lines[i]);
-            if (!m || m[1].length !== base || /\d/.test(m[2]) !== ordered) break;
-            var children = inline(m[3]), nested = [];
-            i++;
-            while (i < lines.length && (m = listMatch(lines[i])) && m[1].length > base) nested.push(lines[i++].slice(base + 2));
-            if (nested.length) children = children.concat(blocks(nested, depth + 1));
-            items.push(node("li", children));
-          }
-          out.push(node(ordered ? "ol" : "ul", items, ordered ? { start } : {}));
-          continue;
-        }
-        var paragraph = [line];
-        i++;
-        while (i < lines.length && !special(lines[i])) paragraph.push(lines[i++]);
-        var parts = [];
-        paragraph.forEach(function(s, j) {
-          if (j) parts.push(node("br", []));
-          var children2 = inline(s);
-          for (var k = 0; k < children2.length; k++) parts.push(children2[k]);
-        });
-        out.push(node("p", parts));
-      }
-      return out;
-    }
-    function parse(text, mode) {
-      text = String(text == null ? "" : text);
-      mode = mode === "text" ? "text" : "markdown";
-      var key = mode + ":" + text;
-      if (cache.has(key)) return cache.get(key);
-      var ast = mode === "text" ? [text] : blocks(text.replace(/\r\n?/g, "\n").split("\n"), 0);
-      if (text.length <= 1e5) {
-        while (cache.size >= 100 || cacheChars + key.length > 1e6) {
-          var first = cache.keys().next().value;
-          cacheChars -= first.length;
-          cache.delete(first);
-        }
-        cache.set(key, ast);
-        cacheChars += key.length;
-      }
-      return ast;
-    }
-    function createBody(React, Highlight) {
-      var h = React.createElement;
-      return function Body(props) {
-        function render(items, path) {
-          return items.map(function(item, i) {
-            var key = path + "-" + i;
-            if (typeof item === "string") return Highlight ? h(Highlight, { key, text: item, keyword: props.keyword }) : item;
-            var attrs = Object.assign({ key }, item.props);
-            if (item.tag === "br" || item.tag === "hr") return h(item.tag, attrs);
-            return h(item.tag, attrs, render(item.children, key));
-          });
-        }
-        return h("div", { className: props.mode === "text" ? "wb-body-text" : "wb-markdown" }, render(parse(props.text, props.mode), "md"));
-      };
-    }
-    module2.exports = { parse, createBody };
-  }
-});
-
-// packages/addons/lib/body-toggle.cjs
-var require_body_toggle = __commonJS({
-  "packages/addons/lib/body-toggle.cjs"(exports2, module2) {
-    module2.exports = function(React) {
-      var h = React.createElement;
-      return function BodyMode(props) {
-        var plain = props.mode === "text", t = props.t;
-        var label = t.bodyModeToggle.replace("{field}", props.label).replace("{current}", t[plain ? "plainText" : "markdown"]).replace("{target}", t[plain ? "markdown" : "plainText"]);
-        return h("button", {
-          type: "button",
-          className: "wb-body-toggle" + (props.className ? " " + props.className : ""),
-          title: label,
-          "aria-label": label,
-          "aria-pressed": !plain,
-          onClick: function(e) {
-            e.stopPropagation();
-            props.onChange(plain ? "markdown" : "text");
-          }
-        }, h("span", { key: props.mode, className: "wb-body-toggle-icon", "aria-hidden": true }, h(props.Icon, { name: plain ? "pilcrow" : "code-2", size: 14 })));
-      };
-    };
-  }
-});
-
-// packages/addons/tasks/client/ui/body-mode.cjs
-var require_body_mode = __commonJS({
-  "packages/addons/tasks/client/ui/body-mode.cjs"(exports2, module2) {
-    module2.exports = require_body_toggle();
-  }
-});
-
-// packages/addons/lib/body-styles.cjs
-var require_body_styles = __commonJS({
-  "packages/addons/lib/body-styles.cjs"(exports2, module2) {
-    module2.exports = `
-.wb-body-label{float:left;position:relative;z-index:1;margin:1px 6px 0 0;padding:1px 4px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.06em;line-height:1.6;color:#234783;background:color-mix(in srgb,#5b7fd6 8%,#fff);white-space:nowrap}
-.wb-body-label.wb-review-label{color:#154d43;background:color-mix(in srgb,var(--wbt-accent,#11a89b) 8%,#fff)}
-.wb-markdown{white-space:normal;min-width:0;overflow-wrap:anywhere}.wb-markdown:after{content:'';display:table;clear:both}
-.wb-markdown p{margin:0 0 6px;white-space:pre-wrap}.wb-markdown>:last-child{margin-bottom:0}
-.wb-markdown h1,.wb-markdown h2,.wb-markdown h3,.wb-markdown h4,.wb-markdown h5,.wb-markdown h6{margin:6px 0;font-weight:650;line-height:1.6}
-.wb-markdown>:first-child{margin-top:0}.wb-markdown h1{font-size:16px}.wb-markdown h2{font-size:15px}.wb-markdown h3{font-size:14px}.wb-markdown h4,.wb-markdown h5,.wb-markdown h6{font-size:13px}
-.wb-markdown ul,.wb-markdown ol{margin:4px 0;padding-left:24px;display:flow-root}.wb-markdown li{margin:1px 0}
-.wb-markdown blockquote{border-left:2px solid currentColor;padding-left:9px;margin:4px 0;display:flow-root}
-.wb-markdown pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;border-radius:6px;background:color-mix(in srgb,currentColor 7%,transparent);display:flow-root;margin:5px 0}
-.wb-markdown code,.wb-body-text{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.wb-markdown code{background:color-mix(in srgb,currentColor 7%,transparent);border-radius:3px;padding:1px 3px}.wb-markdown pre code{padding:0;background:none}
-.wb-markdown a{color:inherit;text-decoration:underline}.wb-markdown hr{border:0;border-top:1px solid currentColor;opacity:.3;clear:both}
-.wb-body-text{white-space:pre-wrap;overflow-wrap:anywhere}.wb-body-text:after{content:'';display:table;clear:both}
-.wb-body-section{min-width:0;overflow-anchor:none}
-.wb-body-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;padding-left:12px;min-height:24px}
-.wb-body-heading .wb-body-label{float:none;margin:0;padding:0;border-radius:0;background:none;color:inherit;font-size:11.5px;font-weight:600;letter-spacing:.06em;opacity:.72}
-.wb-body-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:0;background:transparent;color:inherit;padding:0;border-radius:4px;cursor:pointer;opacity:.7}
-.wb-body-toggle:hover{opacity:1;background:color-mix(in srgb,currentColor 5%,transparent)}
-.wb-body-toggle:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#2563eb);outline-offset:2px}
-.wb-body-toggle-icon{display:flex;animation:wb-body-icon-in 140ms ease-out}
-@keyframes wb-body-icon-in{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.wb-body-toggle-icon{animation:none}}
-.wbt-item.closed:has(.wb-body-label){opacity:1}
-`;
-  }
-});
-
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/code-2.mjs
-var code_2_exports = {};
-__export(code_2_exports, {
-  default: () => CodeXml
-});
-var init_code_2 = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/code-2.mjs"() {
-    init_code_xml();
-  }
-});
-
-// packages/addons/lib/body-id.cjs
-var require_body_id = __commonJS({
-  "packages/addons/lib/body-id.cjs"(exports2, module2) {
-    var nextId = 0;
-    module2.exports = function useBodyId(React) {
-      return typeof React.useId === "function" ? React.useId() : React.useState("wb-body-" + ++nextId)[0];
-    };
-  }
-});
-
-// packages/addons/lib/description.cjs
+// wb-shared:description
 var require_description = __commonJS({
-  "packages/addons/lib/description.cjs"(exports2, module2) {
-    var React = require("react");
-    var h = React.createElement;
-    var Body = require_markdown().createBody(React);
-    var bodies = typeof WeakMap === "function" ? /* @__PURE__ */ new WeakMap() : null;
-    function bodyFor(Highlight) {
-      if (!Highlight) return Body;
-      if (!bodies) return require_markdown().createBody(React, Highlight);
-      if (!bodies.has(Highlight)) bodies.set(Highlight, require_markdown().createBody(React, Highlight));
-      return bodies.get(Highlight);
+  "wb-shared:description"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adescription \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    var BodyMode = require_body_toggle()(React);
-    var copy = require_body_copy();
-    var Code = (init_code_2(), __toCommonJS(code_2_exports)).default;
-    var Pilcrow2 = (init_pilcrow(), __toCommonJS(pilcrow_exports)).default;
-    function BodyIcon(props) {
-      return h(props.name === "pilcrow" ? Pilcrow2 : Code, { size: props.size, "aria-hidden": true, focusable: false });
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "description")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 description\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
     }
-    var css = require_body_styles() + `
-.wb-desc{margin-top:4px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:100%;min-width:0;box-sizing:border-box;padding:6px 10px;border-radius:0 8px 8px 0;border-left:2px solid color-mix(in oklab,#5b7fd6 34%,transparent);background:color-mix(in oklab,#5b7fd6 7%,transparent);color:inherit}
-.wb-description{margin-top:10px}.wb-description>.wb-desc{margin-top:0}
-.wb-desc-text{display:block}.wb-desc-clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.wb-desc-toggle{display:block;border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-size:12px;min-width:32px;min-height:32px;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:normal}
-.wb-desc-toggle:hover{background:color-mix(in oklab,currentColor 8%,transparent)}.wb-desc-toggle:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#2563eb);outline-offset:2px}
-`;
-    function Description(props) {
-      var mode = React.useState(props.bodyMode === "text" ? "text" : "markdown");
-      var labelId = require_body_id()(React) + "-desc", t = copy[props.lang === "en" ? "en" : "zh"];
-      var text = props.text == null ? "" : String(props.text);
-      var DescBody = bodyFor(props.Highlight);
-      var expanded = React.useState(false), overflow = React.useState(false), ref = React.useRef(null);
-      React.useEffect(function() {
-        expanded[1](false);
-      }, [text]);
-      React.useEffect(function() {
-        var node = ref.current;
-        if (!node) return;
-        function measure() {
-          if (!expanded[0]) overflow[1](node.scrollHeight > node.clientHeight + 1);
-        }
-        measure();
-        var observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-        if (observer) observer.observe(node);
-        return function() {
-          if (observer) observer.disconnect();
-        };
-      }, [text, expanded[0], mode[0]]);
-      if (!text.trim()) return null;
-      return h(
-        "section",
-        { className: "wb-body-section wb-description", "aria-labelledby": labelId },
-        h(
-          "div",
-          { className: "wb-body-heading" },
-          h("span", { id: labelId, className: "wb-body-label" }, t.desc),
-          h(BodyMode, { label: t.desc, mode: mode[0], onChange: mode[1], t, Icon: props.Icon || BodyIcon })
-        ),
-        h(
-          "div",
-          { className: "wb-desc" },
-          h(
-            "div",
-            { ref, className: "wb-desc-text" + (expanded[0] ? "" : " wb-desc-clamped") },
-            h(DescBody, { text, mode: mode[0], keyword: props.keyword })
-          ),
-          overflow[0] || expanded[0] ? h("button", {
-            type: "button",
-            className: "wb-desc-toggle",
-            "aria-expanded": expanded[0],
-            onClick: function() {
-              expanded[1](!expanded[0]);
-            }
-          }, props.lang === "en" ? expanded[0] ? "Collapse" : "Expand" : expanded[0] ? "\u6536\u8D77" : "\u5C55\u5F00") : null
-        )
-      );
-    }
-    module2.exports = { css, Description };
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["description"];
   }
 });
 
-// packages/addons/lib/filter-checklist-styles.cjs
+// wb-shared:visual-tokens
+var require_visual_tokens = __commonJS({
+  "wb-shared:visual-tokens"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Avisual-tokens \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "visual-tokens")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 visual-tokens\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["visual-tokens"];
+  }
+});
+
+// wb-shared:scroll-strip
+var require_scroll_strip = __commonJS({
+  "wb-shared:scroll-strip"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Ascroll-strip \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "scroll-strip")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 scroll-strip\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["scroll-strip"];
+  }
+});
+
+// packages/addons/tasks/client/ui/narrow-v2-styles.cjs
+var require_narrow_v2_styles = __commonJS({
+  "packages/addons/tasks/client/ui/narrow-v2-styles.cjs"(exports2, module2) {
+    "use strict";
+    var HIT = "var(--wb-ctl-h-lg,40px)";
+    var CSS = [
+      // —— 根与滚动层：一个视图只有一个滚动层，壳根撑满且自己锁住溢出 ——
+      ".wbn-root{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;height:100%;overflow:hidden;background:var(--wb-surface);color:var(--wb-text,currentColor);font-size:var(--wb-font-body,12.5px)}",
+      ".wbn-screen{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}",
+      ".wbn-scroll{flex:1;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:8px}",
+      ".wbn-body{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}",
+      // —— 顶栏：一行四件（目录 / 标题 / 筛选 / 更多），搜索与筛选不常驻第二行 ——
+      ".wbn-topbar{display:flex;align-items:center;gap:4px;flex:none;padding:4px 8px 4px 4px;background:var(--wb-surface);border-bottom:1px solid var(--wb-line)}",
+      ".wbn-topbar-title{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25}",
+      ".wbn-topbar-title strong{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbn-path{font-size:11px;color:var(--wb-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      // —— 按钮：触控底线由 density-tokens 给，这里只管排布与层级 ——
+      ".wbn-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:" + HIT + ";padding:0 12px;border:1px solid var(--wb-line);border-radius:10px;background:var(--wb-card);color:var(--wb-text,currentColor);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}",
+      ".wbn-btn:hover{background:color-mix(in oklab,var(--wb-text,currentColor) 6%,var(--wb-card))}",
+      ".wbn-btn:focus-visible{outline:2px solid color-mix(in oklab,var(--wb-accent) 60%,transparent);outline-offset:1px}",
+      ".wbn-btn[disabled]{opacity:.5;cursor:default}",
+      ".wbn-btn.is-primary{border-color:transparent;background:var(--wb-accent);color:var(--wb-on-accent,#fff)}",
+      ".wbn-btn.is-danger{border-color:color-mix(in oklab,var(--wb-danger) 55%,var(--wb-line));color:var(--wb-danger)}",
+      ".wbn-btn.is-icon{min-width:" + HIT + ";padding:0 8px}",
+      ".wbn-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:" + HIT + ";height:" + HIT + ";border:1px solid transparent;border-radius:10px;background:transparent;color:var(--wb-text,currentColor);cursor:pointer}",
+      ".wbn-icon:hover{background:color-mix(in oklab,var(--wb-text,currentColor) 8%,transparent)}",
+      ".wbn-icon:focus-visible{outline:2px solid color-mix(in oklab,var(--wb-accent) 60%,transparent);outline-offset:1px}",
+      ".wbn-icon[aria-pressed=true]{background:color-mix(in oklab,var(--wb-accent) 16%,transparent);color:var(--wb-accent)}",
+      ".wbn-link{border:0;background:transparent;padding:0;font:inherit;color:var(--wb-accent);cursor:pointer;text-decoration:underline}",
+      // —— 分段头：粘性、带计数；点整行折叠，不是点小箭头 ——
+      // 结构元素多用 <button>：必须显式清掉 UA 的 2px outset 边框，否则深色下会出现一圈白框。
+      // —— 任务行：两行版（窄）与单行摘要版（中）共用勾选与尾部图标 ——
+      ".wbn-row{display:flex;align-items:flex-start;gap:8px;padding:8px 10px 8px 6px;border-bottom:1px solid var(--wb-line);background:var(--wb-surface)}",
+      ".wbn-row:hover{background:color-mix(in oklab,var(--wb-text,currentColor) 4%,var(--wb-surface))}",
+      ".wbn-row.is-checked{background:color-mix(in oklab,var(--wb-accent) 10%,var(--wb-surface))}",
+      ".wbn-row.is-done .wbn-title{color:var(--wb-muted);text-decoration:line-through}",
+      // 完成态在去掉勾选框后只剩文字样式容易漏看：整行再压一档灰底，浅色/深色都由 token 派生。
+      ".wbn-row.is-done,.wbn-crow.is-done{background:color-mix(in oklab,var(--wb-text,currentColor) 3%,var(--wb-surface))}",
+      // 去勾选（≤519 与 520–759）：左内边距回到卡片正文，主按钮铺满整行作为唯一常显命中区。
+      // 勾选框原本占 28px 宽，加上 margin 与 8px gap 约 38px；去掉后标题直接左对齐到卡片内边距，不再留空槽。
+      ".wbn-row.is-nocheck{padding:0}",
+      ".wbn-row.is-nocheck .wbn-main{align-self:stretch;justify-content:center;padding:8px 0 8px 10px}",
+      ".wbn-row.is-nocheck .wbn-tail{padding-right:10px}",
+      ".wbn-crow.is-nocheck{grid-template-columns:minmax(0,1fr);padding:0}",
+      ".wbn-crow.is-nocheck .wbn-main{padding:6px 10px}",
+      ".wbn-check{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;margin:2px 0 0 2px;border:1.5px solid var(--wb-border);border-radius:8px;background:var(--wb-surface);color:transparent;cursor:pointer;padding:0}",
+      ".wbn-check[aria-checked=true]{border-color:var(--wb-accent);background:var(--wb-accent);color:var(--wb-on-accent,#fff)}",
+      ".wbn-check:focus-visible{outline:2px solid color-mix(in oklab,var(--wb-accent) 60%,transparent);outline-offset:2px}",
+      ".wbn-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;cursor:pointer;padding:0;border:0;background:transparent;text-align:left;color:inherit;font:inherit}",
+      // 主按钮就是行命中区（去掉勾选框后更明显），键盘 tab 到它时要有可见焦点。
+      ".wbn-main:focus-visible{outline:2px solid color-mix(in oklab,var(--wb-accent) 60%,transparent);outline-offset:-2px}",
+      ".wbn-title{font-size:13.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}",
+      ".wbn-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;color:var(--wb-muted);min-width:0}",
+      ".wbn-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}",
+      ".wbn-due{color:var(--wb-muted)}",
+      ".wbn-due.is-overdue{color:var(--wb-danger)}",
+      ".wbn-due.is-today{color:var(--wb-warn)}",
+      ".wbn-prio{font-variant-numeric:tabular-nums}",
+      ".wbn-tail{display:flex;align-items:center;gap:2px;flex:none}",
+      ".wbn-crow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 10px 6px 4px;border-bottom:1px solid var(--wb-line);background:var(--wb-surface)}",
+      ".wbn-crow .wbn-title{-webkit-line-clamp:1;font-size:13px}",
+      // 单行摘要：标题与元信息同排，超出用省略号，行高比窄档低一档。
+      ".wbn-crow .wbn-main{flex-direction:row;align-items:center;gap:10px;overflow:hidden}.wbn-crow .wbn-title{flex:1;min-width:0}.wbn-crow .wbn-meta{flex:none;flex-wrap:nowrap;overflow:hidden}",
+      ".wbn-crow.is-done .wbn-title{color:var(--wb-muted);text-decoration:line-through}",
+      // —— 双层列表：分组卡 ——
+      // —— 时间线 / 工作区窄档：行是 <button>，UA 默认 inline-block，必须显式撑满 ——
+      ".wbn-card{display:block;width:100%;box-sizing:border-box;padding:10px 14px;border:0;border-bottom:1px solid var(--wb-line);background:var(--wb-surface);color:inherit;text-align:left;font:inherit;cursor:pointer}",
+      ".wbn-card:hover{background:var(--wb-card)}",
+      ".wbn-card:focus-visible{outline:2px solid color-mix(in oklab,var(--wb-accent) 60%,transparent);outline-offset:-2px}",
+      ".wbn-tl-row,.wbn-ws-row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-height:var(--wb-ctl-h-xl,46px);align-content:center}",
+      ".wbn-tl-row-title,.wbn-ws-row-title{display:block;font-size:13.5px;line-height:1.35;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbn-ws-row .wbn-meta,.wbn-tl-row .wbn-meta{gap:4px 10px}",
+      ".wbn-searchbar{display:flex;align-items:center;gap:8px;flex:none;padding:6px 10px;border-bottom:1px solid var(--wb-line);background:var(--wb-surface)}",
+      ".wbn-searchbar .wbn-input{flex:1;min-width:0}",
+      ".wbn-switch{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--wb-muted);white-space:nowrap}",
+      ".wbn-badge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9px;background:var(--wb-card);color:var(--wb-muted);font-size:11px;font-variant-numeric:tabular-nums}",
+      ".wbn-tl-detail,.wbn-ws-detail{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px calc(12px + var(--wb-safe-bottom,0px))}",
+      ".wbn-tl-members{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}",
+      ".wbn-tl-member{display:flex;align-items:center;gap:10px;min-height:var(--wb-ctl-h-xl,46px);padding:0 2px;border-bottom:1px solid var(--wb-line)}",
+      ".wbn-tl-date{flex:none;font-size:11.5px;color:var(--wb-muted);font-variant-numeric:tabular-nums}",
+      ".wbn-tl-member-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      // —— 详情屏：分段可折叠 + 底部固定操作条 ——
+      ".wbn-detail{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}",
+      ".wbn-detail-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}",
+      ".wbn-summary{padding:12px 14px 10px;display:flex;flex-direction:column;gap:8px}",
+      ".wbn-summary-row{display:flex;align-items:flex-start;gap:8px}",
+      ".wbn-summary-title{font-size:16px;line-height:1.35;font-weight:600;word-break:break-word;flex:1;min-width:0}",
+      ".wbn-seg{border-top:1px solid var(--wb-line)}",
+      ".wbn-seg-head{display:flex;align-items:center;gap:8px;width:100%;min-height:" + HIT + ";padding:0 14px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}",
+      ".wbn-seg-head:focus-visible{outline:2px solid color-mix(in oklab,var(--wb-accent) 60%,transparent);outline-offset:-2px}",
+      ".wbn-seg-label{flex:1;min-width:0;font-size:12.5px;font-weight:600}",
+      ".wbn-seg-meta{font-size:11.5px;color:var(--wb-muted);font-variant-numeric:tabular-nums}",
+      ".wbn-seg-body{padding:0 14px 12px;font-size:12.5px;line-height:1.6;color:var(--wb-text,currentColor)}",
+      ".wbn-prose{white-space:pre-wrap;word-break:break-word}",
+      ".wbn-actions{display:flex;align-items:center;gap:8px;flex:none;padding:8px 10px calc(8px + var(--wb-safe-bottom,0px));border-top:1px solid var(--wb-line);background:var(--wb-card)}",
+      ".wbn-actions .wbn-btn{flex:1;min-height:var(--wb-ctl-h-xl,46px)}",
+      // —— 新建/编辑：三步分步、全屏压栈 ——
+      ".wbn-compose{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}",
+      ".wbn-compose .wbn-scroll{padding:12px 14px 16px}",
+      ".wbn-step{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:11.5px;color:var(--wb-muted)}",
+      ".wbn-step b{color:var(--wb-accent)}",
+      ".wbn-form{display:flex;flex-direction:column;gap:12px}",
+      ".wbn-field{display:flex;flex-direction:column;gap:6px}",
+      ".wbn-fields{display:flex;gap:10px;flex-wrap:wrap}",
+      ".wbn-field > .wbn-fields{flex:1}",
+      ".wbn-label{font-size:11.5px;font-weight:600;color:var(--wb-muted);letter-spacing:.02em}",
+      ".wbn-input,.wbn-textarea{width:100%;box-sizing:border-box;min-height:var(--wb-ctl-h-lg,40px);padding:8px 10px;border:1px solid var(--wb-line);border-radius:10px;background:var(--wb-surface);color:var(--wb-text,currentColor);font:inherit;font-size:13.5px}",
+      ".wbn-textarea{min-height:96px;resize:vertical;line-height:1.5}",
+      ".wbn-input:focus-visible,.wbn-textarea:focus-visible{outline:2px solid color-mix(in oklab,var(--wb-accent) 55%,transparent);outline-offset:-1px}",
+      ".wbn-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}",
+      ".wbn-chips::-webkit-scrollbar{display:none}",
+      ".wbn-chip{flex:none;min-height:var(--wb-ctl-h-md,32px);padding:0 12px;border:1px solid var(--wb-line);border-radius:999px;background:var(--wb-card);color:var(--wb-text,currentColor);font:inherit;font-size:12px;cursor:pointer}",
+      ".wbn-chip[aria-pressed=true]{border-color:transparent;background:var(--wb-accent);color:var(--wb-on-accent,#fff)}",
+      ".wbn-quick-dates{display:flex;gap:6px;flex-wrap:wrap}",
+      ".wbn-tables{display:flex;flex-direction:column;gap:6px}",
+      ".wbn-table{display:flex;align-items:center;gap:8px;width:100%;min-height:" + HIT + ";padding:0 12px;border:1px solid var(--wb-line);border-radius:10px;background:var(--wb-card);color:inherit;font:inherit;text-align:left;cursor:pointer}",
+      ".wbn-table[aria-pressed=true]{border-color:var(--wb-accent);background:color-mix(in oklab,var(--wb-accent) 12%,var(--wb-card))}",
+      ".wbn-table-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbn-error{margin:0;padding:8px 10px;border-radius:9px;border:1px solid color-mix(in oklab,var(--wb-danger) 45%,var(--wb-line));background:color-mix(in oklab,var(--wb-danger) 10%,var(--wb-card));color:var(--wb-danger);font-size:12px}",
+      ".wbn-hint{margin:0;padding:16px 14px;color:var(--wb-muted);font-size:12.5px;text-align:center}",
+      ".wbn-pane-empty{display:flex;align-items:center;justify-content:center;flex:1;padding:24px}",
+      // —— 面板正文：动作表、目录、筛选 ——
+      ".wbn-menu{display:flex;flex-direction:column}",
+      ".wbn-menu-row{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--wb-ctl-h-xl,46px);padding:0 14px;border:0;border-bottom:1px solid var(--wb-line);background:transparent;color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}",
+      ".wbn-menu-row:hover{background:color-mix(in oklab,var(--wb-text,currentColor) 6%,transparent)}",
+      ".wbn-menu-label{flex:1;min-width:0}",
+      ".wbn-confirm{padding:12px 14px;border-bottom:1px solid var(--wb-line);background:color-mix(in oklab,var(--wb-danger) 8%,var(--wb-card))}",
+      ".wbn-confirm p{margin:0 0 10px;font-size:12.5px;color:var(--wb-text,currentColor)}",
+      ".wbn-confirm .wbn-fields{gap:8px}",
+      ".wbn-tree-panel,.wbn-filter-panel{display:flex;flex-direction:column;flex:1;min-height:0;padding:10px 12px;gap:8px}",
+      ".wbn-filter-body{flex:1;min-height:0;overflow-y:auto}",
+      ".wbn-search{display:flex;gap:6px;flex:none}",
+      ".wbn-pick{display:flex;flex-direction:column;gap:6px}",
+      ".wbn-pick-label{font-size:11.5px;color:var(--wb-muted);font-weight:600}",
+      ".wbn-pick-items{display:flex;flex-wrap:wrap;gap:6px}",
+      ".wbn-pick-item{min-height:var(--wb-ctl-h-md,32px);padding:0 12px;border:1px solid var(--wb-line);border-radius:999px;background:var(--wb-card);color:inherit;font:inherit;font-size:12px;cursor:pointer}",
+      ".wbn-pick-item[aria-pressed=true]{border-color:var(--wb-accent);background:color-mix(in oklab,var(--wb-accent) 14%,var(--wb-card));color:var(--wb-accent)}",
+      ".wbn-page{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;font-size:11.5px;color:var(--wb-muted);font-variant-numeric:tabular-nums;white-space:nowrap}",
+      ".wbn-selected{flex:1;font-size:12px;color:var(--wb-muted)}",
+      // —— 短屏：只压头区与行高，不改结构 ——
+      ".wbn-short .wbn-topbar{padding-top:2px;padding-bottom:2px}",
+      ".wbn-short .wbn-row{padding-top:5px;padding-bottom:5px}",
+      ".wbn-short .wbn-summary{padding-top:8px}",
+      // 矮屏最缺纵向空间：分段铺进自适应网格（列数由 CSS 算，壳不读宽度）。
+      // 记录平铺后的容器：窄档与矮屏都是一列，矮屏在宽容器里改多列 auto-fill。
+      ".wbn-list{display:flex;flex-direction:column;gap:8px;padding:10px}",
+      ".wbn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;padding:8px}",
+      // 结构元素多用 <button>：必须显式清掉 UA 的 2px outset 边框，否则深色下会出现一圈白框。
+      // —— 三栏：目录 / 列表 / 详情同时可见 ——
+      // 三栏宽度全用比例：窄档审计禁止「固定像素和 >340px」的栅格，太宽的平板按比例摊开即可。
+      ".wbn-panes{display:grid;grid-template-columns:2fr 2.6fr 3fr;gap:0;flex:1;min-height:0;min-width:0;overflow:hidden}",
+      ".wbn-pane-tree,.wbn-pane-list,.wbn-pane-detail{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;border-right:1px solid var(--wb-line)}",
+      ".wbn-pane-detail{border-right:0;background:var(--wb-surface)}",
+      ".wbn-pane-head{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-bottom:1px solid var(--wb-line)}",
+      ".wbn-pane-head strong{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbn-tree-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px}",
+      ".wbn-pane-rows{display:block}",
+      // 目录栏只有 ~200px：宽档的树行会换行叠字，这里压成单行省略，描述与计数让位给名字。
+      ".wbn-pane-tree .wbt-tree-row{font-size:12.5px;min-height:var(--wb-ctl-h-sm,26px)}",
+      ".wbn-pane-tree .wbt-tn{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}",
+      ".wbn-pane-tree .wbt-tdesc{display:none}",
+      ".wbn-pane-tree .wbt-tcnt{flex:none}"
+    ].join("\n");
+    module2.exports = CSS;
+  }
+});
+
+// wb-shared:filter-checklist-styles
 var require_filter_checklist_styles = __commonJS({
-  "packages/addons/lib/filter-checklist-styles.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = [
-      ".wbck{display:flex;flex-direction:column;min-width:0}",
-      ".wbck-search{padding:0 0 6px}",
-      ".wbck-input{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid var(--wb-border);border-radius:8px;background:var(--wb-surface);color:inherit}",
-      ".wbck-input:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
-      ".wbck-input:disabled{opacity:.6;cursor:not-allowed}",
-      ".wbck-head{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--wb-muted);padding:2px 4px 7px}",
-      ".wbck-grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-      ".wbck-sel{flex:none;color:var(--wb-accent)}",
-      ".wbck-clear{appearance:none;flex:none;border:0;background:transparent;color:inherit;border-radius:4px;margin:0;padding:3px 5px;font:inherit;font-size:11.5px;line-height:1;cursor:pointer;opacity:.75}",
-      ".wbck-clear:hover:enabled{opacity:1;background:color-mix(in srgb, currentColor 8%, transparent)}",
-      ".wbck-clear:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
-      ".wbck-clear:disabled{opacity:.4;cursor:not-allowed}",
-      ".wbck-list{max-height:220px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--wb-border);border-radius:10px;padding:2px}",
-      ".wbck-opt{display:flex;align-items:center;gap:7px;padding:6px;border-radius:6px;font-size:12.5px;cursor:pointer}",
-      ".wbck-opt:hover{background:color-mix(in srgb, currentColor 7%, transparent)}",
-      ".wbck-opt.is-on{background:color-mix(in srgb, var(--wb-accent) 10%, transparent)}",
-      ".wbck-opt input{margin:0;flex:none;accent-color:var(--wb-accent)}",
-      // 单选变体用 button 渲染（role="radio"），这里把浏览器默认按钮样式清掉，视觉与多选行一致。
-      '.wbck-opt[role="radio"]{appearance:none;width:100%;box-sizing:border-box;border:0;background:transparent;color:inherit;font:inherit;text-align:left}',
-      '.wbck-opt[role="radio"]:disabled{opacity:.55;cursor:not-allowed}',
-      '.wbck-opt[role="radio"]:focus-visible{outline:2px solid var(--wb-accent);outline-offset:-2px}',
-      ".wbck-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-      ".wbck-meta{margin-left:auto;flex:none;font-size:11.5px;color:var(--wb-muted)}",
-      ".wbck-note{font-size:12px;color:var(--wb-muted);padding:8px 6px}",
-      ".wbck-more{font-size:11px;color:var(--wb-muted);text-align:center;padding:6px 0 2px;opacity:.8}",
-      "@media (max-width:760px){.wbck-list{max-height:200px}}"
-    ];
+  "wb-shared:filter-checklist-styles"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Afilter-checklist-styles \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "filter-checklist-styles")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 filter-checklist-styles\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["filter-checklist-styles"];
   }
 });
 
-// packages/addons/lib/stepper.cjs
+// wb-shared:switch
+var require_switch = __commonJS({
+  "wb-shared:switch"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aswitch \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "switch")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 switch\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["switch"];
+  }
+});
+
+// wb-shared:icon-toggle
+var require_icon_toggle = __commonJS({
+  "wb-shared:icon-toggle"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aicon-toggle \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "icon-toggle")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 icon-toggle\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["icon-toggle"];
+  }
+});
+
+// wb-shared:number-field
+var require_number_field = __commonJS({
+  "wb-shared:number-field"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Anumber-field \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "number-field")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 number-field\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["number-field"];
+  }
+});
+
+// wb-shared:stepper
 var require_stepper = __commonJS({
-  "packages/addons/lib/stepper.cjs"(exports2, module2) {
-    "use strict";
-    function stepState(index, current, maxVisited) {
-      if (index === current) return "current";
-      if (index < current) return "done";
-      if (index <= maxVisited) return "visited";
-      return "todo";
+  "wb-shared:stepper"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Astepper \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    function Steps(props) {
-      var h = props.h;
-      var steps = props.steps || [];
-      var current = props.current || 0;
-      var maxVisited = props.maxVisited === void 0 ? current : props.maxVisited;
-      var invalid = props.invalid || {};
-      var disabled = !!props.disabled;
-      var label = props.label || "\u6B65\u9AA4";
-      return h(
-        "nav",
-        { className: "wbctl-steps" + (props.className ? " " + props.className : ""), "aria-label": label },
-        h(
-          "ol",
-          { className: "wbctl-step-list" },
-          steps.map(function(step, index) {
-            var state = stepState(index, current, maxVisited);
-            var canJump = !disabled && typeof props.onJump === "function" && state !== "current" && state !== "todo";
-            var isInvalid = !!invalid[index] || !!invalid[step.key];
-            return h(
-              "li",
-              { key: step.key || index, className: "wbctl-step-item" },
-              h(
-                "button",
-                {
-                  type: "button",
-                  className: "wbctl-step",
-                  "data-state": state,
-                  "data-invalid": isInvalid ? "true" : null,
-                  "aria-current": state === "current" ? "step" : void 0,
-                  "aria-label": index + 1 + " \xB7 " + step.label + (state === "done" ? "\uFF08\u5DF2\u5B8C\u6210\uFF09" : ""),
-                  disabled: disabled || state === "todo",
-                  title: step.hint || "",
-                  onClick: function() {
-                    if (canJump) props.onJump(index);
-                  }
-                },
-                h("span", { className: "wbctl-step-index", "aria-hidden": "true" }, state === "done" ? "\u2713" : String(index + 1)),
-                h("span", { className: "wbctl-step-label" }, step.label),
-                step.hint ? h("span", { className: "wbctl-step-hint" }, step.hint) : null,
-                step.optional ? h("span", { className: "wbctl-step-opt" }, "\u53EF\u9009") : null
-              )
-            );
-          })
-        )
-      );
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "stepper")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 stepper\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
     }
-    var STYLES = [
-      ".wbctl-steps{display:block;min-width:0}",
-      ".wbctl-step-list{display:flex;align-items:stretch;gap:6px;list-style:none;margin:0 0 14px;padding:0;min-width:0}",
-      ".wbctl-step-item{display:flex;flex:1 1 0;min-width:0}",
-      ".wbctl-step{display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0;padding:7px 9px;border:1px solid var(--wb-line,var(--wb-border));border-radius:10px;background:transparent;color:var(--wb-muted,inherit);font:inherit;font-size:12px;line-height:1.35;text-align:left;cursor:default;transition:background .14s ease,border-color .14s ease,color .14s ease}",
-      ".wbctl-step[data-state=done],.wbctl-step[data-state=visited]{color:inherit;cursor:pointer}",
-      ".wbctl-step[data-state=done]{border-color:color-mix(in oklab,var(--wb-ok,var(--wb-accent,#2563eb)) 36%,var(--wb-border))}",
-      ".wbctl-step[data-state=current]{border-color:color-mix(in oklab,var(--wb-accent,#2563eb) 58%,var(--wb-border));background:color-mix(in oklab,var(--wb-accent,#2563eb) 8%,transparent);color:inherit;font-weight:600}",
-      ".wbctl-step[data-state=visited]:hover,.wbctl-step[data-state=done]:hover{background:color-mix(in oklab,currentColor 7%,transparent)}",
-      ".wbctl-step[data-invalid=true]{border-color:var(--wb-danger,#d33)}",
-      ".wbctl-step:focus-visible{outline:2px solid var(--wb-accent,#2563eb);outline-offset:2px}",
-      ".wbctl-step:disabled{cursor:default;opacity:.72}",
-      ".wbctl-step-index{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:50%;font-size:11px;font-variant-numeric:tabular-nums;background:color-mix(in oklab,currentColor 15%,transparent)}",
-      ".wbctl-step[data-state=current] .wbctl-step-index{background:var(--wb-accent,#2563eb);color:var(--wb-on-accent,#fff)}",
-      ".wbctl-step[data-state=done] .wbctl-step-index{background:color-mix(in oklab,var(--wb-ok,var(--wb-accent,#2563eb)) 20%,transparent);color:var(--wb-ok,var(--wb-accent,#2563eb))}",
-      ".wbctl-step-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-      ".wbctl-step-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;opacity:.62}",
-      ".wbctl-step-opt{flex:none;font-size:10px;font-weight:400;opacity:.55}",
-      "@media (max-width:760px){.wbctl-step{padding:6px 7px;font-size:11.5px}.wbctl-step-hint,.wbctl-step-opt{display:none}.wbctl-step-index{width:18px;height:18px;font-size:10px}}",
-      "@media (max-width:520px){.wbctl-step-list{gap:4px}.wbctl-step-label{white-space:normal}.wbctl-step{gap:5px}}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-step{transition:none}}"
-    ];
-    module2.exports = { Steps, stepState, styles: STYLES };
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["stepper"];
   }
 });
 
-// packages/addons/lib/staged-dialog.cjs
+// wb-shared:staged-dialog
 var require_staged_dialog = __commonJS({
-  "packages/addons/lib/staged-dialog.cjs"(exports2, module2) {
-    "use strict";
-    var defaultReact = require("react");
-    var overlayFactory = require_overlay();
-    var stepper = require_stepper();
-    function validateStep(step) {
-      if (!step || typeof step.validate !== "function") return "";
-      var message = step.validate();
-      return message ? String(message) : "";
+  "wb-shared:staged-dialog"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Astaged-dialog \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    function firstFailing(steps) {
-      var list = steps || [];
-      for (var i = 0; i < list.length; i += 1) {
-        var message = validateStep(list[i]);
-        if (message) return { index: i, key: list[i] && list[i].key, message };
-      }
-      return null;
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "staged-dialog")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 staged-dialog\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
     }
-    function createStagedDialog(options) {
-      var opts = options || {};
-      var React = opts.React || defaultReact;
-      var h = React.createElement;
-      var dialogClass = ((opts.dialogClass || "") + " wbctl-dialog").trim();
-      var Overlay = overlayFactory(
-        Object.assign({}, opts, {
-          React,
-          dialogClass,
-          // 首焦点由外壳送进对话框，字段由 focusStep 负责，避免打开瞬间落进第一个输入框。
-          autoFocusDialog: opts.autoFocusDialog !== false
-        })
-      );
-      function StagedDialog(props) {
-        var R = props.React || React;
-        var steps = props.steps || [];
-        var count = steps.length;
-        var busy = !!props.submitting || !!props.busy;
-        var indexState = R.useState(props.initialStep || 0);
-        var rawIndex = indexState[0];
-        var setIndex = indexState[1];
-        var index = count === 0 ? 0 : Math.min(Math.max(rawIndex, 0), count - 1);
-        var visitedState = R.useState(props.initialStep || 0);
-        var maxVisited = count === 0 ? 0 : Math.min(Math.max(visitedState[0], index), count - 1);
-        var setMaxVisited = visitedState[1];
-        var errorState = R.useState("");
-        var stepError = errorState[0];
-        var setStepError = errorState[1];
-        var invalidState = R.useState({});
-        var invalid = invalidState[0];
-        var setInvalid = invalidState[1];
-        var bodyRef = R.useRef(null);
-        var mounted = R.useRef(true);
-        function runValidate(step) {
-          return validateStep(step);
-        }
-        function markInvalid(i, bad) {
-          setInvalid(function(prev) {
-            var next2 = Object.assign({}, prev);
-            if (bad) next2[i] = true;
-            else delete next2[i];
-            return next2;
-          });
-        }
-        function focusBody() {
-          var el = bodyRef.current;
-          if (el && typeof el.focus === "function") el.focus();
-        }
-        R.useEffect(
-          function() {
-            if (!mounted.current) return;
-            focusBody();
-          },
-          [index]
-        );
-        R.useEffect(function() {
-          mounted.current = true;
-          return function() {
-            mounted.current = false;
-          };
-        }, []);
-        function goTo(i) {
-          if (busy || i < 0 || i >= count) return;
-          setIndex(i);
-          if (i > maxVisited) setMaxVisited(i);
-          setStepError("");
-        }
-        function fail(i, message) {
-          markInvalid(i, true);
-          goTo(i);
-          setStepError(message);
-          focusBody();
-        }
-        function next() {
-          if (busy) return;
-          var message = runValidate(steps[index]);
-          if (message) {
-            fail(index, message);
-            return;
-          }
-          markInvalid(index, false);
-          goTo(Math.min(index + 1, count - 1));
-        }
-        function back() {
-          if (busy || index === 0) return;
-          goTo(index - 1);
-        }
-        function jump(i) {
-          if (busy || i > maxVisited) return;
-          goTo(i);
-        }
-        function submit() {
-          if (busy) return;
-          var bad = firstFailing(steps);
-          if (bad) {
-            fail(bad.index, bad.message);
-            return;
-          }
-          for (var i = 0; i < count; i++) markInvalid(i, false);
-          setStepError("");
-          if (typeof props.onSubmit === "function") props.onSubmit();
-        }
-        function cancel() {
-          if (busy) return;
-          if (typeof props.onClose === "function") props.onClose();
-        }
-        var current = steps[index];
-        var isLast = index >= count - 1;
-        var saveText = props.submitText || "\u4FDD\u5B58";
-        var shownError = stepError || props.error || "";
-        return h(
-          Overlay,
-          props,
-          count > 1 ? h(stepper.Steps, {
-            h,
-            steps: steps.map(function(step) {
-              return { key: step.key, label: step.label, hint: step.hint, optional: step.optional };
-            }),
-            current: index,
-            maxVisited,
-            onJump: jump,
-            invalid,
-            disabled: busy,
-            label: props.stepsLabel || "\u521B\u5EFA\u6B65\u9AA4"
-          }) : null,
-          h(
-            "div",
-            {
-              className: "wbctl-dialog-body" + (props.bodyClassName ? " " + props.bodyClassName : ""),
-              ref: bodyRef,
-              tabIndex: -1
-            },
-            current ? current.render(h, props) : null
-          ),
-          props.footerExtra || null,
-          shownError ? h("div", { className: "wbctl-dialog-err", role: "alert" }, shownError) : null,
-          h(
-            "div",
-            { className: "wbctl-dialog-foot" },
-            count > 1 ? h("span", { className: "wbctl-dialog-progress" }, index + 1 + " / " + count) : null,
-            props.footerNote ? h("span", { className: "wbctl-dialog-note" }, props.footerNote) : null,
-            h("span", { className: "wbctl-dialog-spacer" }),
-            index > 0 ? h(
-              "button",
-              { type: "button", className: "wbctl-btn", onClick: back, disabled: busy },
-              props.backText || "\u4E0A\u4E00\u6B65"
-            ) : null,
-            h("button", { type: "button", className: "wbctl-btn", onClick: cancel, disabled: busy }, props.cancelText || "\u53D6\u6D88"),
-            h(
-              "button",
-              {
-                type: "button",
-                className: "wbctl-btn wbctl-btn-p",
-                onClick: isLast ? submit : next,
-                // submitDisabled 只作用于末步的保存：插件据此把「结构性不合法」（JSON 语法、无可选 action）
-                // 提前反映成禁用态，避免用户点到保存才被弹回第一步。
-                disabled: busy || isLast && !!props.submitDisabled
-              },
-              busy ? saveText + "\u4E2D\u2026" : isLast ? saveText : props.nextText || "\u4E0B\u4E00\u6B65"
-            )
-          )
-        );
-      }
-      StagedDialog.displayName = opts.displayName || "StagedDialog";
-      return StagedDialog;
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["staged-dialog"];
+  }
+});
+
+// wb-shared:disclosure-styles
+var require_disclosure_styles = __commonJS({
+  "wb-shared:disclosure-styles"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adisclosure-styles \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    var STYLES = [
-      // 宽表单：内容多时给足横向空间，窄屏留 16px 边距后铺满。
-      ".wbctl-dialog{width:min(880px,calc(100vw - 32px));max-height:min(92vh,760px);display:flex;flex-direction:column;overflow:hidden}",
-      ".wbctl-dialog-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 2px 10px;outline:none}",
-      ".wbctl-dialog-body:focus-visible{outline:none}",
-      ".wbctl-dialog-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;margin-top:10px;border-top:1px solid var(--wb-line,var(--wb-border))}",
-      ".wbctl-dialog-progress{font-size:11.5px;color:var(--wb-muted,#666);font-variant-numeric:tabular-nums}",
-      ".wbctl-dialog-note{font-size:11.5px;color:var(--wb-muted,#666);min-width:0}",
-      ".wbctl-dialog-spacer{flex:1 1 auto}",
-      ".wbctl-dialog-err{margin-top:8px;padding:7px 10px;border-radius:8px;border:1px solid color-mix(in oklab,var(--wb-danger,#d33) 45%,transparent);background:color-mix(in oklab,var(--wb-danger,#d33) 8%,transparent);color:var(--wb-danger,#d33);font-size:12px}",
-      ".wbctl-btn{padding:6px 14px;border:1px solid var(--wb-border,#d0d5dd);border-radius:8px;background:var(--wb-card,#fff);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}",
-      ".wbctl-btn:hover:not(:disabled){background:color-mix(in oklab,currentColor 7%,transparent)}",
-      ".wbctl-btn:focus-visible{outline:2px solid var(--wb-accent,#2563eb);outline-offset:2px}",
-      ".wbctl-btn:disabled{opacity:.55;cursor:default}",
-      ".wbctl-btn.wbctl-btn-p{background:var(--wb-accent,#2563eb);border-color:transparent;color:var(--wb-on-accent,#fff)}",
-      ".wbctl-btn.wbctl-btn-p:hover:not(:disabled){background:color-mix(in oklab,var(--wb-accent,#2563eb) 86%,#000)}",
-      // 确认步：键值对清单，各插件共用，避免再各写一套只读摘要。\n  ".wbctl-review{display:flex;flex-direction:column;border:1px solid var(--wb-line,var(--wb-border));border-radius:10px;overflow:hidden}",\n  ".wbctl-review-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 12px;font-size:12.5px;background:var(--wb-surface,transparent)}",\n  ".wbctl-review-row+.wbctl-review-row{border-top:1px solid var(--wb-line,var(--wb-border))}",\n  ".wbctl-review-k{color:var(--wb-muted,inherit);font-size:11.5px;line-height:1.6}",\n  ".wbctl-review-v{min-width:0;word-break:break-word;line-height:1.6}",\n  ".wbctl-note{margin:10px 0 0;font-size:11.5px;color:var(--wb-muted,inherit)}",\n  // 两列字段布局：内容多的弹窗不再单列拉长，窄屏回落单列。
-      ".wbctl-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}",
-      ".wbctl-form>.full{grid-column:1/-1}",
-      "@media (max-width:760px){.wbctl-dialog{width:calc(100vw - 16px);max-height:94vh}.wbctl-form{grid-template-columns:1fr}.wbctl-form>.full{grid-column:auto}}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-btn{transition:none}}"
-    ];
-    module2.exports = {
-      createStagedDialog,
-      validateStep,
-      firstFailing,
-      styles: STYLES
-    };
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "disclosure-styles")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 disclosure-styles\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["disclosure-styles"];
+  }
+});
+
+// wb-shared:sheet
+var require_sheet = __commonJS({
+  "wb-shared:sheet"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Asheet \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "sheet")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 sheet\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["sheet"];
+  }
+});
+
+// wb-shared:card-list
+var require_card_list = __commonJS({
+  "wb-shared:card-list"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Acard-list \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "card-list")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 card-list\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["card-list"];
+  }
+});
+
+// wb-shared:sticky-bar
+var require_sticky_bar = __commonJS({
+  "wb-shared:sticky-bar"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Asticky-bar \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "sticky-bar")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 sticky-bar\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["sticky-bar"];
   }
 });
 
@@ -9556,7 +5876,7 @@ var require_styles = __commonJS({
       ".wbt-body-section{margin-top:5px}.wbt-body-section .wbt-desc,.wbt-body-section .wbt-review{margin-top:0}",
       ".wbt-root{--wbt-hit-bg:#ffe4e6;--wbt-hit-fg:#881337}.wbt-root mark.wbt-hit{background:var(--wbt-hit-bg);color:var(--wbt-hit-fg);border-radius:2px;padding:0;font:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}",
       ".wbt-root .wbt-item.closed:has(mark.wbt-hit){opacity:1}",
-      ".wbt-root{--wbt-line:var(--wb-border);--wbt-surface:var(--dsw-alias-bg-layer-1,color-mix(in oklab,currentColor 4%,transparent));--wbt-bg:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base,#fff));--wbt-accent:var(--dsw-alias-brand-primary,#11a89b);display:flex;flex-direction:column;gap:10px;min-height:0;color:inherit;font-size:13px}",
+      ".wbt-root{--wbt-line:var(--wb-border);--wbt-surface:var(--dsw-alias-bg-layer-1,color-mix(in oklab,currentColor 4%,transparent));--wbt-bg:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base));--wbt-accent:var(--dsw-alias-brand-primary);display:flex;flex-direction:column;gap:10px;min-height:0;color:inherit;font-size:13px}",
       // 只接管当前可见任务视图的高度链；其他插件和统计页继续使用宿主页面滚动。
       ".wb-immersive-main:has(> .wb-inner > [data-view-id=tasks]:not([hidden]) .wbt-root){overflow:hidden;display:flex;flex-direction:column}",
       ".wb-immersive-main > .wb-inner:has(> [data-view-id=tasks]:not([hidden]) .wbt-root){flex:1;min-height:0;overflow:hidden}",
@@ -9567,20 +5887,20 @@ var require_styles = __commonJS({
       ".wbt-btn{border:1px solid var(--wbt-line);background:var(--wbt-surface);color:inherit;border-radius:var(--wb-radius-sm);padding:6px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap;line-height:1.3;display:inline-flex;align-items:center;gap:5px}",
       ".wbt-svg{display:block;flex:none}",
       ".wbt-btn:hover{border-color:var(--wbt-accent)}",
-      ".wbt-btn.primary{background:var(--wbt-accent);border-color:var(--wbt-accent);color:var(--dsw-alias-label-primary-inverted,#fff);font-weight:600}",
+      ".wbt-btn.primary{background:var(--wbt-accent);border-color:var(--wbt-accent);color:var(--dsw-alias-label-primary-inverted);font-weight:600}",
       ".wbt-btn.ghost{background:transparent}",
-      ".wbt-btn.danger{color:var(--dsw-alias-state-error-primary,#e5484d);border-color:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 45%,transparent)}",
+      ".wbt-btn.danger{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in oklab,var(--dsw-alias-state-error-primary) 45%,transparent)}",
       ".wbt-btn:disabled{opacity:.5;cursor:not-allowed}",
       ".wbt-input,.wbt-select,.wbt-textarea{border:1px solid var(--wbt-line);background:transparent;color:inherit;border-radius:8px;padding:7px 10px;font-size:13px;outline:none;min-width:0}",
-      ".wbt-input:focus,.wbt-select:focus,.wbt-textarea:focus{border-color:var(--wbt-accent)}",
+      ".wbt-input:focus,.wbt-select:focus,.wbt-textarea:focus-visible{border-color:var(--wbt-accent)}",
       ".wbt-input:focus-visible,.wbt-select:focus-visible,.wbt-textarea:focus-visible{outline:none !important;border-color:var(--wbt-accent) !important;box-shadow:0 0 0 3px color-mix(in oklab,var(--wbt-accent) 18%,transparent) !important}",
-      ".wbt-btn:focus-visible,.wbt-icon:focus-visible,.wbt-tw:focus-visible,.wbt-tool:focus-visible,.wbt-tab:focus-visible,.wbt-tacts button:focus-visible,.wbt-addbtn:focus-visible,.wbt-search-clear:focus-visible{outline:2px solid color-mix(in oklab,var(--wbt-accent) 55%,transparent);outline-offset:1px}",
+      ".wbt-btn:focus-visible,.wbt-icon:focus-visible,.wbt-tw:focus-visible,.wbt-tab:focus-visible,.wbt-tacts button:focus-visible,.wbt-addbtn:focus-visible,.wbt-search-clear:focus-visible{outline:2px solid color-mix(in oklab,var(--wbt-accent) 55%,transparent);outline-offset:1px}",
       ".wbt-search{width:220px;max-width:46vw}",
       ".wbt-body{display:flex;gap:14px;align-items:stretch;min-height:0;flex:1;overflow:hidden}",
       ".wbt-filter-panel{flex:0 0 248px;width:248px;min-width:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--wbt-line);border-radius:10px;background:var(--wbt-bg);box-sizing:border-box;padding:12px}",
       ".wbt-filter-content{display:flex;flex-direction:column;gap:12px}.wbt-filter-toggle{display:none}.wbt-filter-group{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:10px 0;border:0;border-bottom:1px solid var(--wbt-line)}.wbt-filter-group legend{font-weight:600;padding:0}.wbt-filter-search{display:flex;gap:4px}.wbt-filter-search input{width:100%;min-width:0}.wbt-filter-panel .wbt-check{white-space:normal}.wbt-filter-panel .wbt-tagmenu{position:static;width:100%;box-sizing:border-box;max-height:240px}.wbt-filter-panel .wbt-tagfilter{flex-wrap:wrap}.wbt-filter-panel input:disabled{opacity:.45;cursor:not-allowed}.wbt-filter-panel .wbt-mhint{margin:0;line-height:1.6}.wbt-filter-panel .wbt-field input{width:100%;box-sizing:border-box}",
       ".wbt-limit-row{display:flex;flex-direction:column;gap:4px;min-width:0}.wbt-limit-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}.wbt-limit-hint{margin:0;font-size:11.5px;line-height:1.6;opacity:.65;overflow-wrap:anywhere}.wbt-limit-head>strong{font-weight:560;font-size:12.5px;flex:none}.wbt-limit-fields{display:flex;align-items:flex-start;gap:4px;min-width:0}.wbt-limit-fields .wbctl-num{flex:1 1 0;min-width:0;width:0}.wbt-limit-fields .wbctl-num-box{width:100%}.wbt-limit-fields .wbctl-num-input{width:100%;box-sizing:border-box;text-align:center;padding:6px 4px;border-radius:8px;border-color:var(--wbt-line);background-color:var(--wbt-surface)}.wbt-limit-fields>span{flex:none;opacity:.55;font-size:11.5px}.wbt-limit-fields .wbt-limit-join{padding-top:7px}.wbt-limit-fields .wbt-limit-clear{margin-top:1px}.wbt-limit-clear{flex:none;padding:2px 6px;line-height:1.2}.wbt-limit-fields .wbctl-num-err{overflow-wrap:anywhere}.wbt-limit-unit{font-size:11px;opacity:.55;overflow-wrap:anywhere;min-width:0}",
-      ".wbt-presets{gap:6px}.wbt-preset-list{display:flex;flex-wrap:wrap;gap:6px}.wbt-preset{padding:4px 9px;border:1px solid var(--wbt-line);border-radius:999px;background:var(--wbt-surface);color:inherit;font-size:12px;line-height:1.5;white-space:normal}.wbt-preset:hover{border-color:var(--wbt-accent)}.wbt-preset.active{background:var(--wbt-accent);border-color:var(--wbt-accent);color:#fff}.wbt-preset:focus-visible{outline:2px solid var(--wbt-accent);outline-offset:2px}.wbt-target-group{gap:8px}",
+      ".wbt-presets{gap:6px}.wbt-preset-list{display:flex;flex-wrap:wrap;gap:6px}.wbt-preset{padding:4px 9px;border:1px solid var(--wbt-line);border-radius:999px;background:var(--wbt-surface);color:inherit;font-size:12px;line-height:1.5;white-space:normal}.wbt-preset:hover{border-color:var(--wbt-accent)}.wbt-preset.active{background:var(--wbt-accent);border-color:var(--wbt-accent);color:var(--dsw-alias-label-primary-inverted)}.wbt-preset:focus-visible{outline:2px solid var(--wbt-accent);outline-offset:2px}.wbt-target-group{gap:8px}",
       ".wbt-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}.wbt-status-grid .wbt-check{min-width:0;overflow-wrap:anywhere}.wbt-pathrow>.wbt-sum{flex:none;white-space:nowrap}",
       ".wbt-nav{display:flex;flex-direction:column;gap:2px;flex:0 0 138px;width:138px;padding:3px 0;border-right:1px solid var(--wbt-line)}",
       ".wbt-content{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--wbt-line);border-radius:10px;background:var(--wbt-surface);overflow:hidden}.wbt-list-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;scrollbar-gutter:stable}.wbt-content>.wbt-pager{flex:none;margin:0;padding:8px 10px;border-top:1px solid var(--wbt-line)}",
@@ -9597,7 +5917,7 @@ var require_styles = __commonJS({
       ".wbt-crumb .sep{opacity:.35}",
       ".wbt-list{display:flex;flex-direction:column;gap:7px;min-height:0}",
       ".wbt-item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--wbt-line);border-radius:var(--wb-radius-card);background:var(--wbt-surface);padding:var(--wb-space-md);min-width:0;max-width:100%;box-sizing:border-box;min-height:0;overflow:hidden;overflow-wrap:anywhere;transition:border-color .14s ease,box-shadow .14s ease}",
-      ".wbt-item:hover{border-color:color-mix(in oklab,var(--wbt-accent) 30%,var(--wbt-line));box-shadow:0 2px 10px rgba(20,30,40,.05)}",
+      ".wbt-item:hover{border-color:color-mix(in oklab,var(--wbt-accent) 30%,var(--wbt-line));box-shadow:0 2px 10px color-mix(in oklab,var(--wbt-accent) 10%,transparent)}",
       ".wbt-item.closed{opacity:.62}",
       ".wbt-item.closed .wbt-title{text-decoration:line-through}",
       ".wbt-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}",
@@ -9612,7 +5932,7 @@ var require_styles = __commonJS({
       ".wbt-meta b{font-weight:560;opacity:.9;margin-right:1px}",
       ".wbt-path{display:flex;gap:3px;flex-wrap:wrap;align-items:center;font-size:11.5px;opacity:.58}",
       ".wbt-taskpath{display:flex;align-items:center;gap:6px;margin-top:3px;min-width:0;max-width:100%;overflow:hidden}",
-      ".wbt-taskpath .wbt-path{flex:1 1 auto;flex-wrap:nowrap;overflow:hidden;min-width:0;gap:0;opacity:.52;-webkit-mask-image:linear-gradient(90deg,#000 91%,transparent);mask-image:linear-gradient(90deg,#000 91%,transparent)}",
+      ".wbt-taskpath .wbt-path{flex:1 1 auto;flex-wrap:nowrap;overflow:hidden;min-width:0;gap:0;opacity:.52;-webkit-mask-image:linear-gradient(90deg,currentColor 91%,transparent);mask-image:linear-gradient(90deg,currentColor 91%,transparent)}",
       ".wbt-taskpath .wbt-path button{white-space:nowrap}",
       ".wbt-taskpath .wbt-path .sep{margin:0 1px;opacity:.4}",
       ".wbt-review{margin-top:5px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;padding:6px 10px;border-radius:0 8px 8px 0;border-left:2px solid color-mix(in oklab,var(--wbt-accent) 42%,transparent);background:color-mix(in oklab,var(--wbt-accent) 6%,transparent)}",
@@ -9620,7 +5940,7 @@ var require_styles = __commonJS({
       ".wbt-path button .wbt-svg{opacity:.7;margin-top:-1px}",
       ".wbt-path button:hover{background:color-mix(in oklab,currentColor 8%,transparent);text-decoration:underline}",
       ".wbt-prio{font-size:10px;font-weight:650;padding:2px 6px;border-radius:999px;border:none;background:color-mix(in oklab,currentColor 12%,transparent);opacity:.92;flex:none;font-variant-numeric:tabular-nums}",
-      ".wbt-prio.high{color:var(--dsw-alias-state-error-primary,#d93a40)}.wbt-prio.mid{color:var(--dsw-alias-state-warn-primary,#cf6512)}.wbt-prio.low{color:var(--dsw-alias-label-tertiary,#77839a)}",
+      ".wbt-prio.high{color:var(--dsw-alias-state-error-primary)}.wbt-prio.mid{color:var(--dsw-alias-state-warn-primary)}.wbt-prio.low{color:var(--dsw-alias-label-tertiary)}",
       ".wbt-tag{font-size:11.5px;line-height:1.5;padding:0 6px;border-radius:999px;background:color-mix(in oklab,var(--wbt-accent) 12%,transparent);color:var(--wbt-accent);cursor:pointer;white-space:nowrap}",
       ".wbt-tag:hover{background:color-mix(in oklab,var(--wbt-accent) 22%,transparent)}",
       ".wbt-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;min-width:0;max-width:100%}",
@@ -9680,21 +6000,21 @@ var require_styles = __commonJS({
       ".wbt-tagnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".wbt-badge{font-size:10.5px;padding:1px 6px;border-radius:999px;border:none;background:color-mix(in oklab,currentColor 9%,transparent);opacity:.86;white-space:nowrap}",
       '.wbt-badge::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px;opacity:.8}',
-      ".wbt-badge.active{color:var(--dsw-alias-brand-primary,#0b8a7f)}",
-      ".wbt-badge.done{color:var(--dsw-alias-state-success-primary,#2f9e44)}",
-      ".wbt-badge.shutdown{color:var(--dsw-alias-label-tertiary,#7d8698)}.wbt-badge.restarted{color:var(--dsw-alias-state-business-primary,#7048e8)}.wbt-badge.claimed{color:var(--dsw-alias-state-warning-primary,#b8860b)}",
+      ".wbt-badge.active{color:var(--dsw-alias-brand-primary)}",
+      ".wbt-badge.done{color:var(--dsw-alias-state-success-primary)}",
+      ".wbt-badge.shutdown{color:var(--dsw-alias-label-tertiary)}.wbt-badge.restarted{color:var(--dsw-alias-state-business-primary)}.wbt-badge.claimed{color:var(--dsw-alias-state-warning-primary)}",
       ".wbt-ops{display:flex;gap:3px;align-items:center;flex-wrap:wrap;flex:0 1 auto;min-width:0;max-width:100%;justify-content:flex-end;padding-top:1px}",
       ".wbt-icon{border:none;background:color-mix(in oklab,currentColor 5%,transparent);color:inherit;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:12.5px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none;opacity:.7;padding:0}",
       ".wbt-icon:hover{opacity:1;background:color-mix(in oklab,var(--wbt-accent) 13%,transparent);color:var(--wbt-accent)}",
-      ".wbt-icon.danger:hover{background:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent);color:var(--dsw-alias-state-error-primary,#e5484d)}",
+      ".wbt-icon.danger:hover{background:color-mix(in oklab,var(--dsw-alias-state-error-primary) 12%,transparent);color:var(--dsw-alias-state-error-primary)}",
       ".wbt-ops .wbt-btn{border-color:transparent;background:transparent;padding:5px 8px;font-size:12px;border-radius:7px;opacity:.72}",
       ".wbt-ops .wbt-btn:hover{opacity:1;background:color-mix(in oklab,currentColor 7%,transparent)}",
-      ".wbt-ops .wbt-act-done{color:var(--dsw-alias-state-success-primary,#1f8a4c);background:color-mix(in oklab,var(--dsw-alias-state-success-primary,#2f9e44) 10%,transparent);opacity:.96}",
-      ".wbt-ops .wbt-act-done:hover{background:color-mix(in oklab,var(--dsw-alias-state-success-primary,#2f9e44) 16%,transparent)}",
-      ".wbt-ops .wbt-act-close{color:var(--dsw-alias-state-error-primary,#b4434a)}",
-      ".wbt-ops .wbt-act-close:hover{background:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 10%,transparent)}",
+      ".wbt-ops .wbt-act-done{color:var(--dsw-alias-state-success-primary);background:color-mix(in oklab,var(--dsw-alias-state-success-primary) 10%,transparent);opacity:.96}",
+      ".wbt-ops .wbt-act-done:hover{background:color-mix(in oklab,var(--dsw-alias-state-success-primary) 16%,transparent)}",
+      ".wbt-ops .wbt-act-close{color:var(--dsw-alias-state-error-primary)}",
+      ".wbt-ops .wbt-act-close:hover{background:color-mix(in oklab,var(--dsw-alias-state-error-primary) 10%,transparent)}",
       ".wbt-empty{border:1px dashed var(--wbt-line);border-radius:11px;padding:34px 12px;text-align:center;opacity:.5;font-size:12.5px}",
-      ".wbt-err{font-size:12.5px;color:var(--dsw-alias-state-error-primary,#e5484d);line-height:1.5}",
+      ".wbt-err{font-size:12.5px;color:var(--dsw-alias-state-error-primary);line-height:1.5}",
       ".wbt-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:12px;opacity:.8;flex-wrap:wrap}",
       ".wbt-drawer-mask{position:fixed;inset:0;z-index:800;display:flex;background:rgba(26,20,12,.26);animation:wbt-fade .16s ease}",
       ".wbt-drawer{width:max(392px,50vw);max-width:94vw;flex:none;box-sizing:border-box;height:100%;display:flex;flex-direction:column;background-color:var(--wbt-bg);background-image:linear-gradient(var(--wbt-bg),var(--wbt-bg)),linear-gradient(var(--wbt-bg),var(--wbt-bg)),linear-gradient(var(--wbt-bg),var(--wbt-bg));-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);border-right:1px solid var(--wbt-line);box-shadow:0 24px 70px rgba(26,20,12,.3);animation:wbt-slide .18s ease}",
@@ -9703,9 +6023,6 @@ var require_styles = __commonJS({
       ".wbt-drawer-title{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0}",
       ".wbt-drawer-title b{font-size:14px;font-weight:650;letter-spacing:.2px}",
       ".wbt-drawer-meta{font-size:11px;opacity:.5;white-space:nowrap;font-variant-numeric:tabular-nums}",
-      ".wbt-tool{border:1px solid var(--wbt-line);background:color-mix(in oklab,currentColor 3%,transparent);color:inherit;font:inherit;font-size:11.5px;line-height:1;padding:5px 9px;border-radius:7px;cursor:pointer;opacity:.7;white-space:nowrap;flex:none}",
-      ".wbt-tool:hover{opacity:.9;background:color-mix(in oklab,currentColor 7%,transparent)}",
-      ".wbt-tool.on{opacity:1;border-color:color-mix(in oklab,var(--wbt-accent) 48%,transparent);background:color-mix(in oklab,var(--wbt-accent) 14%,transparent);color:var(--wbt-accent);font-weight:600}",
       ".wbt-drawer-search{padding:0 14px 8px;display:flex;align-items:center;gap:6px}",
       ".wbt-search-clear{flex:none;width:26px;height:26px;border:none;background:color-mix(in oklab,currentColor 6%,transparent);color:inherit;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;opacity:.6;padding:0}",
       ".wbt-search-clear:hover{opacity:1;background:color-mix(in oklab,currentColor 11%,transparent)}",
@@ -9736,9 +6053,14 @@ var require_styles = __commonJS({
       ".wbt-tree-row:hover .wbt-tacts{opacity:1}",
       ".wbt-tacts button{border:none;background:none;color:inherit;cursor:pointer;width:23px;height:23px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;opacity:.5;padding:0}",
       ".wbt-tacts button:hover{background:color-mix(in oklab,currentColor 11%,transparent);opacity:.95}",
-      ".wbt-tacts button.wbt-danger:hover{color:var(--dsw-alias-state-error-primary,#e5484d);background:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)}",
+      ".wbt-tacts button.wbt-danger:hover{color:var(--dsw-alias-state-error-primary);background:color-mix(in oklab,var(--dsw-alias-state-error-primary) 12%,transparent)}",
       "@keyframes wbt-fade{from{opacity:0}to{opacity:1}}",
       "@keyframes wbt-slide{from{transform:translateX(-14px);opacity:.5}to{transform:none;opacity:1}}",
+      /* 窄档整屏 sheet：遮罩变页面背景，表单占满可用高度，指纹区固定为内边距。 */
+      ".wbt-modal-mask.is-sheet{align-items:stretch;justify-content:stretch;padding:0;background:var(--wbt-bg)}",
+      ".wbt-modal.wbov-sheet{width:auto;max-width:none;max-height:none;height:100%;border:0;border-radius:0;box-shadow:none;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}",
+      ".wbt-modal.wbov-sheet .wbt-form{grid-template-columns:1fr}",
+      ".wbt-modal.wbov-sheet .wbt-modal-foot,.wbt-modal.wbov-sheet .wbt-formfoot{position:sticky;bottom:0;background:var(--wbt-bg);padding-top:10px}",
       ".wbt-modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}",
       ".wbt-modal{width:560px;max-width:96vw;max-height:90vh;overflow:auto;background-color:var(--wbt-bg);background-image:linear-gradient(var(--wbt-bg),var(--wbt-bg)),linear-gradient(var(--wbt-bg),var(--wbt-bg)),linear-gradient(var(--wbt-bg),var(--wbt-bg));-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);border:1px solid var(--wbt-line);border-radius:14px;box-shadow:0 20px 60px rgba(26,20,12,.3);padding:15px 17px;display:flex;flex-direction:column;gap:11px}",
       ".wbt-modal.wide{width:820px}",
@@ -9782,11 +6104,11 @@ var require_styles = __commonJS({
       ".wbt-tl-body{padding:0 0 10px;min-width:0;flex:1}",
       ".wbt-tl-title{font-weight:600;font-size:12.5px}",
       ".wbt-tl-meta{font-size:11px;opacity:.58;display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}",
-      ".wbt-selbar .wbt-act-del{color:var(--dsw-alias-state-error-primary,#b4434a);background:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 9%,transparent)}",
-      ".wbt-selbar .wbt-act-del:hover{background:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 16%,transparent)}",
+      ".wbt-selbar .wbt-act-del{color:var(--dsw-alias-state-error-primary);background:color-mix(in oklab,var(--dsw-alias-state-error-primary) 9%,transparent)}",
+      ".wbt-selbar .wbt-act-del:hover{background:color-mix(in oklab,var(--dsw-alias-state-error-primary) 16%,transparent)}",
       ".wbt-selbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:900;display:flex;gap:8px;align-items:center;background-color:var(--wbt-bg);background-image:linear-gradient(var(--wbt-bg),var(--wbt-bg)),linear-gradient(var(--wbt-bg),var(--wbt-bg)),linear-gradient(var(--wbt-bg),var(--wbt-bg));-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);border:1px solid var(--wbt-line);box-shadow:0 10px 34px rgba(26,20,12,.24);border-radius:12px;padding:8px 11px;max-width:94vw;flex-wrap:wrap}",
-      ".wbt-toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:1100;background:var(--dsw-alias-toast-bg,#1f2328);color:var(--dsw-alias-toast-label,#fff);border-radius:9px;padding:8px 14px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center}",
-      ".wbt-stars{color:var(--dsw-alias-state-warn-primary,#f59f00);font-size:11px;letter-spacing:.5px;white-space:nowrap}",
+      ".wbt-toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:1100;background:var(--dsw-alias-toast-bg);color:var(--dsw-alias-toast-label);border-radius:9px;padding:8px 14px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center}",
+      ".wbt-stars{color:var(--dsw-alias-state-warn-primary);font-size:11px;letter-spacing:.5px;white-space:nowrap}",
       ".wbt-sum{display:flex;gap:5px;flex-wrap:wrap;font-size:11px;opacity:.55}",
       ".wbt-nowrap{white-space:nowrap}",
       ".wbt-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}",
@@ -9815,14 +6137,22 @@ var require_styles = __commonJS({
       ".wbt-batch-sel{display:flex;align-items:center;gap:6px;font-size:11.5px;opacity:.62;min-width:0}",
       ".wbt-batch-sel b{font-weight:600;opacity:.95;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}",
       ".wbt-batch-empty{font-size:12px;opacity:.5;text-align:center;padding:22px 8px}",
-      ".wbt-danger{color:var(--dsw-alias-state-error-primary,#e5484d)}",
-      ".wbt-countdown{display:inline-flex;align-items:center;gap:3px;margin-left:5px;padding:1px 6px 1px 5px;border-radius:6px;font-size:10.5px;font-weight:600;letter-spacing:.2px;color:var(--dsw-alias-state-error-primary,#e5484d);background:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 9%,transparent);border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 20%,transparent);vertical-align:1px}",
+      ".wbt-danger{color:var(--dsw-alias-state-error-primary)}",
+      ".wbt-countdown{display:inline-flex;align-items:center;gap:3px;margin-left:5px;padding:1px 6px 1px 5px;border-radius:6px;font-size:10.5px;font-weight:600;letter-spacing:.2px;color:var(--dsw-alias-state-error-primary);background:color-mix(in oklab,var(--dsw-alias-state-error-primary) 9%,transparent);border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary) 20%,transparent);vertical-align:1px}",
       '.wbt-countdown .wbt-cd-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}',
-      ".wbt-countdown.soon{background:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 14%,transparent);border-color:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 32%,transparent)}",
-      ".wbt-countdown.overdue{color:var(--dsw-alias-label-primary-inverted,#fff);background:var(--dsw-alias-state-error-primary,#e5484d);border-color:transparent}",
-      "@media (max-width:760px){.wbt-body{flex-direction:column;gap:8px}.wbt-nav{flex-direction:row;width:100%;flex:0 0 auto;overflow-x:auto;border-right:none;border-bottom:1px solid var(--wbt-line);padding:0 0 6px}.wbt-tab{width:auto;white-space:nowrap;padding:6px 9px}.wbt-tab.on{box-shadow:inset 0 -2px 0 var(--wbt-accent)}.wbt-nav-sep{width:1px;height:18px;flex:none;margin:auto 4px}.wbt-tree-slot{flex:0 0 auto;width:auto;margin-right:0}.wbt-pathrow .wbt-search{flex:1 1 160px;max-width:none}}",
-      "@media (max-width:760px){.wbt-filter-panel{width:100%;flex:0 0 auto;padding:8px;max-height:40%}.wbt-filter-toggle{display:inline-flex}.wbt-filter-panel:not(.expanded) .wbt-filter-content{display:none}.wbt-filter-panel.expanded .wbt-filter-content{padding-top:10px}.wbt-content{width:100%;box-sizing:border-box}}",
-      "@media (max-width:640px){.wbt-form{grid-template-columns:1fr}.wbt-drawer{width:94vw}.wbt-search{width:100%}.wbt-item{padding:9px}.wbt-ops{width:100%;justify-content:flex-end}}",
+      ".wbt-countdown.soon{background:color-mix(in oklab,var(--dsw-alias-state-error-primary) 14%,transparent);border-color:color-mix(in oklab,var(--dsw-alias-state-error-primary) 32%,transparent)}",
+      ".wbt-countdown.overdue{color:var(--dsw-alias-label-primary-inverted);background:var(--dsw-alias-state-error-primary);border-color:transparent}",
+      // 结构差异都落在壳自己的类名上：`.wbt-body-stacked` 是中档主区单列，
+      // `.wbt-filterstrip` 是把筛选面板收成顶部一条的中档壳；尺寸查询只留纯像素调整。
+      ".wbt-body-stacked{flex-direction:column;gap:8px}",
+      ".wbt-filterstrip{flex:0 0 auto;border-bottom:1px solid var(--wbt-line);padding:6px 10px;background:var(--wbt-bg2)}",
+      ".wbt-filterstrip .wbt-filter-panel{width:100%;max-height:40%;padding:0;border:none;background:transparent}",
+      ".wbt-mid .wbt-filter-toggle{display:inline-flex}",
+      ".wbt-mid .wbt-filter-panel:not(.expanded) .wbt-filter-content{display:none}",
+      ".wbt-mid .wbt-filter-panel.expanded .wbt-filter-content{padding-top:10px}",
+      ":where([data-wb-lt760]) .wbt-tree-slot{flex:0 0 auto;width:auto;margin-right:0}:where([data-wb-lt760]) .wbt-pathrow .wbt-search{flex:1 1 160px;max-width:none}",
+      ":where([data-wb-lt760]) .wbt-content{width:100%;box-sizing:border-box}",
+      ":where([data-wb-lt640]) .wbt-drawer{width:94vw}:where([data-wb-lt640]) .wbt-search{width:100%}:where([data-wb-lt640]) .wbt-item{padding:9px}:where([data-wb-lt640]) .wbt-ops{width:100%;justify-content:flex-end}",
       // ── 插槽贡献：渲染在别的插件的界面里（如邮件详情动作条） ──
       // 那里没有 .wbt-root，--wbt-* 变量不存在，所以每个变量都带主题变量兜底。
       ".wbt-metazone:empty{display:none}",
@@ -9837,8 +6167,13 @@ var require_styles = __commonJS({
       ".wbtx-slot-done{display:inline-flex;align-items:center;gap:8px;font-size:12px}",
       ".wbtx-slot-note{color:var(--wbt-muted,var(--wb-muted))}",
       ".wbtx-slot-link{border:0;background:transparent;padding:0;font:inherit;font-size:12px;color:var(--wbt-accent,var(--wb-accent));cursor:pointer;text-decoration:underline}",
-      ".wbt-mailback{font-size:11.5px;padding:2px 7px}"
-    ].concat(require_filter_checklist_styles(), require_date_picker_styles()("wbt"), require_switch().styles, require_number_field().styles, require_stepper().styles, require_staged_dialog().styles).join("\n");
+      ".wbt-mailback{font-size:11.5px;padding:2px 7px}",
+      require_overlay().sheetStyles,
+      // 窄屏 chips 用 scroll-strip 的横滑容器：少了这份样式，chips 会退化成 block 然后换行。
+      require_scroll_strip().styles,
+      // 窄屏 v2 形态件（单任务流/双层列表/三栏/短屏网格）的类名与像素尺度。
+      require_narrow_v2_styles()
+    ].concat(require_filter_checklist_styles(), require_date_picker_styles()("wbt"), require_switch().styles, require_icon_toggle().styles, require_number_field().styles, require_stepper().styles, require_staged_dialog().styles, require_disclosure_styles(), require_panel_host().styles, require_sheet().styles, require_card_list().styles, require_sticky_bar().styles).join("\n");
   }
 });
 
@@ -9854,6 +6189,10 @@ var require_timeline_styles = __commonJS({
       ".wbt-timeline-toolbar-main .wbt-timeline-search{flex:1 1 220px;min-width:0}",
       ".wbt-timeline-toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}",
       ".wbt-timeline-columns{display:grid;grid-template-columns:minmax(240px,32%) minmax(0,1fr);gap:12px;align-items:start}",
+      /* 窄档：两列改上下，列表按内容高度、成员占剩余空间，各自滚动。 */
+      ".wbt-compact .wbt-timeline-columns{display:flex;flex-direction:column;gap:12px}",
+      ".wbt-compact .wbt-timeline-left,.wbt-compact .wbt-timeline-right{width:100%;padding:12px}",
+      ".wbt-compact .wbt-timeline-list{max-height:45vh}",
       ".wbt-timeline-left,.wbt-timeline-right{min-width:0;border:1px solid var(--wbt-line);border-radius:var(--wb-radius-card,10px);padding:12px}",
       ".wbt-timeline-search input{min-width:0;flex:1}",
       ".wbt-timeline-list{max-height:840px;overflow:auto;overscroll-behavior:contain}.wbt-timeline-left>.wbt-timeline-list,.wbt-timeline-left>.wbt-err{margin-top:2px}.wbt-timeline-view .wbt-timeline-option{position:relative;box-sizing:border-box;min-height:56px;padding:10px 12px;border:0;border-bottom:1px solid var(--wbt-line);border-radius:var(--wb-radius-sm,6px);display:flex;flex-direction:column;gap:4px;cursor:pointer;color:inherit;background:transparent;background-image:none}",
@@ -9873,7 +6212,11 @@ var require_timeline_styles = __commonJS({
       ".wbt-timeline-member-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--wbt-line);padding-top:8px}.wbt-timeline-member-footer>span{font-size:11.5px;opacity:.65}.wbt-timeline-member-footer .wbt-timeline-pager{margin:0}",
       ".wbt-modal.wide.wbt-timeline-modal{display:flex;flex-direction:column;max-height:90vh;overflow:hidden}.wbt-timeline-modal-body{min-height:0;overflow:auto;flex:1;padding:12px}.wbt-timeline-member-section{min-width:0;margin-top:12px}.wbt-timeline-member-scroll{max-height:40vh;overflow:auto;overscroll-behavior:contain}.wbt-timeline-pick{border-top:1px solid var(--wbt-line);padding-top:12px;margin-top:12px}.wbt-timeline-empty{padding:12px 0}.wbt-picker-selected{font-size:12px;margin:6px 0;min-height:16px}.wbt-picker-list{max-height:220px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--wbt-line);border-radius:var(--wb-radius-sm,6px);padding:4px;background:var(--wbt-surface)}.wbt-picker-note{margin:6px;font-size:12px;opacity:.7}.wbt-picker-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 8px;border:0;border-radius:var(--wb-radius-sm,6px);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.wbt-picker-opt:hover,.wbt-picker-opt:focus-visible{background:color-mix(in oklab,var(--wbt-accent) 12%,transparent)}.wbt-picker-opt:focus-visible{outline:2px solid var(--wbt-accent);outline-offset:-2px}.wbt-picker-opt.selected{background:color-mix(in oklab,var(--wbt-accent) 16%,transparent);font-weight:600}.wbt-picker-opt-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wbt-picker-opt-count{font-size:11px;opacity:.6;white-space:nowrap}.wbt-timeline-confirm{padding:12px;border:1px solid var(--wbt-line);border-radius:var(--wb-radius-card,10px);margin:8px 0;line-height:1.6;background:var(--wbt-surface)}.wbt-timeline-confirm .wbt-btn{margin:8px 8px 0 0}",
       ".wbt-timeline-desc.expanded{max-height:none}.wbt-timeline-selected{min-width:0;overflow-wrap:anywhere;flex:1}.wbt-modal-foot.wbt-timeline-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}.wbt-timeline-modal .wbt-empty{padding:12px;margin:8px 0;border:1px solid var(--wbt-line);border-radius:var(--wb-radius-card,10px);background:var(--wbt-surface);line-height:1.6}",
-      "@media(max-width:720px){.wbt-timeline-selected{flex:1 1 100%}.wbt-picker-list{max-height:180px}.wbt-timeline-columns{grid-template-columns:1fr}.wbt-timeline-toolbar-main{flex:1 1 100%}.wbt-timeline-toolbar-actions{flex:1 1 100%;justify-content:flex-end;margin-left:0}.wbt-timeline-list{max-height:320px}.wbt-timeline-toolbar{flex-wrap:wrap}.wbt-timeline-member-row{grid-template-columns:76px 8px minmax(0,1fr) auto 28px;gap:4px}.wbt-timeline-left,.wbt-timeline-right{padding:12px}.wbt-timeline-date{font-size:10.5px}.wbt-timeline-member-row>.wbt-badge{font-size:10.5px;padding:2px 4px}.wbt-timeline-actions>.wbt-act-del{margin-left:0}.wbt-timeline-id{max-width:140px}}"
+      // 窄档：搜索独占一行、工具条改竖排、成员行改五列。方向与列数是结构差异，
+      // 跟着窄档变体类名走（stats/timeline 视图根节点由 DV.isCompact 加 .wbt-compact），
+      // 这里只剩纯像素收窄按宽度走。
+      ".wbt-compact .wbt-timeline-toolbar{flex-direction:column;align-items:stretch;flex-wrap:wrap}.wbt-compact .wbt-timeline-toolbar-main{flex:1 1 100%}.wbt-compact .wbt-timeline-toolbar-main .wbt-timeline-search{flex:1 1 100%}.wbt-compact .wbt-timeline-toolbar-actions{margin-left:0;justify-content:flex-start;gap:6px}.wbt-compact .wbt-timeline-toolbar-actions .wbt-btn{padding-left:10px;padding-right:10px}.wbt-compact .wbt-timeline-member-row{grid-template-columns:76px 8px minmax(0,1fr) auto 28px;gap:4px}",
+      ":where([data-wb-lt720]) .wbt-timeline-selected{flex:1 1 100%}:where([data-wb-lt720]) .wbt-picker-list{max-height:180px}:where([data-wb-lt720]) wbt-timeline-toolbar-main{flex:1 1 100%}:where([data-wb-lt720]) .wbt-timeline-toolbar-actions{flex:1 1 100%;justify-content:flex-end;margin-left:0}:where([data-wb-lt720]) .wbt-timeline-list{max-height:320px}:where([data-wb-lt720]) .wbt-timeline-left, :where([data-wb-lt720]) .wbt-timeline-right{padding:12px}:where([data-wb-lt720]) .wbt-timeline-date{font-size:10.5px}:where([data-wb-lt720]) .wbt-timeline-member-row>.wbt-badge{font-size:10.5px;padding:2px 4px}:where([data-wb-lt720]) .wbt-timeline-actions>.wbt-act-del{margin-left:0}:where([data-wb-lt720]) .wbt-timeline-id{max-width:140px}"
     ].join("\n");
   }
 });
@@ -9899,6 +6242,366 @@ var require_inject_css = __commonJS({
   }
 });
 
+// packages/addons/tasks/client/views/workspace/narrow-shell.cjs
+var require_narrow_shell2 = __commonJS({
+  "packages/addons/tasks/client/views/workspace/narrow-shell.cjs"(exports2, module2) {
+    "use strict";
+    var panelHost = require_panel_host();
+    var WS_COPY = require_copy2();
+    module2.exports = function createWorkspaceNarrowShell(deps) {
+      var React = deps.React, h = React.createElement;
+      var Icon2 = deps.Icon;
+      var injectCss = deps.injectCss;
+      function result(r) {
+        if (!r || !r.ok) throw new Error(r && r.error || "Request failed");
+        return r.result;
+      }
+      return function WorkspaceNarrowView(props) {
+        React.useEffect(function() {
+          if (injectCss) injectCss();
+        }, []);
+        var lang = props.lang === "en" ? "en" : "zh", t = WS_COPY[lang], api = props.api;
+        var stackRef = React.useRef(null);
+        if (!stackRef.current) stackRef.current = panelHost.createStore();
+        var stack = stackRef.current;
+        var listS = React.useState(null), records = listS[0], setRecords = listS[1];
+        var busyS = React.useState(true), busy = busyS[0], setBusy = busyS[1];
+        var errS = React.useState(""), error = errS[0], setError = errS[1];
+        var tickS = React.useState(0), tick = tickS[0], setTick = tickS[1];
+        var queryS = React.useState(""), query = queryS[0], setQuery = queryS[1];
+        var askS = React.useState(null), ask = askS[0], setAsk = askS[1];
+        var toastS = React.useState(""), toast = toastS[0], setToast = toastS[1];
+        React.useEffect(function() {
+          var cancelled = false;
+          setBusy(true);
+          setError("");
+          api.call("taskWorkspaces.list", { pageSize: 100 }).then(result).then(function(r) {
+            if (cancelled) return;
+            setRecords(Array.isArray(r && r.records) ? r.records : []);
+            setBusy(false);
+          }).catch(function(e) {
+            if (!cancelled) {
+              setBusy(false);
+              setError(String(e && e.message || e));
+            }
+          });
+          return function() {
+            cancelled = true;
+          };
+        }, [api, tick]);
+        React.useEffect(function() {
+          if (!api || typeof api.subscribe !== "function") return void 0;
+          return api.subscribe(function(p) {
+            if (p && (p.event === "task-workspaces-changed" || p.event === "tasks-changed")) setTick(function(n) {
+              return n + 1;
+            });
+          });
+        }, [api]);
+        React.useEffect(function() {
+          if (!toast) return void 0;
+          var id = setTimeout(function() {
+            setToast("");
+          }, 2600);
+          return function() {
+            clearTimeout(id);
+          };
+        }, [toast]);
+        function reload() {
+          setTick(function(n) {
+            return n + 1;
+          });
+        }
+        function openForm(mode, ws) {
+          var draft = {
+            title: String(ws && ws.title || ""),
+            name: String(ws && ws.name || ""),
+            dir: String(ws && ws.dir || ""),
+            description: String(ws && ws.description || "")
+          };
+          function FormBody() {
+            var ds = React.useState(draft), cur = ds[0], setCur = ds[1];
+            var es = React.useState(""), err = es[0], setErr = es[1];
+            var bs = React.useState(false), saving = bs[0], setSaving = bs[1];
+            function field(key) {
+              return function(event) {
+                var value = event.target.value;
+                setCur(function(prev) {
+                  var next = Object.assign({}, prev);
+                  next[key] = value;
+                  return next;
+                });
+              };
+            }
+            function submit() {
+              var title = cur.title.trim();
+              if (!title) {
+                setErr(t.titleRequired);
+                return;
+              }
+              var dir = cur.dir.trim();
+              if (dir && !(/^\//.test(dir) || /^[A-Za-z]:[\\/]/.test(dir) || /^\\\\/.test(dir))) {
+                setErr(t.dirInvalid);
+                return;
+              }
+              setErr("");
+              setSaving(true);
+              var args = { title, name: cur.name.trim(), description: cur.description, dir: dir || null };
+              if (mode === "edit") args.id = String(ws.id);
+              api.call(mode === "edit" ? "taskWorkspaces.update" : "taskWorkspaces.create", args).then(function(r) {
+                setSaving(false);
+                try {
+                  result(r);
+                } catch (e) {
+                  setErr(String(e && e.message || e));
+                  return;
+                }
+                stack.pop("workspace-form");
+                reload();
+                setToast(mode === "edit" ? t.updated : t.created);
+              }, function(e) {
+                setSaving(false);
+                setErr(String(e && e.message || e));
+              });
+            }
+            return h(
+              "div",
+              { className: "wbn-form", "data-wb-region": "workspace-form" },
+              h(
+                "label",
+                { className: "wbn-field" },
+                h("span", { className: "wbn-label" }, t.fTitle),
+                h("input", { className: "wbn-input", value: cur.title, placeholder: t.fTitle, onChange: field("title") })
+              ),
+              h(
+                "label",
+                { className: "wbn-field" },
+                h("span", { className: "wbn-label" }, t.fName),
+                h("input", { className: "wbn-input", value: cur.name, placeholder: t.fName, onChange: field("name") })
+              ),
+              h(
+                "label",
+                { className: "wbn-field" },
+                h("span", { className: "wbn-label" }, t.fDir),
+                h("input", { className: "wbn-input", value: cur.dir, placeholder: t.fDir, onChange: field("dir") })
+              ),
+              h(
+                "label",
+                { className: "wbn-field" },
+                h("span", { className: "wbn-label" }, t.fDesc),
+                h("textarea", { className: "wbn-textarea", value: cur.description, placeholder: t.fDesc, onChange: field("description") })
+              ),
+              err ? h("div", { className: "wbn-error", role: "alert" }, err) : null,
+              h("button", { type: "button", className: "wbn-btn is-primary", disabled: saving, onClick: submit }, t.save)
+            );
+          }
+          stack.push({
+            id: "workspace-form",
+            kind: "full",
+            title: mode === "edit" ? t.formEdit : t.formCreate,
+            render: function() {
+              return h(FormBody);
+            }
+          });
+        }
+        function openDetail(ws) {
+          var id = String(ws.id), name = String(ws.title || ws.name || id);
+          stack.push({
+            id: "workspace-detail",
+            kind: "full",
+            title: name,
+            render: function() {
+              var count = Number(ws.taskCount) || 0;
+              return h(
+                "div",
+                { className: "wbn-ws-detail", "data-wb-region": "workspace-detail" },
+                h(
+                  "div",
+                  { className: "wbn-meta" },
+                  h("span", null, t.tasks(count)),
+                  ws.dir ? h("span", { className: "wbn-path" }, ws.dir) : h("span", null, t.noDir)
+                ),
+                ws.description ? h("p", { className: "wbn-prose" }, ws.description) : null,
+                h(
+                  "div",
+                  { className: "wbn-ws-actions" },
+                  h("button", {
+                    type: "button",
+                    className: "wbn-btn is-primary",
+                    onClick: function() {
+                      if (typeof props.onNavigate === "function") props.onNavigate("tasks", { workspaceIds: [id] });
+                    }
+                  }, t.openTasks),
+                  h("button", { type: "button", className: "wbn-btn", onClick: function() {
+                    openForm("edit", ws);
+                  } }, t.edit),
+                  h("button", { type: "button", className: "wbn-btn is-danger", onClick: function() {
+                    setAsk({ ws, count });
+                  } }, t.del)
+                )
+              );
+            }
+          });
+        }
+        function confirmDelete() {
+          if (!ask) return;
+          api.call("taskWorkspaces.delete", { id: String(ask.ws.id) }).then(function(r) {
+            try {
+              result(r);
+            } catch (e) {
+              setToast(String(e && e.message || e));
+              return;
+            }
+            setAsk(null);
+            stack.pop("workspace-detail");
+            reload();
+            setToast(t.removed);
+          }, function(e) {
+            setToast(String(e && e.message || e));
+          });
+        }
+        var list = records || [];
+        var keyword = query.trim().toLowerCase();
+        var shown = list.filter(function(w) {
+          if (!keyword) return true;
+          return [w.title, w.name, w.dir, w.description].some(function(v) {
+            return String(v || "").toLowerCase().indexOf(keyword) >= 0;
+          });
+        });
+        return h(
+          "div",
+          { className: "wbn-root wbn-workspaces", "data-wb-layout": "narrow" },
+          h(
+            "div",
+            { className: "wbn-topbar" },
+            h(
+              "div",
+              { className: "wbn-topbar-title" },
+              h("strong", null, t.title),
+              h("span", { className: "wbn-path" }, t.count(shown.length))
+            ),
+            h(
+              "button",
+              { type: "button", className: "wbn-icon", "aria-label": t.create, onClick: function() {
+                openForm("create", null);
+              } },
+              h(Icon2, { name: "folderPlus", size: 16 })
+            )
+          ),
+          h(
+            "div",
+            { className: "wbn-searchbar" },
+            h("input", {
+              className: "wbn-input",
+              value: query,
+              placeholder: t.search,
+              "aria-label": t.search,
+              onChange: function(event) {
+                setQuery(event.target.value);
+              }
+            })
+          ),
+          h(
+            panelHost.PanelHost,
+            { h, React, store: stack },
+            h(
+              "div",
+              { className: "wbn-screen" },
+              h(
+                "div",
+                { className: "wbn-scroll wbn-ws-list", "data-wb-region": "workspace-list" },
+                error ? h("div", { className: "wbn-error", role: "alert" }, error) : null,
+                busy && !list.length ? h("div", { className: "wbn-hint" }, t.loading) : null,
+                !busy && !error && !list.length ? h("div", { className: "wbn-hint" }, t.empty) : null,
+                !busy && !error && list.length && !shown.length ? h("div", { className: "wbn-hint" }, t.noMatch) : null,
+                shown.map(function(w) {
+                  var id = String(w.id);
+                  return h(
+                    "button",
+                    {
+                      key: id,
+                      type: "button",
+                      className: "wbn-card wbn-ws-row",
+                      "data-workspace-id": id,
+                      onClick: function() {
+                        openDetail(w);
+                      }
+                    },
+                    h("span", { className: "wbn-ws-row-title" }, String(w.title || w.name || id)),
+                    h(
+                      "span",
+                      { className: "wbn-meta" },
+                      h("span", null, t.tasks(Number(w.taskCount) || 0)),
+                      h("span", null, w.dir || t.noDir)
+                    )
+                  );
+                })
+              )
+            )
+          ),
+          ask ? h(
+            "div",
+            { className: "wbn-confirm", role: "alertdialog", "aria-modal": "true" },
+            h("p", null, ask.count > 0 ? t.deleteWithTasks(String(ask.ws.title || ask.ws.name || ""), ask.count) : t.deletePlain(String(ask.ws.title || ask.ws.name || ""))),
+            h(
+              "div",
+              { className: "wbn-confirm-actions" },
+              h("button", { type: "button", className: "wbn-btn", onClick: function() {
+                setAsk(null);
+              } }, t.cancel),
+              h("button", { type: "button", className: "wbn-btn is-danger", onClick: confirmDelete }, t.confirm)
+            )
+          ) : null,
+          toast ? h("div", { className: "wbn-toast", role: "status" }, toast) : null
+        );
+      };
+    };
+  }
+});
+
+// packages/addons/lib/highlight.cjs
+var require_highlight = __commonJS({
+  "packages/addons/lib/highlight.cjs"(exports2, module2) {
+    "use strict";
+    module2.exports = function(React) {
+      var h = React.createElement;
+      function sourceOf(keyword) {
+        var pattern = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return pattern.replace(/[a-zA-Z]/g, function(letter) {
+          return "[" + letter.toLowerCase() + letter.toUpperCase() + "]";
+        });
+      }
+      return function createHighlight(prefix) {
+        var className = String(prefix || "wb") + "-hit";
+        function hit(rawText, rawKeyword) {
+          var text = rawText == null ? "" : String(rawText);
+          var keyword = rawKeyword == null ? "" : String(rawKeyword);
+          if (!keyword) return text;
+          var matcher, match, end = 0, parts = [];
+          try {
+            matcher = new RegExp(sourceOf(keyword), "g");
+          } catch (error) {
+            return text;
+          }
+          while (match = matcher.exec(text)) {
+            if (match.index > end) parts.push(text.slice(end, match.index));
+            parts.push(h("mark", { className, key: match.index }, match[0]));
+            end = match.index + match[0].length;
+            if (!match[0]) matcher.lastIndex += 1;
+          }
+          if (!parts.length) return text;
+          if (end < text.length) parts.push(text.slice(end));
+          return parts;
+        }
+        function Highlight(props) {
+          return hit(props.text, props.keyword);
+        }
+        Highlight.hit = hit;
+        return Highlight;
+      };
+    };
+  }
+});
+
 // packages/addons/tasks/client/ui/highlight.cjs
 var require_highlight2 = __commonJS({
   "packages/addons/tasks/client/ui/highlight.cjs"(exports2, module2) {
@@ -9906,6 +6609,61 @@ var require_highlight2 = __commonJS({
     module2.exports = function(React) {
       return require_highlight()(React)("wbt");
     };
+  }
+});
+
+// wb-shared:markdown
+var require_markdown = __commonJS({
+  "wb-shared:markdown"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Amarkdown \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "markdown")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 markdown\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["markdown"];
+  }
+});
+
+// wb-shared:body-toggle
+var require_body_toggle = __commonJS({
+  "wb-shared:body-toggle"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Abody-toggle \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "body-toggle")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 body-toggle\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["body-toggle"];
+  }
+});
+
+// packages/addons/tasks/client/ui/body-mode.cjs
+var require_body_mode = __commonJS({
+  "packages/addons/tasks/client/ui/body-mode.cjs"(exports2, module2) {
+    module2.exports = require_body_toggle();
+  }
+});
+
+// wb-shared:body-id
+var require_body_id = __commonJS({
+  "wb-shared:body-id"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Abody-id \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "body-id")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 body-id\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["body-id"];
   }
 });
 
@@ -10083,6 +6841,22 @@ var require_task_item = __commonJS({
       }
       return TaskItem;
     };
+  }
+});
+
+// wb-shared:filter-checklist
+var require_filter_checklist = __commonJS({
+  "wb-shared:filter-checklist"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Afilter-checklist \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "filter-checklist")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 filter-checklist\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["filter-checklist"];
   }
 });
 
@@ -10533,6 +7307,7 @@ var require_difficulty_field = __commonJS({
     var NF = require_number_field();
     module2.exports = function(React) {
       var h = React.createElement;
+      var Disclosure = require_disclosure().createDisclosure(React).Disclosure;
       return function difficultyField(t, value, onChange, id, lang) {
         var n = Number(value) || 0, full = Math.floor(n), half = n - full >= 0.5;
         var stars = "\u2605".repeat(full) + (half ? "\u2BEA" : "") + "\u2606".repeat(Math.max(0, 5 - full - (half ? 1 : 0)));
@@ -10567,7 +7342,7 @@ var require_difficulty_field = __commonJS({
             h("b", null, n.toFixed(1))
           ),
           h("small", { id: id + "-hint" }, t.difficultyUnsetHint),
-          h("details", null, h("summary", null, t.difficultyGuideTitle), h("p", null, t.difficultyGuide))
+          h(Disclosure, { title: t.difficultyGuideTitle }, h("p", null, t.difficultyGuide))
         );
       };
     };
@@ -10888,6 +7663,7 @@ var require_ownership_fields = __commonJS({
 // packages/addons/tasks/client/modals/create-modal.cjs
 var require_create_modal = __commonJS({
   "packages/addons/tasks/client/modals/create-modal.cjs"(exports2, module2) {
+    var DS = require_dropdown_select();
     var NF = require_number_field();
     var staged = require_staged_dialog();
     var FilterChecklist = require_filter_checklist();
@@ -11128,7 +7904,7 @@ var require_create_modal = __commonJS({
               { className: "wbt-field" },
               h2("span", null, t.status),
               h2(
-                "select",
+                DS.Select,
                 { className: "wbt-select", value: source === "2" ? "0" : form.status, disabled: source === "2", onChange: function(e) {
                   set("status", e.target.value);
                 } },
@@ -11441,6 +8217,7 @@ var require_create_modal = __commonJS({
 var require_slot_task_from_message = __commonJS({
   "packages/addons/tasks/client/views/slot-task-from-message.cjs"(exports2, module2) {
     "use strict";
+    var DS = require_dropdown_select();
     module2.exports = function(deps) {
       var React = deps.React;
       var h = React.createElement;
@@ -11591,7 +8368,7 @@ var require_slot_task_from_message = __commonJS({
               "label",
               { className: "wbtx-slot-row" },
               h("span", null, en ? "Table" : "\u76EE\u6807\u8868"),
-              loading ? h("span", { className: "wbtx-slot-muted" }, en ? "Loading\u2026" : "\u8BFB\u53D6\u4E2D\u2026") : options.length ? h("select", {
+              loading ? h("span", { className: "wbtx-slot-muted" }, en ? "Loading\u2026" : "\u8BFB\u53D6\u4E2D\u2026") : options.length ? h(DS.Select, {
                 className: "wbt-input wbtx-slot-input",
                 value: tableId[0],
                 onChange: function(e) {
@@ -12196,6 +8973,225 @@ var require_batch_modal = __commonJS({
   }
 });
 
+// packages/addons/tasks/client/modals/task-preview.cjs
+var require_task_preview = __commonJS({
+  "packages/addons/tasks/client/modals/task-preview.cjs"(exports2, module2) {
+    "use strict";
+    var createOverlay = require_overlay();
+    module2.exports = function createTaskPreview(React, TaskItem) {
+      var h = React.createElement;
+      var Overlay = createOverlay({
+        maskClass: "wbt-modal-mask",
+        dialogClass: "wbt-modal wide wbt-preview",
+        ariaLabelledByOf: function() {
+          return "wbt-preview-title";
+        },
+        // 关闭按钮自己带 autoFocus，外壳不要抢首焦点。
+        autoFocusDialog: false
+      });
+      function TaskPreview(props) {
+        var t = props.t, task = props.task;
+        return h(
+          Overlay,
+          { onClose: props.onClose, autoFocus: false },
+          h(
+            "div",
+            { className: "wbt-modal-head wbt-preview-head" },
+            h("h3", { id: "wbt-preview-title" }, String(task.title || "").trim() || t.previewUntitled),
+            h("button", { type: "button", className: "wbt-icon", title: t.close, "aria-label": t.close, autoFocus: true, onClick: props.onClose }, "\xD7")
+          ),
+          h("div", { className: "wbt-preview-body" }, h(TaskItem, props.cardProps))
+        );
+      }
+      return TaskPreview;
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/layouts/tasks-overlays.cjs
+var require_tasks_overlays = __commonJS({
+  "packages/addons/tasks/client/views/layouts/tasks-overlays.cjs"(exports2, module2) {
+    module2.exports = function createOverlays(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var TaskItem = deps.TaskItem;
+      var CreateModal = deps.CreateModal;
+      var TimelineModal = deps.TimelineModal;
+      var NodeModal = deps.NodeModal;
+      var EditModal = deps.EditModal;
+      var DoneModal = deps.DoneModal;
+      var BatchModal = deps.BatchModal;
+      var TaskPreview = require_task_preview()(React, TaskItem);
+      var ownership = require_ownership();
+      return function renderOverlays(m) {
+        var t = m.t;
+        var sheet = m.compact === true;
+        var api = m.api;
+        var lang = m.lang;
+        return h("div", { className: "wbt-overlays", style: { display: "contents" } }, [
+          m.createState ? h(CreateModal, {
+            sheet,
+            key: (m.createState.source || "0") + "-" + (m.createState.originTask && m.createState.originTask.id || ""),
+            t,
+            api,
+            tree: m.tree,
+            source: m.createState.source,
+            originTask: m.createState.originTask,
+            defaultTableId: m.createState.defaultTableId,
+            defaults: {
+              priority: m.cfg["form.defaultPriority"],
+              difficulty: m.cfg["form.defaultDifficulty"],
+              targetOffset: m.cfg["form.defaultTargetOffset"]
+            },
+            onClose: function() {
+              m.setCreateState(null);
+            },
+            onCreated: function(result) {
+              m.setCreateState(null);
+              m.refreshList();
+              m.refreshTree();
+              m.bumpTimeline();
+              m.say(ownership.receipt(result));
+            }
+          }) : null,
+          m.timelineTask ? h(TimelineModal, {
+            sheet,
+            key: m.timelineTask.id,
+            t,
+            api,
+            task: m.timelineTask,
+            onChanged: m.refreshList,
+            refreshKey: m.timelineReload,
+            onClose: function() {
+              m.setTimelineTask(null);
+              m.setTimelinePreview(null);
+            },
+            // 成员行只开只读预览；预览里的「编辑」才进编辑面板。
+            onOpen: m.openTimelinePreview,
+            onCreateTimeline: function(originTask) {
+              m.setTimelineTask(null);
+              m.setTimelinePreview(null);
+              m.setCreateState({ source: "1", originTask, defaultTableId: originTask.tableId });
+            }
+          }) : null,
+          m.timelineTask && m.timelinePreview ? h(TaskPreview, {
+            key: "preview-" + m.timelinePreview.id,
+            t,
+            task: m.timelinePreview,
+            onClose: m.closeTimelinePreview,
+            cardProps: {
+              task: m.timelinePreview,
+              t,
+              lang,
+              keyword: "",
+              bodyMode: m.cfg["ui.bodyMode"],
+              update: function(task, patch) {
+                api.call("tasks.update", Object.assign({ id: task.id }, patch)).then(function(r) {
+                  if (!r || !r.ok) {
+                    m.say(r && r.error || "update failed");
+                    return;
+                  }
+                  return api.call("tasks.get", { id: task.id }).then(function(next) {
+                    if (next && next.ok && next.result && next.result.task) m.setTimelinePreview(next.result.task);
+                    m.refreshList();
+                    m.bumpTimeline();
+                  });
+                }).catch(function(e) {
+                  m.say(String(e && e.message || e));
+                });
+              },
+              onEdit: function(task) {
+                m.closeTimelinePreview();
+                m.setEditTask(task);
+              },
+              onDone: function(task) {
+                m.closeTimelinePreview();
+                m.setDoneTask(task);
+              },
+              onRestart: function(task) {
+                m.closeTimelinePreview();
+                m.setCreateState({ source: "2", originTask: task });
+              },
+              onTimeline: function(task) {
+                m.closeTimelinePreview();
+                m.setTimelineTask(task);
+              },
+              onDelete: m.deletePreviewTask
+            }
+          }) : null,
+          m.nodeModal ? h(NodeModal, {
+            sheet,
+            key: "node-" + (m.nodeModal.node ? m.nodeModal.node.id : "new"),
+            t,
+            api,
+            node: m.nodeModal.node,
+            parentId: m.nodeModal.parentId,
+            type: m.nodeModal.type,
+            onClose: function() {
+              m.setNodeModal(null);
+            },
+            onSaved: m.nodeSaved
+          }) : null,
+          m.editTask ? h(EditModal, {
+            sheet,
+            key: "edit-" + m.editTask.id,
+            t,
+            api,
+            task: m.editTask,
+            lang,
+            tree: m.tree,
+            onClose: function() {
+              m.setEditTask(null);
+            },
+            onSaved: function(result) {
+              m.setEditTask(null);
+              m.refreshList();
+              m.bumpTimeline();
+              m.say(ownership.receipt(result));
+            }
+          }) : null,
+          m.doneTask ? h(DoneModal, {
+            sheet,
+            key: m.doneTask.id,
+            t,
+            api,
+            task: m.doneTask,
+            lang,
+            onClose: function() {
+              m.setDoneTask(null);
+            },
+            onDone: function() {
+              m.setDoneTask(null);
+              m.refreshList();
+              m.bumpTimeline();
+              m.say(t.doneSuccess);
+            },
+            onError: function(e) {
+              m.setDoneTask(null);
+              m.say(e);
+            }
+          }) : null,
+          m.selectedOpen && m.batchMode ? h(BatchModal, {
+            sheet,
+            key: m.batchMode,
+            t,
+            api,
+            mode: m.batchMode,
+            items: m.selectedItems,
+            tables: m.tables,
+            tree: m.tree,
+            onClose: function() {
+              m.setBatchMode(null);
+            },
+            onDone: m.batchDone
+          }) : null,
+          m.toast ? h("div", { className: "wbt-toast", key: "toast" }, m.toast) : null
+        ]);
+      };
+    };
+  }
+});
+
 // packages/addons/tasks/client/ui/date-filter.cjs
 var require_date_filter = __commonJS({
   "packages/addons/tasks/client/ui/date-filter.cjs"(exports2, module2) {
@@ -12218,8 +9214,10 @@ var require_date_filter = __commonJS({
         label: name + (en ? " date range" : "\u65F6\u95F4\u8303\u56F4"),
         placeholder: en ? "Choose date range" : "\u9009\u62E9\u65E5\u671F\u8303\u56F4",
         value: props.value || { from: "", to: "" },
+        // swapped 必须一并透传：共享控件已经把起止排好序，下游再比较 from>to 永远为假，
+        // 只有把「这次是交换来的」带出去，筛选面板才能提示「起始晚于终止，已交换」。
         onChange: function(next) {
-          props.onChange({ from: next.from, to: next.to });
+          props.onChange({ from: next.from, to: next.to, swapped: next.swapped === true });
         }
       });
     }
@@ -12337,6 +9335,7 @@ var require_task_filter_model = __commonJS({
       return Object.assign({}, value, { statuses: statusFree(value) ? [status] : Array.from(new Set(value.statuses.concat(status))) });
     }
     function range(value, key, input) {
+      if (input && (input.from && !date.validDate(input.from) || input.to && !date.validDate(input.to))) return null;
       var normalized = date.normalize(input);
       if (!normalized) return null;
       var next = value;
@@ -12497,12 +9496,19 @@ var require_task_filter_panel = __commonJS({
     var DateFilter = require_date_filter().DateFilter;
     var WorkspaceFilter = require_workspacefilter();
     var NF = require_number_field();
+    var disclosure = require_disclosure();
+    var disclosureCache = null;
+    function folds(React) {
+      if (!disclosureCache) disclosureCache = disclosure.createDisclosure(React);
+      return disclosureCache;
+    }
     module2.exports = function renderFilterPanel(React, p) {
       var h = React.createElement, en = p.lang === "en", value = p.value;
+      var D = folds(React);
       var title = en ? "Filters" : "\u7B5B\u9009";
       var labels = en ? { publish: "Publication range", done: "Completion range", shutdown: "Closure range", claimed: "Claim range", target: "Target range" } : { publish: "\u53D1\u5E03\u65F6\u95F4\u8303\u56F4", done: "\u5B8C\u6210\u65F6\u95F4\u8303\u56F4", shutdown: "\u5173\u95ED\u65F6\u95F4\u8303\u56F4", claimed: "\u63A5\u53D6\u65F6\u95F4\u8303\u56F4", target: "\u76EE\u6807\u65E5\u671F\u8303\u56F4" };
       var options = [["all", en ? "All" : "\u5168\u90E8"], ["0", en ? "Opened" : "\u5DF2\u5F00\u542F"], ["2", en ? "Completed" : "\u5DF2\u5B8C\u6210"], ["1", en ? "Closed" : "\u5DF2\u5173\u95ED"], ["3", en ? "Restarted" : "\u5DF2\u91CD\u542F"], ["4", en ? "Claimed" : "\u5DF2\u63A5\u53D6"]];
-      var presetNames = en ? { urgent: "Urgent (P8\u201310)", hard: "Hard (D4\u20135)", overdue: "Overdue", dueToday: "Due today", recentDone: "Done in 7 days", claimed: "Claimed" } : { urgent: "\u7D27\u6025\u4EFB\u52A1 P8\u201310", hard: "\u9AD8\u96BE\u5EA6 D4\u20135", overdue: "\u5DF2\u903E\u671F", dueToday: "\u4ECA\u65E5\u5230\u671F", recentDone: "\u8FD1 7 \u5929\u5B8C\u6210", claimed: "\u5DF2\u63A5\u53D6" };
+      var presetNames = module2.exports.presetNames(p.lang);
       var activePreset = model.activePreset(value);
       var unitId = p.id + "-unit";
       var units = en ? { priority: "0\u201310, higher is more urgent", difficulty: "0\u20135 in half steps, higher is harder" } : { priority: "0\u201310\uFF0C\u8D8A\u5927\u8D8A\u7D27\u6025", difficulty: "0\u20135\uFF0C\u534A\u6863\u9012\u589E\uFF0C\u8D8A\u5927\u8D8A\u96BE" };
@@ -12647,11 +9653,19 @@ var require_task_filter_panel = __commonJS({
               setRange("target", next);
             } })
           ),
+          // 发布时间/完成/关闭/接取四组默认折叠：它们很少同时用，全展开会把「状态 + 标签」
+          // 挤出首屏（窄屏整屏 sheet 里尤其明显）。已经填过的组保持展开，别把生效条件藏起来。
           model.groups.map(function(key) {
+            var filled = !!(value[key] && (value[key].from || value[key].to));
             return h(
-              "section",
-              { key, className: "wbt-filter-group", "aria-label": labels[key] },
-              h("strong", null, labels[key]),
+              D.Disclosure,
+              {
+                key,
+                className: "wbt-filter-group wbt-filter-fold",
+                "data-filter-group": key,
+                title: labels[key],
+                defaultOpen: filled
+              },
               h(DateFilter, { lang: p.lang, kind: key, value: value[key], onChange: function(next) {
                 setRange(key, next);
               } })
@@ -12661,6 +9675,9 @@ var require_task_filter_panel = __commonJS({
           p.hint ? h("div", { className: "wbt-mhint", role: "status" }, p.hint) : null
         )
       );
+    };
+    module2.exports.presetNames = function(lang) {
+      return lang === "en" ? { urgent: "Urgent (P8\u201310)", hard: "Hard (D4\u20135)", overdue: "Overdue", dueToday: "Due today", recentDone: "Done in 7 days", claimed: "Claimed" } : { urgent: "\u7D27\u6025\u4EFB\u52A1 P8\u201310", hard: "\u9AD8\u96BE\u5EA6 D4\u20135", overdue: "\u5DF2\u903E\u671F", dueToday: "\u4ECA\u65E5\u5230\u671F", recentDone: "\u8FD1 7 \u5929\u5B8C\u6210", claimed: "\u5DF2\u63A5\u53D6" };
     };
   }
 });
@@ -12705,6 +9722,1386 @@ var require_claim_batch = __commonJS({
   }
 });
 
+// packages/addons/lib/client/query.cjs
+var require_query = __commonJS({
+  "packages/addons/lib/client/query.cjs"(exports2, module2) {
+    "use strict";
+    var React = require("react");
+    var DEFAULT_STALE_TIME = 0;
+    var DEFAULT_THROTTLE = 80;
+    var DEFAULT_MAX_ENTRIES = 200;
+    function stableStringify(value) {
+      var seen = [];
+      function walk(node) {
+        if (node === void 0) return "undefined";
+        if (node === null) return "null";
+        var type = typeof node;
+        if (type === "function") return "[function]";
+        if (type === "number" || type === "boolean") return String(node);
+        if (type === "bigint") return node.toString() + "n";
+        if (type === "string") return JSON.stringify(node);
+        if (type !== "object") return JSON.stringify(String(node));
+        if (seen.indexOf(node) >= 0) return "[circular]";
+        seen.push(node);
+        var out;
+        if (Array.isArray(node)) {
+          out = "[" + node.map(walk).join(",") + "]";
+        } else {
+          var keys = Object.keys(node).sort();
+          out = "{" + keys.map(function(k) {
+            return JSON.stringify(k) + ":" + walk(node[k]);
+          }).join(",") + "}";
+        }
+        seen.pop();
+        return out;
+      }
+      return walk(value);
+    }
+    function makeKey(domain, action, args) {
+      return String(domain || "-") + "::" + String(action || "-") + "::" + stableStringify(args || {});
+    }
+    function unwrapResult(response, domain, action) {
+      if (response && response.ok === false) {
+        var message = response.error || response.message || "\u670D\u52A1\u7AEF\u62D2\u7EDD\u4E86\u8FD9\u6B21\u8C03\u7528";
+        var err = new Error("\u57DF " + domain + " \u7684 action " + action + " \u8C03\u7528\u5931\u8D25\uFF1A" + message);
+        err.payload = response;
+        if (response.code !== void 0) err.code = response.code;
+        throw err;
+      }
+      return response && response.result !== void 0 ? response.result : response;
+    }
+    function matchKeyPattern(pattern, key) {
+      if (!pattern) return true;
+      var parts = String(pattern).split("*");
+      if (parts.length === 1) return key.indexOf(parts[0]) >= 0;
+      var rest = key;
+      for (var i = 0; i < parts.length; i += 1) {
+        var part = parts[i];
+        if (!part) continue;
+        var at = rest.indexOf(part);
+        if (at < 0) return false;
+        rest = rest.slice(at + part.length);
+      }
+      return true;
+    }
+    function normalizeRules(spec, options) {
+      var rules = [].concat(spec && spec.invalidateOn ? spec.invalidateOn : []).concat(options && options.invalidateOn ? options.invalidateOn : []);
+      return rules.map(function(rule) {
+        if (!rule) return null;
+        if (typeof rule === "string") return { event: rule };
+        if (!rule.event) return null;
+        return rule;
+      }).filter(Boolean);
+    }
+    function createQueryLayer(config) {
+      var cfg = config || {};
+      var now = cfg.now || function() {
+        return Date.now();
+      };
+      var setTimer = cfg.setTimeout || function(fn, ms) {
+        return setTimeout(fn, ms);
+      };
+      var clearTimer = cfg.clearTimeout || function(id) {
+        clearTimeout(id);
+      };
+      var throttleMs = cfg.throttleMs === void 0 ? DEFAULT_THROTTLE : cfg.throttleMs;
+      var staleTime = cfg.staleTime === void 0 ? DEFAULT_STALE_TIME : cfg.staleTime;
+      var maxEntries = cfg.maxEntries || DEFAULT_MAX_ENTRIES;
+      var entries = /* @__PURE__ */ new Map();
+      var eventIndex = /* @__PURE__ */ new Map();
+      var pending = /* @__PURE__ */ new Set();
+      var timer = null;
+      var bound = null;
+      var lastConnected = null;
+      var stats = { requests: 0, rounds: 0, errors: 0, aborted: 0, releases: 0 };
+      function emit(entry) {
+        entry.listeners.forEach(function(fn) {
+          try {
+            fn(entry.snap);
+          } catch (e) {
+            console.error(e);
+          }
+        });
+      }
+      function setState(entry, patch) {
+        var next = {};
+        for (var k in entry.snap) next[k] = entry.snap[k];
+        for (var j in patch) next[j] = patch[j];
+        entry.snap = next;
+        emit(entry);
+      }
+      function abortEntry(entry, reason) {
+        if (!entry.controller) return;
+        try {
+          entry.controller.abort(reason || "released");
+          stats.aborted += 1;
+        } catch (e) {
+        }
+        entry.controller = null;
+        entry.inflight = null;
+      }
+      function start(entry, force) {
+        if (entry.inflight) return entry.inflight;
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        entry.controller = controller;
+        var seq = entry.seq + 1;
+        entry.seq = seq;
+        stats.requests += 1;
+        setState(entry, { fetching: true, status: entry.snap.data === void 0 || force === "cold" ? "loading" : entry.snap.status, error: "" });
+        var callArgs = [entry.action, entry.args];
+        if (controller) callArgs.push({ signal: controller.signal });
+        var started;
+        try {
+          if (!entry.api) throw new Error("\u67E5\u8BE2\u5C42\u672A\u7ED1\u5B9A\u5BBF\u4E3B\u7684 api\uFF0C\u65E0\u6CD5\u8C03\u7528 action " + entry.action);
+          started = Promise.resolve(entry.api.call.apply(entry.api, callArgs));
+        } catch (e) {
+          started = Promise.reject(e);
+        }
+        var promise = started.then(function(response) {
+          return unwrapResult(response, entry.domain, entry.action);
+        }).then(function(data) {
+          if (entry.seq !== seq) return void 0;
+          entry.inflight = null;
+          entry.controller = null;
+          entry.stale = false;
+          setState(entry, { status: "success", data, error: "", fetching: false, updatedAt: now() });
+          return data;
+        }).catch(function(e) {
+          if (entry.seq !== seq) return void 0;
+          entry.inflight = null;
+          entry.controller = null;
+          if (e && (e.name === "AbortError" || controller && controller.signal.aborted)) {
+            setState(entry, { fetching: false, status: entry.snap.data === void 0 ? "idle" : "success" });
+            return void 0;
+          }
+          stats.errors += 1;
+          setState(entry, { status: "error", error: readableError(e), fetching: false });
+          throw e;
+        });
+        entry.inflight = promise;
+        promise.catch(function() {
+        });
+        return promise;
+      }
+      function readableError(e) {
+        if (!e) return "\u67E5\u8BE2\u5931\u8D25";
+        if (typeof e === "string") return e;
+        return e.message || e.error || String(e);
+      }
+      function ensureRules(entry, rules) {
+        entry.rules = rules;
+        rules.forEach(function(rule) {
+          var idxKey = entry.domain + "::" + rule.event;
+          var set = eventIndex.get(idxKey);
+          if (!set) {
+            set = /* @__PURE__ */ new Set();
+            eventIndex.set(idxKey, set);
+          }
+          set.add(entry);
+        });
+      }
+      function rulesMatch(entry, event, data) {
+        return entry.rules.some(function(rule) {
+          if (rule.event !== event) return false;
+          if (typeof rule.match === "function") {
+            try {
+              return Boolean(rule.match(data, entry.args));
+            } catch (e) {
+              return false;
+            }
+          }
+          if (rule.keys) {
+            var patterns = Array.isArray(rule.keys) ? rule.keys : [rule.keys];
+            return patterns.some(function(pattern) {
+              return matchKeyPattern(pattern, entry.key);
+            });
+          }
+          return true;
+        });
+      }
+      function evictIfNeeded() {
+        if (entries.size <= maxEntries) return;
+        var idle = [];
+        entries.forEach(function(entry) {
+          if (entry.users === 0 && !entry.inflight) idle.push(entry);
+        });
+        idle.sort(function(a, b) {
+          return (a.snap.updatedAt || 0) - (b.snap.updatedAt || 0);
+        });
+        for (var i = 0; i < idle.length && entries.size > maxEntries; i += 1) drop(idle[i]);
+      }
+      function drop(entry) {
+        entries.delete(entry.key);
+        entry.rules.forEach(function(rule) {
+          var set = eventIndex.get(entry.domain + "::" + rule.event);
+          if (set) {
+            set.delete(entry);
+            if (!set.size) eventIndex.delete(entry.domain + "::" + rule.event);
+          }
+        });
+      }
+      function observe(spec, options) {
+        var opts = options || {};
+        var domainDefault = spec.domain || bound && bound.api && bound.api.domainId || "-";
+        var key = spec.key || makeKey(domainDefault, spec.action, spec.args);
+        var entry = entries.get(key);
+        if (!entry) {
+          entry = {
+            key,
+            domain: domainDefault,
+            action: spec.action,
+            args: spec.args || {},
+            api: bound && bound.api,
+            users: 0,
+            listeners: /* @__PURE__ */ new Set(),
+            inflight: null,
+            controller: null,
+            seq: 0,
+            stale: true,
+            rules: [],
+            snap: { status: "idle", data: void 0, error: "", fetching: false, updatedAt: 0 }
+          };
+          entries.set(key, entry);
+          evictIfNeeded();
+        } else {
+          entry.args = spec.args || entry.args;
+          entry.action = spec.action || entry.action;
+          entry.domain = domainDefault;
+        }
+        if (spec.api) entry.api = spec.api;
+        ensureRules(entry, normalizeRules(spec, opts));
+        if (!entry.api && bound) entry.api = bound.api;
+        return {
+          key,
+          layer: layerApi,
+          get snap() {
+            return entry.snap;
+          },
+          get rules() {
+            return entry.rules;
+          },
+          subscribe: function(fn) {
+            entry.listeners.add(fn);
+            return function() {
+              entry.listeners.delete(fn);
+            };
+          },
+          /** 标记还有人在看；首帧立刻取数（有新鲜缓存则直接命中）。 */
+          retain: function(force) {
+            entry.users += 1;
+            if (!entry.api && bound) entry.api = bound.api;
+            if (force || entry.stale || entry.snap.status === "idle" || entry.snap.status === "error") return start(entry);
+            var ttl = spec.staleTime === void 0 ? opts.staleTime === void 0 ? staleTime : opts.staleTime : spec.staleTime;
+            if (ttl <= 0 || now() - (entry.snap.updatedAt || 0) >= ttl) return start(entry);
+            return entry.inflight;
+          },
+          release: function() {
+            entry.users = Math.max(0, entry.users - 1);
+            stats.releases += 1;
+            if (entry.users === 0) abortEntry(entry, "unmounted");
+          },
+          refetch: function() {
+            return start(entry);
+          },
+          invalidate: function(hard) {
+            entry.stale = true;
+            if (hard && !entry.inflight) entry.snap = { status: "idle", data: entry.snap.data, error: "", fetching: false, updatedAt: 0 };
+            if (entry.users > 0) return start(entry);
+            return Promise.resolve();
+          },
+          abort: function() {
+            abortEntry(entry, "manual");
+          },
+          peek: function() {
+            return entry;
+          }
+        };
+      }
+      function markStale(key) {
+        var entry = entries.get(key);
+        if (!entry) return;
+        entry.stale = true;
+      }
+      function handleEvent(payload) {
+        if (!payload || !payload.event) return 0;
+        var domain = payload.domainId || payload.domain;
+        var idxKey = String(domain) + "::" + String(payload.event);
+        var set = eventIndex.get(idxKey);
+        if (!set || !set.size) return 0;
+        var hits = 0;
+        set.forEach(function(entry) {
+          if (!entries.has(entry.key)) return;
+          if (!rulesMatch(entry, payload.event, payload.data)) return;
+          pending.add(entry.key);
+          hits += 1;
+        });
+        if (hits) scheduleFlush();
+        return hits;
+      }
+      function scheduleFlush() {
+        if (timer) return;
+        timer = setTimer(function() {
+          timer = null;
+          flush();
+        }, throttleMs);
+      }
+      function flush() {
+        if (timer) {
+          clearTimer(timer);
+          timer = null;
+        }
+        if (!pending.size) return [];
+        var keys = Array.from(pending);
+        pending.clear();
+        stats.rounds += 1;
+        keys.forEach(function(key) {
+          var entry = entries.get(key);
+          if (!entry) return;
+          entry.stale = true;
+          if (entry.users > 0) start(entry);
+        });
+        return keys;
+      }
+      function invalidate(match) {
+        var keys = [];
+        entries.forEach(function(entry) {
+          if (!match || match(entry)) keys.push(entry.key);
+        });
+        keys.forEach(function(key) {
+          pending.add(key);
+          markStale(key);
+        });
+        if (keys.length) scheduleFlush();
+        return keys;
+      }
+      function refetchAll() {
+        entries.forEach(function(entry) {
+          entry.stale = true;
+          if (entry.users > 0) pending.add(entry.key);
+        });
+        if (pending.size) scheduleFlush();
+        return pending.size;
+      }
+      function onConnected(ok) {
+        var was = lastConnected;
+        lastConnected = Boolean(ok);
+        if (was === false && ok === true) refetchAll();
+      }
+      var layerApi = {
+        observe,
+        handleEvent,
+        flush,
+        invalidate,
+        refetchAll,
+        setConnected: onConnected,
+        stats: function() {
+          return { entries: entries.size, inflight: countInflight(), pending: pending.size, requests: stats.requests, rounds: stats.rounds, errors: stats.errors, aborted: stats.aborted };
+        },
+        keys: function() {
+          return Array.from(entries.keys());
+        },
+        reset: function() {
+          entries.forEach(function(entry) {
+            abortEntry(entry, "reset");
+          });
+          entries.clear();
+          eventIndex.clear();
+          pending.clear();
+          if (timer) {
+            clearTimer(timer);
+            timer = null;
+          }
+          stats = { requests: 0, rounds: 0, errors: 0, aborted: 0, releases: 0 };
+        },
+        /** 绑定宿主能力：domain-event 订阅 + 连接状态；重复调用幂等。 */
+        bind: function(api) {
+          if (!api) return layerApi;
+          if (bound && bound.api === api) return layerApi;
+          layerApi.unbind();
+          var offEvent = typeof api.subscribe === "function" ? api.subscribe(function(payload) {
+            handleEvent(payload);
+          }) : function() {
+          };
+          var offConn = typeof api.onConnection === "function" ? api.onConnection(function(ok) {
+            onConnected(ok);
+          }) : function() {
+          };
+          if (typeof api.isConnected === "function") lastConnected = Boolean(api.isConnected());
+          bound = { api, offEvent: offEvent || function() {
+          }, offConn: offConn || function() {
+          } };
+          return layerApi;
+        },
+        unbind: function() {
+          if (!bound) return;
+          try {
+            bound.offEvent();
+          } catch (e) {
+          }
+          try {
+            bound.offConn();
+          } catch (e) {
+          }
+          bound = null;
+        },
+        isBound: function() {
+          return Boolean(bound);
+        }
+      };
+      function countInflight() {
+        var n = 0;
+        entries.forEach(function(entry) {
+          if (entry.inflight) n += 1;
+        });
+        return n;
+      }
+      return layerApi;
+    }
+    var sharedLayer = null;
+    function defaultLayer() {
+      if (!sharedLayer) sharedLayer = createQueryLayer();
+      return sharedLayer;
+    }
+    function layerFor(api) {
+      var layer = defaultLayer();
+      if (api) layer.bind(api);
+      return layer;
+    }
+    function useQuery(ReactImpl, api, spec, options) {
+      var React2 = ReactImpl || require("react");
+      var opts = options || {};
+      var layer = layerFor(api);
+      var handle = layer.observe(Object.assign({}, spec, { api }), opts);
+      var initial = React2.useState(handle.snap);
+      var snap = initial[0];
+      var setSnap = initial[1];
+      var enabled = opts.enabled === void 0 ? true : Boolean(opts.enabled);
+      React2.useEffect(function() {
+        var off = handle.subscribe(function(next) {
+          setSnap(next);
+        });
+        setSnap(handle.snap);
+        if (enabled) handle.retain();
+        return function() {
+          off();
+          if (enabled) handle.release();
+        };
+      }, [handle.key, enabled]);
+      return {
+        key: handle.key,
+        status: snap.status,
+        // 首帧（还没 retain）也算 loading：页面不会先闪一下空态再变加载中。
+        loading: (snap.status === "loading" || snap.status === "idle") && snap.data === void 0,
+        fetching: Boolean(snap.fetching),
+        data: snap.data,
+        error: snap.error || "",
+        updatedAt: snap.updatedAt || 0,
+        refetch: function() {
+          return handle.refetch();
+        },
+        invalidate: function(hard) {
+          return handle.invalidate(hard);
+        }
+      };
+    }
+    function useAction(ReactImpl, api, action, options) {
+      var React2 = ReactImpl || require("react");
+      var opts = options || {};
+      var state = React2.useState({ loading: false, error: "", data: null });
+      var st = state[0];
+      var setSt = state[1];
+      var seq = React2.useRef(0);
+      var mounted = React2.useRef(true);
+      var controller = React2.useRef(null);
+      React2.useEffect(function() {
+        mounted.current = true;
+        return function() {
+          mounted.current = false;
+          var ctl = controller.current;
+          if (ctl && typeof ctl.abort === "function") {
+            try {
+              ctl.abort("unmounted");
+            } catch (e) {
+            }
+          }
+        };
+      }, []);
+      function run(args) {
+        var my = seq.current + 1;
+        seq.current = my;
+        var ctl = typeof AbortController === "function" ? new AbortController() : null;
+        controller.current = ctl;
+        setSt({ loading: true, error: "", data: st.data });
+        var callArgs = [action, args || {}];
+        if (ctl) callArgs.push({ signal: ctl.signal });
+        return Promise.resolve().then(function() {
+          return api.call.apply(api, callArgs);
+        }).then(function(response) {
+          return unwrapResult(response, opts.domain || api.domainId || "-", action);
+        }).then(function(data) {
+          if (seq.current === my && mounted.current) setSt({ loading: false, error: "", data });
+          return data;
+        }).catch(function(e) {
+          if (e && (e.name === "AbortError" || ctl && ctl.signal.aborted)) return void 0;
+          var message = e && e.message ? e.message : String(e);
+          if (seq.current === my && mounted.current) setSt({ loading: false, error: message, data: st.data });
+          throw e;
+        });
+      }
+      return {
+        run,
+        reset: function() {
+          setSt({ loading: false, error: "", data: null });
+        },
+        loading: st.loading,
+        error: st.error,
+        data: st.data
+      };
+    }
+    module2.exports = {
+      useQuery,
+      useAction,
+      createQueryLayer,
+      defaultLayer,
+      makeKey,
+      stableStringify,
+      unwrapResult,
+      matchKeyPattern,
+      DEFAULT_STALE_TIME,
+      DEFAULT_THROTTLE
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/layouts/tasks-state.cjs
+var require_tasks_state = __commonJS({
+  "packages/addons/tasks/client/views/layouts/tasks-state.cjs"(exports2, module2) {
+    function expandedByDepth(nodes, depth) {
+      var out = /* @__PURE__ */ new Set();
+      (function walk(list, d) {
+        (list || []).forEach(function(n) {
+          if (d >= depth || !n.children || !n.children.length) return;
+          out.add(String(n.id));
+          walk(n.children, d + 1);
+        });
+      })(nodes, 0);
+      return out;
+    }
+    var STORES = /* @__PURE__ */ new WeakMap();
+    function stableKey(value) {
+      if (value === null || value === void 0) return "";
+      if (typeof value !== "object") return String(value);
+      var out = {};
+      Object.keys(value).sort().forEach(function(k) {
+        out[k] = value[k];
+      });
+      return JSON.stringify(out);
+    }
+    function storeFor(api, viewParams) {
+      var byApi = STORES.get(api);
+      if (!byApi) {
+        byApi = /* @__PURE__ */ new Map();
+        STORES.set(api, byApi);
+      }
+      var key = stableKey(viewParams);
+      var store = byApi.get(key);
+      if (!store) {
+        store = { values: /* @__PURE__ */ new Map() };
+        byApi.set(key, store);
+      }
+      return store;
+    }
+    module2.exports = function useTasksState(ctx) {
+      var React = ctx.React;
+      var api = ctx.api;
+      var cfg = ctx.cfg || {};
+      var viewParams = ctx.viewParams;
+      var lang = ctx.lang === "en" ? "en" : "zh";
+      var compact = ctx.compact === true;
+      var t = ctx.t;
+      var allTables = ctx.allTables;
+      var treeWalk = ctx.treeWalk;
+      var cx = ctx.cx;
+      var Icon2 = ctx.Icon;
+      var TreeNode = ctx.TreeNode;
+      var TagFilter = ctx.TagFilter;
+      var injectCss = ctx.injectCss;
+      var h = React.createElement;
+      var store = storeFor(api, viewParams);
+      function useStored(name, initial) {
+        var pair = React.useState(store.values.has(name) ? store.values.get(name) : initial);
+        store.values.set(name, pair[0]);
+        return pair;
+      }
+      var filters = require_task_filter_model();
+      var renderFilters = require_task_filter_panel();
+      var claimBatch = require_claim_batch();
+      var SW = require_switch();
+      var Query = require_query();
+      var activityNavigation = filters.navigation(viewParams);
+      var taskNavigation = filters.taskNavigation(viewParams);
+      var tableNavigation = !activityNavigation && viewParams && viewParams.tableId;
+      var groupNavigation = !activityNavigation && !tableNavigation && viewParams && viewParams.groupId;
+      var nodeNavigation = tableNavigation || groupNavigation;
+      var cfgSize = Math.floor(Number(cfg["list.pageSize"]));
+      if (!(cfgSize > 0)) cfgSize = 12;
+      var cfgDepth = Math.floor(Number(cfg["ui.expandDepth"]));
+      if (!(cfgDepth >= 0)) cfgDepth = 2;
+      var cfgSort = typeof cfg["list.sort"] === "string" ? cfg["list.sort"] : "auto";
+      var cfgConfirm = cfg["ui.confirmDelete"] !== false;
+      var treeS = useStored("tree", []);
+      var tree = treeS[0], setTree = treeS[1];
+      var expS = useStored("expanded", /* @__PURE__ */ new Set());
+      var expanded = expS[0], setExpanded = expS[1];
+      var expInitRef = { current: !!store.values.get("expInit") };
+      var targetS = useStored("target", taskNavigation ? { groupId: "1", tableId: null } : tableNavigation ? { tableId: String(tableNavigation), groupId: viewParams.groupId } : { groupId: groupNavigation ? String(groupNavigation) : "1", tableId: null });
+      var target = targetS[0], setTarget = targetS[1];
+      var pathS = useStored("path", []);
+      var currentPath = pathS[0], setCurrentPath = pathS[1];
+      var storedFilters = taskNavigation ? null : filters.load(viewParams);
+      var initialMissing = taskNavigation ? false : storedFilters ? storedFilters.missing : !activityNavigation && !nodeNavigation && !!(viewParams && viewParams.difficultyMissing === true);
+      var missingS = useStored("missing", initialMissing);
+      var difficultyMissing = missingS[0], setDifficultyMissing = missingS[1];
+      var defaultPreset = filters.presetValue(cfg["ui.defaultPreset"]);
+      var filterState = useStored("filter", taskNavigation ? filters.empty() : storedFilters && storedFilters.value || activityNavigation || defaultPreset || filters.empty());
+      var filterValue = filterState[0], setFilterValue = filterState[1];
+      React.useEffect(function() {
+        filters.save(filterValue, difficultyMissing, viewParams);
+      }, [filterValue, difficultyMissing, JSON.stringify(viewParams || {})]);
+      var panelState = useStored("panelOpen", false), panelOpen = panelState[0], setPanelOpen = panelState[1];
+      var hintState = React.useState(""), filterHint = hintState[0], setFilterHint = hintState[1];
+      var panelId = React.useId();
+      var searchS = useStored("search", taskNavigation || "");
+      var searchDraft = searchS[0], setSearchDraft = searchS[1];
+      var tqS = useStored("treeQuery", "");
+      var treeQuery = tqS[0], setTreeQuery = tqS[1];
+      var titleS = useStored("titleKey", taskNavigation || "");
+      var titleKey = titleS[0], setTitleKey = titleS[1];
+      var tagReloadS = useStored("tagReload", 0);
+      var tagReload = tagReloadS[0], setTagReload = tagReloadS[1];
+      var filterTagIdsS = useStored("filterTagIds", []);
+      var filterTagIds = filterTagIdsS[0], setFilterTagIds = filterTagIdsS[1];
+      var pageS = useStored("page", 1);
+      var pageNumber = pageS[0], setPageNumber = pageS[1];
+      var sizeS = useStored("pageSize", cfgSize);
+      var pageSize = sizeS[0], setPageSize = sizeS[1];
+      var resumed = store.values.has("booted");
+      if (!resumed) store.values.set("booted", true);
+      var bootS = React.useState(resumed);
+      var booting = bootS[0];
+      React.useEffect(function() {
+        if (booting) bootS[1](false);
+      }, []);
+      var listQ = Query.useQuery(React, api, {
+        action: "tasks.list",
+        args: Object.assign({
+          titleKey,
+          tableId: target.tableId,
+          groupId: target.tableId ? null : target.groupId,
+          pageNumber,
+          pageSize,
+          tagIds: filterTagIds,
+          difficultyMissing,
+          sort: nodeNavigation || cfgSort === "auto" ? void 0 : cfgSort
+        }, filters.args(filterValue)),
+        invalidateOn: [{ event: "tasks-changed" }, { event: "task-workspaces-changed" }]
+      }, { staleTime: booting ? 3e4 : 0 });
+      var data = listQ.data || { records: [], total: 0, current: 1, size: 0, pageable: false };
+      var loading = listQ.loading;
+      var treeErrorS = React.useState("");
+      var error = listQ.error || treeErrorS[0];
+      var setError = treeErrorS[1];
+      var refreshList = function() {
+        return listQ.refetch();
+      };
+      var drawerS = useStored("drawer", false);
+      var drawer = drawerS[0], setDrawer = drawerS[1];
+      var managerS = useStored("manager", false);
+      var manager = managerS[0], setManager = managerS[1];
+      var selModeS = useStored("selectionMode", false);
+      var selectionMode = selModeS[0], setSelectionMode = selModeS[1];
+      var selS = useStored("selectedIds", /* @__PURE__ */ new Set());
+      var selectedIds = selS[0], setSelectedIds = selS[1];
+      var selItemsS = useStored("selectedItems", []);
+      var selectedItems = selItemsS[0], setSelectedItems = selItemsS[1];
+      var selOpenS = useStored("selectedOpen", false);
+      var selectedOpen = selOpenS[0], setSelectedOpen = selOpenS[1];
+      var batchS = useStored("batchMode", null);
+      var batchMode = batchS[0], setBatchMode = batchS[1];
+      var createS = useStored("createState", null);
+      var createState = createS[0], setCreateState = createS[1];
+      var timelineS = useStored("timelineTask", null);
+      var timelineTask = timelineS[0], setTimelineTask = timelineS[1];
+      var doneS = useStored("doneTask", null);
+      var doneTask = doneS[0], setDoneTask = doneS[1];
+      var editTaskS = useStored("editTask", null);
+      var editTask = editTaskS[0], setEditTask = editTaskS[1];
+      var timelinePreviewS = useStored("timelinePreview", null);
+      var timelinePreview = timelinePreviewS[0], setTimelinePreview = timelinePreviewS[1];
+      var timelineTrigger = React.useRef(null);
+      var timelineReloadS = useStored("timelineReload", 0);
+      var timelineReload = timelineReloadS[0], setTimelineReload = timelineReloadS[1];
+      var editS = useStored("edit", null);
+      var edit = editS[0], setEdit = editS[1];
+      var nodeModalS = useStored("nodeModal", null);
+      var nodeModal = nodeModalS[0], setNodeModal = nodeModalS[1];
+      var editNameS = useStored("editName", "");
+      var editName = editNameS[0], setEditName = editNameS[1];
+      var dragS = React.useState(null);
+      var dragId = dragS[0], setDragId = dragS[1];
+      var dropS = React.useState(null);
+      var dropId = dropS[0], setDropId = dropS[1];
+      var toastS = React.useState("");
+      var toast = toastS[0], setToast = toastS[1];
+      var refreshRef = React.useRef({});
+      React.useEffect(function() {
+        var paramsKey = stableKey(viewParams);
+        if (store.values.get("paramsKey") === paramsKey) return;
+        store.values.set("paramsKey", paramsKey);
+        if (taskNavigation) {
+          setSearchDraft(taskNavigation);
+          setTitleKey(taskNavigation);
+          setFilterValue(filters.empty());
+          setTarget({ groupId: "1", tableId: null });
+          setDifficultyMissing(false);
+          setFilterHint("");
+          setFilterTagIds([]);
+          setPageNumber(1);
+          setSelectedIds(/* @__PURE__ */ new Set());
+          setSelectionMode(false);
+          return;
+        }
+        if (!activityNavigation && !nodeNavigation) return;
+        setFilterValue(activityNavigation || defaultPreset || filters.empty());
+        setTarget(tableNavigation ? { tableId: String(tableNavigation), groupId: viewParams.groupId } : { groupId: groupNavigation ? String(groupNavigation) : "1", tableId: null });
+        setDifficultyMissing(false);
+        setFilterHint("");
+        setSearchDraft("");
+        setTitleKey("");
+        setFilterTagIds([]);
+        setPageNumber(1);
+        setSelectedIds(/* @__PURE__ */ new Set());
+        setSelectionMode(false);
+      }, [JSON.stringify(viewParams || {})]);
+      function say(msg) {
+        setToast(String(msg || ""));
+      }
+      React.useEffect(function() {
+        if (!toast) return;
+        var id = setTimeout(function() {
+          setToast("");
+        }, 3200);
+        return function() {
+          clearTimeout(id);
+        };
+      }, [toast]);
+      var treeSearchRef = React.useRef(null);
+      React.useEffect(function() {
+        if (!drawer) return;
+        var id = setTimeout(function() {
+          if (treeSearchRef.current) treeSearchRef.current.focus();
+        }, 40);
+        function onKey(e) {
+          if (e.key === "Escape") setDrawer(false);
+        }
+        window.addEventListener("keydown", onKey);
+        return function() {
+          clearTimeout(id);
+          window.removeEventListener("keydown", onKey);
+        };
+      }, [drawer]);
+      var refreshTree = React.useCallback(function() {
+        return api.call("taskNodes.tree").then(function(r) {
+          if (r && r.ok) {
+            var nodes = Array.isArray(r.result) ? r.result : [];
+            setTree(nodes);
+            if (!expInitRef.current) {
+              let reveal2 = function(list, parents) {
+                (list || []).forEach(function(n) {
+                  if (String(n.id) === String(nodeNavigation)) parents.forEach(function(id) {
+                    open.add(id);
+                  });
+                  reveal2(n.children, parents.concat(String(n.id)));
+                });
+              };
+              var reveal = reveal2;
+              expInitRef.current = true;
+              store.values.set("expInit", true);
+              var open = expandedByDepth(nodes, cfgDepth);
+              if (nodeNavigation) reveal2(nodes, []);
+              setExpanded(open);
+            }
+          } else setError(r && r.error || "tree load failed");
+        }).catch(function(e) {
+          setError(String(e && e.message || e));
+        });
+      }, [api]);
+      var refreshTagNav = React.useCallback(function() {
+        setTagReload(function(n) {
+          return n + 1;
+        });
+      }, []);
+      var refreshPath = React.useCallback(function(id) {
+        if (!id) {
+          setCurrentPath([]);
+          return Promise.resolve();
+        }
+        return api.call("taskNodes.path", { id }).then(function(r) {
+          if (r && r.ok) setCurrentPath(Array.isArray(r.result) ? r.result : []);
+        }).catch(function() {
+        });
+      }, [api]);
+      refreshRef.current = { tree: refreshTree, list: refreshList, path: refreshPath, tags: refreshTagNav };
+      React.useEffect(function() {
+        injectCss();
+        if (resumed) return;
+        refreshTree();
+        refreshTagNav();
+        refreshPath("1");
+      }, [refreshTree, refreshTagNav, refreshPath]);
+      React.useEffect(function() {
+        var off = api.subscribe(function(p) {
+          if (!p) return;
+          if (p.event === "tasks-changed") refreshRef.current.tags();
+          if (p.event === "task-nodes-changed") {
+            refreshRef.current.tree();
+            refreshRef.current.path(target.tableId || target.groupId);
+          }
+        });
+        return off;
+      }, [api, target.tableId, target.groupId]);
+      var skipFirstPath = React.useRef(resumed);
+      React.useEffect(function() {
+        if (skipFirstPath.current) {
+          skipFirstPath.current = false;
+          return;
+        }
+        refreshPath(target.tableId || target.groupId);
+      }, [target.tableId, target.groupId, refreshPath]);
+      function update(task, patch) {
+        var args = Object.assign({ id: task.id }, patch);
+        api.call("tasks.update", args).then(function(r) {
+          if (r && r.ok) refreshList();
+          else say(r && r.error || "update failed");
+        });
+      }
+      function pickNode(node) {
+        if (String(node.type) === "1") setTarget({ groupId: String(node.parent || node.parentId || ""), tableId: String(node.id) });
+        else setTarget({ groupId: String(node.id), tableId: null });
+        setPageNumber(1);
+        setDrawer(false);
+      }
+      function pickPath(p, i, path) {
+        if (String(p.type) === "1") {
+          var parent = i > 0 ? path[i - 1] : null;
+          setTarget({ groupId: parent ? String(parent.id) : "", tableId: String(p.id) });
+        } else {
+          setTarget({ groupId: String(p.id), tableId: null });
+        }
+        setPageNumber(1);
+      }
+      function toggleExpanded(id) {
+        var next = new Set(expanded);
+        if (next.has(String(id))) next.delete(String(id));
+        else next.add(String(id));
+        setExpanded(next);
+      }
+      function expandIds(ids) {
+        if (!ids || !ids.length) return;
+        var next = new Set(expanded);
+        var changed = false;
+        ids.forEach(function(id) {
+          var key = String(id);
+          if (next.has(key)) return;
+          next.add(key);
+          changed = true;
+        });
+        if (changed) setExpanded(next);
+      }
+      function addNode(parentId, type) {
+        setNodeModal({ parentId, type, node: null });
+      }
+      function nodeSaved(op) {
+        var cur = nodeModal;
+        setNodeModal(null);
+        if (cur && cur.parentId) {
+          var next = new Set(expanded);
+          next.add(String(cur.parentId));
+          setExpanded(next);
+        }
+        refreshTree();
+        say(op === "create" ? t.created : t.saved);
+      }
+      function renameNode(id, name) {
+        if (!edit || String(edit.id) !== String(id)) return;
+        var v = String(name || "").trim();
+        if (!v || v === String(edit.name || "")) {
+          setEdit(null);
+          return;
+        }
+        api.call("taskNodes.rename", { id, name: v }).then(function(r) {
+          setEdit(null);
+          if (r && r.ok) {
+            refreshTree();
+            say(t.saved);
+          } else say(r && r.error || "rename failed");
+        });
+      }
+      function deleteTask(task) {
+        if (cfgConfirm && !window.confirm(t.deleteTaskConfirm)) return;
+        api.call("tasks.delete", { id: task.id }).then(function(r) {
+          if (r && r.ok) {
+            refreshList();
+            refreshTagNav();
+            say(t.deleted);
+          } else say(r && r.error || "delete failed");
+        });
+      }
+      function openTimelinePreview(member, event) {
+        timelineTrigger.current = event && event.currentTarget || timelineTrigger.current;
+        api.call("tasks.get", { id: member.id }).then(function(r) {
+          if (r && r.ok && r.result && r.result.task) return r.result.task;
+          return member;
+        }).catch(function() {
+          return member;
+        }).then(function(task) {
+          if (task) setTimelinePreview(task);
+        });
+      }
+      function closeTimelinePreview() {
+        setTimelinePreview(null);
+        var trigger = timelineTrigger.current;
+        timelineTrigger.current = null;
+        if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true });
+      }
+      function bumpTimeline() {
+        setTimelineReload(function(n) {
+          return n + 1;
+        });
+      }
+      function deletePreviewTask(task) {
+        if (cfgConfirm && !window.confirm(t.deleteTaskConfirm)) return;
+        api.call("tasks.delete", { id: task.id }).then(function(r) {
+          if (r && r.ok) {
+            closeTimelinePreview();
+            refreshList();
+            refreshTagNav();
+            bumpTimeline();
+            say(t.deleted);
+          } else say(r && r.error || "delete failed");
+        });
+      }
+      function batchDelete() {
+        var ids = Array.from(selectedIds);
+        if (!ids.length) return;
+        if (cfgConfirm && !window.confirm(t.batchDeleteConfirm.replace("{n}", String(ids.length)))) return;
+        var ok = 0, fail = 0;
+        Promise.all(ids.map(function(id) {
+          return api.call("tasks.delete", { id }).then(function(r) {
+            if (r && r.ok) ok++;
+            else fail++;
+            return r;
+          }).catch(function() {
+            fail++;
+            return null;
+          });
+        })).then(function() {
+          clearSelection();
+          refreshList();
+          refreshTagNav();
+          say(fail ? t.deleted + " " + ok + " \xB7 " + t.deletePartial + " " + fail : t.deleted + " " + ok);
+        });
+      }
+      var claimSelected = claimBatch.makeClaimSelected({
+        api,
+        t,
+        ids: function() {
+          return Array.from(selectedIds);
+        },
+        setIds: setSelectedIds,
+        clear: clearSelection,
+        say,
+        refreshList,
+        refreshTagNav
+      });
+      function deleteNode(node) {
+        if (cfgConfirm && !window.confirm(t.deleteConfirm)) return;
+        api.call("taskNodes.delete", { id: node.id }).then(function(r) {
+          if (r && r.ok) {
+            refreshTree();
+            setTarget({ groupId: "1", tableId: null });
+            setPageNumber(1);
+            say(t.deleted);
+          } else say(r && r.error || "delete failed");
+        });
+      }
+      function moveNode(sourceId, targetId, moveType) {
+        setDropId(null);
+        setDragId(null);
+        api.call("taskNodes.move", { sourceId, targetId, moveType }).then(function(r) {
+          if (r && r.ok) {
+            if (String(moveType) === "0") {
+              var next = new Set(expanded);
+              next.add(String(targetId));
+              setExpanded(next);
+            }
+            refreshTree();
+            say(t.updated);
+          } else say(r && r.error || "move failed");
+        });
+      }
+      function toggleTagId(id) {
+        var next = filterTagIds.slice();
+        var idx = next.indexOf(String(id));
+        if (idx >= 0) next.splice(idx, 1);
+        else next.push(String(id));
+        setFilterTagIds(next);
+        setPageNumber(1);
+      }
+      function toggleSelect(id) {
+        var next = new Set(selectedIds);
+        if (next.has(String(id))) next.delete(String(id));
+        else next.add(String(id));
+        setSelectedIds(next);
+      }
+      function openSelected() {
+        var ids = Array.from(selectedIds);
+        if (!ids.length) {
+          say("\u8BF7\u5148\u52FE\u9009\u4EFB\u52A1");
+          return;
+        }
+        api.call("tasks.selected", { ids }).then(function(r) {
+          if (r && r.ok) {
+            setSelectedItems(Array.isArray(r.result) ? r.result : []);
+            setSelectedOpen(true);
+          } else say(r && r.error || "load failed");
+        });
+      }
+      function clearSelection() {
+        setSelectedIds(/* @__PURE__ */ new Set());
+        setSelectedItems([]);
+        setSelectedOpen(false);
+        setBatchMode(null);
+      }
+      function batchDone() {
+        setBatchMode(null);
+        setSelectedOpen(false);
+        clearSelection();
+        refreshList();
+        say(t.updated);
+      }
+      var tables = allTables(tree);
+      var pageable = true;
+      var totalPages = pageable && data.total ? Math.ceil(data.total / pageSize) : 1;
+      var treeProps = {
+        t,
+        expanded,
+        selectedTable: target.tableId,
+        selectedGroup: target.groupId,
+        manager,
+        dragId,
+        dropId,
+        edit,
+        editName,
+        onToggle: toggleExpanded,
+        onSelect: pickNode,
+        onAdd: addNode,
+        onEdit: function(node) {
+          setNodeModal({ parentId: node.parent || node.parentId, type: node.type, node });
+        },
+        onEditName: setEditName,
+        onCancelEdit: function() {
+          setEdit(null);
+        },
+        onRename: renameNode,
+        onDelete: deleteNode,
+        onDragStart: function(id) {
+          setDragId(String(id));
+        },
+        onDragOver: function(id) {
+          setDropId(String(id));
+        },
+        onMove: moveNode
+      };
+      function flatTreeRow(item) {
+        var node = item.node;
+        var isTable = String(node.type) === "1";
+        var selected = String(target.tableId || "") === String(node.id) || !target.tableId && String(target.groupId || "") === String(node.id);
+        return h(
+          "div",
+          {
+            key: node.id,
+            className: cx("wbt-tree-row", selected && "sel"),
+            style: { paddingLeft: 3 + item.depth * 15 + "px" }
+          },
+          h("span", { className: "wbt-tw void" }),
+          h("span", { className: "wbt-ti" }, h(Icon2, { name: isTable ? "table" : "folder", size: 13 })),
+          h(
+            "div",
+            { className: "wbt-tn", onClick: function() {
+              pickNode(node);
+            }, title: node.description ? node.name + "\n" + node.description : node.name },
+            h("span", { className: "nm" }, node.name),
+            node.description ? h("span", { className: "wbt-tdesc" }, String(node.description).replace(/\s+/g, " ")) : null,
+            !isTable && node.children && node.children.length ? h("span", { className: "wbt-tcnt" }, node.children.length) : null
+          )
+        );
+      }
+      var flatNodes = treeWalk(tree);
+      var rootId = tree.length ? String(tree[0].id) : "";
+      var nodeById = {};
+      flatNodes.forEach(function(x) {
+        nodeById[String(x.node.id)] = x.node;
+      });
+      var curNode = nodeById[String(target.tableId || target.groupId || "")] || null;
+      var footGroupId = curNode ? String(curNode.type) === "1" ? String(curNode.parent || curNode.parentId || rootId) : String(curNode.id) : rootId;
+      var groupCount = 0;
+      var tableCount = 0;
+      flatNodes.forEach(function(x) {
+        if (String(x.node.type) === "1") tableCount++;
+        else groupCount++;
+      });
+      var tq = treeQuery.trim().toLowerCase();
+      var treeHits = tq ? flatNodes.filter(function(x) {
+        return String(x.node.name || "").toLowerCase().indexOf(tq) >= 0;
+      }) : [];
+      var treeBody = !tree.length ? h("div", { className: "wbt-empty" }, t.emptyTree) : tq ? treeHits.length ? treeHits.map(flatTreeRow) : h("div", { className: "wbt-empty" }, t.treeNoMatch) : tree.map(function(n) {
+        return h(TreeNode, Object.assign({}, treeProps, { key: n.id, node: n, depth: 0 }));
+      });
+      var curDesc = curNode ? String(curNode.description || "") : "";
+      var filterPanel = renderFilters(React, {
+        lang,
+        value: filterValue,
+        open: panelOpen,
+        id: panelId,
+        hint: filterHint,
+        onHint: setFilterHint,
+        onToggle: function() {
+          setPanelOpen(!panelOpen);
+        },
+        onChange: function(next) {
+          setFilterValue(next);
+          setPageNumber(1);
+        },
+        difficultyMissing,
+        onMissingChange: function(next) {
+          setDifficultyMissing(next);
+          setPageNumber(1);
+        },
+        search: h(
+          "form",
+          { className: "wbt-filter-search", onSubmit: function(e) {
+            e.preventDefault();
+            setTitleKey(searchDraft);
+            setPageNumber(1);
+          } },
+          h("input", { className: "wbt-input", placeholder: t.search, "aria-label": t.search, value: searchDraft, onChange: function(e) {
+            setSearchDraft(e.target.value);
+          } }),
+          h("button", { type: "submit", className: "wbt-btn ghost", "aria-label": t.search }, h(Icon2, { name: "search", size: 14 }))
+        ),
+        tags: h(TagFilter, {
+          api,
+          t,
+          Icon: Icon2,
+          ids: filterTagIds,
+          reloadKey: tagReload,
+          onChange: function(next) {
+            setFilterTagIds(next);
+            setPageNumber(1);
+          }
+        }),
+        // 与难度区间互斥：两者同时生效必然是空集，勾选「仅未填难度」时清掉难度区间。
+        api,
+        t,
+        Icon: Icon2,
+        missing: h(SW.Switch, {
+          h,
+          checked: !!difficultyMissing,
+          label: t.difficultyMissing,
+          onChange: function(next) {
+            setDifficultyMissing(next);
+            if (next) setFilterValue(filters.clearDifficulty(filterValue));
+            setPageNumber(1);
+          }
+        })
+      });
+      return {
+        t,
+        api,
+        lang,
+        cfg,
+        cfgConfirm,
+        compact,
+        store,
+        // 滚动位置也随壳走：换档重挂时列表能停在离开时那一屏，而不是弹回顶部。
+        scrollTop: store.values.get("scrollTop") || 0,
+        setScrollTop: function(top) {
+          store.values.set("scrollTop", Number(top) || 0);
+        },
+        tree,
+        expanded,
+        target,
+        currentPath,
+        difficultyMissing,
+        filterValue,
+        panelOpen,
+        filterHint,
+        panelId,
+        searchDraft,
+        treeQuery,
+        titleKey,
+        tagReload,
+        filterTagIds,
+        pageNumber,
+        pageSize,
+        data,
+        loading,
+        error,
+        drawer,
+        manager,
+        selectionMode,
+        selectedIds,
+        selectedItems,
+        selectedOpen,
+        batchMode,
+        createState,
+        timelineTask,
+        doneTask,
+        editTask,
+        timelinePreview,
+        timelineReload,
+        edit,
+        nodeModal,
+        editName,
+        dragId,
+        dropId,
+        toast,
+        treeSearchRef,
+        refreshRef,
+        refreshTree,
+        refreshTagNav,
+        refreshPath,
+        update,
+        pickNode,
+        pickPath,
+        toggleExpanded,
+        expandIds,
+        addNode,
+        nodeSaved,
+        renameNode,
+        deleteTask,
+        openTimelinePreview,
+        closeTimelinePreview,
+        bumpTimeline,
+        deletePreviewTask,
+        batchDelete,
+        claimSelected,
+        deleteNode,
+        moveNode,
+        toggleTagId,
+        toggleSelect,
+        openSelected,
+        clearSelection,
+        batchDone,
+        say,
+        refreshList,
+        setTarget,
+        setTree,
+        setExpanded,
+        setCurrentPath,
+        setDifficultyMissing,
+        setFilterValue,
+        setPanelOpen,
+        setFilterHint,
+        setFilterTagIds,
+        setPageNumber,
+        setPageSize,
+        setSearchDraft,
+        setTreeQuery,
+        setTitleKey,
+        setTagReload,
+        setError,
+        setDrawer,
+        setManager,
+        setSelectionMode,
+        setSelectedIds,
+        setSelectedItems,
+        setSelectedOpen,
+        setBatchMode,
+        setCreateState,
+        setTimelineTask,
+        setDoneTask,
+        setEditTask,
+        setTimelinePreview,
+        setTimelineReload,
+        setEdit,
+        setNodeModal,
+        setEditName,
+        setDragId,
+        setDropId,
+        setToast,
+        tables,
+        pageable,
+        totalPages,
+        treeProps,
+        treeBody,
+        curDesc,
+        groupCount,
+        tableCount,
+        footGroupId,
+        filterPanel,
+        flatTreeRow,
+        treeHits
+      };
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/shells/shell-base.cjs
+var require_shell_base = __commonJS({
+  "packages/addons/tasks/client/views/shells/shell-base.cjs"(exports2, module2) {
+    module2.exports = function createShellBase(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var COPY = deps.COPY;
+      var configClient = deps.configClient;
+      var CFG_FALLBACK = deps.CFG_FALLBACK;
+      var useTasksState = require_tasks_state();
+      function stateFor(props, opts) {
+        var lang = props.lang === "en" ? "en" : "zh";
+        return useTasksState({
+          React,
+          api: props.api,
+          cfg: props.cfg || {},
+          viewParams: props.viewParams,
+          lang,
+          t: COPY[lang],
+          allTables: deps.allTables,
+          treeWalk: deps.treeWalk,
+          cx: deps.cx,
+          Icon: deps.Icon,
+          TreeNode: deps.TreeNode,
+          TagFilter: deps.TagFilter,
+          injectCss: deps.injectCss,
+          compact: !!(opts && opts.compact)
+        });
+      }
+      function gate(Body) {
+        return function ShellGate(props) {
+          var lang = props.lang === "en" ? "en" : "zh";
+          var cfg = configClient.useConfig(props.api, "tasks", CFG_FALLBACK);
+          if (!cfg || !cfg.ready) {
+            return h("div", { style: { padding: "48px", textAlign: "center", fontSize: "12.5px", opacity: 0.6 } }, lang === "en" ? "Loading\u2026" : "\u8F7D\u5165\u4E2D\u2026");
+          }
+          return h(Body, Object.assign({}, props, { cfg: cfg.values }));
+        };
+      }
+      return { React, h, stateFor, gate };
+    };
+  }
+});
+
 // packages/addons/tasks/client/views/selection-bar.cjs
 var require_selection_bar = __commonJS({
   "packages/addons/tasks/client/views/selection-bar.cjs"(exports2, module2) {
@@ -12726,656 +11123,49 @@ var require_selection_bar = __commonJS({
   }
 });
 
-// packages/addons/tasks/client/modals/task-preview.cjs
-var require_task_preview = __commonJS({
-  "packages/addons/tasks/client/modals/task-preview.cjs"(exports2, module2) {
-    "use strict";
-    var createOverlay = require_overlay();
-    module2.exports = function createTaskPreview(React, TaskItem) {
+// packages/addons/tasks/client/views/layouts/tasks-wide-layout.cjs
+var require_tasks_wide_layout = __commonJS({
+  "packages/addons/tasks/client/views/layouts/tasks-wide-layout.cjs"(exports2, module2) {
+    var DS = require_dropdown_select();
+    module2.exports = function createWideLayout(deps, options) {
+      var opts = options || {};
+      var React = deps.React;
       var h = React.createElement;
-      var Overlay = createOverlay({
-        maskClass: "wbt-modal-mask",
-        dialogClass: "wbt-modal wide wbt-preview",
-        ariaLabelledByOf: function() {
-          return "wbt-preview-title";
-        },
-        // 关闭按钮自己带 autoFocus，外壳不要抢首焦点。
-        autoFocusDialog: false
-      });
-      function TaskPreview(props) {
-        var t = props.t, task = props.task;
-        return h(
-          Overlay,
-          { onClose: props.onClose, autoFocus: false },
-          h(
-            "div",
-            { className: "wbt-modal-head wbt-preview-head" },
-            h("h3", { id: "wbt-preview-title" }, String(task.title || "").trim() || t.previewUntitled),
-            h("button", { type: "button", className: "wbt-icon", title: t.close, "aria-label": t.close, autoFocus: true, onClick: props.onClose }, "\xD7")
-          ),
-          h("div", { className: "wbt-preview-body" }, h(TaskItem, props.cardProps))
-        );
+      var IT = require_icon_toggle();
+      var renderSelectionBar = require_selection_bar();
+      var TaskItem = deps.TaskItem;
+      var PathCrumbs = deps.PathCrumbs;
+      var Icon2 = deps.Icon;
+      var renderOverlays = require_tasks_overlays()(deps);
+      function ListScroll(props) {
+        var ref = React.useRef(null);
+        React.useEffect(function() {
+          var node = ref.current;
+          if (node && props.top) node.scrollTop = props.top;
+        }, [props.dep]);
+        return h("div", {
+          className: "wbt-list-scroll",
+          tabIndex: 0,
+          role: "region",
+          "aria-label": props.label,
+          key: props.dep,
+          ref,
+          onScroll: function(e) {
+            props.onScroll(e.currentTarget.scrollTop);
+          }
+        }, props.children);
       }
-      return TaskPreview;
-    };
-  }
-});
-
-// packages/addons/tasks/client/views/tasks-view.cjs
-var require_tasks_view = __commonJS({
-  "packages/addons/tasks/client/views/tasks-view.cjs"(exports2, module2) {
-    module2.exports = function createTasksView(deps) {
-      var React = deps.React, configView = deps.configView, CFG_FALLBACK = deps.CFG_FALLBACK, COPY = deps.COPY, injectCss = deps.injectCss, allTables = deps.allTables, findFirstTable = deps.findFirstTable, treeWalk = deps.treeWalk, treeFlat = deps.treeFlat, cx = deps.cx, Icon2 = deps.Icon, TaskItem = deps.TaskItem, PathCrumbs = deps.PathCrumbs, TagFilter = deps.TagFilter, TreeNode = deps.TreeNode, CreateModal = deps.CreateModal, TimelineModal = deps.TimelineModal, NodeModal = deps.NodeModal, EditModal = deps.EditModal, DoneModal = deps.DoneModal, BatchModal = deps.BatchModal;
-      var h = React.createElement, filters = require_task_filter_model(), renderFilters = require_task_filter_panel(), claimBatch = require_claim_batch(), renderSelectionBar = require_selection_bar();
-      var TaskPreview = require_task_preview()(React, TaskItem);
-      var SW = require_switch();
-      function TasksView(props) {
-        var lang = props.lang === "en" ? "en" : "zh";
-        var cfg = configView.useConfig(props.api, CFG_FALLBACK);
-        if (!cfg.ready) {
-          return h("div", { style: { padding: "48px", textAlign: "center", fontSize: "12.5px", opacity: 0.6 } }, lang === "en" ? "Loading\u2026" : "\u8F7D\u5165\u4E2D\u2026");
-        }
-        return h(TasksViewBody, Object.assign({}, props, { cfg: cfg.values }));
-      }
-      function expandedByDepth(nodes, depth) {
-        var out = /* @__PURE__ */ new Set();
-        (function walk(list, d) {
-          (list || []).forEach(function(n) {
-            if (d >= depth || !n.children || !n.children.length) return;
-            out.add(String(n.id));
-            walk(n.children, d + 1);
-          });
-        })(nodes, 0);
-        return out;
-      }
-      function TasksViewBody(props) {
-        var t = COPY[props.lang === "en" ? "en" : "zh"];
-        var api = props.api;
-        var cfg = props.cfg || {};
-        var activityNavigation = filters.navigation(props.viewParams);
-        var taskNavigation = filters.taskNavigation(props.viewParams);
-        var tableNavigation = !activityNavigation && props.viewParams && props.viewParams.tableId;
-        var groupNavigation = !activityNavigation && !tableNavigation && props.viewParams && props.viewParams.groupId;
-        var nodeNavigation = tableNavigation || groupNavigation;
-        var cfgSize = Math.floor(Number(cfg["list.pageSize"]));
-        if (!(cfgSize > 0)) cfgSize = 12;
-        var cfgDepth = Math.floor(Number(cfg["ui.expandDepth"]));
-        if (!(cfgDepth >= 0)) cfgDepth = 2;
-        var cfgSort = typeof cfg["list.sort"] === "string" ? cfg["list.sort"] : "auto";
-        var cfgConfirm = cfg["ui.confirmDelete"] !== false;
-        var treeS = React.useState([]);
-        var tree = treeS[0], setTree = treeS[1];
-        var expS = React.useState(/* @__PURE__ */ new Set());
-        var expanded = expS[0], setExpanded = expS[1];
-        var expInitRef = React.useRef(false);
-        var targetS = React.useState(taskNavigation ? { groupId: "1", tableId: null } : tableNavigation ? { tableId: String(tableNavigation), groupId: props.viewParams.groupId } : { groupId: groupNavigation ? String(groupNavigation) : "1", tableId: null });
-        var target = targetS[0], setTarget = targetS[1];
-        var pathS = React.useState([]);
-        var currentPath = pathS[0], setCurrentPath = pathS[1];
-        var storedFilters = taskNavigation ? null : filters.load(props.viewParams);
-        var initialMissing = taskNavigation ? false : storedFilters ? storedFilters.missing : !activityNavigation && !nodeNavigation && !!(props.viewParams && props.viewParams.difficultyMissing === true);
-        var missingS = React.useState(initialMissing);
-        var difficultyMissing = missingS[0], setDifficultyMissing = missingS[1];
-        var defaultPreset = filters.presetValue(cfg["ui.defaultPreset"]);
-        var filterState = React.useState(taskNavigation ? filters.empty() : storedFilters && storedFilters.value || activityNavigation || defaultPreset || filters.empty());
-        var filterValue = filterState[0], setFilterValue = filterState[1];
-        React.useEffect(function() {
-          filters.save(filterValue, difficultyMissing, props.viewParams);
-        }, [filterValue, difficultyMissing, JSON.stringify(props.viewParams || {})]);
-        var panelState = React.useState(false), panelOpen = panelState[0], setPanelOpen = panelState[1];
-        var hintState = React.useState(""), filterHint = hintState[0], setFilterHint = hintState[1];
-        var panelId = React.useId();
-        var searchS = React.useState(taskNavigation || "");
-        var searchDraft = searchS[0], setSearchDraft = searchS[1];
-        var tqS = React.useState("");
-        var treeQuery = tqS[0], setTreeQuery = tqS[1];
-        var titleS = React.useState(taskNavigation || "");
-        var titleKey = titleS[0], setTitleKey = titleS[1];
-        var tagReloadS = React.useState(0);
-        var tagReload = tagReloadS[0], setTagReload = tagReloadS[1];
-        var filterTagIdsS = React.useState([]);
-        var filterTagIds = filterTagIdsS[0], setFilterTagIds = filterTagIdsS[1];
-        var pageS = React.useState(1);
-        var pageNumber = pageS[0], setPageNumber = pageS[1];
-        var sizeS = React.useState(cfgSize);
-        var pageSize = sizeS[0], setPageSize = sizeS[1];
-        var dataS = React.useState({ records: [], total: 0, current: 1, size: 0, pageable: false });
-        var data = dataS[0], setData = dataS[1];
-        var loadingS = React.useState(true);
-        var loading = loadingS[0], setLoading = loadingS[1];
-        var errorS = React.useState("");
-        var error = errorS[0], setError = errorS[1];
-        var drawerS = React.useState(false);
-        var drawer = drawerS[0], setDrawer = drawerS[1];
-        var managerS = React.useState(false);
-        var manager = managerS[0], setManager = managerS[1];
-        var selModeS = React.useState(false);
-        var selectionMode = selModeS[0], setSelectionMode = selModeS[1];
-        var selS = React.useState(/* @__PURE__ */ new Set());
-        var selectedIds = selS[0], setSelectedIds = selS[1];
-        var selItemsS = React.useState([]);
-        var selectedItems = selItemsS[0], setSelectedItems = selItemsS[1];
-        var selOpenS = React.useState(false);
-        var selectedOpen = selOpenS[0], setSelectedOpen = selOpenS[1];
-        var batchS = React.useState(null);
-        var batchMode = batchS[0], setBatchMode = batchS[1];
-        var createS = React.useState(null);
-        var createState = createS[0], setCreateState = createS[1];
-        var timelineS = React.useState(null);
-        var timelineTask = timelineS[0], setTimelineTask = timelineS[1];
-        var doneS = React.useState(null);
-        var doneTask = doneS[0], setDoneTask = doneS[1];
-        var editTaskS = React.useState(null);
-        var editTask = editTaskS[0], setEditTask = editTaskS[1];
-        var timelinePreviewS = React.useState(null);
-        var timelinePreview = timelinePreviewS[0], setTimelinePreview = timelinePreviewS[1];
-        var timelineTrigger = React.useRef(null);
-        var timelineReloadS = React.useState(0);
-        var timelineReload = timelineReloadS[0], setTimelineReload = timelineReloadS[1];
-        var editS = React.useState(null);
-        var edit = editS[0], setEdit = editS[1];
-        var nodeModalS = React.useState(null);
-        var nodeModal = nodeModalS[0], setNodeModal = nodeModalS[1];
-        var editNameS = React.useState("");
-        var editName = editNameS[0], setEditName = editNameS[1];
-        var dragS = React.useState(null);
-        var dragId = dragS[0], setDragId = dragS[1];
-        var dropS = React.useState(null);
-        var dropId = dropS[0], setDropId = dropS[1];
-        var toastS = React.useState("");
-        var toast = toastS[0], setToast = toastS[1];
-        var refreshRef = React.useRef({}), initialNavigation = React.useRef(true);
-        React.useEffect(function() {
-          if (initialNavigation.current) {
-            initialNavigation.current = false;
-            if (storedFilters || taskNavigation) return;
-          }
-          if (taskNavigation) {
-            setSearchDraft(taskNavigation);
-            setTitleKey(taskNavigation);
-            setFilterValue(filters.empty());
-            setTarget({ groupId: "1", tableId: null });
-            setDifficultyMissing(false);
-            setFilterHint("");
-            setFilterTagIds([]);
-            setPageNumber(1);
-            setSelectedIds(/* @__PURE__ */ new Set());
-            setSelectionMode(false);
-            return;
-          }
-          if (!activityNavigation && !nodeNavigation) return;
-          setFilterValue(activityNavigation || defaultPreset || filters.empty());
-          setTarget(tableNavigation ? { tableId: String(tableNavigation), groupId: props.viewParams.groupId } : { groupId: groupNavigation ? String(groupNavigation) : "1", tableId: null });
-          setDifficultyMissing(false);
-          setFilterHint("");
-          setSearchDraft("");
-          setTitleKey("");
-          setFilterTagIds([]);
-          setPageNumber(1);
-          setSelectedIds(/* @__PURE__ */ new Set());
-          setSelectionMode(false);
-        }, [JSON.stringify(props.viewParams || {})]);
-        function say(msg) {
-          setToast(String(msg || ""));
-        }
-        React.useEffect(function() {
-          if (!toast) return;
-          var id = setTimeout(function() {
-            setToast("");
-          }, 3200);
-          return function() {
-            clearTimeout(id);
-          };
-        }, [toast]);
-        var treeSearchRef = React.useRef(null);
-        React.useEffect(function() {
-          if (!drawer) return;
-          var id = setTimeout(function() {
-            if (treeSearchRef.current) treeSearchRef.current.focus();
-          }, 40);
-          function onKey(e) {
-            if (e.key === "Escape") setDrawer(false);
-          }
-          window.addEventListener("keydown", onKey);
-          return function() {
-            clearTimeout(id);
-            window.removeEventListener("keydown", onKey);
-          };
-        }, [drawer]);
-        var refreshTree = React.useCallback(function() {
-          return api.call("taskNodes.tree").then(function(r) {
-            if (r && r.ok) {
-              var nodes = Array.isArray(r.result) ? r.result : [];
-              setTree(nodes);
-              if (!expInitRef.current) {
-                let reveal2 = function(list, parents) {
-                  (list || []).forEach(function(n) {
-                    if (String(n.id) === String(nodeNavigation)) parents.forEach(function(id) {
-                      open.add(id);
-                    });
-                    reveal2(n.children, parents.concat(String(n.id)));
-                  });
-                };
-                var reveal = reveal2;
-                expInitRef.current = true;
-                var open = expandedByDepth(nodes, cfgDepth);
-                if (nodeNavigation) reveal2(nodes, []);
-                setExpanded(open);
-              }
-            } else setError(r && r.error || "tree load failed");
-          }).catch(function(e) {
-            setError(String(e && e.message || e));
-          });
-        }, [api]);
-        var refreshTagNav = React.useCallback(function() {
-          setTagReload(function(n) {
-            return n + 1;
-          });
-        }, []);
-        var refreshPath = React.useCallback(function(id) {
-          if (!id) {
-            setCurrentPath([]);
-            return Promise.resolve();
-          }
-          return api.call("taskNodes.path", { id }).then(function(r) {
-            if (r && r.ok) setCurrentPath(Array.isArray(r.result) ? r.result : []);
-          }).catch(function() {
-          });
-        }, [api]);
-        var refreshList = React.useCallback(function() {
-          setLoading(true);
-          return api.call("tasks.list", Object.assign({
-            titleKey,
-            tableId: target.tableId,
-            groupId: target.tableId ? null : target.groupId,
-            pageNumber,
-            pageSize,
-            tagIds: filterTagIds,
-            difficultyMissing,
-            sort: nodeNavigation || cfgSort === "auto" ? void 0 : cfgSort
-          }, filters.args(filterValue))).then(function(r) {
-            setLoading(false);
-            if (r && r.ok) {
-              setData(r.result || { records: [], total: 0, current: 1, size: 0, pageable: false });
-              setError("");
-            } else {
-              setError(r && r.error || "list load failed");
-            }
-          }).catch(function(e) {
-            setLoading(false);
-            setError(String(e && e.message || e));
-          });
-        }, [api, titleKey, target.tableId, target.groupId, pageNumber, pageSize, filterTagIds, difficultyMissing, cfgSort, filterValue]);
-        refreshRef.current = { tree: refreshTree, list: refreshList, path: refreshPath, tags: refreshTagNav };
-        React.useEffect(function() {
-          injectCss();
-          refreshTree();
-          refreshTagNav();
-          refreshPath("1");
-        }, [refreshTree, refreshTagNav, refreshPath]);
-        React.useEffect(function() {
-          refreshList();
-        }, [refreshList]);
-        React.useEffect(function() {
-          var off = api.subscribe(function(p) {
-            if (!p) return;
-            if (p.event === "tasks-changed") {
-              refreshRef.current.list();
-              refreshRef.current.tags();
-            }
-            if (p.event === "task-nodes-changed") {
-              refreshRef.current.tree();
-              refreshRef.current.path(target.tableId || target.groupId);
-            }
-            if (p.event === "task-workspaces-changed") refreshRef.current.list();
-          });
-          return off;
-        }, [api, target.tableId, target.groupId]);
-        React.useEffect(function() {
-          refreshPath(target.tableId || target.groupId);
-        }, [target.tableId, target.groupId, refreshPath]);
-        function update(task, patch) {
-          var args = Object.assign({ id: task.id }, patch);
-          api.call("tasks.update", args).then(function(r) {
-            if (r && r.ok) refreshList();
-            else say(r && r.error || "update failed");
-          });
-        }
-        function pickNode(node) {
-          if (String(node.type) === "1") setTarget({ groupId: String(node.parent || node.parentId || ""), tableId: String(node.id) });
-          else setTarget({ groupId: String(node.id), tableId: null });
-          setPageNumber(1);
-          setDrawer(false);
-        }
-        function pickPath(p, i, path) {
-          if (String(p.type) === "1") {
-            var parent = i > 0 ? path[i - 1] : null;
-            setTarget({ groupId: parent ? String(parent.id) : "", tableId: String(p.id) });
-          } else {
-            setTarget({ groupId: String(p.id), tableId: null });
-          }
-          setPageNumber(1);
-        }
-        function toggleExpanded(id) {
-          var next = new Set(expanded);
-          if (next.has(String(id))) next.delete(String(id));
-          else next.add(String(id));
-          setExpanded(next);
-        }
-        function addNode(parentId, type) {
-          setNodeModal({ parentId, type, node: null });
-        }
-        function nodeSaved(op) {
-          var cur = nodeModal;
-          setNodeModal(null);
-          if (cur && cur.parentId) {
-            var next = new Set(expanded);
-            next.add(String(cur.parentId));
-            setExpanded(next);
-          }
-          refreshTree();
-          say(op === "create" ? t.created : t.saved);
-        }
-        function renameNode(id, name) {
-          if (!edit || String(edit.id) !== String(id)) return;
-          var v = String(name || "").trim();
-          if (!v || v === String(edit.name || "")) {
-            setEdit(null);
-            return;
-          }
-          api.call("taskNodes.rename", { id, name: v }).then(function(r) {
-            setEdit(null);
-            if (r && r.ok) {
-              refreshTree();
-              say(t.saved);
-            } else say(r && r.error || "rename failed");
-          });
-        }
-        function deleteTask(task) {
-          if (cfgConfirm && !window.confirm(t.deleteTaskConfirm)) return;
-          api.call("tasks.delete", { id: task.id }).then(function(r) {
-            if (r && r.ok) {
-              refreshList();
-              refreshTagNav();
-              say(t.deleted);
-            } else say(r && r.error || "delete failed");
-          });
-        }
-        function openTimelinePreview(member, event) {
-          timelineTrigger.current = event && event.currentTarget || timelineTrigger.current;
-          api.call("tasks.get", { id: member.id }).then(function(r) {
-            if (r && r.ok && r.result && r.result.task) return r.result.task;
-            return member;
-          }).catch(function() {
-            return member;
-          }).then(function(task) {
-            if (task) setTimelinePreview(task);
-          });
-        }
-        function closeTimelinePreview() {
-          setTimelinePreview(null);
-          var trigger = timelineTrigger.current;
-          timelineTrigger.current = null;
-          if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true });
-        }
-        function bumpTimeline() {
-          setTimelineReload(function(n) {
-            return n + 1;
-          });
-        }
-        function deletePreviewTask(task) {
-          if (cfgConfirm && !window.confirm(t.deleteTaskConfirm)) return;
-          api.call("tasks.delete", { id: task.id }).then(function(r) {
-            if (r && r.ok) {
-              closeTimelinePreview();
-              refreshList();
-              refreshTagNav();
-              bumpTimeline();
-              say(t.deleted);
-            } else say(r && r.error || "delete failed");
-          });
-        }
-        function batchDelete() {
-          var ids = Array.from(selectedIds);
-          if (!ids.length) return;
-          if (cfgConfirm && !window.confirm(t.batchDeleteConfirm.replace("{n}", String(ids.length)))) return;
-          var ok = 0, fail = 0;
-          Promise.all(ids.map(function(id) {
-            return api.call("tasks.delete", { id }).then(function(r) {
-              if (r && r.ok) ok++;
-              else fail++;
-              return r;
-            }).catch(function() {
-              fail++;
-              return null;
-            });
-          })).then(function() {
-            clearSelection();
-            refreshList();
-            refreshTagNav();
-            say(fail ? t.deleted + " " + ok + " \xB7 " + t.deletePartial + " " + fail : t.deleted + " " + ok);
-          });
-        }
-        var claimSelected = claimBatch.makeClaimSelected({
-          api,
-          t,
-          ids: function() {
-            return Array.from(selectedIds);
-          },
-          setIds: setSelectedIds,
-          clear: clearSelection,
-          say,
-          refreshList,
-          refreshTagNav
-        });
-        function deleteNode(node) {
-          if (cfgConfirm && !window.confirm(t.deleteConfirm)) return;
-          api.call("taskNodes.delete", { id: node.id }).then(function(r) {
-            if (r && r.ok) {
-              refreshTree();
-              setTarget({ groupId: "1", tableId: null });
-              setPageNumber(1);
-              say(t.deleted);
-            } else say(r && r.error || "delete failed");
-          });
-        }
-        function moveNode(sourceId, targetId, moveType) {
-          setDropId(null);
-          setDragId(null);
-          api.call("taskNodes.move", { sourceId, targetId, moveType }).then(function(r) {
-            if (r && r.ok) {
-              if (String(moveType) === "0") {
-                var next = new Set(expanded);
-                next.add(String(targetId));
-                setExpanded(next);
-              }
-              refreshTree();
-              say(t.updated);
-            } else say(r && r.error || "move failed");
-          });
-        }
-        function toggleTagId(id) {
-          var next = filterTagIds.slice();
-          var idx = next.indexOf(String(id));
-          if (idx >= 0) next.splice(idx, 1);
-          else next.push(String(id));
-          setFilterTagIds(next);
-          setPageNumber(1);
-        }
-        function toggleSelect(id) {
-          var next = new Set(selectedIds);
-          if (next.has(String(id))) next.delete(String(id));
-          else next.add(String(id));
-          setSelectedIds(next);
-        }
-        function openSelected() {
-          var ids = Array.from(selectedIds);
-          if (!ids.length) {
-            say("\u8BF7\u5148\u52FE\u9009\u4EFB\u52A1");
-            return;
-          }
-          api.call("tasks.selected", { ids }).then(function(r) {
-            if (r && r.ok) {
-              setSelectedItems(Array.isArray(r.result) ? r.result : []);
-              setSelectedOpen(true);
-            } else say(r && r.error || "load failed");
-          });
-        }
-        function clearSelection() {
-          setSelectedIds(/* @__PURE__ */ new Set());
-          setSelectedItems([]);
-          setSelectedOpen(false);
-          setBatchMode(null);
-        }
-        function batchDone() {
-          setBatchMode(null);
-          setSelectedOpen(false);
-          clearSelection();
-          refreshList();
-          say(t.updated);
-        }
-        var tables = allTables(tree);
-        var pageable = true;
-        var totalPages = pageable && data.total ? Math.ceil(data.total / pageSize) : 1;
-        var treeProps = {
-          t,
-          expanded,
-          selectedTable: target.tableId,
-          selectedGroup: target.groupId,
-          manager,
-          dragId,
-          dropId,
-          edit,
-          editName,
-          onToggle: toggleExpanded,
-          onSelect: pickNode,
-          onAdd: addNode,
-          onEdit: function(node) {
-            setNodeModal({ parentId: node.parent || node.parentId, type: node.type, node });
-          },
-          onEditName: setEditName,
-          onCancelEdit: function() {
-            setEdit(null);
-          },
-          onRename: renameNode,
-          onDelete: deleteNode,
-          onDragStart: function(id) {
-            setDragId(String(id));
-          },
-          onDragOver: function(id) {
-            setDropId(String(id));
-          },
-          onMove: moveNode
-        };
-        function flatTreeRow(item) {
-          var node = item.node;
-          var isTable = String(node.type) === "1";
-          var selected = String(target.tableId || "") === String(node.id) || !target.tableId && String(target.groupId || "") === String(node.id);
-          return h(
-            "div",
-            {
-              key: node.id,
-              className: cx("wbt-tree-row", selected && "sel"),
-              style: { paddingLeft: 3 + item.depth * 15 + "px" }
-            },
-            h("span", { className: "wbt-tw void" }),
-            h("span", { className: "wbt-ti" }, h(Icon2, { name: isTable ? "table" : "folder", size: 13 })),
-            h(
-              "div",
-              { className: "wbt-tn", onClick: function() {
-                pickNode(node);
-              }, title: node.description ? node.name + "\n" + node.description : node.name },
-              h("span", { className: "nm" }, node.name),
-              node.description ? h("span", { className: "wbt-tdesc" }, String(node.description).replace(/\s+/g, " ")) : null,
-              !isTable && node.children && node.children.length ? h("span", { className: "wbt-tcnt" }, node.children.length) : null
-            )
-          );
-        }
-        var flatNodes = treeWalk(tree);
-        var rootId = tree.length ? String(tree[0].id) : "";
-        var nodeById = {};
-        flatNodes.forEach(function(x) {
-          nodeById[String(x.node.id)] = x.node;
-        });
-        var curNode = nodeById[String(target.tableId || target.groupId || "")] || null;
-        var footGroupId = curNode ? String(curNode.type) === "1" ? String(curNode.parent || curNode.parentId || rootId) : String(curNode.id) : rootId;
-        var groupCount = 0;
-        var tableCount = 0;
-        flatNodes.forEach(function(x) {
-          if (String(x.node.type) === "1") tableCount++;
-          else groupCount++;
-        });
-        var tq = treeQuery.trim().toLowerCase();
-        var treeHits = tq ? flatNodes.filter(function(x) {
-          return String(x.node.name || "").toLowerCase().indexOf(tq) >= 0;
-        }) : [];
-        var treeBody = !tree.length ? h("div", { className: "wbt-empty" }, t.emptyTree) : tq ? treeHits.length ? treeHits.map(flatTreeRow) : h("div", { className: "wbt-empty" }, t.treeNoMatch) : tree.map(function(n) {
-          return h(TreeNode, Object.assign({}, treeProps, { key: n.id, node: n, depth: 0 }));
-        });
-        var curDesc = curNode ? String(curNode.description || "") : "";
-        var filterPanel = renderFilters(React, {
-          lang: props.lang,
-          value: filterValue,
-          open: panelOpen,
-          id: panelId,
-          hint: filterHint,
-          onHint: setFilterHint,
-          onToggle: function() {
-            setPanelOpen(!panelOpen);
-          },
-          onChange: function(next) {
-            setFilterValue(next);
-            setPageNumber(1);
-          },
-          difficultyMissing,
-          onMissingChange: function(next) {
-            setDifficultyMissing(next);
-            setPageNumber(1);
-          },
-          search: h(
-            "form",
-            { className: "wbt-filter-search", onSubmit: function(e) {
-              e.preventDefault();
-              setTitleKey(searchDraft);
-              setPageNumber(1);
-            } },
-            h("input", { className: "wbt-input", placeholder: t.search, "aria-label": t.search, value: searchDraft, onChange: function(e) {
-              setSearchDraft(e.target.value);
-            } }),
-            h("button", { type: "submit", className: "wbt-btn ghost", "aria-label": t.search }, h(Icon2, { name: "search", size: 14 }))
-          ),
-          tags: h(TagFilter, {
-            api,
-            t,
-            Icon: Icon2,
-            ids: filterTagIds,
-            reloadKey: tagReload,
-            onChange: function(next) {
-              setFilterTagIds(next);
-              setPageNumber(1);
-            }
-          }),
-          // 与难度区间互斥：两者同时生效必然是空集，勾选「仅未填难度」时清掉难度区间。
-          api,
-          t,
-          Icon: Icon2,
-          missing: h(SW.Switch, {
-            h,
-            checked: !!difficultyMissing,
-            label: t.difficultyMissing,
-            onChange: function(next) {
-              setDifficultyMissing(next);
-              if (next) setFilterValue(filters.clearDifficulty(filterValue));
-              setPageNumber(1);
-            }
-          })
-        });
-        var listBody = loading ? h("div", { className: "wbt-empty" }, t.loading) : error ? h("div", { className: "wbt-err" }, t.error + error) : data.records.length === 0 ? h("div", { className: "wbt-empty" }, t.empty) : h("div", { className: "wbt-list" }, data.records.map(function(task) {
-          return h(TaskItem, {
+      return function TasksWideLayout(props) {
+        var m = props.model;
+        var h2 = props.h || React.createElement;
+        var IconToggle = IT.IconToggle;
+        var t = m.t, lang = m.lang, cfg = m.cfg, tree = m.tree, target = m.target, currentPath = m.currentPath, treeQuery = m.treeQuery, titleKey = m.titleKey, pageNumber = m.pageNumber, pageSize = m.pageSize, data = m.data, loading = m.loading, error = m.error, drawer = m.drawer, manager = m.manager, selectionMode = m.selectionMode, selectedIds = m.selectedIds, toast = m.toast, treeSearchRef = m.treeSearchRef, refreshTree = m.refreshTree, refreshTagNav = m.refreshTagNav, update = m.update, pickPath = m.pickPath, addNode = m.addNode, deleteTask = m.deleteTask, batchDelete = m.batchDelete, claimSelected = m.claimSelected, toggleTagId = m.toggleTagId, toggleSelect = m.toggleSelect, openSelected = m.openSelected, clearSelection = m.clearSelection, say = m.say, refreshList = m.refreshList, setPageNumber = m.setPageNumber, setPageSize = m.setPageSize, setTreeQuery = m.setTreeQuery, setDrawer = m.setDrawer, setManager = m.setManager, setSelectionMode = m.setSelectionMode, setBatchMode = m.setBatchMode, setCreateState = m.setCreateState, setTimelineTask = m.setTimelineTask, setDoneTask = m.setDoneTask, setEditTask = m.setEditTask, tables = m.tables, pageable = m.pageable, totalPages = m.totalPages, treeBody = m.treeBody, curDesc = m.curDesc, groupCount = m.groupCount, tableCount = m.tableCount, footGroupId = m.footGroupId, filterPanel = m.filterPanel;
+        var listBody = loading ? h2("div", { className: "wbt-empty" }, t.loading) : error ? h2("div", { className: "wbt-err" }, t.error + error) : data.records.length === 0 ? h2("div", { className: "wbt-empty" }, t.empty) : h2("div", { className: "wbt-list" }, data.records.map(function(task) {
+          return h2(TaskItem, {
             key: task.id,
             task,
             t,
-            lang: props.lang,
+            lang,
             keyword: titleKey.trim(),
             bodyMode: cfg["ui.bodyMode"],
             selectionMode,
@@ -13400,24 +11190,58 @@ var require_tasks_view = __commonJS({
             onTagPick: toggleTagId
           });
         }));
-        return h(
+        var contentPart = h2(
           "div",
-          { className: "wbt-root" },
-          h(
+          { className: "wbt-content" },
+          h2(ListScroll, {
+            h: h2,
+            label: lang === "en" ? "Task list" : "\u4EFB\u52A1\u5217\u8868",
+            top: m.scrollTop,
+            dep: pageNumber + ":" + pageSize,
+            onScroll: m.setScrollTop
+          }, listBody),
+          pageable ? h2(
+            "div",
+            { className: "wbt-pager" },
+            h2("button", { className: "wbt-btn ghost", disabled: pageNumber <= 1, onClick: function() {
+              setPageNumber(Math.max(1, pageNumber - 1));
+            } }, h2(Icon2, { name: "left", size: 14 })),
+            h2("span", null, t.page + " " + pageNumber + " / " + totalPages),
+            h2(
+              DS.Select,
+              { className: "wbt-select", value: pageSize, onChange: function(e) {
+                setPageSize(Number(e.target.value));
+                setPageNumber(1);
+              } },
+              [6, 12, 24].map(function(n) {
+                return h2("option", { key: n, value: n }, n + " / " + t.page);
+              })
+            ),
+            h2("button", { className: "wbt-btn ghost", disabled: pageNumber >= totalPages, onClick: function() {
+              setPageNumber(Math.min(totalPages, pageNumber + 1));
+            } }, h2(Icon2, { name: "right", size: 14 }))
+          ) : null
+        );
+        var filterStrip = opts.panel === "top" ? h2("div", { className: "wbt-filterstrip" }, filterPanel) : null;
+        var body = opts.panel === "top" ? h2("div", { className: "wbt-body wbt-body-stacked" }, contentPart) : h2("div", { className: "wbt-body" }, filterPanel, contentPart);
+        return h2(
+          "div",
+          { className: "wbt-root" + (opts.rootClass ? " " + opts.rootClass : "") },
+          h2(
             "div",
             { className: "wbt-pathrow" },
-            h(
+            h2(
               "div",
               { className: "wbt-tree-slot" },
-              h("button", { className: "wbt-btn", onClick: function() {
+              h2("button", { className: "wbt-btn", onClick: function() {
                 setDrawer(true);
                 refreshTree();
-              } }, h(Icon2, { name: "tree", size: 13 }), t.tree)
+              } }, h2(Icon2, { name: "tree", size: 13 }), t.tree)
             ),
-            h("span", { className: "wbt-sum", role: "status", "aria-live": "polite" }, t.total + " " + data.total + " " + t.items),
-            h(PathCrumbs, { path: currentPath, onPick: pickPath }),
-            h("div", { className: "wbt-grow" }),
-            h("button", {
+            h2("span", { className: "wbt-sum", role: "status", "aria-live": "polite" }, t.total + " " + data.total + " " + t.items),
+            h2(PathCrumbs, { path: currentPath, onPick: pickPath }),
+            h2("div", { className: "wbt-grow" }),
+            h2("button", {
               className: "wbt-btn ghost",
               title: t.refresh,
               "aria-label": t.refresh,
@@ -13426,50 +11250,21 @@ var require_tasks_view = __commonJS({
                 refreshList();
                 refreshTagNav();
               }
-            }, h(Icon2, { name: "refresh", size: 13 }), t.refresh),
-            h("button", { className: "wbt-btn " + (selectionMode ? "primary" : "ghost"), onClick: function() {
+            }, h2(Icon2, { name: "refresh", size: 13 }), t.refresh),
+            h2("button", { className: "wbt-btn " + (selectionMode ? "primary" : "ghost"), onClick: function() {
               if (selectionMode) {
                 setSelectionMode(false);
                 clearSelection();
               } else setSelectionMode(true);
-            } }, h(Icon2, { name: "select", size: 13 }), selectionMode ? t.cancelSelect : t.select),
-            h("button", { className: "wbt-btn primary", onClick: function() {
+            } }, h2(Icon2, { name: "select", size: 13 }), selectionMode ? t.cancelSelect : t.select),
+            h2("button", { className: "wbt-btn primary", onClick: function() {
               setCreateState({ source: "0", originTask: null, defaultTableId: target.tableId });
-            } }, h(Icon2, { name: "plus", size: 14 }), t.newTask)
+            } }, h2(Icon2, { name: "plus", size: 14 }), t.newTask)
           ),
-          curDesc ? h("div", { className: "wbt-tabledesc", title: curDesc }, curDesc.length > 220 ? curDesc.slice(0, 220) + "\u2026" : curDesc) : null,
-          h(
-            "div",
-            { className: "wbt-body" },
-            filterPanel,
-            h(
-              "div",
-              { className: "wbt-content" },
-              h("div", { className: "wbt-list-scroll", tabIndex: 0, role: "region", "aria-label": props.lang === "en" ? "Task list" : "\u4EFB\u52A1\u5217\u8868", key: pageNumber + ":" + pageSize }, listBody),
-              pageable ? h(
-                "div",
-                { className: "wbt-pager" },
-                h("button", { className: "wbt-btn ghost", disabled: pageNumber <= 1, onClick: function() {
-                  setPageNumber(Math.max(1, pageNumber - 1));
-                } }, h(Icon2, { name: "left", size: 14 })),
-                h("span", null, t.page + " " + pageNumber + " / " + totalPages),
-                h(
-                  "select",
-                  { className: "wbt-select", value: pageSize, onChange: function(e) {
-                    setPageSize(Number(e.target.value));
-                    setPageNumber(1);
-                  } },
-                  [6, 12, 24].map(function(n) {
-                    return h("option", { key: n, value: n }, n + " / " + t.page);
-                  })
-                ),
-                h("button", { className: "wbt-btn ghost", disabled: pageNumber >= totalPages, onClick: function() {
-                  setPageNumber(Math.min(totalPages, pageNumber + 1));
-                } }, h(Icon2, { name: "right", size: 14 }))
-              ) : null
-            )
-          ),
-          selectionMode && selectedIds.size ? renderSelectionBar(h, Icon2, {
+          curDesc ? h2("div", { className: "wbt-tabledesc", title: curDesc }, curDesc.length > 220 ? curDesc.slice(0, 220) + "\u2026" : curDesc) : null,
+          filterStrip,
+          body,
+          selectionMode && selectedIds.size ? renderSelectionBar(h2, Icon2, {
             t,
             count: selectedIds.size,
             openSelected,
@@ -13485,38 +11280,41 @@ var require_tasks_view = __commonJS({
               openSelected();
             }
           }) : null,
-          drawer ? h(
+          drawer ? h2(
             "div",
             { className: "wbt-drawer-mask", onMouseDown: function(e) {
               if (e.target === e.currentTarget) setDrawer(false);
             } },
-            h(
+            h2(
               "div",
               { className: "wbt-drawer", role: "dialog", "aria-label": t.tree },
-              h(
+              h2(
                 "div",
                 { className: "wbt-drawer-head" },
-                h(Icon2, { name: "tree", size: 15 }),
-                h(
+                h2(Icon2, { name: "tree", size: 15 }),
+                h2(
                   "div",
                   { className: "wbt-drawer-title" },
-                  h("b", null, t.tree),
-                  h("span", { className: "wbt-drawer-meta" }, groupCount + " " + t.groups + " \xB7 " + tableCount + " " + t.tables)
+                  h2("b", null, t.tree),
+                  h2("span", { className: "wbt-drawer-meta" }, groupCount + " " + t.groups + " \xB7 " + tableCount + " " + t.tables)
                 ),
-                h("button", {
-                  className: "wbt-tool" + (manager ? " on" : ""),
-                  onClick: function() {
-                    setManager(!manager);
+                h2(IT.IconToggle, {
+                  h: h2,
+                  on: manager,
+                  icon: h2(Icon2, { name: "pencil", size: 14 }),
+                  label: t.manager,
+                  onClick: function(next) {
+                    setManager(next);
                   }
-                }, t.manager),
-                h("button", { className: "wbt-icon", title: t.close, "aria-label": t.close, onClick: function() {
+                }),
+                h2("button", { className: "wbt-icon", title: t.close, "aria-label": t.close, onClick: function() {
                   setDrawer(false);
-                } }, h(Icon2, { name: "close", size: 15 }))
+                } }, h2(Icon2, { name: "close", size: 15 }))
               ),
-              h(
+              h2(
                 "div",
                 { className: "wbt-drawer-search" },
-                h("input", {
+                h2("input", {
                   className: "wbt-input",
                   ref: treeSearchRef,
                   placeholder: t.treeSearch,
@@ -13532,7 +11330,7 @@ var require_tasks_view = __commonJS({
                     }
                   }
                 }),
-                treeQuery ? h("button", {
+                treeQuery ? h2("button", {
                   className: "wbt-search-clear",
                   title: t.clear,
                   "aria-label": t.clear,
@@ -13540,190 +11338,2226 @@ var require_tasks_view = __commonJS({
                     setTreeQuery("");
                     if (treeSearchRef.current) treeSearchRef.current.focus();
                   }
-                }, h(Icon2, { name: "close", size: 13 })) : null
+                }, h2(Icon2, { name: "close", size: 13 })) : null
               ),
-              h("div", { className: "wbt-drawer-body" }, treeBody),
-              h(
+              h2("div", { className: "wbt-drawer-body" }, treeBody),
+              h2(
                 "div",
                 { className: "wbt-drawer-foot" },
-                h(
+                h2(
                   "div",
                   { className: "wbt-drawer-acts" },
-                  h(
+                  h2(
                     "button",
                     { className: "wbt-addbtn", title: t.addGroup, onClick: function() {
                       if (footGroupId) addNode(footGroupId, "0");
                     } },
-                    h(Icon2, { name: "folderPlus", size: 13 }),
+                    h2(Icon2, { name: "folderPlus", size: 13 }),
                     t.addGroup
                   ),
-                  h(
+                  h2(
                     "button",
                     { className: "wbt-addbtn", title: t.addTable, onClick: function() {
                       if (footGroupId) addNode(footGroupId, "1");
                     } },
-                    h(Icon2, { name: "filePlus", size: 13 }),
+                    h2(Icon2, { name: "filePlus", size: 13 }),
                     t.addTable
                   )
                 ),
-                h("div", { className: "wbt-drawer-hint" }, t.treeHint)
+                h2("div", { className: "wbt-drawer-hint" }, t.treeHint)
               )
             )
           ) : null,
-          createState ? h(CreateModal, {
-            key: (createState.source || "0") + "-" + (createState.originTask && createState.originTask.id || ""),
-            t,
-            api,
-            tree,
-            source: createState.source,
-            originTask: createState.originTask,
-            defaultTableId: createState.defaultTableId,
-            defaults: {
-              priority: cfg["form.defaultPriority"],
-              difficulty: cfg["form.defaultDifficulty"],
-              targetOffset: cfg["form.defaultTargetOffset"]
-            },
-            onClose: function() {
-              setCreateState(null);
-            },
-            onCreated: function(result) {
-              setCreateState(null);
-              refreshList();
-              refreshTree();
-              bumpTimeline();
-              say(require_ownership().receipt(result));
-            }
-          }) : null,
-          timelineTask ? h(TimelineModal, {
-            key: timelineTask.id,
-            t,
-            api,
-            task: timelineTask,
-            onChanged: refreshList,
-            refreshKey: timelineReload,
-            onClose: function() {
-              setTimelineTask(null);
-              setTimelinePreview(null);
-            },
-            // 成员行只开只读预览；预览里的「编辑」才进编辑面板。
-            onOpen: openTimelinePreview,
-            onCreateTimeline: function(originTask) {
-              setTimelineTask(null);
-              setTimelinePreview(null);
-              setCreateState({ source: "1", originTask, defaultTableId: originTask.tableId });
-            }
-          }) : null,
-          timelineTask && timelinePreview ? h(TaskPreview, {
-            key: "preview-" + timelinePreview.id,
-            t,
-            task: timelinePreview,
-            onClose: closeTimelinePreview,
-            cardProps: {
-              task: timelinePreview,
-              t,
-              lang: props.lang,
-              keyword: "",
-              bodyMode: cfg["ui.bodyMode"],
-              update: function(task, patch) {
-                api.call("tasks.update", Object.assign({ id: task.id }, patch)).then(function(r) {
-                  if (!r || !r.ok) {
-                    say(r && r.error || "update failed");
-                    return;
-                  }
-                  return api.call("tasks.get", { id: task.id }).then(function(next) {
-                    if (next && next.ok && next.result && next.result.task) setTimelinePreview(next.result.task);
-                    refreshList();
-                    bumpTimeline();
-                  });
-                }).catch(function(e) {
-                  say(String(e && e.message || e));
-                });
-              },
-              onEdit: function(task) {
-                closeTimelinePreview();
-                setEditTask(task);
-              },
-              onDone: function(task) {
-                closeTimelinePreview();
-                setDoneTask(task);
-              },
-              onRestart: function(task) {
-                closeTimelinePreview();
-                setCreateState({ source: "2", originTask: task });
-              },
-              onTimeline: function(task) {
-                closeTimelinePreview();
-                setTimelineTask(task);
-              },
-              onDelete: deletePreviewTask
-            }
-          }) : null,
-          nodeModal ? h(NodeModal, {
-            key: "node-" + (nodeModal.node ? nodeModal.node.id : "new"),
-            t,
-            api,
-            node: nodeModal.node,
-            parentId: nodeModal.parentId,
-            type: nodeModal.type,
-            onClose: function() {
-              setNodeModal(null);
-            },
-            onSaved: nodeSaved
-          }) : null,
-          editTask ? h(EditModal, {
-            key: "edit-" + editTask.id,
-            t,
-            api,
-            task: editTask,
-            lang: props.lang,
-            tree,
-            onClose: function() {
-              setEditTask(null);
-            },
-            onSaved: function(result) {
-              setEditTask(null);
-              refreshList();
-              bumpTimeline();
-              say(require_ownership().receipt(result));
-            }
-          }) : null,
-          doneTask ? h(DoneModal, {
-            key: doneTask.id,
-            t,
-            api,
-            task: doneTask,
-            lang: props.lang,
-            onClose: function() {
-              setDoneTask(null);
-            },
-            onDone: function() {
-              setDoneTask(null);
-              refreshList();
-              bumpTimeline();
-              say(t.doneSuccess);
-            },
-            onError: function(e) {
-              setDoneTask(null);
-              say(e);
-            }
-          }) : null,
-          selectedOpen && batchMode ? h(BatchModal, {
-            key: batchMode,
-            t,
-            api,
-            mode: batchMode,
-            items: selectedItems,
-            tables,
-            tree,
-            onClose: function() {
-              setBatchMode(null);
-            },
-            onDone: batchDone
-          }) : null,
-          toast ? h("div", { className: "wbt-toast" }, toast) : null
+          renderOverlays(m)
+        );
+      };
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/tasks-view.cjs
+var require_tasks_view = __commonJS({
+  "packages/addons/tasks/client/views/tasks-view.cjs"(exports2, module2) {
+    module2.exports = function createTasksView(deps) {
+      var kit = require_shell_base()(deps);
+      var WideLayout = require_tasks_wide_layout()(deps);
+      function WideBody(props) {
+        var model = kit.stateFor(props, { compact: false });
+        return WideLayout({ model, h: kit.h });
+      }
+      return kit.gate(WideBody);
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/narrow-text.cjs
+var require_narrow_text = __commonJS({
+  "packages/addons/tasks/client/views/narrow/narrow-text.cjs"(exports2, module2) {
+    "use strict";
+    var LABELS = {
+      zh: {
+        today: "\u4ECA\u5929",
+        week: "\u672C\u5468",
+        later: "\u7A0D\u540E",
+        done: "\u5DF2\u5B8C\u6210",
+        all: "\u5168\u90E8",
+        back: "\u8FD4\u56DE",
+        search: "\u641C\u7D22",
+        filter: "\u7B5B\u9009",
+        tree: "\u76EE\u5F55",
+        more: "\u66F4\u591A",
+        newTask: "\u65B0\u5EFA",
+        detail: "\u8BE6\u60C5",
+        complete: "\u5B8C\u6210",
+        reopen: "\u91CD\u65B0\u5F00\u542F",
+        reschedule: "\u6539\u671F",
+        move: "\u79FB\u5230\u522B\u7684\u8868",
+        priority: "\u4F18\u5148\u7EA7",
+        edit: "\u7F16\u8F91",
+        del: "\u5220\u9664",
+        timeline: "\u65F6\u95F4\u7EBF",
+        workspace: "\u5DE5\u4F5C\u533A",
+        desc: "\u6B63\u6587",
+        review: "\u590D\u6838",
+        source: "\u6765\u6E90",
+        subtasks: "\u5B50\u4EFB\u52A1",
+        next: "\u4E0B\u4E00\u6B65",
+        prev: "\u4E0A\u4E00\u6B65",
+        submit: "\u4FDD\u5B58",
+        cancel: "\u53D6\u6D88",
+        belong: "\u5F52\u5C5E",
+        titleLabel: "\u6807\u9898",
+        descLabel: "\u63CF\u8FF0",
+        dateLabel: "\u65E5\u671F",
+        difficulty: "\u96BE\u5EA6",
+        tags: "\u6807\u7B7E",
+        table: "\u4EFB\u52A1\u8868",
+        timelineLabel: "\u65F6\u95F4\u7EBF",
+        noTask: "\u5F53\u524D\u8303\u56F4\u6CA1\u6709\u4EFB\u52A1",
+        pickTask: "\u4ECE\u5DE6\u4FA7\u5217\u8868\u9009\u4E00\u6761\u4EFB\u52A1\uFF0C\u8BE6\u60C5\u663E\u793A\u5728\u8FD9\u91CC",
+        loading: "\u8F7D\u5165\u4E2D\u2026",
+        retry: "\u91CD\u8BD5",
+        selectedCount: "\u5DF2\u9009",
+        items: "\u6761",
+        page: "\u7B2C",
+        pageOf: "\u9875 / \u5171",
+        refresh: "\u5237\u65B0",
+        manage: "\u7BA1\u7406",
+        addGroup: "\u52A0\u7EC4",
+        addTable: "\u52A0\u8868",
+        select: "\u9009\u62E9",
+        clearDate: "\u6E05\u9664\u65E5\u671F",
+        dueToday: "\u4ECA\u5929",
+        dueTomorrow: "\u660E\u5929",
+        dueWeekEnd: "\u672C\u5468\u65E5",
+        doneToast: "\u5DF2\u5B8C\u6210",
+        movedToast: "\u5DF2\u79FB\u52A8",
+        savedToast: "\u5DF2\u4FDD\u5B58",
+        noDesc: "\u6CA1\u6709\u586B\u5199\u6B63\u6587",
+        noReview: "\u8FD8\u6CA1\u6709\u590D\u6838",
+        noTimeline: "\u6CA1\u6709\u52A0\u5165\u65F6\u95F4\u7EBF",
+        noWorkspace: "\u6CA1\u6709\u5173\u8054\u5DE5\u4F5C\u533A",
+        noSource: "\u6CA1\u6709\u6765\u6E90\u4FE1\u606F",
+        undo: "\u64A4\u9500",
+        close: "\u5173\u95ED",
+        titlePh: "\u8981\u505A\u4EC0\u4E48",
+        descPh: "\u8865\u5145\u8BF4\u660E\uFF08\u53EF\u9009\uFF09",
+        filterHint: "\u6807\u7B7E\u4E0E\u96BE\u5EA6\u51B3\u5B9A\u5217\u8868\u8303\u56F4",
+        step1: "\u6807\u9898",
+        step2: "\u65F6\u95F4\u4E0E\u4F18\u5148\u7EA7",
+        step3: "\u5F52\u5C5E",
+        pickTable: "\u9009\u4EFB\u52A1\u8868",
+        needTitle: "\u6807\u9898\u4E0D\u80FD\u4E3A\u7A7A",
+        needTable: "\u8BF7\u9009\u62E9\u4EFB\u52A1\u8868",
+        moveTo: "\u79FB\u5230",
+        openTimeline: "\u6253\u5F00\u65F6\u95F4\u7EBF",
+        taskId: "\u4EFB\u52A1",
+        count: "\u6761"
+      },
+      en: {
+        overdue: "Overdue",
+        today: "Today",
+        week: "This week",
+        later: "Later",
+        done: "Done",
+        all: "All",
+        back: "Back",
+        search: "Search",
+        filter: "Filter",
+        tree: "Folders",
+        more: "More",
+        newTask: "New",
+        detail: "Detail",
+        complete: "Complete",
+        reopen: "Reopen",
+        reschedule: "Reschedule",
+        move: "Move to table",
+        priority: "Priority",
+        edit: "Edit",
+        del: "Delete",
+        timeline: "Timeline",
+        workspace: "Workspaces",
+        desc: "Body",
+        review: "Review",
+        source: "Source",
+        subtasks: "Subtasks",
+        next: "Next",
+        prev: "Back",
+        submit: "Save",
+        cancel: "Cancel",
+        belong: "Belongs to",
+        titleLabel: "Title",
+        descLabel: "Description",
+        dateLabel: "Date",
+        difficulty: "Difficulty",
+        tags: "Tags",
+        table: "Table",
+        timelineLabel: "Timeline",
+        noTask: "No tasks in this scope",
+        pickTask: "Pick a task from the list to see its details",
+        loading: "Loading\u2026",
+        retry: "Retry",
+        selectedCount: "Selected",
+        items: "items",
+        page: "Page",
+        pageOf: "/",
+        refresh: "Refresh",
+        manage: "Manage",
+        addGroup: "Add group",
+        addTable: "Add table",
+        select: "Select",
+        clearDate: "Clear date",
+        dueToday: "Today",
+        dueTomorrow: "Tomorrow",
+        dueWeekEnd: "This Sunday",
+        doneToast: "Completed",
+        movedToast: "Moved",
+        savedToast: "Saved",
+        noDesc: "No body text",
+        noReview: "No review yet",
+        noTimeline: "Not in a timeline",
+        noWorkspace: "No workspace linked",
+        noSource: "No source info",
+        undo: "Undo",
+        close: "Close",
+        titlePh: "What to do",
+        descPh: "Extra notes (optional)",
+        filterHint: "Tags and difficulty scope the list",
+        step1: "Title",
+        step2: "When & priority",
+        step3: "Belongs to",
+        pickTable: "Pick a table",
+        needTitle: "Title is required",
+        needTable: "Pick a table",
+        moveTo: "Move to",
+        openTimeline: "Open timeline",
+        taskId: "Task",
+        count: "items"
+      }
+    };
+    function txt(lang) {
+      return LABELS[lang === "en" ? "en" : "zh"];
+    }
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+    function todayISO() {
+      var d = /* @__PURE__ */ new Date();
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+    function addDays(n) {
+      var d = /* @__PURE__ */ new Date();
+      d.setDate(d.getDate() + Number(n || 0));
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+    function dayGap(dateText) {
+      if (!dateText) return null;
+      var d = /* @__PURE__ */ new Date(String(dateText) + "T00:00:00");
+      if (Number.isNaN(d.getTime())) return null;
+      var today = /* @__PURE__ */ new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((d.getTime() - today.getTime()) / 864e5);
+    }
+    function isFinished(task) {
+      var status = String(task && task.status);
+      return status === "1" || status === "2" || status === "3";
+    }
+    function dueText(task, lang) {
+      var gap = dayGap(task.targetDate);
+      if (!task.targetDate) return lang === "en" ? "No date" : "\u672A\u5B9A\u65E5\u671F";
+      if (gap === null) return String(task.targetDate);
+      if (gap < 0) return lang === "en" ? -gap + "d late" : "\u903E\u671F " + -gap + " \u5929";
+      if (gap === 0) return lang === "en" ? "today" : "\u4ECA\u5929";
+      if (gap === 1) return lang === "en" ? "tomorrow" : "\u660E\u5929";
+      return lang === "en" ? "in " + gap + "d" : gap + " \u5929\u540E";
+    }
+    module2.exports = {
+      txt,
+      todayISO,
+      addDays,
+      dayGap,
+      isFinished,
+      dueText
+    };
+  }
+});
+
+// wb-shared:quick-menu
+var require_quick_menu = __commonJS({
+  "wb-shared:quick-menu"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aquick-menu \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "quick-menu")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 quick-menu\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["quick-menu"];
+  }
+});
+
+// wb-shared:gestures
+var require_gestures = __commonJS({
+  "wb-shared:gestures"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Agestures \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "gestures")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 gestures\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["gestures"];
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/nav.cjs
+var require_nav = __commonJS({
+  "packages/addons/tasks/client/views/narrow/nav.cjs"(exports2, module2) {
+    "use strict";
+    var PS = require_panel_host();
+    var STORES = /* @__PURE__ */ new WeakMap();
+    function stableKey(viewParams) {
+      if (!viewParams || typeof viewParams !== "object") return "{}";
+      var keys = Object.keys(viewParams).sort();
+      var out = {};
+      for (var i = 0; i < keys.length; i += 1) out[keys[i]] = viewParams[keys[i]];
+      return JSON.stringify(out);
+    }
+    function createNav() {
+      var screens = [];
+      var sections = {};
+      var scrolls = {};
+      var focus = null;
+      var selected = null;
+      var listeners = [];
+      var version = 0;
+      var snap = null;
+      var host = PS.createStore();
+      function snapshot() {
+        if (!snap) snap = { version, screens, sections, focus, selected };
+        return snap;
+      }
+      function emit() {
+        snap = null;
+        version += 1;
+        var list = listeners.slice();
+        for (var i = 0; i < list.length; i += 1) {
+          try {
+            list[i](snapshot());
+          } catch (error) {
+            if (typeof console !== "undefined") console.error("[tasks-nav] \u8BA2\u9605\u8005\u629B\u9519", error);
+          }
+        }
+      }
+      return {
+        panels: host,
+        get: snapshot,
+        subscribe: function(fn) {
+          listeners.push(fn);
+          return function() {
+            var at = listeners.indexOf(fn);
+            if (at >= 0) listeners.splice(at, 1);
+          };
+        },
+        // —— 屏栈：详情与新建/编辑整屏压栈，返回键先退屏 ——
+        topScreen: function() {
+          return screens.length ? screens[screens.length - 1] : null;
+        },
+        pushScreen: function(spec) {
+          if (!spec) return;
+          screens = screens.concat([Object.assign({}, spec)]);
+          emit();
+        },
+        replaceTop: function(spec) {
+          if (!screens.length) return this.pushScreen(spec);
+          screens = screens.slice(0, -1).concat([Object.assign({}, spec)]);
+          emit();
+        },
+        popScreen: function() {
+          if (!screens.length) return null;
+          var top = screens[screens.length - 1];
+          screens = screens.slice(0, -1);
+          focus = top.taskId ? "task-" + top.taskId : null;
+          emit();
+          return top;
+        },
+        resetScreens: function() {
+          if (!screens.length) return;
+          screens = [];
+          emit();
+        },
+        /** 屏栈内草稿：输入中切屏/切档回来仍在（新建分步表单用）。 */
+        saveDraft: function(patch) {
+          if (!screens.length) return;
+          var top = screens[screens.length - 1];
+          var draft = Object.assign({}, top.draft || {}, patch || {});
+          screens = screens.slice(0, -1).concat([Object.assign({}, top, { draft })]);
+          emit();
+        },
+        // —— 分区折叠：只记关掉的，默认全开 ——
+        isOpen: function(id) {
+          return sections[id] !== false;
+        },
+        toggleSection: function(id) {
+          sections = Object.assign({}, sections);
+          sections[id] = sections[id] === false;
+          emit();
+        },
+        // —— 选中项（三栏档右栏）与焦点、滚动 ——
+        getSelected: function() {
+          return selected;
+        },
+        setSelected: function(id) {
+          selected = id || null;
+          emit();
+        },
+        setFocus: function(id) {
+          focus = id || null;
+        },
+        takeFocus: function() {
+          var id = focus;
+          focus = null;
+          return id;
+        },
+        scrollOf: function(key) {
+          return Number(scrolls[key] || 0);
+        },
+        saveScroll: function(key, top) {
+          scrolls[key] = Math.max(0, Number(top) || 0);
+        }
+      };
+    }
+    function navFor(api, viewParams) {
+      var table = STORES.get(api);
+      if (!table) {
+        table = {};
+        STORES.set(api, table);
+      }
+      var key = stableKey(viewParams);
+      if (!table[key]) table[key] = createNav();
+      return table[key];
+    }
+    function useNav(React, api, viewParams) {
+      var store = navFor(api, viewParams);
+      if (typeof React.useSyncExternalStore === "function") return React.useSyncExternalStore(store.subscribe, store.get);
+      var state = React.useState(store.get());
+      var setValue = state[1];
+      React.useEffect(function() {
+        return store.subscribe(setValue);
+      }, [store]);
+      return state[0];
+    }
+    module2.exports = { createNav, navFor, useNav, stableKey };
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/panels.cjs
+var require_panels = __commonJS({
+  "packages/addons/tasks/client/views/narrow/panels.cjs"(exports2, module2) {
+    "use strict";
+    var DP = require_date_picker();
+    module2.exports = function createPanels(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var Icon2 = deps.Icon;
+      var todayISO = deps.todayISO;
+      var addDays = deps.addDays;
+      function MenuRow(props) {
+        return h(
+          "button",
+          {
+            type: "button",
+            className: "wbn-menu-row" + (props.danger ? " is-danger" : ""),
+            "data-wb-action": props.action,
+            onClick: props.onClick
+          },
+          props.icon ? h(Icon2, { name: props.icon, size: 15 }) : null,
+          h("span", { className: "wbn-menu-label" }, props.children)
         );
       }
-      return TasksView;
+      function DeleteRow(props) {
+        var state = React.useState(false);
+        var confirm = state[0];
+        var setConfirm = state[1];
+        var m = props.m;
+        var t = props.t;
+        if (!confirm) {
+          return h(MenuRow, { icon: "trash", danger: true, action: "delete", onClick: function() {
+            setConfirm(true);
+          } }, t.del);
+        }
+        return h(
+          "div",
+          { className: "wbn-confirm" },
+          h("p", null, t.deleteTaskConfirm),
+          h(
+            "button",
+            {
+              type: "button",
+              className: "wbn-btn is-danger",
+              "data-wb-action": "delete-confirm",
+              onClick: function() {
+                props.close();
+                m.api.call("tasks.delete", { id: props.task.id }).then(function(r) {
+                  if (r && r.ok) {
+                    m.refreshList();
+                    m.refreshTagNav();
+                    m.say(t.deleted);
+                  } else m.say(r && r.error || "delete failed");
+                });
+              }
+            },
+            t.confirm
+          ),
+          h("button", { type: "button", className: "wbn-btn", onClick: function() {
+            setConfirm(false);
+          } }, t.cancel)
+        );
+      }
+      function ActionsBody(props) {
+        var m = props.m;
+        var t = props.t;
+        var task = props.task;
+        var close = props.close;
+        function run(fn) {
+          close();
+          fn();
+        }
+        return h(
+          "div",
+          { className: "wbn-menu" },
+          h(MenuRow, { icon: "pencil", action: "edit", onClick: function() {
+            run(function() {
+              props.onEdit(task);
+            });
+          } }, t.edit),
+          h(MenuRow, { icon: "calendar", action: "reschedule", onClick: function() {
+            props.push({ kind: "bottom", id: "reschedule:" + task.id, title: t.reschedule, panel: "reschedule", task });
+          } }, t.reschedule),
+          h(MenuRow, { icon: "chart", action: "priority", onClick: function() {
+            props.push({ kind: "bottom", id: "priority:" + task.id, title: t.priority, panel: "priority", task });
+          } }, t.priority),
+          h(MenuRow, { icon: "table", action: "move", onClick: function() {
+            props.push({ kind: "bottom", id: "move:" + task.id, title: t.move, panel: "move", task });
+          } }, t.move),
+          h(MenuRow, { icon: "timeline", action: "timeline", onClick: function() {
+            run(function() {
+              props.onTimeline(task);
+            });
+          } }, t.timeline),
+          h(MenuRow, { icon: "select", action: "select", onClick: function() {
+            run(function() {
+              m.setSelectionMode(true);
+            });
+          } }, t.select),
+          h(DeleteRow, { m, t, task, close })
+        );
+      }
+      function RescheduleBody(props) {
+        var m = props.m;
+        var t = props.t;
+        var task = props.task;
+        var options = [
+          { label: t.dueToday, value: todayISO() },
+          { label: t.dueTomorrow, value: addDays(1) },
+          { label: t.dueWeekEnd, value: addDays(7) },
+          { label: t.clearDate, value: "" }
+        ];
+        function pick(value) {
+          m.update(task, { targetDate: value });
+          m.say(t.savedToast);
+          props.close();
+        }
+        return h(
+          "div",
+          { className: "wbn-menu" },
+          h(
+            "div",
+            { className: "wbn-quick-dates" },
+            options.map(function(item) {
+              return h(
+                "button",
+                {
+                  key: item.label,
+                  type: "button",
+                  className: "wbn-chip" + (String(task.targetDate || "") === item.value ? " is-active" : ""),
+                  "data-wb-action": "reschedule-" + (item.value || "clear"),
+                  onClick: function() {
+                    pick(item.value);
+                  }
+                },
+                item.label
+              );
+            })
+          ),
+          h(DP.DatePicker, {
+            React,
+            h,
+            prefix: "wbt",
+            lang: m.lang,
+            label: t.dateLabel,
+            value: task.targetDate || "",
+            onChange: pick
+          })
+        );
+      }
+      function PriorityBody(props) {
+        var m = props.m;
+        var t = props.t;
+        var task = props.task;
+        return h(
+          "div",
+          { className: "wbn-menu" },
+          [0, 1, 2, 3].map(function(value) {
+            return h(
+              MenuRow,
+              {
+                key: "p" + value,
+                action: "priority-" + value,
+                onClick: function() {
+                  m.update(task, { type: "1", priority: value });
+                  m.say(t.savedToast);
+                  props.close();
+                }
+              },
+              "P" + value + (String(task.priority) === String(value) ? " \xB7" : "")
+            );
+          })
+        );
+      }
+      function MoveBody(props) {
+        var m = props.m;
+        var t = props.t;
+        var task = props.task;
+        var tables = m.tables || [];
+        return h(
+          "div",
+          { className: "wbn-menu" },
+          tables.length ? tables.map(function(table) {
+            return h(
+              MenuRow,
+              {
+                key: String(table.id),
+                icon: "table",
+                action: "move-" + table.id,
+                onClick: function() {
+                  m.update(task, { tableId: table.id });
+                  m.say(t.movedToast);
+                  props.close();
+                }
+              },
+              table.path || table.name || table.id
+            );
+          }) : h("p", { className: "wbn-hint" }, t.emptyTree)
+        );
+      }
+      function TreeBody(props) {
+        var m = props.m;
+        var t = props.t;
+        var start = String(m.target && m.target.tableId || "") + "|" + String(m.target && m.target.groupId || "");
+        var current = String(m.target && m.target.tableId || "") + "|" + String(m.target && m.target.groupId || "");
+        React.useEffect(function() {
+          if (current !== start) props.close();
+        }, [current]);
+        return h(
+          "div",
+          { className: "wbn-tree-panel" },
+          h(
+            "form",
+            {
+              className: "wbn-search",
+              onSubmit: function(event) {
+                event.preventDefault();
+              }
+            },
+            h("input", {
+              className: "wbn-input",
+              value: m.treeQuery,
+              placeholder: t.treeSearch,
+              "aria-label": t.treeSearch,
+              onChange: function(event) {
+                m.setTreeQuery(event.target.value);
+              }
+            })
+          ),
+          h("div", { className: "wbn-tree-body" }, m.treeBody),
+          h(
+            "button",
+            { type: "button", className: "wbn-btn", onClick: function() {
+              m.setTarget({ groupId: "", tableId: null });
+            } },
+            t.all
+          )
+        );
+      }
+      function FilterBody(props) {
+        var m = props.m;
+        var t = props.t;
+        return h(
+          "div",
+          { className: "wbn-filter-panel" },
+          h("div", { className: "wbn-filter-body" }, m.filterPanel),
+          h(
+            "div",
+            { className: "wbn-actions" },
+            h("button", { type: "button", className: "wbn-btn", onClick: props.close }, t.cancel),
+            h("button", { type: "button", className: "wbn-btn is-primary", onClick: props.close }, t.confirm)
+          )
+        );
+      }
+      function MoreBody(props) {
+        var m = props.m;
+        var t = props.t;
+        function run(fn) {
+          props.close();
+          fn();
+        }
+        return h(
+          "div",
+          { className: "wbn-menu" },
+          h(MenuRow, { icon: "plus", action: "new", onClick: function() {
+            run(props.onCreate);
+          } }, t.newTask),
+          h(MenuRow, { icon: "folderPlus", action: "add-group", onClick: function() {
+            run(function() {
+              m.addNode({ type: "0", parentId: m.footGroupId });
+            });
+          } }, t.addGroup),
+          h(MenuRow, { icon: "filePlus", action: "add-table", onClick: function() {
+            run(function() {
+              m.addNode({ type: "1", parentId: m.footGroupId });
+            });
+          } }, t.addTable),
+          h(MenuRow, { icon: "settings", action: "manager", onClick: function() {
+            run(function() {
+              m.setManager(true);
+            });
+          } }, t.manage),
+          h(MenuRow, { icon: "refresh", action: "refresh", onClick: function() {
+            run(m.refreshList);
+          } }, t.refresh),
+          h(MenuRow, { icon: "select", action: "select", onClick: function() {
+            run(function() {
+              m.setSelectionMode(true);
+            });
+          } }, t.select)
+        );
+      }
+      var BODIES = {
+        actions: ActionsBody,
+        reschedule: RescheduleBody,
+        priority: PriorityBody,
+        move: MoveBody,
+        tree: TreeBody,
+        filter: FilterBody,
+        more: MoreBody
+      };
+      function spec(panel, ctx) {
+        var Body = BODIES[panel.panel];
+        if (!Body) Body = ActionsBody;
+        return {
+          id: panel.id || panel.panel,
+          kind: panel.kind || "bottom",
+          title: panel.title || "",
+          render: function() {
+            return h(Body, Object.assign({ m: ctx.m, t: ctx.t, close: ctx.close }, panel));
+          }
+        };
+      }
+      return { MenuRow, spec, BODIES };
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/row.cjs
+var require_row = __commonJS({
+  "packages/addons/tasks/client/views/narrow/row.cjs"(exports2, module2) {
+    "use strict";
+    var G = require_gestures();
+    function createRows(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var Icon2 = deps.Icon;
+      var dueText = deps.dueText;
+      var pClass = deps.pClass;
+      function isDone(task) {
+        var status = String(task && task.status);
+        return status === "1" || status === "2" || status === "3";
+      }
+      function tagCount(task) {
+        return task.tags && task.tags.length || 0;
+      }
+      function workCount(task) {
+        return task.workspaces && task.workspaces.length || 0;
+      }
+      function Meta(props) {
+        var task = props.task;
+        var gap = props.gap;
+        var cls = "wbn-due" + (gap !== null && gap < 0 ? " is-overdue" : gap === 0 ? " is-today" : "");
+        return h(
+          "span",
+          { className: "wbn-meta" },
+          h("span", { className: cls }, dueText(task, props.lang)),
+          Number(task.priority) > 0 ? h("span", { className: "wbn-prio " + pClass(task.priority) }, "P" + task.priority) : null,
+          tagCount(task) ? h("span", { className: "wbn-count" }, h(Icon2, { name: "tag", size: 12 }), tagCount(task)) : null,
+          workCount(task) ? h("span", { className: "wbn-count" }, h(Icon2, { name: "layers", size: 12 }), workCount(task)) : null
+        );
+      }
+      function NarrowRow(props) {
+        var task = props.task;
+        var lang = props.lang;
+        var gap = props.gap;
+        var withCheck = props.checkable !== false;
+        var lp = G.useLongPress(React, {
+          onLongPress: function(point) {
+            if (props.selectionMode) return;
+            props.onMenu(task, point);
+          },
+          disabled: props.disabled
+        });
+        var handlers = props.selectionMode ? {} : lp.handlers;
+        function onOpen(event) {
+          if (lp.consume()) return;
+          if (props.selectionMode) {
+            props.onCheck(task);
+            return;
+          }
+          var inner = event && event.target && event.target.closest ? event.target.closest("button") : null;
+          if (inner && inner !== event.currentTarget) return;
+          props.onOpen(task);
+        }
+        return h(
+          "div",
+          {
+            className: "wbn-row" + (withCheck ? "" : " is-nocheck") + (props.checked ? " is-checked" : "") + (isDone(task) ? " is-done" : ""),
+            "data-task-id": task.id
+          },
+          withCheck ? h(
+            "button",
+            {
+              type: "button",
+              className: "wbn-check",
+              role: "checkbox",
+              "aria-checked": props.checked ? "true" : "false",
+              "aria-label": (lang === "en" ? "Complete " : "\u5B8C\u6210 ") + (task.title || ""),
+              onClick: function(event) {
+                event.stopPropagation();
+                props.onToggle(task);
+              }
+            },
+            props.checked || isDone(task) ? h(Icon2, { name: "check", size: 14 }) : null
+          ) : null,
+          h(
+            "button",
+            Object.assign(
+              { type: "button", className: "wbn-main", onClick: onOpen, "data-no-swipe-back": "1" },
+              handlers
+            ),
+            h("span", { className: "wbn-title" }, task.title || (lang === "en" ? "(untitled)" : "\uFF08\u672A\u547D\u540D\uFF09")),
+            h(Meta, { task, gap, lang })
+          ),
+          h(
+            "span",
+            { className: "wbn-tail" },
+            // 没有勾选框时，完成态只剩文字样式容易漏看：尾部补一个对勾图标，不做交互。
+            !withCheck && isDone(task) ? h(Icon2, { name: "check", size: 14 }) : null,
+            h(Icon2, { name: "right", size: 14 })
+          )
+        );
+      }
+      function CompactRow(props) {
+        var task = props.task;
+        var gap = props.gap;
+        var withCheck = props.checkable !== false;
+        var lp = G.useLongPress(React, {
+          onLongPress: function(point) {
+            if (props.selectionMode) return;
+            props.onMenu(task, point);
+          }
+        });
+        function onOpen() {
+          if (lp.consume()) return;
+          if (props.selectionMode) return props.onCheck(task);
+          props.onOpen(task);
+        }
+        return h(
+          "div",
+          {
+            className: "wbn-crow" + (withCheck ? "" : " is-nocheck") + (props.checked ? " is-checked" : "") + (isDone(task) ? " is-done" : ""),
+            "data-task-id": task.id
+          },
+          withCheck ? h(
+            "button",
+            {
+              type: "button",
+              className: "wbn-check",
+              role: "checkbox",
+              "aria-checked": props.checked ? "true" : "false",
+              "aria-label": (props.lang === "en" ? "Complete " : "\u5B8C\u6210 ") + (task.title || ""),
+              onClick: function(event) {
+                event.stopPropagation();
+                props.onToggle(task);
+              }
+            },
+            props.checked || isDone(task) ? h(Icon2, { name: "check", size: 14 }) : null
+          ) : null,
+          h(
+            "button",
+            Object.assign({ type: "button", className: "wbn-main", onClick: onOpen }, lp.handlers),
+            h("span", { className: "wbn-title" }, task.title || ""),
+            h(Meta, { task, gap, lang: props.lang })
+          )
+        );
+      }
+      return { NarrowRow, CompactRow, Meta, isDone };
+    }
+    module2.exports = createRows;
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/compose.cjs
+var require_compose = __commonJS({
+  "packages/addons/tasks/client/views/narrow/compose.cjs"(exports2, module2) {
+    "use strict";
+    var DP = require_date_picker();
+    var STEPS = 3;
+    function splitTags(text) {
+      return String(text || "").split(/[,，\s]+/).map(function(item) {
+        return item.trim();
+      }).filter(Boolean);
+    }
+    function fromTask(task) {
+      if (!task) return null;
+      return {
+        title: task.title || "",
+        description: task.description || "",
+        targetDate: task.targetDate || "",
+        priority: Number(task.priority || 0),
+        difficulty: Number(task.difficulty || 0),
+        tagsText: (task.tags || []).map(function(tag) {
+          return tag.name;
+        }).join(", "),
+        tagIds: (task.tags || []).map(function(tag) {
+          return tag.id;
+        }),
+        tableId: task.tableId || ""
+      };
+    }
+    module2.exports = function createCompose(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var Icon2 = deps.Icon;
+      var L = deps.txt;
+      var todayISO = deps.todayISO;
+      var addDays = deps.addDays;
+      function PickRow(props) {
+        return h(
+          "div",
+          { className: "wbn-pick", role: "radiogroup", "aria-label": props.label },
+          h("span", { className: "wbn-pick-label" }, props.label),
+          h(
+            "div",
+            { className: "wbn-pick-items" },
+            props.items.map(function(item) {
+              var active = String(props.value) === String(item.value);
+              return h(
+                "button",
+                {
+                  key: String(item.value),
+                  type: "button",
+                  className: "wbn-pick-item" + (active ? " is-active" : ""),
+                  role: "radio",
+                  "aria-checked": active ? "true" : "false",
+                  onClick: function() {
+                    props.onChange(item.value);
+                  }
+                },
+                item.label
+              );
+            })
+          )
+        );
+      }
+      function ComposeScreen(props) {
+        var lang = props.lang;
+        var t = L(lang);
+        var initial = props.draft || fromTask(props.task) || {
+          title: "",
+          description: "",
+          targetDate: todayISO(),
+          priority: 1,
+          difficulty: 0,
+          tagsText: "",
+          tagIds: [],
+          tableId: props.tables[0] && props.tables[0].id || ""
+        };
+        var stepState = React.useState(1);
+        var step = stepState[0];
+        var setStep = stepState[1];
+        var formState = React.useState(initial);
+        var form = formState[0];
+        var setForm = formState[1];
+        var errState = React.useState("");
+        var error = errState[0];
+        var setError = errState[1];
+        var busyState = React.useState(false);
+        var busy = busyState[0];
+        var setBusy = busyState[1];
+        var mode = props.mode || "create";
+        function set(key, value) {
+          setForm(Object.assign({}, form, (function() {
+            var patch = {};
+            patch[key] = value;
+            return patch;
+          })()));
+          if (error) setError("");
+        }
+        function check(stepNo) {
+          if (stepNo >= 1 && !String(form.title || "").trim()) return t.needTitle;
+          if (stepNo >= 3 && mode === "create" && !form.tableId) return t.needTable;
+          return "";
+        }
+        function goto(next) {
+          var message = check(step);
+          if (message) return setError(message);
+          setStep(next);
+          props.onDraft(form);
+        }
+        function submit() {
+          var message = check(1) || check(3);
+          if (message) return setError(message);
+          setBusy(true);
+          var args = {
+            title: String(form.title).trim(),
+            description: String(form.description || ""),
+            targetDate: form.targetDate || "",
+            priority: Number(form.priority || 0),
+            difficulty: Number(form.difficulty || 0)
+          };
+          var call;
+          if (mode === "edit" && props.task) {
+            call = props.api.call("tasks.update", Object.assign({ id: props.task.id }, args, form.tableId ? { tableId: form.tableId } : {}));
+          } else {
+            args.tags = splitTags(form.tagsText);
+            args.status = "0";
+            args.publishDate = todayISO();
+            args.tableId = form.tableId;
+            call = props.api.call("tasks.create", args);
+          }
+          Promise.resolve(call).then(
+            function() {
+              setBusy(false);
+              props.onSaved(mode === "edit" ? t.savedToast : t.doneToast);
+            },
+            function(error2) {
+              setBusy(false);
+              setError(error2 && error2.message || String(error2 || "error"));
+            }
+          );
+        }
+        var steps = [t.step1, t.step2, t.step3];
+        return h(
+          "div",
+          { className: "wbn-screen wbn-compose", "data-wb-screen": "compose" },
+          h(
+            "header",
+            { className: "wbn-topbar" },
+            h(
+              "button",
+              { type: "button", className: "wbn-icon", "aria-label": t.back, onClick: props.onCancel },
+              h(Icon2, { name: "left", size: 16 })
+            ),
+            h(
+              "div",
+              { className: "wbn-topbar-title" },
+              h("strong", null, mode === "edit" ? t.edit : t.newTask),
+              h("span", { className: "wbn-step" }, step + "/" + STEPS + " \xB7 " + steps[step - 1])
+            ),
+            h("span", { className: "wbn-icon" })
+          ),
+          h(
+            "div",
+            { className: "wbn-body wbn-form" },
+            step === 1 ? h(
+              "label",
+              { className: "wbn-field" },
+              h("span", null, t.titleLabel),
+              h("input", {
+                className: "wbn-input",
+                value: form.title,
+                placeholder: t.titlePh,
+                "aria-label": t.titleLabel,
+                onChange: function(event) {
+                  set("title", event.target.value);
+                }
+              }),
+              h("textarea", {
+                className: "wbn-input wbn-textarea",
+                value: form.description,
+                placeholder: t.descPh,
+                "aria-label": t.descLabel,
+                rows: 4,
+                onChange: function(event) {
+                  set("description", event.target.value);
+                }
+              })
+            ) : null,
+            step === 2 ? h(
+              "div",
+              { className: "wbn-fields" },
+              h(
+                "div",
+                { className: "wbn-quick-dates" },
+                [
+                  { label: t.dueToday, value: todayISO() },
+                  { label: t.dueTomorrow, value: addDays(1) },
+                  { label: t.dueWeekEnd, value: addDays(7) },
+                  { label: t.clearDate, value: "" }
+                ].map(function(item) {
+                  return h(
+                    "button",
+                    {
+                      key: item.label,
+                      type: "button",
+                      className: "wbn-chip" + (form.targetDate === item.value ? " is-active" : ""),
+                      onClick: function() {
+                        set("targetDate", item.value);
+                      }
+                    },
+                    item.label
+                  );
+                })
+              ),
+              h(DP.DatePicker, {
+                React,
+                h,
+                prefix: "wbt",
+                lang,
+                label: t.dateLabel,
+                value: form.targetDate,
+                onChange: function(next) {
+                  set("targetDate", next);
+                }
+              }),
+              h(PickRow, {
+                label: t.priority,
+                value: form.priority,
+                items: [{ value: 0, label: "P0" }, { value: 1, label: "P1" }, { value: 2, label: "P2" }, { value: 3, label: "P3" }],
+                onChange: function(value) {
+                  set("priority", Number(value));
+                }
+              }),
+              h(PickRow, {
+                label: t.difficulty,
+                value: form.difficulty,
+                items: [0, 1, 2, 3].map(function(value) {
+                  return { value, label: String(value) };
+                }).concat([{ value: 4, label: "4" }, { value: 5, label: "5" }]),
+                onChange: function(value) {
+                  set("difficulty", Number(value));
+                }
+              }),
+              h(
+                "label",
+                { className: "wbn-field" },
+                h("span", null, t.tags),
+                h("input", {
+                  className: "wbn-input",
+                  value: form.tagsText,
+                  placeholder: "a, b",
+                  "aria-label": t.tags,
+                  onChange: function(event) {
+                    set("tagsText", event.target.value);
+                  }
+                })
+              )
+            ) : null,
+            step === 3 ? h(
+              "div",
+              { className: "wbn-fields" },
+              h("p", { className: "wbn-hint" }, t.belong),
+              props.tables.length ? h(
+                "div",
+                { className: "wbn-tables", role: "radiogroup", "aria-label": t.table },
+                props.tables.map(function(table) {
+                  var active = form.tableId === table.id;
+                  return h(
+                    "button",
+                    {
+                      key: table.id,
+                      type: "button",
+                      className: "wbn-table" + (active ? " is-active" : ""),
+                      role: "radio",
+                      "aria-checked": active ? "true" : "false",
+                      onClick: function() {
+                        set("tableId", table.id);
+                      }
+                    },
+                    h(Icon2, { name: "table", size: 14 }),
+                    h("span", { className: "wbn-table-name" }, table.path || table.name || table.id)
+                  );
+                })
+              ) : h("p", { className: "wbn-hint" }, t.emptyTree)
+            ) : null,
+            error ? h("p", { className: "wbn-error", role: "alert" }, error) : null
+          ),
+          h(
+            "footer",
+            { className: "wbn-actions", "data-wb-region": "compose-actions" },
+            step > 1 ? h(
+              "button",
+              { type: "button", className: "wbn-btn", onClick: function() {
+                goto(step - 1);
+              } },
+              t.prev
+            ) : h(
+              "button",
+              { type: "button", className: "wbn-btn", onClick: props.onCancel },
+              t.cancel
+            ),
+            step < STEPS ? h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-btn is-primary",
+                "data-wb-action": "compose-next",
+                onClick: function() {
+                  goto(step + 1);
+                }
+              },
+              t.next
+            ) : h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-btn is-primary",
+                "data-wb-action": "compose-save",
+                disabled: busy ? "disabled" : null,
+                onClick: submit
+              },
+              busy ? t.loading : t.submit
+            )
+          )
+        );
+      }
+      return { ComposeScreen };
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/detail.cjs
+var require_detail = __commonJS({
+  "packages/addons/tasks/client/views/narrow/detail.cjs"(exports2, module2) {
+    "use strict";
+    module2.exports = function createDetail(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var Icon2 = deps.Icon;
+      function Segment(props) {
+        var key = props.id;
+        var open = props.nav.isOpen(key);
+        return h(
+          "section",
+          { className: "wbn-seg" + (open ? " is-open" : ""), "data-seg": props.id },
+          h(
+            "button",
+            {
+              type: "button",
+              className: "wbn-seg-head",
+              "aria-expanded": open ? "true" : "false",
+              onClick: function() {
+                props.nav.toggleSection(key);
+              }
+            },
+            h("span", { className: "wbn-seg-label" }, props.label),
+            h("span", { className: "wbn-seg-meta" }, props.meta || ""),
+            h(Icon2, { name: open ? "up" : "down", size: 14 })
+          ),
+          open ? h("div", { className: "wbn-seg-body" }, props.children) : null
+        );
+      }
+      function DetailScreen(props) {
+        var m = props.model;
+        var task = props.task;
+        var lang = props.lang;
+        var t = props.txt;
+        var nav = props.nav;
+        var tagNodes = (task.tags || []).map(function(tag) {
+          return h(
+            "button",
+            {
+              key: String(tag.id),
+              type: "button",
+              className: "wbn-chip",
+              title: tag.name,
+              onClick: function() {
+                m.toggleTagId(tag.id);
+              }
+            },
+            tag.name
+          );
+        });
+        var workspaces = task.workspaces || [];
+        var timeline = task.timeline || null;
+        var done = deps.isFinished(task);
+        return h(
+          "div",
+          { className: "wbn-screen wbn-detail", "data-wb-screen": "detail", "data-task-id": task.id },
+          h(
+            "header",
+            { className: "wbn-topbar" },
+            h(
+              "button",
+              { type: "button", className: "wbn-icon", "aria-label": t.back, "data-wb-action": "detail-back", onClick: props.onBack },
+              h(Icon2, { name: "left", size: 16 })
+            ),
+            h("div", { className: "wbn-topbar-title" }, h("strong", null, task.title || t.detail)),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-icon",
+                "aria-label": t.more,
+                "data-wb-action": "detail-more",
+                onClick: function(event) {
+                  props.onMore(event, task);
+                }
+              },
+              h(Icon2, { name: "more", size: 16 })
+            )
+          ),
+          h(
+            "div",
+            { className: "wbn-body" },
+            h(
+              "div",
+              { className: "wbn-summary" },
+              h(
+                "div",
+                { className: "wbn-summary-row" },
+                h("span", { className: "wbt-badge" }, deps.statusInfo(task.status, lang).label),
+                Number(task.priority) > 0 ? h("span", { className: deps.pClass(task.priority) }, "P" + task.priority) : null,
+                h(
+                  "span",
+                  { className: "wbn-due" + (deps.dayGap(task.targetDate) < 0 ? " is-overdue" : "") },
+                  task.targetDate ? task.targetDate + " \xB7 " + deps.dueText(task, lang) : t.noDate
+                )
+              ),
+              tagNodes.length ? h("div", { className: "wbn-chips" }, tagNodes) : null
+            ),
+            h(
+              Segment,
+              { id: "desc", label: t.desc, nav, meta: task.description ? "" : t.noDesc },
+              task.description ? h("p", { className: "wbn-prose" }, task.description) : h("p", { className: "wbn-hint" }, t.noDesc)
+            ),
+            h(
+              Segment,
+              { id: "review", label: t.review, nav, meta: task.review ? "" : t.noReview },
+              task.review ? h("p", { className: "wbn-prose" }, task.review) : h("p", { className: "wbn-hint" }, t.noReview)
+            ),
+            h(
+              Segment,
+              { id: "timeline", label: t.timeline, nav, meta: timeline ? timeline.title || "" : t.noTimeline },
+              timeline ? h(
+                "button",
+                { type: "button", className: "wbn-link", onClick: function() {
+                  props.onTimeline(task);
+                } },
+                h(Icon2, { name: "timeline", size: 14 }),
+                timeline.title || t.openTimeline
+              ) : h("p", { className: "wbn-hint" }, t.noTimeline)
+            ),
+            h(
+              Segment,
+              { id: "workspace", label: t.workspace, nav, meta: workspaces.length ? String(workspaces.length) : t.noWorkspace },
+              workspaces.length ? h(
+                "div",
+                { className: "wbn-chips" },
+                workspaces.map(function(w) {
+                  return h("span", { key: String(w.id), className: "wbn-chip", title: w.dir || "" }, w.title || w.id);
+                })
+              ) : h("p", { className: "wbn-hint" }, t.noWorkspace)
+            ),
+            h(
+              Segment,
+              { id: "source", label: t.source, nav, meta: "" },
+              h(deps.Slot, {
+                slot: "item.actions",
+                ownerId: "wb-addon-tasks",
+                lang,
+                item: { kind: "task", id: String(task.id || ""), title: String(task.title || ""), description: String(task.description || "") }
+              }) || h("p", { className: "wbn-hint" }, t.noSource)
+            ),
+            task.path && task.path.length ? h(
+              "div",
+              { className: "wbn-path" },
+              h(deps.PathCrumbs, { path: task.path, t: m.t, onPick: function(p, i, arr) {
+                m.pickPath(p, i, arr);
+                props.onBack();
+              } })
+            ) : null
+          ),
+          h(
+            "footer",
+            { className: "wbn-actions", "data-wb-region": "detail-actions" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-btn is-primary",
+                "data-wb-action": done ? "reopen" : "complete",
+                onClick: function() {
+                  props.onToggle(task);
+                }
+              },
+              h(Icon2, { name: done ? "restart" : "check", size: 15 }),
+              done ? t.reopen : t.complete
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-btn",
+                "data-wb-action": "reschedule",
+                onClick: function(event) {
+                  props.onReschedule(event, task);
+                }
+              },
+              h(Icon2, { name: "calendar", size: 15 }),
+              t.reschedule
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-btn is-icon",
+                "aria-label": t.more,
+                onClick: function(event) {
+                  props.onMore(event, task);
+                }
+              },
+              h(Icon2, { name: "more", size: 15 })
+            )
+          )
+        );
+      }
+      return { DetailScreen };
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/flow-kit.cjs
+var require_flow_kit = __commonJS({
+  "packages/addons/tasks/client/views/narrow/flow-kit.cjs"(exports2, module2) {
+    "use strict";
+    var PS = require_panel_host();
+    var QM = require_quick_menu();
+    var G = require_gestures();
+    var NAV = require_nav();
+    var TXT = require_narrow_text();
+    var CTX = { current: null };
+    module2.exports = function createFlowKit(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var Icon2 = deps.Icon;
+      var renderOverlays = deps.renderOverlays;
+      var panels = require_panels()({ React, Icon: Icon2, todayISO: TXT.todayISO, addDays: TXT.addDays });
+      var rows = require_row()({ React, Icon: Icon2, dueText: TXT.dueText, pClass: deps.pClass });
+      var compose = require_compose()({ React, Icon: Icon2, txt: TXT.txt, todayISO: TXT.todayISO, addDays: TXT.addDays });
+      var detail = require_detail()({
+        React,
+        Icon: Icon2,
+        txt: TXT.txt,
+        dueText: TXT.dueText,
+        dayGap: TXT.dayGap,
+        isFinished: TXT.isFinished,
+        statusInfo: deps.statusInfo,
+        pClass: deps.pClass,
+        PathCrumbs: deps.PathCrumbs,
+        Slot: deps.Slot
+      });
+      function renderPanel(args) {
+        var ctx = CTX.current || {};
+        var panel = args && args.panel || {};
+        var Body = panels.BODIES[panel.panel] || panels.BODIES.actions;
+        var task = ctx.taskOf ? ctx.taskOf(panel.taskId) : null;
+        return h(Body, {
+          m: ctx.m,
+          t: ctx.t,
+          close: args.close,
+          task,
+          panel,
+          push: function(spec) {
+            if (ctx.pushPanel) ctx.pushPanel(spec);
+          },
+          onEdit: function(target) {
+            if (ctx.openCompose) ctx.openCompose("edit", target);
+          },
+          onTimeline: function(target) {
+            if (ctx.openTimeline) ctx.openTimeline(target);
+          },
+          onCreate: function() {
+            if (ctx.openCompose) ctx.openCompose("create");
+          }
+        });
+      }
+      function useFlow(m, lang) {
+        var nav = NAV.navFor(m.api, { view: "tasks" });
+        var snap = NAV.useNav(React, m.api, { view: "tasks" });
+        var panelState = PS.usePanels(React, nav.panels);
+        var t = TXT.txt(lang);
+        var quickState = React.useState(null);
+        var quick = quickState[0];
+        var setQuick = quickState[1];
+        var screens = snap.screens || [];
+        var screen = screens.length ? screens[screens.length - 1] : null;
+        function liveTask(id) {
+          var records = m.data && m.data.records || [];
+          for (var i = 0; i < records.length; i += 1) if (String(records[i].id) === String(id)) return records[i];
+          return null;
+        }
+        function taskOf(id) {
+          var live = liveTask(id);
+          if (live) return live;
+          for (var i = screens.length - 1; i >= 0; i -= 1) if (String(screens[i].taskId) === String(id) && screens[i].task) return screens[i].task;
+          return null;
+        }
+        function pushPanel(spec) {
+          if (!spec) return;
+          nav.panels.push({
+            id: spec.id || spec.panel,
+            kind: spec.kind || "bottom",
+            title: spec.title || "",
+            panel: spec.panel || "actions",
+            taskId: spec.taskId || null,
+            render: renderPanel
+          });
+        }
+        function back() {
+          if (panelState.depth) {
+            nav.panels.pop();
+            return true;
+          }
+          if (screens.length) {
+            nav.popScreen();
+            return true;
+          }
+          if (snap.selected) {
+            nav.setSelected(null);
+            return true;
+          }
+          return false;
+        }
+        function openDetail(task) {
+          setQuick(null);
+          nav.setSelected(task.id);
+          nav.pushScreen({ kind: "detail", taskId: String(task.id), task });
+        }
+        function openCompose(mode, task) {
+          setQuick(null);
+          nav.pushScreen({
+            kind: "compose",
+            mode: mode || "create",
+            taskId: task ? String(task.id) : null,
+            task: task || null,
+            draft: task ? null : void 0
+          });
+        }
+        function openTimeline(task) {
+          if (task) m.setTimelineTask(task);
+        }
+        function toggle(task) {
+          if (TXT.isFinished(task)) m.update(task, { type: "0", status: "0" });
+          else m.update(task, { type: "0", status: "2", date: TXT.todayISO() });
+        }
+        function openMenu(task, point) {
+          setQuick({ task, x: point && point.clientX || 0, y: point && point.clientY || 0 });
+        }
+        function openActions(task) {
+          setQuick(null);
+          pushPanel({ id: "actions:" + task.id, kind: "bottom", panel: "actions", title: t.more, taskId: String(task.id) });
+        }
+        CTX.current = {
+          m,
+          t,
+          pushPanel,
+          taskOf,
+          openCompose,
+          openTimeline
+        };
+        var ctx = {
+          m,
+          t,
+          lang,
+          nav,
+          snap,
+          screens,
+          screen,
+          panels: panelState,
+          quick,
+          setQuick,
+          back,
+          openDetail,
+          openCompose,
+          openTimeline,
+          toggle,
+          openMenu,
+          openActions,
+          pushPanel,
+          taskOf,
+          rows,
+          compose,
+          detail,
+          boards: null
+        };
+        ctx.screenNode = function() {
+          if (!screen) return null;
+          if (screen.kind === "compose") {
+            var editing = screen.mode === "edit" ? taskOf(screen.taskId) : null;
+            return h(compose.ComposeScreen, {
+              lang,
+              t,
+              mode: screen.mode || "create",
+              task: editing || screen.task || null,
+              draft: screen.draft || null,
+              tables: (m.tables || []).map(function(table) {
+                return { id: table.id, name: table.name, path: table.path };
+              }),
+              api: m.api,
+              onDraft: function(draft) {
+                nav.saveDraft(draft);
+              },
+              onCancel: function() {
+                nav.popScreen();
+              },
+              onSaved: function(msg) {
+                nav.popScreen();
+                m.refreshList();
+                m.refreshTree();
+                m.say(msg);
+              }
+            });
+          }
+          var task = taskOf(screen.taskId);
+          if (!task) return h("div", { className: "wbn-screen" }, h("p", { className: "wbn-hint" }, t.noTask));
+          return h(detail.DetailScreen, {
+            model: m,
+            nav,
+            task,
+            lang,
+            txt: t,
+            onBack: function() {
+              nav.popScreen();
+            },
+            onMore: function(event, target) {
+              openActions(target);
+            },
+            onToggle: toggle,
+            onReschedule: function(event, target) {
+              pushPanel({ id: "reschedule:" + target.id, kind: "bottom", panel: "reschedule", title: t.reschedule, taskId: String(target.id) });
+            },
+            onTimeline: openTimeline
+          });
+        };
+        ctx.host = function(children) {
+          return h(PS.PanelHost, { h, React, store: nav.panels }, children);
+        };
+        ctx.quickNode = function() {
+          if (!quick || !quick.task) return null;
+          var task = quick.task;
+          var done = TXT.isFinished(task);
+          var items = [
+            {
+              key: "toggle",
+              label: done ? t.reopen : t.complete,
+              icon: function() {
+                return h(Icon2, { name: done ? "restart" : "check", size: 15 });
+              },
+              onSelect: function() {
+                setQuick(null);
+                toggle(task);
+              }
+            },
+            {
+              key: "reschedule",
+              label: t.reschedule,
+              icon: function() {
+                return h(Icon2, { name: "calendar", size: 15 });
+              },
+              onSelect: function() {
+                setQuick(null);
+                pushPanel({ id: "reschedule:" + task.id, kind: "bottom", panel: "reschedule", title: t.reschedule, taskId: String(task.id) });
+              }
+            },
+            {
+              key: "priority",
+              label: t.priority,
+              icon: function() {
+                return h(Icon2, { name: "chart", size: 15 });
+              },
+              onSelect: function() {
+                setQuick(null);
+                pushPanel({ id: "priority:" + task.id, kind: "bottom", panel: "priority", title: t.priority, taskId: String(task.id) });
+              }
+            },
+            {
+              key: "move",
+              label: t.move,
+              icon: function() {
+                return h(Icon2, { name: "table", size: 15 });
+              },
+              onSelect: function() {
+                setQuick(null);
+                pushPanel({ id: "move:" + task.id, kind: "bottom", panel: "move", title: t.move, taskId: String(task.id) });
+              }
+            },
+            {
+              key: "edit",
+              label: t.edit,
+              icon: function() {
+                return h(Icon2, { name: "pencil", size: 15 });
+              },
+              onSelect: function() {
+                setQuick(null);
+                openCompose("edit", task);
+              }
+            }
+          ];
+          return h(QM.QuickMenu, {
+            h,
+            React,
+            x: quick.x,
+            y: quick.y,
+            items,
+            label: task.title,
+            onClose: function() {
+              setQuick(null);
+            }
+          });
+        };
+        ctx.footerNode = function(opts) {
+          var extra = opts && opts.extra || null;
+          if (m.selectionMode) {
+            return h(
+              "footer",
+              { className: "wbn-actions", "data-wb-region": "selection-actions" },
+              h("span", { className: "wbn-selected" }, t.selectedCount + " " + (m.selectedIds ? m.selectedIds.size : 0) + " " + t.items),
+              h(
+                "button",
+                { type: "button", className: "wbn-btn is-primary", onClick: function() {
+                  m.setSelectedOpen(true);
+                } },
+                t.select
+              ),
+              h(
+                "button",
+                { type: "button", className: "wbn-btn", onClick: function() {
+                  m.clearSelection();
+                } },
+                t.cancel
+              )
+            );
+          }
+          return h(
+            "footer",
+            { className: "wbn-actions", "data-wb-region": "flow-actions" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-btn is-icon",
+                "aria-label": t.prev,
+                disabled: m.pageNumber <= 1 ? "disabled" : null,
+                onClick: function() {
+                  m.setPageNumber(Math.max(1, m.pageNumber - 1));
+                }
+              },
+              h(Icon2, { name: "left", size: 15 })
+            ),
+            h("span", {
+              className: "wbn-page",
+              // 底条只有一行的宽度：数字用「1 / 3」，完整说法留给读屏（aria-label 仍念「第 1 页 / 共 3」）。
+              "aria-label": t.page + " " + m.pageNumber + " " + t.pageOf + " " + m.totalPages
+            }, m.pageNumber + " / " + (m.totalPages || 1)),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-btn is-icon",
+                "aria-label": t.next,
+                disabled: m.pageNumber >= m.totalPages ? "disabled" : null,
+                onClick: function() {
+                  m.setPageNumber(Math.min(m.totalPages || 1, m.pageNumber + 1));
+                }
+              },
+              h(Icon2, { name: "right", size: 15 })
+            ),
+            extra,
+            h(
+              "button",
+              { type: "button", className: "wbn-btn is-primary", "data-wb-action": "new-task", onClick: function() {
+                openCompose("create");
+              } },
+              h(Icon2, { name: "plus", size: 15 }),
+              t.newTask
+            )
+          );
+        };
+        ctx.topbarNode = function(opts) {
+          var title = opts && opts.title || titleOf(m);
+          return h(
+            "header",
+            { className: "wbn-topbar" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-icon",
+                "aria-label": t.tree,
+                "data-wb-action": "open-tree",
+                onClick: function() {
+                  pushPanel({ id: "tree", kind: "full", panel: "tree", title: t.tree });
+                }
+              },
+              h(Icon2, { name: "tree", size: 16 })
+            ),
+            h("div", { className: "wbn-topbar-title" }, h("strong", null, title)),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-icon",
+                "aria-label": t.filter,
+                "data-wb-action": "open-filter",
+                onClick: function() {
+                  pushPanel({ id: "filter", kind: "full", panel: "filter", title: t.filter });
+                }
+              },
+              h(Icon2, { name: "filter", size: 16 })
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wbn-icon",
+                "aria-label": t.more,
+                "data-wb-action": "open-more",
+                onClick: function() {
+                  pushPanel({ id: "more", kind: "bottom", panel: "more", title: t.more });
+                }
+              },
+              h(Icon2, { name: "more", size: 16 })
+            )
+          );
+        };
+        ctx.recordsNode = function(opts) {
+          var Row = opts && opts.row || rows.NarrowRow;
+          var onOpen = opts && opts.onOpen || openDetail;
+          var checkable = !opts || opts.checkable !== false;
+          var records = m.data && m.data.records || [];
+          if (!m.data && m.loading) return h("p", { className: "wbn-hint" }, t.loading);
+          if (!records.length) return h("p", { className: "wbn-hint" }, t.noTask);
+          return records.map(function(task) {
+            return h(Row, {
+              key: String(task.id),
+              task,
+              lang,
+              gap: TXT.dayGap(task.targetDate),
+              t,
+              selectionMode: m.selectionMode,
+              checked: m.selectedIds ? m.selectedIds.has(String(task.id)) : false,
+              checkable,
+              onOpen,
+              onToggle: toggle,
+              onCheck: function(target) {
+                m.toggleSelect(target.id);
+              },
+              onMenu: openMenu,
+              disabled: false
+            });
+          });
+        };
+        ctx.overlaysNode = function() {
+          return renderOverlays ? renderOverlays(m) : null;
+        };
+        return ctx;
+      }
+      function titleOf(m) {
+        var path = m.currentPath;
+        if (Array.isArray(path) && path.length) {
+          var last = path[path.length - 1];
+          if (last && last.name) return String(last.name);
+        }
+        return m.t && m.t.all ? m.t.all : "\u5168\u90E8";
+      }
+      return { useFlow, rows, panels, renderPanel };
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/three-pane.cjs
+var require_three_pane = __commonJS({
+  "packages/addons/tasks/client/views/narrow/three-pane.cjs"(exports2, module2) {
+    "use strict";
+    module2.exports = function createThreePaneFlow(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var Icon2 = deps.Icon;
+      var TXT = require_narrow_text();
+      var kit = require_flow_kit()(deps);
+      function ThreePaneFlow(props) {
+        var m = props.model;
+        var lang = props.lang === "en" ? "en" : "zh";
+        var flow = kit.useFlow(m, lang);
+        var t = flow.t;
+        var screen = flow.screenNode();
+        var selectedId = flow.snap.selected;
+        var selected = selectedId ? flow.taskOf(selectedId) : null;
+        var main;
+        if (screen) {
+          main = screen;
+        } else {
+          main = h(
+            "div",
+            { className: "wbn-panes", "data-wb-screen": "flow" },
+            h(
+              "aside",
+              { className: "wbn-pane-tree" },
+              h(
+                "div",
+                { className: "wbn-pane-head" },
+                h("strong", null, t.tree),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "wbn-icon",
+                    "aria-label": t.manage,
+                    onClick: function() {
+                      m.setManager(!m.manager);
+                    }
+                  },
+                  h(Icon2, { name: "settings", size: 15 })
+                )
+              ),
+              h(
+                "form",
+                { className: "wbn-search", onSubmit: function(event) {
+                  event.preventDefault();
+                } },
+                h("input", {
+                  className: "wbn-input",
+                  value: m.treeQuery,
+                  placeholder: t.treeSearch,
+                  "aria-label": t.treeSearch,
+                  onChange: function(event) {
+                    m.setTreeQuery(event.target.value);
+                  }
+                })
+              ),
+              h("div", { className: "wbn-tree-body" }, m.treeBody)
+            ),
+            h(
+              "section",
+              { className: "wbn-pane-list" },
+              flow.topbarNode(),
+              h(
+                "div",
+                { className: "wbn-scroll" },
+                h("div", { className: "wbn-pane-rows" }, flow.recordsNode({
+                  row: flow.rows.CompactRow,
+                  checkable: true,
+                  onOpen: function(task) {
+                    flow.nav.setSelected(task.id);
+                  }
+                }))
+              ),
+              flow.footerNode()
+            ),
+            h(
+              "section",
+              { className: "wbn-pane-detail" },
+              selected ? h(flow.detail.DetailScreen, {
+                model: m,
+                nav: flow.nav,
+                task: selected,
+                lang,
+                txt: t,
+                onBack: function() {
+                  flow.nav.setSelected(null);
+                },
+                onMore: function(event, target) {
+                  flow.openActions(target);
+                },
+                onToggle: flow.toggle,
+                onReschedule: function(event, target) {
+                  flow.pushPanel({ id: "reschedule:" + target.id, kind: "bottom", panel: "reschedule", title: t.reschedule, taskId: String(target.id) });
+                },
+                onTimeline: flow.openTimeline
+              }) : h("p", { className: "wbn-hint wbn-pane-empty" }, t.pickTask)
+            )
+          );
+        }
+        return flow.host(
+          h(
+            "div",
+            { className: "wbn-root wbn-pad", "data-wb-layout": "pad" },
+            main,
+            flow.quickNode(),
+            flow.overlaysNode()
+          )
+        );
+      }
+      return ThreePaneFlow;
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/shells/pad-shell.cjs
+var require_pad_shell = __commonJS({
+  "packages/addons/tasks/client/views/shells/pad-shell.cjs"(exports2, module2) {
+    module2.exports = function createPadShell(deps) {
+      var kit = require_shell_base()(deps);
+      var Flow = require_three_pane()(deps);
+      function PadBody(props) {
+        var model = kit.stateFor(props, { compact: true });
+        return kit.h(Flow, { model, lang: props.lang });
+      }
+      return kit.gate(PadBody);
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/two-tier.cjs
+var require_two_tier = __commonJS({
+  "packages/addons/tasks/client/views/narrow/two-tier.cjs"(exports2, module2) {
+    "use strict";
+    var G = require_gestures();
+    module2.exports = function createTwoTierFlow(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var kit = require_flow_kit()(deps);
+      function TwoTierFlow(props) {
+        var m = props.model;
+        var lang = props.lang === "en" ? "en" : "zh";
+        var flow = kit.useFlow(m, lang);
+        var t = flow.t;
+        var screen = flow.screenNode();
+        var scrollRef = React.useRef ? React.useRef(null) : { current: null };
+        G.useEdgeSwipeBack(React, {
+          enabled: !!(flow.screen || flow.panels.depth),
+          onBack: flow.back,
+          ignoreSelector: "[data-no-swipe-back],.wbn-chips,.wbn-actions"
+        });
+        React.useEffect(function() {
+          if (flow.screen) return;
+          var el = scrollRef.current;
+          if (el) el.scrollTop = flow.nav.scrollOf("flow");
+        }, [flow.screen]);
+        var list = flow.recordsNode({
+          row: flow.rows.CompactRow,
+          checkable: false,
+          onOpen: flow.openDetail
+        });
+        var main = screen ? screen : h(
+          "div",
+          { className: "wbn-screen", "data-wb-screen": "flow" },
+          flow.topbarNode(),
+          h(
+            "div",
+            {
+              className: "wbn-scroll",
+              ref: scrollRef,
+              onScroll: function(event) {
+                flow.nav.saveScroll("flow", event.currentTarget.scrollTop);
+              }
+            },
+            h("div", { className: "wbn-list" }, list)
+          ),
+          flow.footerNode()
+        );
+        return flow.host(
+          h("div", { className: "wbn-root wbn-two-tier", "data-wb-layout": "compact" }, main, flow.quickNode(), flow.overlaysNode())
+        );
+      }
+      return TwoTierFlow;
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/shells/compact-shell.cjs
+var require_compact_shell2 = __commonJS({
+  "packages/addons/tasks/client/views/shells/compact-shell.cjs"(exports2, module2) {
+    module2.exports = function createCompactShell(deps) {
+      var kit = require_shell_base()(deps);
+      var Flow = require_two_tier()(deps);
+      function CompactBody(props) {
+        var model = kit.stateFor(props, { compact: true });
+        return kit.h(Flow, { model, lang: props.lang });
+      }
+      return kit.gate(CompactBody);
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/single.cjs
+var require_single = __commonJS({
+  "packages/addons/tasks/client/views/narrow/single.cjs"(exports2, module2) {
+    "use strict";
+    var G = require_gestures();
+    var CL = require_card_list();
+    module2.exports = function createSingleFlow(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var kit = require_flow_kit()(deps);
+      function SingleFlow(props) {
+        var m = props.model;
+        var lang = props.lang === "en" ? "en" : "zh";
+        var flow = kit.useFlow(m, lang);
+        var screen = flow.screenNode();
+        var scrollRef = React.useRef ? React.useRef(null) : { current: null };
+        G.useEdgeSwipeBack(React, {
+          enabled: !!(flow.screen || flow.panels.depth),
+          onBack: flow.back,
+          ignoreSelector: "[data-no-swipe-back],.wbn-chips,.wbn-actions"
+        });
+        React.useEffect(function() {
+          if (flow.screen) return;
+          var el = scrollRef.current;
+          if (el) el.scrollTop = flow.nav.scrollOf("flow");
+        }, [flow.screen]);
+        var main = screen ? screen : h(
+          "div",
+          { className: "wbn-screen", "data-wb-screen": "flow" },
+          flow.topbarNode(),
+          // 下拉刷新仍是窄档标配：清单要能手动拉一次，但数据请求永远走状态层。
+          h(
+            CL.PullRefresh,
+            {
+              h,
+              React,
+              scrollRef,
+              onRefresh: function() {
+                m.refreshList();
+              },
+              onScroll: function(event) {
+                flow.nav.saveScroll("flow", event.currentTarget.scrollTop);
+              }
+            },
+            flow.recordsNode({ row: flow.rows.NarrowRow, checkable: false })
+          ),
+          flow.footerNode()
+        );
+        return flow.host(
+          h("div", { className: "wbn-root wbn-single", "data-wb-layout": "narrow" }, main, flow.quickNode(), flow.overlaysNode())
+        );
+      }
+      return SingleFlow;
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/shells/narrow-shell.cjs
+var require_narrow_shell3 = __commonJS({
+  "packages/addons/tasks/client/views/shells/narrow-shell.cjs"(exports2, module2) {
+    module2.exports = function createNarrowShell(deps) {
+      var kit = require_shell_base()(deps);
+      var Flow = require_single()(deps);
+      function NarrowBody(props) {
+        var model = kit.stateFor(props, { compact: true });
+        return kit.h(Flow, { model, lang: props.lang });
+      }
+      return kit.gate(NarrowBody);
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/narrow/short.cjs
+var require_short = __commonJS({
+  "packages/addons/tasks/client/views/narrow/short.cjs"(exports2, module2) {
+    "use strict";
+    var G = require_gestures();
+    module2.exports = function createShortFlow(deps) {
+      var React = deps.React;
+      var h = React.createElement;
+      var kit = require_flow_kit()(deps);
+      function ShortFlow(props) {
+        var m = props.model;
+        var lang = props.lang === "en" ? "en" : "zh";
+        var flow = kit.useFlow(m, lang);
+        var screen = flow.screenNode();
+        var scrollRef = React.useRef ? React.useRef(null) : { current: null };
+        G.useEdgeSwipeBack(React, {
+          enabled: !!(flow.screen || flow.panels.depth),
+          onBack: flow.back,
+          ignoreSelector: "[data-no-swipe-back],.wbn-chips,.wbn-actions"
+        });
+        React.useEffect(function() {
+          if (flow.screen) return;
+          var el = scrollRef.current;
+          if (el) el.scrollTop = flow.nav.scrollOf("short");
+        }, [flow.screen]);
+        var main = screen ? screen : h(
+          "div",
+          { className: "wbn-screen", "data-wb-screen": "flow" },
+          flow.topbarNode(),
+          h(
+            "div",
+            {
+              className: "wbn-scroll",
+              ref: scrollRef,
+              onScroll: function(event) {
+                flow.nav.saveScroll("short", event.currentTarget.scrollTop);
+              }
+            },
+            h("div", { className: "wbn-grid" }, flow.recordsNode({ row: flow.rows.NarrowRow, checkable: true }))
+          ),
+          flow.footerNode()
+        );
+        return flow.host(
+          h("div", { className: "wbn-root wbn-single wbn-short", "data-wb-layout": "short" }, main, flow.quickNode(), flow.overlaysNode())
+        );
+      }
+      return ShortFlow;
+    };
+  }
+});
+
+// packages/addons/tasks/client/views/shells/short-shell.cjs
+var require_short_shell = __commonJS({
+  "packages/addons/tasks/client/views/shells/short-shell.cjs"(exports2, module2) {
+    module2.exports = function createShortShell(deps) {
+      var kit = require_shell_base()(deps);
+      var Flow = require_short()(deps);
+      function ShortBody(props) {
+        var model = kit.stateFor(props, { compact: true });
+        return kit.h(Flow, { model, lang: props.lang });
+      }
+      return kit.gate(ShortBody);
     };
   }
 });
@@ -13804,6 +13638,7 @@ var require_timeline_add_members = __commonJS({
 var require_timeline_merge = __commonJS({
   "packages/addons/tasks/client/timeline/timeline-merge.cjs"(exports2, module2) {
     "use strict";
+    var DS = require_dropdown_select();
     var createOverlay = require_overlay();
     module2.exports = function(React) {
       var h = React.createElement;
@@ -13850,7 +13685,7 @@ var require_timeline_merge = __commonJS({
             "label",
             { className: "wbt-field" },
             h("span", null, t.timelineTarget),
-            h("select", { className: "wbt-input", autoFocus: true, disabled: busy, value: target, onChange: function(e) {
+            h(DS.Select, { className: "wbt-input", autoFocus: true, disabled: busy, value: target, onChange: function(e) {
               setTarget(e.target.value);
               setPreview(null);
             } }, props.items.map(function(x) {
@@ -13880,6 +13715,7 @@ var require_timeline_view = __commonJS({
     module2.exports = function(deps) {
       var React = deps.React, h = React.createElement, COPY = deps.COPY;
       var controls = require_timeline_controls()(React), AddMembers = require_timeline_add_members()(React);
+      var DV = require_display_variants();
       var Merge = require_timeline_merge()(React);
       var MemberRows = require_timeline_member_rows()(React, deps.statusInfo);
       var TaskPreview = require_task_preview()(React, deps.TaskItem);
@@ -13909,6 +13745,7 @@ var require_timeline_view = __commonJS({
       }
       function TimelineView(props) {
         var lang = props.lang === "en" ? "en" : "zh", t = COPY[lang], api = props.api;
+        var compact = DV.isCompact(props.display);
         var tr = require_timeline_copy()(t);
         var queryS = React.useState(""), query = queryS[0], setQuery = queryS[1];
         var draftS = React.useState(""), draft = draftS[0], setDraft = draftS[1];
@@ -13941,7 +13778,7 @@ var require_timeline_view = __commonJS({
         var timelineS = React.useState(null), timelineTask = timelineS[0], setTimelineTask = timelineS[1];
         var createS = React.useState(null), createState = createS[0], setCreateState = createS[1];
         var toastS = React.useState(""), toast = toastS[0], setToast = toastS[1];
-        var cfg = deps.configView.useConfig(api, deps.CFG_FALLBACK).values;
+        var cfg = deps.configClient.useConfig(api, "tasks", deps.CFG_FALLBACK).values;
         React.useEffect(function() {
           deps.injectCss();
         }, []);
@@ -14106,7 +13943,7 @@ var require_timeline_view = __commonJS({
         }
         return h(
           "div",
-          { className: "wbt-root wbt-timeline-view" },
+          { className: "wbt-root wbt-timeline-view" + (compact ? " wbt-compact" : ""), "data-wb-layout": compact ? "compact" : "wide" },
           h(
             "div",
             { className: "wbt-timeline-toolbar" },
@@ -14407,6 +14244,206 @@ var require_timeline_view = __commonJS({
   }
 });
 
+// packages/addons/tasks/client/views/timeline/narrow-shell.cjs
+var require_narrow_shell4 = __commonJS({
+  "packages/addons/tasks/client/views/timeline/narrow-shell.cjs"(exports2, module2) {
+    "use strict";
+    var panelHost = require_panel_host();
+    var SW = require_switch();
+    module2.exports = function createTimelineNarrowShell(deps) {
+      var React = deps.React, h = React.createElement;
+      var COPY = deps.COPY, statusInfo = deps.statusInfo, Icon2 = deps.Icon;
+      var injectCss = deps.injectCss;
+      function result(r) {
+        if (!r || !r.ok) throw new Error(r && r.error || "Request failed");
+        return r.result;
+      }
+      return function TimelineNarrowView(props) {
+        React.useEffect(function() {
+          if (injectCss) injectCss();
+        }, []);
+        var lang = props.lang === "en" ? "en" : "zh", t = COPY[lang], api = props.api;
+        var stackRef = React.useRef(null);
+        if (!stackRef.current) stackRef.current = panelHost.createStore();
+        var stack = stackRef.current;
+        var queryS = React.useState(""), query = queryS[0], setQuery = queryS[1];
+        var searchS = React.useState(false), searching = searchS[0], setSearching = searchS[1];
+        var singleS = React.useState(true), single = singleS[0], setSingle = singleS[1];
+        var pageS = React.useState(1), page = pageS[0], setPage = pageS[1];
+        var dataS = React.useState({ records: [], total: 0 }), data = dataS[0], setData = dataS[1];
+        var busyS = React.useState(true), busy = busyS[0], setBusy = busyS[1];
+        var errS = React.useState(""), error = errS[0], setError = errS[1];
+        var tickS = React.useState(0), tick = tickS[0], setTick = tickS[1];
+        var membersS = React.useState(null), members = membersS[0], setMembers = membersS[1];
+        var memberErrS = React.useState(""), memberErr = memberErrS[0], setMemberErr = memberErrS[1];
+        React.useEffect(function() {
+          var cancelled = false;
+          setBusy(true);
+          setError("");
+          api.call("tasks.timelines", { titleKey: query, includeSingletons: single, pageNumber: page, pageSize: 20 }).then(result).then(function(r) {
+            if (cancelled) return;
+            setData({ records: r && r.records || [], total: Number(r && r.total) || 0 });
+            setBusy(false);
+          }).catch(function(e) {
+            if (!cancelled) {
+              setBusy(false);
+              setError(String(e && e.message || e));
+            }
+          });
+          return function() {
+            cancelled = true;
+          };
+        }, [api, query, single, page, tick]);
+        function openDetail(item) {
+          setMembers(null);
+          setMemberErr("");
+          stack.push({
+            id: "timeline-detail",
+            kind: "full",
+            title: item.title || t.previewUntitled,
+            render: function() {
+              return h(
+                "div",
+                { className: "wbn-tl-detail", "data-wb-region": "timeline-members" },
+                h(
+                  "div",
+                  { className: "wbn-meta" },
+                  h("span", null, t.timelineTasks + " " + (item.taskCount || 0)),
+                  h("span", null, t.timelineOpen + " " + (item.openCount || 0)),
+                  h("span", null, t.timelineDone + " " + (item.doneCount || 0)),
+                  h("span", null, item.lastActivityDate || "\u2014")
+                ),
+                memberErr ? h("div", { className: "wbn-error", role: "alert" }, memberErr) : null,
+                !members && !memberErr ? h("div", { className: "wbn-hint" }, t.loading) : null,
+                !members || !members.length ? null : h("ol", { className: "wbn-tl-members" }, members.map(function(task) {
+                  var status = statusInfo(task.status);
+                  return h(
+                    "li",
+                    { key: task.id, className: "wbn-tl-member" },
+                    h("span", { className: "wbn-tl-date" }, task.publishDate || "\u2014"),
+                    h("button", {
+                      type: "button",
+                      className: "wbn-link wbn-tl-member-title",
+                      onClick: function() {
+                        props.onNavigate("tasks", { titleKey: task.title || "" });
+                      }
+                    }, task.title || t.previewUntitled),
+                    h("span", { className: "wbn-badge" }, status[lang])
+                  );
+                }))
+              );
+            }
+          });
+          api.call("tasks.timeline", { timelineKey: item.timelineKey }).then(result).then(function(rows) {
+            setMembers(Array.isArray(rows) ? rows : []);
+          }).catch(function(e) {
+            setMemberErr(String(e && e.message || e));
+          });
+        }
+        var records = data.records;
+        var lastPage = Math.max(1, Math.ceil(data.total / 20));
+        return h(
+          "div",
+          { className: "wbn-root wbn-timeline", "data-wb-layout": "narrow" },
+          h(
+            "div",
+            { className: "wbn-topbar" },
+            h("button", {
+              type: "button",
+              className: "wbn-icon",
+              "aria-pressed": searching,
+              "aria-label": t.timelineSearch,
+              onClick: function() {
+                setSearching(!searching);
+              }
+            }, h(Icon2, { name: "search", size: 16 })),
+            h(
+              "div",
+              { className: "wbn-topbar-title" },
+              h("strong", null, t.timelineTitle),
+              h("span", { className: "wbn-path" }, records.length + " / " + data.total)
+            ),
+            h("button", { type: "button", className: "wbn-icon", "aria-label": t.refresh, onClick: function() {
+              setTick(tick + 1);
+            } }, h(Icon2, { name: "refresh", size: 16 }))
+          ),
+          searching ? h(
+            "div",
+            { className: "wbn-searchbar" },
+            h("input", {
+              className: "wbn-input",
+              value: query,
+              placeholder: t.timelineSearch,
+              "aria-label": t.timelineSearch,
+              onChange: function(event) {
+                setQuery(event.target.value);
+                setPage(1);
+              }
+            }),
+            h(
+              "label",
+              { className: "wbn-switch" },
+              h(SW.Switch, { h, checked: single, onChange: function() {
+                setSingle(!single);
+                setPage(1);
+              }, label: "" }),
+              h("span", null, t.timelineSingletons)
+            )
+          ) : null,
+          h(
+            panelHost.PanelHost,
+            { h, React, store: stack },
+            h(
+              "div",
+              { className: "wbn-screen" },
+              h(
+                "div",
+                { className: "wbn-scroll wbn-tl-list", "data-wb-region": "timeline-list" },
+                error ? h("div", { className: "wbn-error", role: "alert" }, error) : null,
+                busy && !records.length ? h("div", { className: "wbn-hint" }, t.loading) : null,
+                !busy && !error && !records.length ? h("div", { className: "wbn-hint" }, t.timelineEmpty) : null,
+                records.map(function(item) {
+                  return h(
+                    "button",
+                    {
+                      key: item.timelineKey,
+                      type: "button",
+                      className: "wbn-card wbn-tl-row",
+                      "data-timeline-key": item.timelineKey,
+                      onClick: function() {
+                        openDetail(item);
+                      }
+                    },
+                    h("span", { className: "wbn-tl-row-title" }, item.title || t.previewUntitled),
+                    h(
+                      "span",
+                      { className: "wbn-meta" },
+                      h("span", null, t.timelineTasks + " " + (item.taskCount || 0)),
+                      h("span", null, t.timelineOpen + " " + (item.openCount || 0)),
+                      h("span", null, item.lastActivityDate || "\u2014")
+                    )
+                  );
+                }),
+                h(
+                  "nav",
+                  { className: "wbn-page" },
+                  h("button", { type: "button", className: "wbn-btn", disabled: busy || page <= 1, "aria-label": t.timelinePrevious, onClick: function() {
+                    setPage(page - 1);
+                  } }, "\u2039"),
+                  h("span", null, t.page + " " + page + " / " + lastPage),
+                  h("button", { type: "button", className: "wbn-btn", disabled: busy || page >= lastPage, "aria-label": t.timelineNext, onClick: function() {
+                    setPage(page + 1);
+                  } }, "\u203A")
+                )
+              )
+            )
+          )
+        );
+      };
+    };
+  }
+});
+
 // packages/addons/tasks/client/client.src.cjs
 (function() {
   "use strict";
@@ -14423,9 +14460,11 @@ var require_timeline_view = __commonJS({
   var TagFilter = require_tagfilter();
   var WorkspaceFilter = require_workspacefilter();
   var statsView = require_stats();
-  var configView = require_config();
-  var dataView = require_data();
-  var actionSchemaView = require_actions();
+  var TasksStatsWideShell = require_wide_shell();
+  var TasksStatsMidShell = require_mid_shell();
+  var TasksStatsCompactShell = require_compact_shell();
+  var TasksStatsNarrowShell = require_narrow_shell();
+  var configClient = require_config_client();
   var COPY = require_copy();
   function hostHasAddon(id) {
     var list = host.addons;
@@ -14443,16 +14482,8 @@ var require_timeline_view = __commonJS({
   };
   var icons = require_icons2(), ICONS = icons.ICONS, Icon2 = icons.Icon;
   var createOverlay = require_overlay();
-  var workspaceView = require_workspace_view()({ React, Icon: Icon2, createOverlay });
-  var commandsView = require_commands()({
-    React,
-    Icon: Icon2,
-    Body: require_markdown().createBody(React),
-    BodyMode: require_body_mode()(React),
-    bodyStyles: require_body_styles(),
-    bodyCopy: require_body_copy(),
-    useConfig: configView.useConfig
-  });
+  var WorkspaceCopy = require_copy2();
+  var workspaceView = require_workspace_view()({ React, Icon: Icon2, createOverlay, copy: WorkspaceCopy });
   function tabIcon(name) {
     return function TasksTabIcon() {
       return React.createElement(Icon2, { name, size: 14 });
@@ -14483,6 +14514,7 @@ var require_timeline_view = __commonJS({
     }, h(Icon2, { name: "clock", size: 11 }), h("span", { className: "wbt-cd-num" }, text));
   }
   var injectCss = require_inject_css();
+  var WorkspaceNarrowView = require_narrow_shell2()({ React, Icon: Icon2, injectCss });
   function cx() {
     return Array.prototype.filter.call(arguments, Boolean).join(" ");
   }
@@ -14866,24 +14898,81 @@ var require_timeline_view = __commonJS({
     "stats.recentClaimedLimit": 10,
     "stats.sections": ["eventTrend", "trend", "status", "priority", "difficulty", "aging", "overdue", "tables", "groups", "workspaces", "recent"]
   };
-  var TasksView = require_tasks_view()({ React, configView, CFG_FALLBACK, COPY, injectCss, allTables, findFirstTable, treeWalk, treeFlat, cx, Icon: Icon2, TaskItem, PathCrumbs, TagFilter, WorkspaceFilter, TreeNode, CreateModal, TimelineModal, NodeModal, EditModal, DoneModal, BatchModal });
-  var TimelineView = require_timeline_view()({ React, COPY, injectCss, statusInfo, configView, CFG_FALLBACK, TaskItem, EditModal, DoneModal, TimelineModal, CreateModal });
+  var tasksViewDeps = { React, statusInfo, stars, pClass, daysBetween, configClient, CFG_FALLBACK, COPY, injectCss, allTables, findFirstTable, treeWalk, treeFlat, cx, Icon: Icon2, TaskItem, PathCrumbs, TagFilter, WorkspaceFilter, TreeNode, CreateModal, TimelineModal, NodeModal, EditModal, DoneModal, BatchModal };
+  tasksViewDeps.Slot = host.Slot;
+  tasksViewDeps.renderOverlays = require_tasks_overlays()(tasksViewDeps);
+  var TasksWideView = require_tasks_view()(tasksViewDeps);
+  var TasksPadView = require_pad_shell()(tasksViewDeps);
+  var TasksCompactView = require_compact_shell2()(tasksViewDeps);
+  var TasksNarrowView = require_narrow_shell3()(tasksViewDeps);
+  var TasksShortView = require_short_shell()(tasksViewDeps);
+  var TimelineView = require_timeline_view()({ React, COPY, injectCss, statusInfo, configClient, CFG_FALLBACK, TaskItem, EditModal, DoneModal, TimelineModal, CreateModal });
+  var TimelineNarrowView = require_narrow_shell4()({ React, COPY, statusInfo, Icon: Icon2, injectCss });
   host.registerAddon({
     id: "wb-addon-tasks",
-    version: "5.2.42",
+    version: "5.20.4",
     icon: ICONS["list-checks"],
     // 贡献声明写在 registerAddon 里：卸载任务插件时宿主按 addonId 一起撤销，
     // 不会在邮件里留一个渲染即报错的孤儿按钮。
     slots: [{ slot: "item.actions", id: "tasks.create-from-mail", order: 100, component: slotTaskFromMessage }],
     views: [
-      { id: "stats", icon: tabIcon("chart"), title: { zh: "\u7EDF\u8BA1", en: "Stats" }, component: statsView.TasksStatsView, keepAlive: true },
-      { id: "tasks", icon: tabIcon("list"), title: { zh: "\u8BB0\u5F55", en: "Records" }, component: TasksView },
-      { id: "timeline", icon: tabIcon("timeline"), title: { zh: "\u65F6\u95F4\u7EBF", en: "Timeline" }, component: TimelineView },
-      { id: "workspace", icon: tabIcon("folder"), title: { zh: "\u5DE5\u4F5C\u533A", en: "Workspaces" }, component: workspaceView.WorkspaceView },
-      { id: "config", icon: tabIcon("settings"), title: { zh: "\u914D\u7F6E", en: "Config" }, component: configView.ConfigView },
-      { id: "data", icon: tabIcon("database"), title: { zh: "\u6570\u636E", en: "Data" }, component: dataView.DataView },
-      { id: "commands", icon: tabIcon("terminal"), title: { zh: "\u547D\u4EE4", en: "Commands" }, component: commandsView.CommandsView },
-      { id: "actions", icon: tabIcon("code-2"), title: { zh: "Action", en: "Actions" }, component: actionSchemaView.ActionSchemaView }
+      {
+        id: "stats",
+        icon: tabIcon("chart"),
+        title: { zh: "\u7EDF\u8BA1", en: "Stats" },
+        component: TasksStatsWideShell,
+        keepAlive: true,
+        // 形态声明（69 号设计稿 §4）：一个尺寸段一个独立壳，清偿此前「compact 与兜底同组件」的假变体。
+        // 谓词都是单叶 maxWidth、具体度相同，同分后写者胜，所以按「宽 → 窄」书写，最窄档在最后：
+        //   ≤899 → mid；≤759 → compact；≤519 → narrow；更宽回落 StatsWide。
+        // 阈值只在这里出现一次；各壳内不读宽度，结构差异写在壳自己的类名上。
+        display: [
+          { id: "mid", when: { maxWidth: 899 }, component: TasksStatsMidShell },
+          { id: "compact", when: { maxWidth: 759 }, component: TasksStatsCompactShell },
+          { id: "narrow", when: { maxWidth: 519 }, component: TasksStatsNarrowShell }
+        ]
+      },
+      {
+        id: "tasks",
+        icon: tabIcon("list"),
+        title: { zh: "\u8BB0\u5F55", en: "Records" },
+        component: TasksWideView,
+        // 形态声明：一个尺寸段一个独立壳，命中哪个就只挂哪个（宿主不会同时挂两个）。
+        // 五档收敛成四档，每一档都有自己的结构，不留「只改行高」的空壳：
+        //   pad   三栏（左目录/中列表/右详情）—— 760–899 与粗指针平板，合并原 mid 与 org-compact；
+        //   narrow 单任务流 —— ≤519，一屏一件事；
+        //   compact 双层列表（分组 + 行内摘要）—— 520–759；
+        //   short  短屏网格压缩 —— maxHeight≤560，结构与单任务流一致、列数交给 CSS auto-fill。
+        // 具体度相同时后写者胜，所以顺序是 pad → narrow → compact → short：
+        //   390/320 → narrow；500×1200 → compact；834 与 1112×834 → pad；
+        //   844×390 与 1280×520 → short；1280 及以上 → 不声明，回落 TasksWideView。
+        // 阈值只在这里出现一次；各壳内不读宽度、不量容器，结构差异写在壳自己的类名上。
+        display: [
+          { id: "pad", when: { any: [{ maxWidth: 899 }, { all: [{ pointer: "coarse" }, { minWidth: 900 }] }] }, component: TasksPadView },
+          // 宽度组按「同分后写者胜」降序书写：760–899 写 pad、520–759 写 compact、≤519 写 narrow，
+          // 三档都命中时最窄的那条最后落笔，避免 390 宽被 759 的分组抢走。
+          { id: "compact", when: { maxWidth: 759 }, component: TasksCompactView },
+          { id: "narrow", when: { maxWidth: 519 }, component: TasksNarrowView },
+          { id: "short", when: { maxHeight: 560 }, component: TasksShortView }
+        ]
+      },
+      // 时间线/工作区窄档（≤519）各有一个独立壳：宽档是两列/多列工作台，单列放不下两件事，
+      // 窄档改成「列表主平面 + 整屏面板」。520–899 仍走同一宽壳里的 display.isCompact 收口
+      // （结构只差层叠，不另立壳），避免为「只改间距」造空壳。
+      {
+        id: "timeline",
+        icon: tabIcon("timeline"),
+        title: { zh: "\u65F6\u95F4\u7EBF", en: "Timeline" },
+        component: TimelineView,
+        display: [{ id: "narrow", when: { maxWidth: 519 }, component: TimelineNarrowView }]
+      },
+      {
+        id: "workspace",
+        icon: tabIcon("folder"),
+        title: { zh: "\u5DE5\u4F5C\u533A", en: "Workspaces" },
+        component: workspaceView.WorkspaceView,
+        display: [{ id: "narrow", when: { maxWidth: 519 }, component: WorkspaceNarrowView }]
+      }
     ]
   });
   module.exports = { name: "dsh-workbench-tasks", inject: [], apply: function() {

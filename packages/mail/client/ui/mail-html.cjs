@@ -191,7 +191,7 @@ function luminanceOf(color) {
 }
 
 /** 纸面配色：浅底配深字、深底配浅字，两套都用固定的近白/近黑，不跟界面主题混。 */
-var PAPER = { light: { paper: "#ffffff", ink: "#1f2328" }, dark: { paper: "#16181d", ink: "#e6e8ec" } };
+var PAPER = { light: { paper: "white", ink: "#1f2328" }, dark: { paper: "#16181d", ink: "#e6e8ec" } };
 
 function inkFor(color) {
   return luminanceOf(color) < 0.5 ? PAPER.dark.ink : PAPER.light.ink;
@@ -229,7 +229,7 @@ function themeVars() {
     return String(v).trim() || fallback;
   };
   return {
-    paper: pick("--wb-surface", "#fff"),
+    paper: pick("--wb-surface", "white"),
     line: pick("--wb-line", "#e5e7eb"),
     link: pick("--wb-accent", "#0a66c2"),
     ink: (rs && String(rs.color || "").trim()) || (cs && String(cs.color || "").trim()) || "#1f2328",
@@ -279,6 +279,9 @@ module.exports = function MailHtml(props) {
   // 应用主题（不是操作系统主题）：决定邮件自带 prefers-color-scheme 走哪一支。
   var scheme = luminanceOf(theme.paper) < 0.5 ? "dark" : "light";
   var mode = React.useState(function () { return initialMode(props); });
+  // 「原信宽度」是临时开关，不落配置：默认按容器宽度缩放，窄屏上想按桌面排版核对时临时撑宽，
+  // 撑宽后由外层 .wbml-htmlpad 横向滚动，不把整页撑出横向滚动条。
+  var wide = React.useState(false);
   var meta = React.useMemo(function () { return sanitize(props.html, { allowRemote: expanded[0], scheme: scheme }); }, [props.html, expanded[0], scheme]);
   var byCid = React.useMemo(function () {
     var map = {};
@@ -333,12 +336,13 @@ module.exports = function MailHtml(props) {
     h("div", { className: "wbml-htmlbar" },
       h("span", { className: "wbml-muted" }, expanded[0] ? (hasRemote ? "已加载远程图片，内容由发件方服务器提供。" : "已按原信排版显示，图片来自本地附件。") : "此邮件含 " + hasRemote + " 个远程图片，已按设置拦截。"),
       h(C.Btn, { h: h, onClick: toggleMode }, mode[0] === "app" ? "按原信配色" : "跟随界面主题"),
+      h(C.Btn, { h: h, onClick: function () { wide[1](!wide[0]); }, "aria-pressed": wide[0] ? "true" : "false" }, wide[0] ? "适应宽度" : "原信宽度"),
       hasRemote
         ? h(C.Btn, { h: h, onClick: function () { expanded[1](!expanded[0]); } }, expanded[0] ? "本次不加载" : "显示图片")
         : null,
     ),
     // 纸面与界面主题不同色时，外面这层 --wb-card 内边距把白块/暗块与边框隔开，避免贴边。
-    h("div", { className: "wbml-htmlpad" },
+    h("div", { className: "wbml-htmlpad" + (wide[0] ? " is-wide" : "") },
       h("iframe", {
         ref: frame,
         className: "wbml-htmlframe",

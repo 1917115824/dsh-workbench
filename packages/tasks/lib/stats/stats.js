@@ -5,6 +5,7 @@ import { configValues } from "../infra/config.js";
 import { todayActivity } from "./stats-today.js";
 import { EVENTS, EVENT_TYPES, PLAN, eventRange, planRange } from "./events.js";
 import { difficultyBinsFor, normalizeDimension } from "./difficulty-bins.js";
+import { resolveNodeScope, scopeEcho, scopeFilter } from "./node-scope.js";
 
 const STATUS_LABELS = {
   "0": "已开启",
@@ -47,7 +48,7 @@ function round(n, digits) {
   return Math.round(n * f) / f;
 }
 
-function resolveRange(db, args) {
+function resolveRange(db, args, scope) {
   const today = startOfDay(new Date());
   let from;
   let to = today;
@@ -63,9 +64,11 @@ function resolveRange(db, args) {
       throw new Error("不支持的时间范围：" + range);
     }
     if (range === "all") {
+      // 「全部」的起点也跟随节点范围：否则选了子树却按全库最早任务算天数，桶数会莫名其妙地长。
+      const narrow = scopeFilter(scope);
       const row = db.prepare(
-        "SELECT date(MIN(created_at)/1000,'unixepoch','localtime') AS d FROM task WHERE deleted_at IS NULL",
-      ).get();
+        "SELECT date(MIN(created_at)/1000,'unixepoch','localtime') AS d FROM task WHERE deleted_at IS NULL" + narrow.sql,
+      ).get(...narrow.params);
       const earliest = row && row.d ? parseDay(row.d) : null;
       from = earliest || addDays(today, -29);
     } else {
@@ -191,29 +194,44 @@ function fillEventTrend(trend, range, type, rows) {
 }
 
 /** 单系列按日计数：事件用 EVENTS 口径，target 用 PLAN 计划口径（同一份日期定义）。 */
-function countSeriesByDay(db, type, from, to) {
+function countSeriesByDay(db, type, from, to, scope) {
   const spec = type === PLAN.key ? planRange(from, to) : eventRange(type, from, to);
   const date = type === PLAN.key ? PLAN.date : EVENTS[type].date;
+  const narrow = scopeFilter(scope, "t");
   return db.prepare(
-    "SELECT " + date + " AS d, COUNT(*) AS n FROM task t WHERE " + spec.sql + " GROUP BY 1",
-  ).all(...spec.params);
+    "SELECT " + date + " AS d, COUNT(*) AS n FROM task t WHERE " + spec.sql + narrow.sql + " GROUP BY 1",
+  ).all(...spec.params, ...narrow.params);
 }
 
 // 难度分布的五维切换：all 保持「当前存量」语义，其余四维与年度活动日历同口径、按页首区间重算。
 export function statsReport(db, args, api) {
   const input = args || {};
-  const range = resolveRange(db, input);
+  // 「任务节点」是作用于整页的全局范围：先解析成子树任务表集合，再让下面每条统计 SQL 都带上它。
+  const scope = resolveNodeScope(db, input.nodeId);
+  const range = resolveRange(db, input, scope);
   const dimension = normalizeDimension(input.dimension);
   const top = Math.max(1, Math.min(20, Number(input.top) || 10));
   const today = dayStr(startOfDay(new Date()));
   const tomorrow = dayStr(addDays(startOfDay(new Date()), 1));
   const next7 = dayStr(addDays(startOfDay(new Date()), 7));
   const warnings = [];
+  if (scope.warning) {
+    warnings.push({ code: "node_scope_fallback", message: scope.warning });
+  }
+  if (!scope.isRoot && scope.tableCount === 0) {
+    warnings.push({
+      code: "node_scope_empty",
+      message: "所选任务节点下还没有任务表，本页统计均为 0",
+    });
+  }
 
-  const total = Number(db.prepare("SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL").get().n || 0);
+  // 节点范围：下面所有统计 SQL 统一追加 scopeFilter 生成的 table_id IN (...) 过滤。
+  // 根节点不生成片段（保持全库口径），空子树生成 1=0（统计恒为 0 而不是全库）。
+  const narrow = scopeFilter(scope);
+  const total = Number(db.prepare("SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL" + narrow.sql).get(...narrow.params).n || 0);
   const statusRows = db.prepare(
-    "SELECT status, COUNT(*) AS n FROM task WHERE deleted_at IS NULL GROUP BY status",
-  ).all();
+    "SELECT status, COUNT(*) AS n FROM task WHERE deleted_at IS NULL" + narrow.sql + " GROUP BY status",
+  ).all(...narrow.params);
   const statusCount = Object.create(null);
   for (const row of statusRows) statusCount[String(row.status)] = Number(row.n || 0);
   const active = statusCount["0"] || 0;
@@ -225,31 +243,31 @@ export function statsReport(db, args, api) {
 
   // 逾期/今日到期/未来 7 天都覆盖已接取（4），文案注明「含已接取」。
   const overdue = Number(db.prepare(
-    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status IN ('0','4') AND target_date IS NOT NULL AND target_date<>'' AND target_date<?",
-  ).get(today).n || 0);
+    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status IN ('0','4') AND target_date IS NOT NULL AND target_date<>'' AND target_date<?" + narrow.sql,
+  ).get(today, ...narrow.params).n || 0);
   const dueToday = Number(db.prepare(
-    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status IN ('0','4') AND target_date=?",
-  ).get(today).n || 0);
+    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status IN ('0','4') AND target_date=?" + narrow.sql,
+  ).get(today, ...narrow.params).n || 0);
   const dueNext7 = Number(db.prepare(
-    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status IN ('0','4') AND target_date>=? AND target_date<=?",
-  ).get(tomorrow, next7).n || 0);
+    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status IN ('0','4') AND target_date>=? AND target_date<=?" + narrow.sql,
+  ).get(tomorrow, next7, ...narrow.params).n || 0);
 
   const trend = zeroTrend(range);
   fillTrend(trend, range, "created", db.prepare(
     "SELECT date(created_at/1000,'unixepoch','localtime') AS d, COUNT(*) AS n FROM task " +
-      "WHERE deleted_at IS NULL AND date(created_at/1000,'unixepoch','localtime') BETWEEN ? AND ? GROUP BY d",
-  ).all(range.from, range.to));
+      "WHERE deleted_at IS NULL AND date(created_at/1000,'unixepoch','localtime') BETWEEN ? AND ?" + narrow.sql + " GROUP BY d",
+  ).all(range.from, range.to, ...narrow.params));
   fillTrend(trend, range, "done", db.prepare(
     "SELECT done_date AS d, COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND done_date IS NOT NULL AND done_date<>'' " +
-      "AND done_date BETWEEN ? AND ? GROUP BY done_date",
-  ).all(range.from, range.to));
+      "AND done_date BETWEEN ? AND ?" + narrow.sql + " GROUP BY done_date",
+  ).all(range.from, range.to, ...narrow.params));
   fillTrend(trend, range, "due", db.prepare(
     "SELECT target_date AS d, COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND target_date IS NOT NULL AND target_date<>'' " +
-      "AND target_date BETWEEN ? AND ? GROUP BY target_date",
-  ).all(range.from, range.to));
+      "AND target_date BETWEEN ? AND ?" + narrow.sql + " GROUP BY target_date",
+  ).all(range.from, range.to, ...narrow.params));
   const eventTrend = zeroEventTrend(range);
   for (const type of EVENT_TREND_SERIES) {
-    fillEventTrend(eventTrend, range, type, countSeriesByDay(db, type, range.from, range.to));
+    fillEventTrend(eventTrend, range, type, countSeriesByDay(db, type, range.from, range.to, scope));
   }
 
   const newInRange = trend.reduce(function (n, row) { return n + row.created; }, 0);
@@ -257,17 +275,17 @@ export function statsReport(db, args, api) {
 
   const cycleRow = db.prepare(
     "SELECT AVG(julianday(done_date) - julianday(date(created_at/1000,'unixepoch','localtime'))) AS v FROM task " +
-      "WHERE deleted_at IS NULL AND status='2' AND done_date IS NOT NULL AND done_date<>'' AND done_date BETWEEN ? AND ?",
-  ).get(range.from, range.to);
+      "WHERE deleted_at IS NULL AND status='2' AND done_date IS NOT NULL AND done_date<>'' AND done_date BETWEEN ? AND ?" + narrow.sql,
+  ).get(range.from, range.to, ...narrow.params);
   const leadRow = db.prepare(
     "SELECT AVG(julianday(done_date) - julianday(publish_date)) AS v FROM task " +
       "WHERE deleted_at IS NULL AND status='2' AND done_date IS NOT NULL AND done_date<>'' AND done_date BETWEEN ? AND ? " +
-      "AND publish_date IS NOT NULL AND publish_date<>''",
-  ).get(range.from, range.to);
+      "AND publish_date IS NOT NULL AND publish_date<>''" + narrow.sql,
+  ).get(range.from, range.to, ...narrow.params);
 
   const doneMissing = Number(db.prepare(
-    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status='2' AND (done_date IS NULL OR done_date='')",
-  ).get().n || 0);
+    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status='2' AND (done_date IS NULL OR done_date='')" + narrow.sql,
+  ).get(...narrow.params).n || 0);
   if (doneMissing > 0) {
     warnings.push({
       code: "done_date_missing",
@@ -276,8 +294,8 @@ export function statsReport(db, args, api) {
   }
 
   const openZero = db.prepare(
-    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status='0' AND priority=0",
-  ).get().n || 0;
+    "SELECT COUNT(*) AS n FROM task WHERE deleted_at IS NULL AND status='0' AND priority=0" + narrow.sql,
+  ).get(...narrow.params).n || 0;
   if (openZero > 0) {
     warnings.push({
       code: "priority_zero_open",
@@ -286,8 +304,8 @@ export function statsReport(db, args, api) {
   }
 
   const priorityRows = db.prepare(
-    "SELECT priority, COUNT(*) AS n FROM task WHERE deleted_at IS NULL GROUP BY priority",
-  ).all();
+    "SELECT priority, COUNT(*) AS n FROM task WHERE deleted_at IS NULL" + narrow.sql + " GROUP BY priority",
+  ).all(...narrow.params);
   // 单值分桶：0..10 各自一桶，不再合并区间——区间会把「9 和 10」糊在一起，看不出真实分布。
   // 0 桶只可能是历史数据或异常数据（已开启任务应为 1..10，关闭/完成为 0），
   // 图表不画它，但数据照常下发并标 hidden，导出与数据质量检查仍能拿到全量口径。
@@ -301,12 +319,12 @@ export function statsReport(db, args, api) {
     priorityBins[p].count += n;
   }
 
-  const difficultyBins = difficultyBinsFor(db, dimension, range);
+  const difficultyBins = difficultyBinsFor(db, dimension, range, scope);
 
   const overdueRows = db.prepare(
     "SELECT id,title,target_date,table_id FROM task WHERE deleted_at IS NULL AND status IN ('0','4') " +
-      "AND target_date IS NOT NULL AND target_date<>'' AND target_date<? ORDER BY target_date ASC, id ASC LIMIT ?",
-  ).all(today, Math.min(top, 10));
+      "AND target_date IS NOT NULL AND target_date<>'' AND target_date<?" + narrow.sql + " ORDER BY target_date ASC, id ASC LIMIT ?",
+  ).all(today, ...narrow.params, Math.min(top, 10));
   const nodeMap = loadNodes(db);
   const overdueList = overdueRows.map(function (row) {
     const table = nodeMap[String(row.table_id)];
@@ -338,9 +356,9 @@ export function statsReport(db, args, api) {
   };
   const todayStart = startOfDay(new Date());
   const recentPublishRows = db.prepare(
-    "SELECT id,title,publish_date,table_id,difficulty FROM task WHERE deleted_at IS NULL " +
-      "ORDER BY (publish_date IS NULL OR publish_date=''), publish_date DESC, updated_at DESC, id DESC LIMIT ?",
-  ).all(recentPublishLimit);
+    "SELECT id,title,publish_date,table_id,difficulty FROM task WHERE deleted_at IS NULL" + narrow.sql +
+      " ORDER BY (publish_date IS NULL OR publish_date=''), publish_date DESC, updated_at DESC, id DESC LIMIT ?",
+  ).all(...narrow.params, recentPublishLimit);
   const recentPublish = recentPublishRows.map(function (row) {
     const day = parseDay(String(row.publish_date || ""));
     return {
@@ -353,9 +371,9 @@ export function statsReport(db, args, api) {
     };
   });
   const recentDoneRows = db.prepare(
-    "SELECT id,title,done_date,table_id,difficulty FROM task WHERE deleted_at IS NULL AND status='2' " +
-      "ORDER BY (done_date IS NULL OR done_date=''), done_date DESC, updated_at DESC, id DESC LIMIT ?",
-  ).all(recentDoneLimit);
+    "SELECT id,title,done_date,table_id,difficulty FROM task WHERE deleted_at IS NULL AND status='2'" + narrow.sql +
+      " ORDER BY (done_date IS NULL OR done_date=''), done_date DESC, updated_at DESC, id DESC LIMIT ?",
+  ).all(...narrow.params, recentDoneLimit);
   const recentDone = recentDoneRows.map(function (row) {
     const day = parseDay(String(row.done_date || ""));
     return {
@@ -368,9 +386,9 @@ export function statsReport(db, args, api) {
     };
   });
   const recentShutdownRows = db.prepare(
-    "SELECT id,title,shutdown_date,table_id,difficulty FROM task WHERE deleted_at IS NULL AND status='1' " +
-      "ORDER BY (shutdown_date IS NULL OR shutdown_date=''), shutdown_date DESC, updated_at DESC, id DESC LIMIT ?",
-  ).all(recentShutdownLimit);
+    "SELECT id,title,shutdown_date,table_id,difficulty FROM task WHERE deleted_at IS NULL AND status='1'" + narrow.sql +
+      " ORDER BY (shutdown_date IS NULL OR shutdown_date=''), shutdown_date DESC, updated_at DESC, id DESC LIMIT ?",
+  ).all(...narrow.params, recentShutdownLimit);
   const recentShutdown = recentShutdownRows.map(function (row) {
     const day = parseDay(String(row.shutdown_date || ""));
     return {
@@ -383,13 +401,16 @@ export function statsReport(db, args, api) {
     };
   });
 
-  // 最近接取：只列真实接取时间（claimed_at 非空）且已接取过（2/4）的任务，按接取时间倒序；
-  // 历史任务普遍缺 claimed_at，不按发布日近似，避免伪造接取记录。
+  // 最近接取：只列有真实接取时间（claimed_at 毫秒戳 > 0）的任务，按接取时间倒序。
+  // 判据只看 claimed_at 本身、不再限制状态：5.8.0 起终态保留接取时间，已完成（2）/已关闭（1）/
+  // 已重启（3）都在内；从未接取的任务该列为 NULL，自然不出现，所以不需要拿发布日兜底。
+  // 5.6.x 及更早被清空的历史行由 scripts/repair/refresh-claimed-at-from-publish.mjs 按发布日回填，
+  // 那些行的日期等同发布日（来源见 audit_log），这里不额外伪造。
   const recentClaimedRows = db.prepare(
-    "SELECT id,title,claimed_at,table_id,difficulty FROM task WHERE deleted_at IS NULL " +
-      "AND status IN ('2','4') AND claimed_at IS NOT NULL AND claimed_at <> '' AND claimed_at > 0 " +
-      "ORDER BY claimed_at DESC, updated_at DESC, id DESC LIMIT ?",
-  ).all(recentClaimedLimit);
+    "SELECT id,title,claimed_at,owner,table_id,difficulty FROM task WHERE deleted_at IS NULL " +
+      "AND claimed_at IS NOT NULL AND claimed_at <> '' AND claimed_at > 0" + narrow.sql +
+      " ORDER BY claimed_at DESC, updated_at DESC, id DESC LIMIT ?",
+  ).all(...narrow.params, recentClaimedLimit);
   const recentClaimed = recentClaimedRows.map(function (row) {
     // claimed_at 是毫秒时间戳，清单里的 date 统一转成本地日期，与完成/关闭清单同格式。
     const ms = Number(row.claimed_at);
@@ -401,6 +422,8 @@ export function statsReport(db, args, api) {
       date: day ? dayStr(day) : "",
       daysAgo: day ? Math.max(0, diffDays(day, todayStart)) : null,
       difficulty: Number(row.difficulty) || 0,
+      // 办结人：status=4 时是当前执有人，终态时是办结人（同一列，语义随状态变化）。
+      owner: row.owner === null || row.owner === undefined ? "" : String(row.owner),
       ...recentTable(row.table_id),
     };
   });
@@ -413,8 +436,8 @@ export function statsReport(db, args, api) {
     { key: "30+", label: ">30 天", count: 0 },
   ];
   const agingRows = db.prepare(
-    "SELECT target_date FROM task WHERE deleted_at IS NULL AND status IN ('0','4') AND target_date IS NOT NULL AND target_date<>'' AND target_date<?",
-  ).all(today);
+    "SELECT target_date FROM task WHERE deleted_at IS NULL AND status IN ('0','4') AND target_date IS NOT NULL AND target_date<>'' AND target_date<?" + narrow.sql,
+  ).all(today, ...narrow.params);
   for (const row of agingRows) {
     const age = Math.max(1, diffDays(parseDay(String(row.target_date)), startOfDay(new Date())));
     if (age <= 3) agingBins[0].count += 1;
@@ -454,8 +477,8 @@ export function statsReport(db, args, api) {
   };
 
   const allTasks = db.prepare(
-    "SELECT id,status,target_date,table_id FROM task WHERE deleted_at IS NULL",
-  ).all();
+    "SELECT id,status,target_date,table_id FROM task WHERE deleted_at IS NULL" + narrow.sql,
+  ).all(...narrow.params);
   const tableAgg = Object.create(null);
   const groupAgg = Object.create(null);
   for (const row of allTasks) {
@@ -550,7 +573,9 @@ export function statsReport(db, args, api) {
   return {
     generatedAt: Date.now(),
     range: range,
-    today: todayActivity(db, today),
+    // 节点范围回显：前端据此显示当前节点名/路径与生效表数，并区分「回退到根」。
+    scope: scopeEcho(scope),
+    today: todayActivity(db, today, scope),
     totals: totals,
     rates: rates,
     breakdowns: {

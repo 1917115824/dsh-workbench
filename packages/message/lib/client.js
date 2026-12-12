@@ -1,4 +1,4 @@
-// 由 scripts/build-addon-clients.mjs 生成；请修改对应 client/client.src.cjs 后重新构建。
+// 由 scripts/build/build-addon-clients.mjs 生成；请修改对应 client/client.src.cjs 后重新构建。
 window.__ModuleLoader__ = window.__ModuleLoader__ || { modules: {}, load: function (m) { this.modules[m.id] = m.factory; } };
 window.__ModuleLoader__.load({
   id: "dsh-workbench-message",
@@ -39,6 +39,25 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
+// packages/addons/lib/icon-label.cjs
+var require_icon_label = __commonJS({
+  "packages/addons/lib/icon-label.cjs"(exports2, module2) {
+    "use strict";
+    var VISUALLY_HIDDEN = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+    module2.exports = function iconLabel(h, Icon2, text, options) {
+      var opts = options || {};
+      var cls = "wb-icon-label" + (opts.short ? " wb-icon-label-short" : "") + (Icon2 ? "" : " wb-icon-label-fallback");
+      return h(
+        "span",
+        { className: cls, title: typeof text === "string" ? text : void 0 },
+        Icon2 ? h(Icon2, { size: 14, strokeWidth: 2, "aria-hidden": true, focusable: false }) : null,
+        h("span", { className: "wb-icon-label-text" }, text)
+      );
+    };
+    module2.exports.styles = ".wb-icon-label{display:inline-flex;align-items:center;gap:5px;max-width:100%;vertical-align:middle;text-align:start}.wb-icon-label>svg{flex:none}.wb-icon-label>span{min-width:0;overflow-wrap:anywhere}button .wb-icon-label:not(.wb-icon-label-fallback) .wb-icon-label-text{" + VISUALLY_HIDDEN + "}button .wb-icon-label.wb-icon-label-short .wb-icon-label-text{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}";
+  }
+});
+
 // packages/addons/lib/icons.cjs
 var require_icons = __commonJS({
   "packages/addons/lib/icons.cjs"(exports2, module2) {
@@ -62,6 +81,11 @@ var require_icons = __commonJS({
         return h(C, attrs);
       }
       var set = { ICONS, Icon: Icon2 };
+      set.label = function(name, text, options2) {
+        return require_icon_label()(h, function NamedIcon(props) {
+          return h(Icon2, Object.assign({ name }, props));
+        }, text, options2);
+      };
       if (opts.tabIcon) {
         set.tabIcon = function(name) {
           return function TabIcon() {
@@ -75,15 +99,15 @@ var require_icons = __commonJS({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
 var toKebabCase;
 var init_toKebabCase = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs"() {
     toKebabCase = (string) => string?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
 function toLucideIconData(iconName, iconNode, aliases = []) {
   if (iconNode == null) {
     throw new Error("[lucide]: iconNode is required when icon name is used");
@@ -96,15 +120,15 @@ function toLucideIconData(iconName, iconNode, aliases = []) {
   };
 }
 var init_toLucideIconData = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs"() {
     init_toKebabCase();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
 var toCamelCase;
 var init_toCamelCase = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs"() {
     toCamelCase = (string) => {
       let out = "";
       let upperNext = false;
@@ -125,10 +149,10 @@ var init_toCamelCase = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
 var toPascalCase;
 var init_toPascalCase = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs"() {
     init_toCamelCase();
     toPascalCase = (string) => {
       const camelCase = toCamelCase(string);
@@ -137,20 +161,20 @@ var init_toPascalCase = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
 var mergeClasses;
 var init_mergeClasses = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs"() {
     mergeClasses = (...classes) => classes.filter((className, index, array) => {
       return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
     }).join(" ").trim();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
 var defaultAttributes;
 var init_defaultAttributes = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs"() {
     defaultAttributes = {
       xmlns: "http://www.w3.org/2000/svg",
       width: 24,
@@ -165,7 +189,7 @@ var init_defaultAttributes = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
 function isDefined(value) {
   return value !== null && value !== void 0;
 }
@@ -218,13 +242,13 @@ function buildLucideIconNode(icon, params = {}) {
   ];
 }
 var init_buildLucideIconNode = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs"() {
     init_defaultAttributes();
     init_mergeClasses();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
 function buildLucideIconForReact(icon, params = {}) {
   return buildLucideIconNode(icon, {
     ...params,
@@ -239,15 +263,15 @@ function buildLucideIconForReact(icon, params = {}) {
   });
 }
 var init_buildLucideIconForReact = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs"() {
     init_buildLucideIconNode();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
 var hasA11yProp;
 var init_hasA11yProp = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
     hasA11yProp = (props) => {
       for (const prop in props) {
         if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
@@ -259,10 +283,10 @@ var init_hasA11yProp = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/context.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/context.mjs
 var import_react, LucideContext, useLucideContext;
 var init_context = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/context.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/context.mjs"() {
     "use strict";
     "use client";
     import_react = require("react");
@@ -271,10 +295,10 @@ var init_context = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/Icon.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
 var import_react2, Icon;
 var init_Icon = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/Icon.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/Icon.mjs"() {
     "use strict";
     "use client";
     import_react2 = require("react");
@@ -337,7 +361,7 @@ var init_Icon = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
 function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
   const iconData = typeof iconDataOrName === "string" ? toLucideIconData(iconDataOrName, iconNode, aliases) : iconDataOrName;
   const Component = (0, import_react3.forwardRef)(
@@ -355,7 +379,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
 }
 var import_react3;
 var init_createLucideIcon = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/createLucideIcon.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs"() {
     import_react3 = require("react");
     init_toLucideIconData();
     init_toPascalCase();
@@ -363,7 +387,7 @@ var init_createLucideIcon = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/bell.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/bell.mjs
 var bell_exports = {};
 __export(bell_exports, {
   __iconData: () => __iconData,
@@ -371,7 +395,7 @@ __export(bell_exports, {
 });
 var __iconData, Bell;
 var init_bell = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/bell.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/bell.mjs"() {
     init_createLucideIcon();
     __iconData = {
       name: "bell",
@@ -392,7 +416,7 @@ var init_bell = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/bell-off.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/bell-off.mjs
 var bell_off_exports = {};
 __export(bell_off_exports, {
   __iconData: () => __iconData2,
@@ -400,7 +424,7 @@ __export(bell_off_exports, {
 });
 var __iconData2, BellOff;
 var init_bell_off = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/bell-off.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/bell-off.mjs"() {
     init_createLucideIcon();
     __iconData2 = {
       name: "bell-off",
@@ -423,7 +447,7 @@ var init_bell_off = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/inbox.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/inbox.mjs
 var inbox_exports = {};
 __export(inbox_exports, {
   __iconData: () => __iconData3,
@@ -431,7 +455,7 @@ __export(inbox_exports, {
 });
 var __iconData3, Inbox;
 var init_inbox = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/inbox.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/inbox.mjs"() {
     init_createLucideIcon();
     __iconData3 = {
       name: "inbox",
@@ -452,7 +476,7 @@ var init_inbox = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/mail.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/mail.mjs
 var mail_exports = {};
 __export(mail_exports, {
   __iconData: () => __iconData4,
@@ -460,7 +484,7 @@ __export(mail_exports, {
 });
 var __iconData4, Mail;
 var init_mail = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/mail.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/mail.mjs"() {
     init_createLucideIcon();
     __iconData4 = {
       name: "mail",
@@ -475,7 +499,7 @@ var init_mail = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/mail-open.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/mail-open.mjs
 var mail_open_exports = {};
 __export(mail_open_exports, {
   __iconData: () => __iconData5,
@@ -483,7 +507,7 @@ __export(mail_open_exports, {
 });
 var __iconData5, MailOpen;
 var init_mail_open = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/mail-open.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/mail-open.mjs"() {
     init_createLucideIcon();
     __iconData5 = {
       name: "mail-open",
@@ -504,7 +528,7 @@ var init_mail_open = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chart-column.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chart-column.mjs
 var chart_column_exports = {};
 __export(chart_column_exports, {
   __iconData: () => __iconData6,
@@ -512,7 +536,7 @@ __export(chart_column_exports, {
 });
 var __iconData6, ChartColumn;
 var init_chart_column = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chart-column.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chart-column.mjs"() {
     init_createLucideIcon();
     __iconData6 = {
       name: "chart-column",
@@ -530,7 +554,7 @@ var init_chart_column = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/settings.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/settings.mjs
 var settings_exports = {};
 __export(settings_exports, {
   __iconData: () => __iconData7,
@@ -538,7 +562,7 @@ __export(settings_exports, {
 });
 var __iconData7, Settings;
 var init_settings = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/settings.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/settings.mjs"() {
     init_createLucideIcon();
     __iconData7 = {
       name: "settings",
@@ -559,7 +583,7 @@ var init_settings = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/database.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/database.mjs
 var database_exports = {};
 __export(database_exports, {
   __iconData: () => __iconData8,
@@ -567,7 +591,7 @@ __export(database_exports, {
 });
 var __iconData8, Database;
 var init_database = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/database.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/database.mjs"() {
     init_createLucideIcon();
     __iconData8 = {
       name: "database",
@@ -583,7 +607,7 @@ var init_database = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/list.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list.mjs
 var list_exports = {};
 __export(list_exports, {
   __iconData: () => __iconData9,
@@ -591,7 +615,7 @@ __export(list_exports, {
 });
 var __iconData9, List;
 var init_list = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/list.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list.mjs"() {
     init_createLucideIcon();
     __iconData9 = {
       name: "list",
@@ -610,7 +634,7 @@ var init_list = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/check.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/check.mjs
 var check_exports = {};
 __export(check_exports, {
   __iconData: () => __iconData10,
@@ -618,7 +642,7 @@ __export(check_exports, {
 });
 var __iconData10, Check;
 var init_check = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/check.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/check.mjs"() {
     init_createLucideIcon();
     __iconData10 = {
       name: "check",
@@ -630,7 +654,7 @@ var init_check = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/check-check.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/check-check.mjs
 var check_check_exports = {};
 __export(check_check_exports, {
   __iconData: () => __iconData11,
@@ -638,7 +662,7 @@ __export(check_check_exports, {
 });
 var __iconData11, CheckCheck;
 var init_check_check = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/check-check.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/check-check.mjs"() {
     init_createLucideIcon();
     __iconData11 = {
       name: "check-check",
@@ -653,7 +677,7 @@ var init_check_check = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/search.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/search.mjs
 var search_exports = {};
 __export(search_exports, {
   __iconData: () => __iconData12,
@@ -661,7 +685,7 @@ __export(search_exports, {
 });
 var __iconData12, Search;
 var init_search = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/search.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/search.mjs"() {
     init_createLucideIcon();
     __iconData12 = {
       name: "search",
@@ -676,7 +700,7 @@ var init_search = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
 var refresh_cw_exports = {};
 __export(refresh_cw_exports, {
   __iconData: () => __iconData13,
@@ -684,7 +708,7 @@ __export(refresh_cw_exports, {
 });
 var __iconData13, RefreshCw;
 var init_refresh_cw = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs"() {
     init_createLucideIcon();
     __iconData13 = {
       name: "refresh-cw",
@@ -701,7 +725,7 @@ var init_refresh_cw = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/plus.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/plus.mjs
 var plus_exports = {};
 __export(plus_exports, {
   __iconData: () => __iconData14,
@@ -709,7 +733,7 @@ __export(plus_exports, {
 });
 var __iconData14, Plus;
 var init_plus = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/plus.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/plus.mjs"() {
     init_createLucideIcon();
     __iconData14 = {
       name: "plus",
@@ -724,7 +748,7 @@ var init_plus = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/volume-2.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/volume-2.mjs
 var volume_2_exports = {};
 __export(volume_2_exports, {
   __iconData: () => __iconData15,
@@ -732,7 +756,7 @@ __export(volume_2_exports, {
 });
 var __iconData15, Volume2;
 var init_volume_2 = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/volume-2.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/volume-2.mjs"() {
     init_createLucideIcon();
     __iconData15 = {
       name: "volume-2",
@@ -754,7 +778,7 @@ var init_volume_2 = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/volume-x.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/volume-x.mjs
 var volume_x_exports = {};
 __export(volume_x_exports, {
   __iconData: () => __iconData16,
@@ -762,7 +786,7 @@ __export(volume_x_exports, {
 });
 var __iconData16, VolumeX;
 var init_volume_x = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/volume-x.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/volume-x.mjs"() {
     init_createLucideIcon();
     __iconData16 = {
       name: "volume-x",
@@ -784,7 +808,7 @@ var init_volume_x = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/moon.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/moon.mjs
 var moon_exports = {};
 __export(moon_exports, {
   __iconData: () => __iconData17,
@@ -792,7 +816,7 @@ __export(moon_exports, {
 });
 var __iconData17, Moon;
 var init_moon = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/moon.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/moon.mjs"() {
     init_createLucideIcon();
     __iconData17 = {
       name: "moon",
@@ -812,7 +836,7 @@ var init_moon = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/clock.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs
 var clock_exports = {};
 __export(clock_exports, {
   __iconData: () => __iconData18,
@@ -820,7 +844,7 @@ __export(clock_exports, {
 });
 var __iconData18, Clock;
 var init_clock = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/clock.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs"() {
     init_createLucideIcon();
     __iconData18 = {
       name: "clock",
@@ -835,7 +859,7 @@ var init_clock = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/info.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/info.mjs
 var info_exports = {};
 __export(info_exports, {
   __iconData: () => __iconData19,
@@ -843,7 +867,7 @@ __export(info_exports, {
 });
 var __iconData19, Info;
 var init_info = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/info.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/info.mjs"() {
     init_createLucideIcon();
     __iconData19 = {
       name: "info",
@@ -859,7 +883,7 @@ var init_info = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/circle-check.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/circle-check.mjs
 var circle_check_exports = {};
 __export(circle_check_exports, {
   __iconData: () => __iconData20,
@@ -867,7 +891,7 @@ __export(circle_check_exports, {
 });
 var __iconData20, CircleCheck;
 var init_circle_check = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/circle-check.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/circle-check.mjs"() {
     init_createLucideIcon();
     __iconData20 = {
       name: "circle-check",
@@ -883,10 +907,10 @@ var init_circle_check = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/triangle-exclamation-point.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/triangle-exclamation-point.mjs
 var __iconData21, TriangleExclamationPoint;
 var init_triangle_exclamation_point = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/triangle-exclamation-point.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/triangle-exclamation-point.mjs"() {
     init_createLucideIcon();
     __iconData21 = {
       name: "triangle-exclamation-point",
@@ -909,21 +933,21 @@ var init_triangle_exclamation_point = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/triangle-alert.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/triangle-alert.mjs
 var triangle_alert_exports = {};
 __export(triangle_alert_exports, {
   default: () => TriangleExclamationPoint
 });
 var init_triangle_alert = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/triangle-alert.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/triangle-alert.mjs"() {
     init_triangle_exclamation_point();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/circle-exclamation-point.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/circle-exclamation-point.mjs
 var __iconData22, CircleExclamationPoint;
 var init_circle_exclamation_point = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/circle-exclamation-point.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/circle-exclamation-point.mjs"() {
     init_createLucideIcon();
     __iconData22 = {
       name: "circle-exclamation-point",
@@ -940,18 +964,18 @@ var init_circle_exclamation_point = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/circle-alert.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/circle-alert.mjs
 var circle_alert_exports = {};
 __export(circle_alert_exports, {
   default: () => CircleExclamationPoint
 });
 var init_circle_alert = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/circle-alert.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/circle-alert.mjs"() {
     init_circle_exclamation_point();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs
 var rotate_ccw_exports = {};
 __export(rotate_ccw_exports, {
   __iconData: () => __iconData23,
@@ -959,7 +983,7 @@ __export(rotate_ccw_exports, {
 });
 var __iconData23, RotateCcw;
 var init_rotate_ccw = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs"() {
     init_createLucideIcon();
     __iconData23 = {
       name: "rotate-ccw",
@@ -974,7 +998,7 @@ var init_rotate_ccw = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/play.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/play.mjs
 var play_exports = {};
 __export(play_exports, {
   __iconData: () => __iconData24,
@@ -982,7 +1006,7 @@ __export(play_exports, {
 });
 var __iconData24, Play;
 var init_play = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/play.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/play.mjs"() {
     init_createLucideIcon();
     __iconData24 = {
       name: "play",
@@ -1002,7 +1026,7 @@ var init_play = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/message-square.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/message-square.mjs
 var message_square_exports = {};
 __export(message_square_exports, {
   __iconData: () => __iconData25,
@@ -1010,7 +1034,7 @@ __export(message_square_exports, {
 });
 var __iconData25, MessageSquare;
 var init_message_square = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/message-square.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/message-square.mjs"() {
     init_createLucideIcon();
     __iconData25 = {
       name: "message-square",
@@ -1062,7 +1086,7 @@ var require_icons2 = __commonJS({
       play: (init_play(), __toCommonJS(play_exports)).default,
       "message-square": (init_message_square(), __toCommonJS(message_square_exports)).default
     }, { fallback: "info", tabIcon: true });
-    module2.exports = { ICONS: set.ICONS, Icon: set.Icon, tabIcon: set.tabIcon };
+    module2.exports = { ICONS: set.ICONS, Icon: set.Icon, label: set.label, tabIcon: set.tabIcon };
   }
 });
 
@@ -1073,13 +1097,14 @@ var require_copy = __commonJS({
     module2.exports = {
       zh: {
         title: "\u6D88\u606F",
+        inboxTitle: "\u6536\u4EF6\u7BB1",
         hint: "\u7EDF\u4E00\u6D88\u606F\u5165\u53E3 \xB7 \u4EC5\u672C\u673A\u4FDD\u5B58",
         tabs: { stats: "\u7EDF\u8BA1", inbox: "\u6536\u4EF6\u7BB1", config: "\u914D\u7F6E", data: "\u6570\u636E", actions: "Action" },
         loading: "\u6B63\u5728\u8BFB\u53D6\u6D88\u606F\u2026",
         loadFail: "\u6D88\u606F\u52A0\u8F7D\u5931\u8D25",
         retry: "\u91CD\u8BD5",
         empty: "\u8FD8\u6CA1\u6709\u6D88\u606F\u3002\u5B50\u63D2\u4EF6\u6216 agent \u8C03\u7528 message.send \u540E\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC\u3002",
-        unreadOnly: "\u53EA\u770B\u672A\u8BFB",
+        unreadOnly: "\u672A\u8BFB",
         searchPlaceholder: "\u641C\u7D22\u6807\u9898\u6216\u6B63\u6587",
         noMatch: "\u6CA1\u6709\u5339\u914D\u7684\u6D88\u606F",
         markAll: "\u5168\u90E8\u5DF2\u8BFB",
@@ -1127,17 +1152,73 @@ var require_copy = __commonJS({
         volumeLabel: "\u97F3\u91CF {n}%",
         dataTitle: "\u6570\u636E",
         actionsTitle: "Action",
-        openInbox: "\u6253\u5F00\u6536\u4EF6\u7BB1"
+        openInbox: "\u6253\u5F00\u6536\u4EF6\u7BB1",
+        // —— 窄屏 v2：展开式收件箱、选择模式、面板与全屏阅读 ——
+        expand: "\u5C55\u5F00",
+        collapse: "\u6536\u8D77",
+        expandHint: "\u70B9\u6807\u9898\u6216\u300C\u5C55\u5F00\u300D\u770B\u6B63\u6587\uFF0C\u5C55\u5F00\u5373\u6807\u8BB0\u5DF2\u8BFB",
+        groupTitle: "\u540C\u6765\u6E90 {n} \u6761",
+        groupAll: "\u5168\u90E8 {n} \u6761",
+        search: "\u641C\u7D22",
+        searchTitle: "\u641C\u7D22\u6D88\u606F",
+        searchHint: "\u641C\u6807\u9898\u4E0E\u6B63\u6587\uFF1B\u505C\u987F\u540E\u81EA\u52A8\u67E5\uFF0C\u56DE\u8F66\u7ACB\u5373\u67E5",
+        filters: "\u7B5B\u9009",
+        filterTitle: "\u7B5B\u9009\u6D88\u606F",
+        filterHint: "\u53EA\u5F71\u54CD\u5217\u8868\u4E0E\u5206\u7EC4\uFF0C\u4E0D\u6539\u52A8\u672A\u8BFB\u8BA1\u6570",
+        filterUnread: "\u53EA\u770B\u672A\u8BFB",
+        filterLevel: "\u7EA7\u522B",
+        filterSource: "\u6765\u6E90",
+        apply: "\u5E94\u7528",
+        reset: "\u91CD\u7F6E",
+        close: "\u5173\u95ED",
+        select: "\u9009\u62E9",
+        selectedCount: "\u5DF2\u9009 {n} \u6761",
+        selectAll: "\u5168\u9009",
+        selectNone: "\u53D6\u6D88\u9009\u62E9",
+        delete: "\u5220\u9664",
+        deleteTitle: "\u5220\u9664\u6D88\u606F",
+        deleteConfirm: "\u5C06\u5220\u9664 {n} \u6761\u6D88\u606F\uFF0C\u5220\u9664\u540E\u4E0D\u518D\u51FA\u73B0\u5728\u6536\u4EF6\u7BB1\u3002",
+        deleteNote: "\u5220\u9664\u662F\u8F6F\u5220\uFF1A\u884C\u4ECD\u5728\u5E93\u91CC\uFF0C\u6309\u53BB\u91CD\u952E\u7684\u5E42\u7B49\u4E0D\u53D7\u5F71\u54CD\u3002",
+        cancel: "\u53D6\u6D88",
+        confirmDelete: "\u786E\u8BA4\u5220\u9664",
+        deleted: "\u5DF2\u5220\u9664 {n} \u6761",
+        unreadMarked: "\u5DF2\u628A {n} \u6761\u6539\u56DE\u672A\u8BFB",
+        readerTitle: "\u9605\u8BFB",
+        readFull: "\u8BFB\u5168\u6587",
+        readerBack: "\u8FD4\u56DE",
+        readerUnread: "\u6539\u56DE\u672A\u8BFB",
+        groupDetail: "\u6765\u6E90\u6D88\u606F",
+        noMore: "\u6CA1\u6709\u66F4\u591A\u4E86",
+        more: "\u52A0\u8F7D\u66F4\u591A",
+        moreCount: "\u8FD8\u6709 {n} \u6761",
+        lockTitle: "\u65E0\u6CD5\u67E5\u770B\u6D88\u606F",
+        lockBody: "\u5F53\u524D\u8EAB\u4EFD\u6CA1\u6709\u8BFB\u53D6\u6D88\u606F\u7684\u6743\u9650\uFF0C\u8BF7\u8BA9\u7BA1\u7406\u5458\u5F00\u901A\u540E\u518D\u8BD5\u3002",
+        offline: "\u79BB\u7EBF\uFF0C\u663E\u793A\u7684\u662F\u4E0A\u6B21\u52A0\u8F7D\u7684\u5185\u5BB9",
+        partial: "\u90E8\u5206\u6D88\u606F\u52A0\u8F7D\u5931\u8D25\uFF0C\u5DF2\u663E\u793A\u80FD\u8BFB\u5230\u7684\u90E8\u5206",
+        statRange: "\u7EDF\u8BA1\u53E3\u5F84",
+        rangeHint: "\u4EE5\u672C\u673A\u6D88\u606F\u4E3A\u51C6\uFF0C\u6309\u81EA\u7136\u65E5\u805A\u5408\uFF1B\u5DF2\u5220\u9664\u6D88\u606F\u4E0D\u8BA1\u5165\u3002",
+        days: "{n} \u5929",
+        rangeSet: "\u7EDF\u8BA1\u8303\u56F4",
+        kpiTotalHint: "\u542B\u5DF2\u8BFB\u4E0E\u672A\u8BFB",
+        kpiUnreadHint: "\u672A\u8BFB\u4E0D\u6309\u65F6\u95F4\u6E05\u7406",
+        kpiReadHint: "\u5DF2\u8BFB\u8D85\u8FC7\u4FDD\u7559\u671F\u4F1A\u88AB\u6E05\u7406",
+        kpiOldestHint: "\u6700\u65E9\u4E00\u6761\u672A\u8BFB\u7684\u65F6\u95F4",
+        byLevelHint: "\u6309\u7EA7\u522B\u5206\u5E03",
+        bySourceHint: "\u6309\u6765\u6E90\u5206\u5E03",
+        trendHint: "\u67F1\u4E3A\u6536\u5230\u6570\uFF0C\u6309\u81EA\u7136\u65E5\u805A\u5408",
+        emptyHint: "\u5B50\u63D2\u4EF6\u6216 agent \u8C03\u7528 message.send \u540E\u4F1A\u51FA\u73B0",
+        reload: "\u91CD\u65B0\u52A0\u8F7D"
       },
       en: {
         title: "Messages",
+        inboxTitle: "Inbox",
         hint: "Single entry point \xB7 stored locally",
         tabs: { stats: "Stats", inbox: "Inbox", config: "Config", data: "Data", actions: "Actions" },
         loading: "Loading messages\u2026",
         loadFail: "Failed to load messages",
         retry: "Retry",
         empty: "No messages yet. Plugins or agents calling message.send will show up here.",
-        unreadOnly: "Unread only",
+        unreadOnly: "Unread",
         searchPlaceholder: "Search title or body",
         noMatch: "No matching messages",
         markAll: "Mark all read",
@@ -1185,258 +1266,160 @@ var require_copy = __commonJS({
         volumeLabel: "Volume {n}%",
         dataTitle: "Data",
         actionsTitle: "Actions",
-        openInbox: "Open inbox"
+        openInbox: "Open inbox",
+        // —— Narrow v2: expandable inbox, selection, panels, full-screen reader ——
+        expand: "Expand",
+        collapse: "Collapse",
+        expandHint: "Tap the title or Expand to read inline; expanding marks it read",
+        groupTitle: "{n} from the same source",
+        groupAll: "All {n}",
+        search: "Search",
+        searchTitle: "Search messages",
+        searchHint: "Searches title and body; runs after a pause or on Enter",
+        filters: "Filters",
+        filterTitle: "Filter messages",
+        filterHint: "Affects the list and grouping only, not the unread count",
+        filterUnread: "Unread only",
+        filterLevel: "Level",
+        filterSource: "Source",
+        apply: "Apply",
+        reset: "Reset",
+        close: "Close",
+        select: "Select",
+        selectedCount: "{n} selected",
+        selectAll: "Select all",
+        selectNone: "Clear selection",
+        delete: "Delete",
+        deleteTitle: "Delete messages",
+        deleteConfirm: "{n} messages will be deleted and leave the inbox.",
+        deleteNote: "Soft delete: rows stay in the database, dedupe keys keep working.",
+        cancel: "Cancel",
+        confirmDelete: "Delete",
+        deleted: "{n} deleted",
+        unreadMarked: "{n} marked unread",
+        readerTitle: "Read",
+        readFull: "Read full",
+        readerBack: "Back",
+        readerUnread: "Mark unread",
+        groupDetail: "Source messages",
+        noMore: "No more",
+        more: "Load more",
+        moreCount: "{n} more",
+        lockTitle: "Messages unavailable",
+        lockBody: "This identity cannot read messages. Ask an administrator for access.",
+        offline: "Offline, showing the last loaded content",
+        partial: "Some messages failed to load; the rest is shown",
+        statRange: "Stats scope",
+        rangeHint: "Based on local messages, aggregated by day; deleted messages are excluded.",
+        days: "{n} days",
+        rangeSet: "Range",
+        kpiTotalHint: "Read and unread",
+        kpiUnreadHint: "Unread never expires by time",
+        kpiReadHint: "Read beyond retention is pruned",
+        kpiOldestHint: "Timestamp of the oldest unread",
+        byLevelHint: "Distribution by level",
+        bySourceHint: "Distribution by source",
+        trendHint: "Bars are messages received per day",
+        emptyHint: "They appear once a plugin or agent calls message.send",
+        reload: "Reload"
       }
     };
   }
 });
 
-// packages/addons/lib/switch.cjs
+// wb-shared:switch
 var require_switch = __commonJS({
-  "packages/addons/lib/switch.cjs"(exports2, module2) {
-    "use strict";
-    var SWITCH_STYLES = [
-      ".wbctl-switch{display:inline-flex;align-items:center;gap:7px;min-height:24px;padding:2px;border:0;background:transparent;font:inherit;font-size:12px;color:var(--wb-muted,#6b7280);cursor:pointer;user-select:none;border-radius:999px}",
-      ".wbctl-switch-track{position:relative;display:inline-flex;align-items:center;box-sizing:border-box;width:34px;height:20px;padding:2px;border-radius:999px;background:color-mix(in oklab,currentColor 22%,transparent);transition:background .16s ease;flex:none}",
-      ".wbctl-switch-knob{display:block;width:16px;height:16px;border-radius:50%;background:var(--wb-card,#fff);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .16s ease}",
-      ".wbctl-switch[aria-checked=true]{color:var(--wb-accent,#2563eb)}",
-      ".wbctl-switch[aria-checked=true] .wbctl-switch-track{background:var(--wb-accent,#2563eb)}",
-      ".wbctl-switch[aria-checked=true] .wbctl-switch-knob{transform:translateX(14px)}",
-      ".wbctl-switch:hover:not(:disabled) .wbctl-switch-track{outline:1px solid var(--wb-accent,#2563eb)}",
-      ".wbctl-switch:focus-visible{outline:2px solid var(--wb-accent,#2563eb);outline-offset:2px}",
-      ".wbctl-switch:disabled{opacity:.45;cursor:not-allowed}",
-      ".wbctl-switch-text{white-space:nowrap}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-switch-track,.wbctl-switch-knob{transition:none}}"
-    ];
-    function Switch(props) {
-      var h = props.h;
-      var on = props.checked === true || props.checked === "true";
-      var disabled = !!props.disabled;
-      var text = props.label;
-      if (props.showState) text = on ? props.onText || "\u5F00" : props.offText || "\u5173";
-      return h(
-        "button",
-        {
-          type: "button",
-          role: "switch",
-          "aria-checked": on ? "true" : "false",
-          className: "wbctl-switch" + (props.className ? " " + props.className : ""),
-          disabled,
-          title: props.title,
-          "aria-label": text ? void 0 : props.ariaLabel,
-          onClick: function(e) {
-            e.preventDefault();
-            if (disabled) return;
-            if (typeof props.onChange === "function") props.onChange(!on);
-          }
-        },
-        h(
-          "span",
-          { className: "wbctl-switch-track", "aria-hidden": "true" },
-          h("span", { className: "wbctl-switch-knob" })
-        ),
-        text ? h("span", { className: "wbctl-switch-text" }, text) : null
-      );
+  "wb-shared:switch"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aswitch \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    module2.exports = { Switch, styles: SWITCH_STYLES };
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "switch")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 switch\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["switch"];
   }
 });
 
-// packages/addons/lib/number-field.cjs
+// wb-shared:number-field
 var require_number_field = __commonJS({
-  "packages/addons/lib/number-field.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var NUM = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
-    var TEXT = {
-      zh: {
-        required: "\u8BF7\u586B\u5199\u6570\u5B57",
-        invalid: "\u8BF7\u8F93\u5165\u6570\u5B57",
-        integer: "\u9700\u8981\u662F\u6574\u6570",
-        min: "\u4E0D\u80FD\u5C0F\u4E8E {min}",
-        max: "\u4E0D\u80FD\u5927\u4E8E {max}",
-        range: "\u9700\u8981\u5728 {min}\u2013{max} \u4E4B\u95F4",
-        step: "\u9700\u8981\u662F {step} \u7684\u500D\u6570",
-        unit: "\u5355\u4F4D"
-      },
-      en: {
-        required: "Please enter a number",
-        invalid: "Please enter a number",
-        integer: "Must be a whole number",
-        min: "Must be at least {min}",
-        max: "Must be at most {max}",
-        range: "Must be between {min} and {max}",
-        step: "Must be a multiple of {step}",
-        unit: "unit"
-      }
-    };
-    function messages(lang) {
-      return lang === "en" ? TEXT.en : TEXT.zh;
+  "wb-shared:number-field"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Anumber-field \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    function fill(text, vars) {
-      return String(text).replace(/\{(\w+)\}/g, function(m, key) {
-        return vars && vars[key] !== void 0 ? String(vars[key]) : m;
-      });
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "number-field")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 number-field\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
     }
-    function validateNumber(raw, opts) {
-      var o = opts || {};
-      var M = messages(o.lang);
-      var text = raw === null || raw === void 0 ? "" : String(raw).trim();
-      if (text === "") {
-        return o.allowEmpty ? { ok: true, value: null, error: "" } : { ok: false, value: null, error: M.required };
-      }
-      if (!NUM.test(text)) return { ok: false, value: null, error: M.invalid };
-      var n = Number(text);
-      if (!isFinite(n)) return { ok: false, value: null, error: M.invalid };
-      if (o.integer && Math.round(n) !== n) return { ok: false, value: null, error: M.integer };
-      var hasMin = o.min !== void 0 && o.min !== null && o.min !== "";
-      var hasMax = o.max !== void 0 && o.max !== null && o.max !== "";
-      if (hasMin && hasMax && n >= o.min && n <= o.max) {
-      } else if (hasMin && hasMax) {
-        return { ok: false, value: null, error: fill(M.range, { min: o.min, max: o.max }) };
-      } else if (hasMin && n < o.min) {
-        return { ok: false, value: null, error: fill(M.min, { min: o.min }) };
-      } else if (hasMax && n > o.max) {
-        return { ok: false, value: null, error: fill(M.max, { max: o.max }) };
-      }
-      if (o.step && Number(o.step) > 0) {
-        var q = n / Number(o.step);
-        if (Math.abs(q - Math.round(q)) > 1e-9) {
-          return { ok: false, value: null, error: fill(M.step, { step: o.step }) };
-        }
-      }
-      return { ok: true, value: n, error: "" };
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["number-field"];
+  }
+});
+
+// wb-shared:card-list
+var require_card_list = __commonJS({
+  "wb-shared:card-list"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Acard-list \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    function rangeHint(opts, lang) {
-      var o = opts || {};
-      var M = messages(lang);
-      var en = lang === "en";
-      var hasMin = o.min !== void 0 && o.min !== null && o.min !== "";
-      var hasMax = o.max !== void 0 && o.max !== null && o.max !== "";
-      var parts = [];
-      if (hasMin && hasMax) parts.push(String(o.min) + "\u2013" + String(o.max));
-      else if (hasMin) parts.push((en ? "\u2265 " : "\u2265 ") + String(o.min));
-      else if (hasMax) parts.push((en ? "\u2264 " : "\u2264 ") + String(o.max));
-      if (o.integer) parts.push(en ? "whole numbers" : "\u6574\u6570");
-      else if (o.step && Number(o.step) > 0) parts.push((en ? "step " : "\u6B65\u957F ") + String(o.step));
-      return parts.join(en ? ", " : "\uFF0C");
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "card-list")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 card-list\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
     }
-    function NumberField(props) {
-      var h = props.h || React.createElement;
-      var lang = props.lang;
-      var M = messages(lang);
-      var text = props.value === null || props.value === void 0 ? "" : String(props.value);
-      var draftS = React.useState(text);
-      var draft = draftS[0];
-      var setDraft = draftS[1];
-      var focusS = React.useState(false);
-      var focused = focusS[0];
-      var setFocused = focusS[1];
-      var errS = React.useState("");
-      var err = errS[0];
-      var setErr = errS[1];
-      var lastRef = React.useRef(text);
-      var skipBlurRef = React.useRef(false);
-      React.useEffect(
-        function() {
-          if (focused) return;
-          if (lastRef.current === text) return;
-          lastRef.current = text;
-          setDraft(text);
-          setErr("");
-        },
-        [text, focused]
-      );
-      function commit(raw) {
-        var r = validateNumber(raw, props);
-        if (!r.ok) {
-          setErr(r.error);
-          if (typeof props.onValidChange === "function") props.onValidChange(false, r.error);
-          return false;
-        }
-        setErr("");
-        if (typeof props.onValidChange === "function") props.onValidChange(true, "");
-        var cur = props.value === null || props.value === void 0 ? null : Number(props.value);
-        if (r.value !== cur) {
-          lastRef.current = r.value === null ? "" : String(r.value);
-          if (typeof props.onCommit === "function") props.onCommit(r.value);
-        }
-        return true;
-      }
-      var hint = props.hint !== void 0 ? props.hint : rangeHint(props, lang);
-      var shown = props.hint === false ? "" : hint;
-      return h(
-        "span",
-        { className: "wbctl-num" + (props.wide ? " is-wide" : "") + (props.className ? " " + props.className : "") },
-        h(
-          "span",
-          { className: "wbctl-num-box" },
-          h("input", {
-            className: "wbctl-num-input" + (err ? " is-invalid" : ""),
-            type: "text",
-            inputMode: props.integer || Number(props.step) === 1 ? "numeric" : "decimal",
-            value: draft,
-            disabled: !!props.disabled,
-            placeholder: props.placeholder,
-            title: props.title,
-            "aria-label": props.ariaLabel,
-            "aria-invalid": err ? "true" : void 0,
-            onFocus: function() {
-              setFocused(true);
-            },
-            onChange: function(e) {
-              setDraft(e.target.value);
-              if (err) setErr("");
-              if (typeof props.onDraft === "function") props.onDraft(e.target.value);
-            },
-            onBlur: function() {
-              setFocused(false);
-              if (skipBlurRef.current) {
-                skipBlurRef.current = false;
-                return;
-              }
-              commit(draft);
-            },
-            onKeyDown: function(e) {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                if (e.target && e.target.blur) e.target.blur();
-              } else if (e.key === "Escape") {
-                e.preventDefault();
-                skipBlurRef.current = true;
-                setDraft(text);
-                setErr("");
-                if (e.target && e.target.blur) e.target.blur();
-              }
-            }
-          }),
-          props.unit ? h("span", { className: "wbctl-num-unit" }, props.unit) : null
-        ),
-        err ? h("span", { className: "wbctl-num-err", role: "alert" }, err) : shown ? h("span", { className: "wbctl-num-hint" }, shown) : null
-      );
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["card-list"];
+  }
+});
+
+// wb-shared:sticky-bar
+var require_sticky_bar = __commonJS({
+  "wb-shared:sticky-bar"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Asticky-bar \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    var NUMBER_STYLES = [
-      ".wbctl-num{display:inline-flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}",
-      ".wbctl-num.is-wide{display:flex;width:100%}",
-      ".wbctl-num-box{display:inline-flex;align-items:center;gap:6px;min-width:0}",
-      ".wbctl-num-input{box-sizing:border-box;width:96px;min-width:0;padding:6px 9px;border:1px solid var(--wb-line,rgba(127,127,127,.35));border-radius:6px;background:var(--wb-surface,var(--wb-card,transparent));color:inherit;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;transition:border-color .14s ease,outline-color .14s ease}",
-      ".wbctl-num-input:hover:not(:disabled){border-color:var(--wb-border,var(--wb-line))}",
-      ".wbctl-num-input:focus{outline:2px solid color-mix(in oklab,var(--wb-accent,#2563eb) 55%,transparent);outline-offset:1px;border-color:var(--wb-accent,#2563eb)}",
-      ".wbctl-num-input.is-invalid{border-color:var(--wb-danger,#dc2626)}",
-      ".wbctl-num-input.is-invalid:focus{outline-color:color-mix(in oklab,var(--wb-danger,#dc2626) 55%,transparent)}",
-      ".wbctl-num-input:disabled{opacity:.5;cursor:not-allowed}",
-      ".wbctl-num-unit{color:var(--wb-muted,inherit);font-size:12px;white-space:nowrap}",
-      ".wbctl-num-hint{color:var(--wb-muted,inherit);font-size:11px;line-height:1.4}",
-      ".wbctl-num-err{color:var(--wb-danger,#dc2626);font-size:11px;line-height:1.4}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-num-input{transition:none}}"
-    ];
-    module2.exports = {
-      NumberField,
-      validateNumber,
-      rangeHint,
-      messages,
-      styles: NUMBER_STYLES
-    };
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "sticky-bar")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 sticky-bar\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["sticky-bar"];
+  }
+});
+
+// wb-shared:panel-host
+var require_panel_host = __commonJS({
+  "wb-shared:panel-host"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Apanel-host \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "panel-host")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 panel-host\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["panel-host"];
+  }
+});
+
+// wb-shared:stats-charts
+var require_stats_charts = __commonJS({
+  "wb-shared:stats-charts"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Astats-charts \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "stats-charts")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 stats-charts\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["stats-charts"];
   }
 });
 
@@ -1446,38 +1429,44 @@ var require_styles = __commonJS({
     "use strict";
     var SW = require_switch();
     var NF = require_number_field();
+    var CL = require_card_list();
+    var SB = require_sticky_bar();
+    var PS = require_panel_host();
+    var CH = require_stats_charts();
     module2.exports = [
-      ".wbm-root{--wbm-line:var(--dsw-alias-border-l2,color-mix(in oklab,currentColor 16%,transparent));--wbm-surface:var(--dsw-alias-bg-layer-1,color-mix(in oklab,currentColor 4%,transparent));--wbm-accent:var(--dsw-alias-brand-primary,#11a89b);display:flex;flex-direction:column;gap:12px;min-height:0;color:inherit;font-size:13px}",
+      ".wbm-root{--wbm-line:var(--dsw-alias-border-l2,color-mix(in oklab,currentColor 16%,transparent));--wbm-surface:var(--dsw-alias-bg-layer-1,color-mix(in oklab,currentColor 4%,transparent));--wbm-accent:var(--dsw-alias-brand-primary);display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow:auto;color:inherit;font-size:13px}",
       ".wbm-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}",
       ".wbm-grow{flex:1;min-width:0}",
       ".wbm-input{flex:1;min-width:140px;max-width:280px;border:1px solid var(--wbm-line);border-radius:8px;background:transparent;color:inherit;padding:6px 9px;font-size:12.5px}",
       ".wbm-select{border:1px solid var(--wbm-line);border-radius:8px;background:transparent;color:inherit;padding:5px 8px;font-size:12.5px}",
+      ".wbm-btn .wb-icon-label-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.wbm-btn .wb-icon-label.wb-icon-label-short .wb-icon-label-text{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}",
+      ".wbm-btn-label{white-space:nowrap}",
       ".wbm-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--wbm-line);background:transparent;color:inherit;border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer}",
       ".wbm-btn:hover{border-color:color-mix(in oklab,var(--wbm-accent) 45%,var(--wbm-line))}",
-      ".wbm-btn.primary{background:var(--wbm-accent);border-color:var(--wbm-accent);color:var(--dsw-alias-label-primary-inverted,#fff);font-weight:600}",
+      ".wbm-btn.primary{background:var(--wbm-accent);border-color:var(--wbm-accent);color:var(--dsw-alias-label-primary-inverted);font-weight:600}",
       ".wbm-btn:disabled{opacity:.5;cursor:default}",
       ".wbm-check{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer}",
       ".wbm-sumbox{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;opacity:.7}",
       ".wbm-list{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px}",
       ".wbm-card{border:1px solid var(--wbm-line);border-left-width:3px;border-radius:10px;padding:9px 11px;background:var(--wbm-surface);display:flex;flex-direction:column;gap:4px}",
       ".wbm-card.lv-info{border-left-color:color-mix(in oklab,var(--wbm-accent) 60%,transparent)}",
-      ".wbm-card.lv-success{border-left-color:var(--dsw-alias-state-success-primary,#2fa84f)}",
-      ".wbm-card.lv-warning{border-left-color:var(--dsw-alias-state-warning-primary,#d9822b)}",
-      ".wbm-card.lv-error{border-left-color:var(--dsw-alias-state-error-primary,#e5484d)}",
+      ".wbm-card.lv-success{border-left-color:var(--dsw-alias-state-success-primary)}",
+      ".wbm-card.lv-warning{border-left-color:var(--dsw-alias-state-warning-primary)}",
+      ".wbm-card.lv-error{border-left-color:var(--dsw-alias-state-error-primary)}",
       ".wbm-card.is-unread{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--wbm-accent) 22%,transparent)}",
       ".wbm-card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}",
       ".wbm-title{font-weight:600;font-size:12.8px;min-width:0;overflow-wrap:anywhere}",
       ".wbm-badge{font-size:10.5px;border-radius:999px;padding:1px 7px;border:1px solid var(--wbm-line);opacity:.8}",
-      ".wbm-badge.lv-warning{color:var(--dsw-alias-state-warning-primary,#d9822b);border-color:color-mix(in oklab,var(--dsw-alias-state-warning-primary,#d9822b) 45%,transparent)}",
-      ".wbm-badge.lv-error{color:var(--dsw-alias-state-error-primary,#e5484d);border-color:color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 45%,transparent)}",
-      ".wbm-badge.lv-success{color:var(--dsw-alias-state-success-primary,#2fa84f);border-color:color-mix(in oklab,var(--dsw-alias-state-success-primary,#2fa84f) 45%,transparent)}",
+      ".wbm-badge.lv-warning{color:var(--dsw-alias-state-warning-primary);border-color:color-mix(in oklab,var(--dsw-alias-state-warning-primary) 45%,transparent)}",
+      ".wbm-badge.lv-error{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in oklab,var(--dsw-alias-state-error-primary) 45%,transparent)}",
+      ".wbm-badge.lv-success{color:var(--dsw-alias-state-success-primary);border-color:color-mix(in oklab,var(--dsw-alias-state-success-primary) 45%,transparent)}",
       ".wbm-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;opacity:.6}",
       ".wbm-body{font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;opacity:.9}",
       ".wbm-ops{display:flex;gap:6px;flex-wrap:wrap}",
       ".wbm-pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:11.5px}",
       ".wbm-empty{border:1px dashed var(--wbm-line);border-radius:10px;padding:26px 12px;text-align:center;opacity:.6;font-size:12.5px}",
-      ".wbm-err{border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 40%,transparent);border-radius:10px;padding:10px 12px;color:var(--dsw-alias-state-error-primary,#e5484d);font-size:12.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}",
-      ".wbm-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:820;background:var(--dsw-alias-toast-bg,rgba(20,20,20,.88));color:var(--dsw-alias-toast-label,#fff);border-radius:9px;padding:9px 14px;font-size:12.5px;pointer-events:none}",
+      ".wbm-err{border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary) 40%,transparent);border-radius:10px;padding:10px 12px;color:var(--dsw-alias-state-error-primary);font-size:12.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}",
+      ".wbm-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:820;background:var(--dsw-alias-toast-bg,rgba(20,20,20,.88));color:var(--dsw-alias-toast-label);border-radius:9px;padding:9px 14px;font-size:12.5px;pointer-events:none}",
       ".wbm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}",
       ".wbm-kpi{border:1px solid var(--wbm-line);border-radius:10px;padding:9px 11px;background:var(--wbm-surface);display:flex;flex-direction:column;gap:2px}",
       ".wbm-kpi b{font-size:19px;font-weight:600}",
@@ -1488,9 +1477,9 @@ var require_styles = __commonJS({
       ".wbm-bar{display:grid;grid-template-columns:88px 1fr 46px;gap:7px;align-items:center;font-size:11.5px}",
       ".wbm-bar-track{height:7px;border-radius:999px;background:color-mix(in oklab,currentColor 10%,transparent);overflow:hidden}",
       ".wbm-bar-fill{height:100%;border-radius:999px;background:var(--wbm-accent)}",
-      ".wbm-bar-fill.lv-warning{background:var(--dsw-alias-state-warning-primary,#d9822b)}",
-      ".wbm-bar-fill.lv-error{background:var(--dsw-alias-state-error-primary,#e5484d)}",
-      ".wbm-bar-fill.lv-success{background:var(--dsw-alias-state-success-primary,#2fa84f)}",
+      ".wbm-bar-fill.lv-warning{background:var(--dsw-alias-state-warning-primary)}",
+      ".wbm-bar-fill.lv-error{background:var(--dsw-alias-state-error-primary)}",
+      ".wbm-bar-fill.lv-success{background:var(--dsw-alias-state-success-primary)}",
       ".wbm-trend{display:flex;align-items:flex-end;gap:3px;height:64px}",
       ".wbm-trend-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;align-items:center;font-size:9px;opacity:.75}",
       ".wbm-trend-bar{width:100%;min-height:2px;border-radius:3px 3px 0 0;background:color-mix(in oklab,var(--wbm-accent) 65%,transparent)}",
@@ -1504,8 +1493,2132 @@ var require_styles = __commonJS({
       ".wbm-note{font-size:11.5px;opacity:.62;line-height:1.5}",
       ".wbm-time{width:86px;border:1px solid var(--wbm-line);border-radius:7px;background:transparent;color:inherit;padding:4px 6px;font-size:12px}",
       ".wbm-multis{display:flex;gap:6px;flex-wrap:wrap}",
-      "@media (max-width:760px){.wbm-toolbar{gap:6px}.wbm-input{max-width:none}.wbm-bar{grid-template-columns:70px 1fr 38px}}"
-    ].concat(SW.styles).concat(NF.styles).join("");
+      // ── 窄屏 v2：结构由 views[].display 变体切换，这里只放像素与排布细节 ──
+      ".wbm-shell{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;gap:0;padding:0}",
+      ".wbm-screen{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}",
+      ".wbm-topbar{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-bottom:1px solid var(--wbm-line);background:var(--dsw-alias-bg-layer-1,transparent)}",
+      ".wbm-topbar-title{display:flex;align-items:center;gap:8px;min-width:0;font-weight:650;font-size:14px;color:var(--dsw-alias-label-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".wbm-topbar-sub{font-size:11.5px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".wbm-topbar .wbm-btn-quiet{border-color:transparent;padding:5px 7px}",
+      ".wbm-btn-quiet{border-color:transparent;color:var(--dsw-alias-label-secondary)}",
+      ".wbm-btn-danger{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in oklab,var(--dsw-alias-state-error-primary) 40%,var(--wbm-line))}",
+      ".wbm-muted{font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
+      ".wbm-flow{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 12px;gap:8px}",
+      ".wbm-msg-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary)}",
+      // 展开行数：折叠 2 行，窄档展开 5 行，紧凑档 8 行（只截断视觉，不改结构）。
+      ".wbm-msg-text[data-clamp]{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}",
+      ".wbm-msg-text[data-clamp='2']{-webkit-line-clamp:2}",
+      ".wbm-msg-text[data-clamp='5']{-webkit-line-clamp:5}",
+      ".wbm-msg-text[data-clamp='8']{-webkit-line-clamp:8}",
+      ".wbm-msg-text[data-clamp='99']{-webkit-line-clamp:unset;display:block}",
+      ".wbm-notice{font-size:11.5px;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-bg-layer-1);border:1px solid var(--wbm-line);border-radius:8px;padding:6px 9px}",
+      ".wbm-group{border:1px solid var(--wbm-line);border-radius:10px;background:var(--wbm-surface);padding:8px 10px;display:flex;flex-direction:column;gap:6px}",
+      ".wbm-group-head{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer}",
+      ".wbm-group-row{display:flex;align-items:baseline;gap:8px;font-size:12px;padding:2px 0;border-top:1px dashed color-mix(in oklab,var(--wbm-line) 70%,transparent);cursor:pointer}",
+      ".wbm-group-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbm-group-time{flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}",
+      ".wbm-group-dot{width:5px;height:5px;border-radius:50%;background:transparent;flex:none}",
+      ".wbm-group-row.is-unread .wbm-group-dot{background:var(--wbm-accent)}",
+      ".wbm-topbar-unread{font-size:11.5px;font-weight:500;color:var(--dsw-alias-label-tertiary);white-space:nowrap}",
+      ".wbm-group-row .wbm-msg-title{font-weight:500}",
+      ".wbm-msg-title{font-size:12.8px;font-weight:600;min-width:0;overflow-wrap:anywhere;color:var(--dsw-alias-label-primary)}",
+      ".wbm-msg-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-tertiary)}",
+      ".wbm-group-more{font-size:11.5px;color:var(--wbm-accent);cursor:pointer}",
+      ".wbm-chip-row{display:flex;gap:6px;flex-wrap:wrap}",
+      ".wbm-chip{border:1px solid var(--wbm-line);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:999px;padding:5px 11px;font-size:12px;font-family:inherit;cursor:pointer}",
+      ".wbm-chip.is-on{border-color:var(--wbm-accent);color:var(--wbm-accent);background:color-mix(in oklab,var(--wbm-accent) 10%,transparent)}",
+      ".wbm-sheet{display:flex;flex-direction:column;gap:12px;padding:2px}",
+      ".wbm-sheet-label{font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
+      ".wbm-sheet-foot{display:flex;justify-content:flex-end;gap:8px}",
+      ".wbm-reader{display:flex;flex-direction:column;gap:8px;padding:10px 2px 4px}",
+      ".wbm-reader-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65;color:var(--dsw-alias-label-primary)}",
+      ".wbm-reader-att{font-size:12px;color:var(--dsw-alias-label-secondary);border-top:1px dashed var(--wbm-line);padding-top:6px}",
+      ".wbm-search-pane{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}",
+      ".wbm-search-pane .wbm-input{max-width:none;flex:1}",
+      ".wbm-search-hits{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0}",
+      ".wbm-mid-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:0;flex:1;min-height:0;border-top:1px solid var(--wbm-line)}",
+      ".wbm-mid-col{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--wbm-line)}",
+      ".wbm-mid-col .wbm-flow{padding:8px 10px}",
+      ".wbm-mid-read{display:flex;flex-direction:column;min-height:0;overflow:auto;padding:10px 14px;gap:8px}",
+      ".wbm-mid-read-head{display:flex;align-items:center;gap:6px}",
+      ".wbm-mid-read-head .wbm-msg-title{flex:1;min-width:0}",
+      ".wbm-mid-read-body{min-height:0;overflow:auto}",
+      ".wbm-mid-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;padding:24px;color:var(--dsw-alias-label-tertiary)}",
+      ".wbm-mid-empty-title{font-size:13px;font-weight:600;color:var(--dsw-alias-label-secondary)}",
+      ".wbm-kpi-grid{display:grid;gap:8px}",
+      ".wbm-kpi-2{grid-template-columns:repeat(2,minmax(0,1fr))}",
+      ".wbm-kpi-4{grid-template-columns:repeat(4,minmax(0,1fr))}",
+      ".wbm-stats{gap:0}",
+      ".wbm-stats-flow{display:flex;flex-direction:column;gap:12px;padding:10px 12px 18px;flex:1;min-height:0;overflow:auto}",
+      ".wbm-stats .wbmx-sgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}",
+      ".wbm-stats .wbmx-scard{min-width:0}",
+      ".wbm-stats-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--wbm-line);flex-wrap:wrap}",
+      ".wbm-stats-head-text{display:flex;flex-direction:column;gap:1px;min-width:0}",
+      ".wbm-stats-title{font-weight:650;font-size:14px}",
+      ".wbm-seg{display:inline-flex;border:1px solid var(--wbm-line);border-radius:9px;overflow:hidden}",
+      ".wbm-seg-btn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:12px;padding:6px 10px;cursor:pointer}",
+      ".wbm-seg-btn.is-on{background:var(--wbm-accent);color:var(--dsw-alias-label-primary-inverted)}",
+      ".wbm-stats-state{display:flex;flex-direction:column;gap:8px;padding:16px 12px}",
+      ".wbm-empty-hint{font-size:11.5px;color:var(--dsw-alias-label-tertiary);line-height:1.5;text-align:center}",
+      ".wbm-offline{border:1px dashed var(--dsw-alias-state-warn-primary);border-radius:8px;padding:7px 10px;font-size:11.5px;color:var(--dsw-alias-state-warn-primary)}"
+    ].concat(CL.styles).concat(SB.styles).concat(PS.styles).concat([CH.css]).concat(SW.styles).concat(NF.styles).join("");
+  }
+});
+
+// wb-shared:dropdown-select
+var require_dropdown_select = __commonJS({
+  "wb-shared:dropdown-select"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adropdown-select \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "dropdown-select")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 dropdown-select\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["dropdown-select"];
+  }
+});
+
+// packages/addons/message/client/views/inbox/store.cjs
+var require_store = __commonJS({
+  "packages/addons/message/client/views/inbox/store.cjs"(exports2, module2) {
+    "use strict";
+    var PS = require_panel_host();
+    var PAGE_SIZE = 20;
+    var byApi = /* @__PURE__ */ new WeakMap();
+    var detached = null;
+    function unwrap(r) {
+      return r && typeof r === "object" && Object.prototype.hasOwnProperty.call(r, "result") ? r.result : r;
+    }
+    function call(api, name, args) {
+      if (!api || typeof api.call !== "function") return Promise.reject(new Error("\u5BBF\u4E3B\u63A5\u53E3\u4E0D\u53EF\u7528"));
+      return Promise.resolve(api.call(name, args)).then(function(r) {
+        if (r && r.ok === false) throw new Error(r && r.error || "\u8C03\u7528\u5931\u8D25");
+        return unwrap(r);
+      });
+    }
+    function emptyData() {
+      return { records: [], total: 0, unread: 0, pageNumber: 1, pageSize: PAGE_SIZE };
+    }
+    function createStore(api) {
+      var st = {
+        api,
+        lang: "zh",
+        t: null,
+        pageSize: PAGE_SIZE,
+        // —— 查询结果 ——
+        data: null,
+        loading: false,
+        loadingMore: false,
+        error: "",
+        page: 1,
+        // —— 筛选 ——
+        filters: { unreadOnly: false, level: "", source: "" },
+        text: "",
+        draft: "",
+        // —— 就地展开 / 选择 / 面板 ——
+        expanded: {},
+        midSel: "",
+        selecting: false,
+        selected: {},
+        notice: null,
+        scrollTop: 0,
+        panels: PS.createStore(),
+        // —— 内部 ——
+        seq: 0,
+        listeners: [],
+        actions: null,
+        textTimer: null,
+        noticeTimer: null,
+        eventTimer: null,
+        loadedOnce: false,
+        eventOff: null,
+        disposed: false
+      };
+      function emit() {
+        st.listeners.slice().forEach(function(fn) {
+          try {
+            fn(st);
+          } catch (e) {
+          }
+        });
+      }
+      function fmt(template, vars) {
+        return String(template || "").replace(/\{(\w+)\}/g, function(m, key) {
+          return vars[key] === void 0 ? m : String(vars[key]);
+        });
+      }
+      function notify(kind, text) {
+        st.notice = { kind, text };
+        if (st.noticeTimer) clearTimeout(st.noticeTimer);
+        st.noticeTimer = setTimeout(function() {
+          st.notice = null;
+          emit();
+        }, 2600);
+        emit();
+      }
+      function records() {
+        return st.data && st.data.records || [];
+      }
+      function patch(ids, next) {
+        var map = {};
+        ids.forEach(function(id) {
+          map[id] = true;
+        });
+        records().forEach(function(rec) {
+          if (!map[rec.id]) return;
+          Object.keys(next).forEach(function(key) {
+            rec[key] = next[key];
+          });
+        });
+      }
+      function setUnread(n) {
+        if (typeof n !== "number" || !isFinite(n)) return;
+        if (st.data) st.data.unread = n;
+      }
+      function buildArgs(page) {
+        var args = { pageNumber: page, pageSize: st.pageSize };
+        if (st.filters.unreadOnly) args.unreadOnly = true;
+        if (st.filters.level) args.level = st.filters.level;
+        if (st.filters.source) args.source = st.filters.source;
+        if (st.text) args.text = st.text;
+        return args;
+      }
+      function load(page, append) {
+        var seq = ++st.seq;
+        st.loadedOnce = true;
+        if (append) st.loadingMore = true;
+        else st.loading = true;
+        st.error = "";
+        emit();
+        return call(st.api, "message.list", buildArgs(page)).then(function(body) {
+          if (seq !== st.seq || st.disposed) return;
+          body = body || {};
+          var next = body.records || [];
+          var prev = append ? records() : [];
+          st.data = {
+            records: prev.concat(next),
+            total: Number(body.total) || 0,
+            unread: Number(body.unread) || 0,
+            pageNumber: Number(body.pageNumber) || page,
+            pageSize: Number(body.pageSize) || st.pageSize
+          };
+          st.page = st.data.pageNumber;
+          st.loading = false;
+          st.loadingMore = false;
+          emit();
+        }).catch(function(e) {
+          if (seq !== st.seq || st.disposed) return;
+          st.loading = false;
+          st.loadingMore = false;
+          st.error = String(e && e.message || e) || (st.t ? st.t.loadFail : "\u52A0\u8F7D\u5931\u8D25");
+          emit();
+        });
+      }
+      function mark(ids, read) {
+        var list = (ids || []).filter(Boolean);
+        if (!list.length) return Promise.resolve(0);
+        var action = read ? "message.markRead" : "message.markUnread";
+        var t = st.t || {};
+        return call(st.api, action, { ids: list }).then(function(body) {
+          body = body || {};
+          patch(list, read ? { read: true, readAt: body.at || Date.now() } : { read: false, readAt: 0 });
+          setUnread(Number(body.unread));
+          if (read) notify("ok", fmt(t.marked, { n: Number(body.updated) || list.length }));
+          else notify("ok", fmt(t.unreadMarked, { n: Number(body.updated) || list.length }));
+          emit();
+          return Number(body.updated) || list.length;
+        }).catch(function(e) {
+          notify("error", String(e && e.message || e) || t.loadFail);
+          return 0;
+        });
+      }
+      function remove(ids) {
+        var list = (ids || []).filter(Boolean);
+        if (!list.length) return Promise.resolve(0);
+        var t = st.t || {};
+        return call(st.api, "message.delete", { ids: list }).then(function(body) {
+          body = body || {};
+          var map = {};
+          list.forEach(function(id) {
+            map[id] = true;
+          });
+          if (st.data) {
+            st.data.records = records().filter(function(rec) {
+              return !map[rec.id];
+            });
+            st.data.total = Math.max(0, (Number(st.data.total) || 0) - list.length);
+          }
+          list.forEach(function(id) {
+            delete st.expanded[id];
+            delete st.selected[id];
+          });
+          setUnread(Number(body.unread));
+          notify("ok", fmt(t.deleted, { n: Number(body.deleted) || list.length }));
+          if (!records().length && (st.data ? st.data.total : 0) > 0) load(1, false);
+          emit();
+          return Number(body.deleted) || list.length;
+        }).catch(function(e) {
+          notify("error", String(e && e.message || e) || t.loadFail);
+          return 0;
+        });
+      }
+      function markAll() {
+        var t = st.t || {};
+        return call(st.api, "message.markRead", { all: true }).then(function(body) {
+          body = body || {};
+          records().forEach(function(rec) {
+            rec.read = true;
+            rec.readAt = rec.readAt || body.at || Date.now();
+          });
+          setUnread(Number(body.unread) || 0);
+          notify("ok", fmt(t.marked, { n: Number(body.updated) || 0 }));
+          emit();
+        }).catch(function(e) {
+          notify("error", String(e && e.message || e) || t.loadFail);
+        });
+      }
+      function toggleExpand(rec) {
+        if (!rec || !rec.id) return;
+        if (st.expanded[rec.id]) {
+          delete st.expanded[rec.id];
+          emit();
+          return;
+        }
+        st.expanded[rec.id] = true;
+        emit();
+        if (!rec.read) mark([rec.id], true);
+      }
+      function selectInline(rec) {
+        if (!rec || !rec.id) return;
+        st.midSel = rec.id;
+        emit();
+        if (!rec.read) mark([rec.id], true);
+      }
+      function setSelecting(on) {
+        st.selecting = !!on;
+        if (!st.selecting) st.selected = {};
+        emit();
+      }
+      function toggleSelect(id) {
+        if (!id) return;
+        if (st.selected[id]) delete st.selected[id];
+        else st.selected[id] = true;
+        if (!Object.keys(st.selected).length) st.selecting = false;
+        emit();
+      }
+      function selectedIds() {
+        return Object.keys(st.selected);
+      }
+      function selectAll() {
+        records().forEach(function(rec) {
+          st.selected[rec.id] = true;
+        });
+        if (Object.keys(st.selected).length) st.selecting = true;
+        emit();
+      }
+      function selectRead(unread) {
+        var unreadOf = function(rec) {
+          return !rec.read;
+        };
+        records().forEach(function(rec) {
+          if (unread ? unreadOf(rec) : !unreadOf(rec)) st.selected[rec.id] = true;
+        });
+        if (Object.keys(st.selected).length) st.selecting = true;
+        emit();
+      }
+      function setText(next) {
+        st.draft = String(next || "");
+        if (st.textTimer) clearTimeout(st.textTimer);
+        st.textTimer = setTimeout(function() {
+          st.textTimer = null;
+          var text = st.draft.trim();
+          if (text === st.text) return;
+          st.text = text;
+          load(1, false);
+        }, 260);
+        emit();
+      }
+      function setFilter(patchObj) {
+        Object.assign(st.filters, patchObj || {});
+        st.page = 1;
+        load(1, false);
+      }
+      function refresh() {
+        load(1, false);
+      }
+      function more() {
+        var data = st.data || emptyData();
+        if (data.records.length >= data.total) return Promise.resolve();
+        return load(st.page + 1, true);
+      }
+      function pushPanel(panel) {
+        if (!panel || !panel.id) return;
+        st.panels.push(panel);
+        emit();
+      }
+      function rememberScroll(node) {
+        if (node && typeof node.scrollTop === "number") st.scrollTop = node.scrollTop;
+      }
+      function ensure() {
+        if (!st.loadedOnce) load(1, false);
+      }
+      function bindEvents() {
+        var api2 = st.api;
+        if (!api2 || typeof api2.subscribe !== "function" || st.eventOff) return;
+        st.eventOff = api2.subscribe(function(evt) {
+          if (!evt || evt.domainId !== "wb-addon-message") return;
+          if (evt.action === "message.markRead" || evt.action === "message.markUnread" || evt.action === "message.delete") return;
+          if (st.eventTimer) clearTimeout(st.eventTimer);
+          st.eventTimer = setTimeout(function() {
+            st.eventTimer = null;
+            load(1, false);
+          }, 400);
+        });
+      }
+      function dispose() {
+        st.disposed = true;
+        if (st.eventOff) st.eventOff();
+        if (st.textTimer) clearTimeout(st.textTimer);
+        if (st.noticeTimer) clearTimeout(st.noticeTimer);
+        if (st.eventTimer) clearTimeout(st.eventTimer);
+      }
+      st.actions = {
+        load,
+        refresh,
+        more,
+        markRead: function(ids) {
+          return mark(ids, true);
+        },
+        markUnread: function(ids) {
+          return mark(ids, false);
+        },
+        markAll,
+        remove,
+        toggleExpand,
+        selectInline,
+        setText,
+        setFilter,
+        refreshFromEvents: refresh,
+        setSelecting,
+        toggleSelect,
+        selectAll,
+        selectRead,
+        selectUnread: function() {
+          selectRead(true);
+        },
+        selectedIds,
+        pushPanel,
+        rememberScroll,
+        notify,
+        bindEvents,
+        dispose,
+        ensure
+      };
+      return st;
+    }
+    function storeFor(api) {
+      if (!api || typeof api !== "object" && typeof api !== "function") {
+        if (!detached) detached = createStore(null);
+        return detached;
+      }
+      var st = byApi.get(api);
+      if (!st) {
+        st = createStore(api);
+        byApi.set(api, st);
+      }
+      return st;
+    }
+    function subscribe(st, fn) {
+      st.listeners.push(fn);
+      return function() {
+        var i = st.listeners.indexOf(fn);
+        if (i >= 0) st.listeners.splice(i, 1);
+      };
+    }
+    function useInbox(props) {
+      var React = require("react");
+      var h = React.createElement;
+      var st = storeFor(props.api);
+      var lang = props.lang === "en" ? "en" : "zh";
+      st.lang = lang;
+      st.t = props.t || st.t || {};
+      st.pageSize = Number(props.pageSize) || st.pageSize;
+      var tick = React.useState(0)[1];
+      React.useEffect(function() {
+        return subscribe(st, function() {
+          tick(function(n) {
+            return n + 1;
+          });
+        });
+      }, [st]);
+      React.useEffect(function() {
+        st.actions.bindEvents();
+        st.actions.ensure();
+      }, [st]);
+      var data = st.data || emptyData();
+      var list = data.records || [];
+      return {
+        h,
+        React,
+        api: props.api,
+        lang,
+        t: st.t,
+        Icon: props.Icon || null,
+        st,
+        panels: st.panels,
+        actions: st.actions,
+        records: list,
+        total: data.total,
+        unread: data.unread,
+        loading: st.loading && !list.length,
+        busy: st.loading,
+        loadingMore: st.loadingMore,
+        error: st.error,
+        hasMore: list.length < data.total,
+        expanded: st.expanded,
+        midSel: st.midSel,
+        selecting: st.selecting,
+        selected: st.selected,
+        filters: st.filters,
+        draft: st.draft,
+        notice: st.notice
+      };
+    }
+    module2.exports = {
+      createStore,
+      storeFor,
+      subscribe,
+      useInbox,
+      unwrap
+    };
+  }
+});
+
+// packages/addons/message/client/views/inbox/format.cjs
+var require_format = __commonJS({
+  "packages/addons/message/client/views/inbox/format.cjs"(exports2, module2) {
+    "use strict";
+    var LONG_CHARS = 240;
+    var LONG_LINES = 6;
+    var LONG_CHARS = 240;
+    var LONG_LINES = 6;
+    function fmt(template, vars) {
+      return String(template || "").replace(/\{(\w+)\}/g, function(m, key) {
+        return vars[key] === void 0 ? m : String(vars[key]);
+      });
+    }
+    function timeText(ts, lang) {
+      if (!ts) return "";
+      try {
+        return new Date(ts).toLocaleString(lang === "en" ? "en-US" : "zh-CN", { hour12: false });
+      } catch (e) {
+        return String(ts);
+      }
+    }
+    function levelOf(rec) {
+      return rec && rec.level ? rec.level : "info";
+    }
+    function levelLabel(t, rec) {
+      var level = levelOf(rec);
+      return t.level && t.level[level] || level;
+    }
+    function metaOf(rec) {
+      if (!rec || !rec.meta) return null;
+      if (typeof rec.meta === "object") return rec.meta;
+      try {
+        return JSON.parse(rec.meta);
+      } catch (e) {
+        return null;
+      }
+    }
+    function attachmentsOf(rec) {
+      var meta = metaOf(rec);
+      return meta && Array.isArray(meta.attachments) ? meta.attachments : [];
+    }
+    function isLong(rec) {
+      var body = String(rec && rec.body || "");
+      if (body.length > LONG_CHARS) return true;
+      if (body.split("\n").length > LONG_LINES) return true;
+      return attachmentsOf(rec).length > 0;
+    }
+    function sourceLabel(t, rec) {
+      return rec && rec.source || t.noSource;
+    }
+    module2.exports = {
+      fmt,
+      timeText,
+      levelOf,
+      levelLabel,
+      metaOf,
+      attachmentsOf,
+      sourceLabel,
+      LONG_CHARS,
+      LONG_LINES,
+      isLong
+    };
+  }
+});
+
+// wb-shared:button
+var require_button = __commonJS({
+  "wb-shared:button"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Abutton \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "button")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 button\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["button"];
+  }
+});
+
+// packages/addons/message/client/views/inbox/panels.cjs
+var require_panels = __commonJS({
+  "packages/addons/message/client/views/inbox/panels.cjs"(exports2, module2) {
+    "use strict";
+    var createButton = require_button();
+    var SW = require_switch();
+    var icons = require_icons2();
+    var format = require_format();
+    var Btn2 = createButton({ prefix: "wbm", Icon: icons.Icon });
+    var fmt = format.fmt;
+    var timeText = format.timeText;
+    var levelLabel = format.levelLabel;
+    var sourceLabel = format.sourceLabel;
+    var attachmentsOf = format.attachmentsOf;
+    function FilterSheet(props) {
+      var React = props.React;
+      var m = props.m;
+      var t = m.t;
+      var h = m.h;
+      var draftState = React.useState(Object.assign({}, m.st.filters));
+      var draft = draftState[0];
+      var setDraft = draftState[1];
+      function chip(value, label, active, onPick) {
+        return h("button", {
+          key: value || "all",
+          type: "button",
+          className: "wbm-chip",
+          "data-on": active ? "1" : "0",
+          onClick: onPick
+        }, label);
+      }
+      var levels = [["", t.levelAll]];
+      Object.keys(t.level || {}).forEach(function(name) {
+        levels.push([name, t.level[name]]);
+      });
+      var sources = [];
+      m.records.forEach(function(rec) {
+        if (rec.source && sources.indexOf(rec.source) < 0) sources.push(rec.source);
+      });
+      return h("div", { className: "wbm-sheet" }, [
+        h(SW.Switch, {
+          key: "unread",
+          h,
+          checked: !!draft.unreadOnly,
+          label: t.filterUnread,
+          onChange: function(next) {
+            setDraft(Object.assign({}, draft, { unreadOnly: next }));
+          }
+        }),
+        h("div", { className: "wbm-sheet-label", key: "lv" }, t.filterLevel),
+        h("div", { className: "wbm-chips", key: "levels" }, levels.map(function(pair) {
+          return chip(pair[0], pair[1], (draft.level || "") === pair[0], function() {
+            setDraft(Object.assign({}, draft, { level: pair[0] }));
+          });
+        })),
+        sources.length ? h("div", { className: "wbm-sheet-label", key: "sr" }, t.filterSource) : null,
+        sources.length ? h(
+          "div",
+          { className: "wbm-chips", key: "sources" },
+          [chip("", t.sourceAll, !draft.source, function() {
+            setDraft(Object.assign({}, draft, { source: "" }));
+          })].concat(
+            sources.map(function(name) {
+              return chip(name, name, draft.source === name, function() {
+                setDraft(Object.assign({}, draft, { source: name }));
+              });
+            })
+          )
+        ) : null,
+        h("div", { className: "wbm-sheet-actions", key: "act" }, [
+          h(Btn2, {
+            key: "reset",
+            className: "wbm-btn-quiet",
+            onClick: function() {
+              setDraft({ unreadOnly: false, level: "", source: "" });
+              m.actions.setFilter({ unreadOnly: false, level: "", source: "" });
+            }
+          }, t.reset),
+          h(Btn2, {
+            key: "apply",
+            kind: "primary",
+            onClick: function() {
+              m.actions.setFilter(draft);
+              props.close();
+            }
+          }, t.apply)
+        ])
+      ]);
+    }
+    function SearchPane(props) {
+      var React = props.React;
+      var m = props.m;
+      var t = m.t;
+      var h = m.h;
+      var textState = React.useState("");
+      var text = textState[0];
+      var setText = textState[1];
+      var resultState = React.useState({ loading: false, error: "", records: [] });
+      var result = resultState[0];
+      var setResult = resultState[1];
+      var timer = React.useRef ? React.useRef(null) : { current: null };
+      function run(value) {
+        var query = String(value || "").trim();
+        if (!query) {
+          setResult({ loading: false, error: "", records: [] });
+          return;
+        }
+        setResult({ loading: true, error: "", records: result.records });
+        Promise.resolve(m.api.call("message.list", { text: query, pageNumber: 1, pageSize: 30 })).then(function(r) {
+          var body = r && r.result !== void 0 ? r.result : r;
+          setResult({ loading: false, error: "", records: body && body.records || [] });
+        }).catch(function(e) {
+          setResult({ loading: false, error: String(e && e.message || e) || t.loadFail, records: [] });
+        });
+      }
+      function onInput(event) {
+        var value = event.target.value;
+        setText(value);
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(function() {
+          run(value);
+        }, 260);
+      }
+      var rows = result.records.map(function(rec) {
+        var expanded = !!m.st.expanded[rec.id];
+        return h("div", { className: "wbm-hit", key: rec.id }, [
+          h("div", { className: "wbm-hit-top", key: "top" }, [
+            h("span", { className: "wbm-group-dot", "aria-hidden": "true" }),
+            h("span", { className: "wbm-hit-title" }, rec.title),
+            h("span", { className: "wbm-hit-time" }, timeText(rec.createdAt, m.lang))
+          ]),
+          h("div", { className: "wbm-hit-body", key: "b" }, [
+            h("div", {
+              className: "wbm-msg-text",
+              key: "text",
+              "data-expanded": expanded ? "1" : "0",
+              "data-clamp": expanded ? "8" : "2"
+            }, rec.body || t.bodyEmpty),
+            h(Btn2, {
+              key: "toggle",
+              className: "wbm-btn-quiet",
+              onClick: function() {
+                m.actions.toggleExpand(rec);
+              }
+            }, expanded ? t.collapse : t.expand)
+          ])
+        ]);
+      });
+      return h("div", { className: "wbm-search" }, [
+        h("input", {
+          key: "input",
+          className: "wbm-input",
+          type: "search",
+          value: text,
+          placeholder: t.searchHint,
+          "aria-label": t.searchTitle,
+          autoFocus: true,
+          onChange: onInput,
+          onKeyDown: function(event) {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            if (timer.current) clearTimeout(timer.current);
+            run(text);
+          }
+        }),
+        h(
+          "div",
+          { className: "wbm-search-meta", key: "meta" },
+          result.loading ? t.loading : text.trim() ? fmt(t.total, { n: result.records.length }) : t.searchHint
+        ),
+        result.error ? h("div", { className: "wbm-notice", key: "err", "data-kind": "error", role: "alert" }, result.error) : null,
+        rows.length ? h("div", { className: "wbm-hits", key: "hits" }, rows) : null,
+        text.trim() && !result.loading && !result.error && !rows.length ? h("div", { className: "wbm-empty-hint", key: "none" }, t.noMatch) : null
+      ]);
+    }
+    function ReaderPane(props) {
+      var m = props.m;
+      var rec = props.rec;
+      var h = m.h;
+      var t = m.t;
+      var attachments = attachmentsOf(rec);
+      return h("div", { className: "wbm-reader" }, [
+        h("div", { className: "wbm-reader-meta", key: "meta" }, [
+          h("span", { key: "src" }, sourceLabel(t, rec)),
+          h("span", { key: "time" }, timeText(rec.createdAt, m.lang)),
+          h("span", { key: "lv" }, levelLabel(t, rec))
+        ]),
+        h("div", { className: "wbm-reader-body", key: "body" }, rec.body || t.bodyEmpty),
+        attachments.length ? h("div", { className: "wbm-reader-attach", key: "att" }, attachments.map(function(item, index) {
+          var label = typeof item === "string" ? item : item && (item.name || item.title || item.url) || String(index + 1);
+          return h("div", { className: "wbm-attach-row", key: index }, [
+            h(icons.Icon, { name: "inbox", size: 14, key: "i" }),
+            h("span", { key: "n" }, label)
+          ]);
+        })) : null
+      ]);
+    }
+    function ConfirmDelete(props) {
+      var m = props.m;
+      var h = m.h;
+      var t = m.t;
+      var ids = props.ids;
+      return h("div", { className: "wbm-sheet" }, [
+        h("div", { className: "wbm-confirm-text", key: "text" }, fmt(t.deleteConfirm, { n: ids.length })),
+        h("div", { className: "wbm-note", key: "note" }, t.deleteNote),
+        h("div", { className: "wbm-sheet-actions", key: "act" }, [
+          h(Btn2, { key: "cancel", className: "wbm-btn-quiet", onClick: props.close }, t.cancel),
+          h(Btn2, {
+            key: "ok",
+            className: "wbm-btn-danger",
+            kind: "primary",
+            onClick: function() {
+              props.close();
+              m.actions.remove(ids).then(function() {
+                m.actions.setSelecting(false);
+              });
+            }
+          }, t.confirmDelete)
+        ])
+      ]);
+    }
+    function openPanel(m, panel) {
+      m.actions.pushPanel(panel);
+    }
+    function openFilters(m) {
+      openPanel(m, {
+        id: "wb-message-filters",
+        kind: "bottom",
+        title: m.t.filterTitle,
+        subtitle: m.t.filterHint,
+        dismissible: true,
+        render: function(p) {
+          return m.h(FilterSheet, { m, React: m.React, close: p.close });
+        }
+      });
+    }
+    function openSearch(m) {
+      openPanel(m, {
+        id: "wb-message-search",
+        kind: "full",
+        title: m.t.searchTitle,
+        back: true,
+        dismissible: true,
+        render: function() {
+          return m.h(SearchPane, { m, React: m.React });
+        }
+      });
+    }
+    function openReader(m, rec) {
+      if (!rec) return;
+      if (!rec.read) m.actions.markRead([rec.id]);
+      openPanel(m, {
+        id: "wb-message-reader-" + rec.id,
+        kind: "full",
+        title: rec.title,
+        subtitle: sourceLabel(m.t, rec) + " \xB7 " + timeText(rec.createdAt, m.lang),
+        back: true,
+        dismissible: true,
+        render: function() {
+          return m.h(ReaderPane, { m, rec });
+        },
+        footer: function(p) {
+          return m.h("div", { className: "wbm-reader-foot" }, [
+            m.h(Btn2, {
+              key: "unread",
+              className: "wbm-btn-quiet",
+              onClick: function() {
+                m.actions.markUnread([rec.id]);
+                p.close();
+              }
+            }, m.t.readerUnread),
+            m.h(Btn2, {
+              key: "delete",
+              className: "wbm-btn-danger",
+              onClick: function() {
+                openDelete(m, [rec.id]);
+              }
+            }, m.t.delete)
+          ]);
+        }
+      });
+    }
+    function openDelete(m, ids) {
+      if (!ids.length) return;
+      openPanel(m, {
+        id: "wb-message-delete",
+        kind: "bottom",
+        title: m.t.deleteTitle,
+        dismissible: true,
+        render: function(p) {
+          return m.h(ConfirmDelete, { m, ids, close: p.close });
+        }
+      });
+    }
+    module2.exports = {
+      FilterSheet,
+      SearchPane,
+      ReaderPane,
+      ConfirmDelete,
+      openPanel,
+      openFilters,
+      openSearch,
+      openReader,
+      openDelete
+    };
+  }
+});
+
+// packages/addons/message/client/views/inbox/cards.cjs
+var require_cards = __commonJS({
+  "packages/addons/message/client/views/inbox/cards.cjs"(exports2, module2) {
+    "use strict";
+    var CL = require_card_list();
+    var createButton = require_button();
+    var icons = require_icons2();
+    var format = require_format();
+    var panels = require_panels();
+    var Btn2 = createButton({ prefix: "wbm", Icon: icons.Icon });
+    var fmt = format.fmt;
+    var timeText = format.timeText;
+    var levelOf = format.levelOf;
+    var levelLabel = format.levelLabel;
+    var sourceLabel = format.sourceLabel;
+    var attachmentsOf = format.attachmentsOf;
+    var isLong = format.isLong;
+    var openReader = panels.openReader;
+    var openDelete = panels.openDelete;
+    var openPanel = panels.openPanel;
+    function msgCard2(m, rec, opts) {
+      var h = m.h;
+      var t = m.t;
+      var st = m.st;
+      var options = opts || {};
+      var expanded = !!st.expanded[rec.id];
+      var selected = !!st.selected[rec.id];
+      var unread = !rec.read;
+      var actions = [];
+      if (!m.selecting && !options.onRowClick) {
+        actions.push(h(Btn2, {
+          key: "expand",
+          className: "wbm-btn-quiet",
+          onClick: function(event) {
+            event.stopPropagation();
+            m.actions.toggleExpand(rec);
+          }
+        }, expanded ? t.collapse : t.expand));
+        if (isLong(rec)) {
+          actions.push(h(Btn2, {
+            key: "full",
+            icon: "search",
+            className: "wbm-btn-quiet",
+            onClick: function(event) {
+              event.stopPropagation();
+              openReader(m, rec);
+            }
+          }, t.readFull));
+        }
+        if (!unread) {
+          actions.push(h(Btn2, {
+            key: "unread",
+            className: "wbm-btn-quiet",
+            onClick: function(event) {
+              event.stopPropagation();
+              m.actions.markUnread([rec.id]);
+            }
+          }, t.readerUnread));
+        }
+        actions.push(h(Btn2, {
+          key: "delete",
+          className: "wbm-btn-quiet wbm-btn-danger",
+          onClick: function(event) {
+            event.stopPropagation();
+            openDelete(m, [rec.id]);
+          }
+        }, t.delete));
+      }
+      var badges = [{ text: levelLabel(t, rec), tone: levelOf(rec) === "error" ? "danger" : levelOf(rec) === "warning" ? "warn" : levelOf(rec) === "success" ? "ok" : "neutral" }];
+      if (m.selecting) badges.push({ text: selected ? "\u2713" : "\u25CB", tone: selected ? "ok" : "neutral" });
+      var bodyText = rec.body || t.bodyEmpty;
+      var body = h("div", { className: "wbm-msg-body" }, [
+        h("div", {
+          key: "text",
+          className: "wbm-msg-text",
+          "data-expanded": expanded ? "1" : "0",
+          "data-clamp": expanded ? String(options.clamp || 5) : "2"
+        }, bodyText),
+        expanded && isLong(rec) ? h("div", { className: "wbm-msg-more", key: "more" }, t.expandHint) : null
+      ]);
+      return h(CL.Card, {
+        key: rec.id,
+        h,
+        className: "wbm-msg lv-" + levelOf(rec) + (unread ? " is-unread" : "") + (expanded ? " is-expanded" : "") + (selected ? " is-selected" : ""),
+        dot: unread ? levelOf(rec) === "error" ? "danger" : levelOf(rec) === "warning" ? "warn" : "accent" : null,
+        title: h("span", { className: "wbm-msg-title" }, rec.title),
+        meta: [
+          sourceLabel(t, rec),
+          timeText(rec.createdAt, m.lang),
+          attachmentsOf(rec).length ? attachmentsOf(rec).length + " \u4E2A\u9644\u4EF6" : ""
+        ].filter(Boolean),
+        badges,
+        body,
+        actions: actions.length ? actions : null,
+        active: selected,
+        onClick: function(event) {
+          if (m.selecting) {
+            event.preventDefault();
+            m.actions.toggleSelect(rec.id);
+            return;
+          }
+          if (options.onRowClick) options.onRowClick(rec);
+          else m.actions.toggleExpand(rec);
+        }
+      });
+    }
+    function groupCard(m, group, opts) {
+      var h = m.h;
+      var t = m.t;
+      var cap = opts && opts.cap || 3;
+      var items = group.items;
+      var shown = items.slice(0, cap);
+      var unread = items.filter(function(rec) {
+        return !rec.read;
+      }).length;
+      return h(CL.Card, {
+        key: "group:" + group.key,
+        h,
+        className: "wbm-group-card" + (unread ? " is-unread" : ""),
+        dot: unread ? "accent" : null,
+        title: h("span", { className: "wbm-msg-title" }, fmt(t.groupTitle, { n: items.length })),
+        meta: [group.source || t.noSource, unread ? fmt(t.unreadCount, { n: unread }) : t.allRead],
+        body: h("div", { className: "wbm-group" }, shown.map(function(rec) {
+          return h("div", { className: "wbm-group-row" + (rec.read ? "" : " is-unread"), key: rec.id }, [
+            h("span", { className: "wbm-group-dot", key: "d", "aria-hidden": "true" }),
+            h("span", { className: "wbm-group-title", key: "t" }, rec.title),
+            h("span", { className: "wbm-group-time", key: "m" }, timeText(rec.createdAt, m.lang))
+          ]);
+        }).concat(items.length > shown.length ? [h("div", { className: "wbm-group-more", key: "more" }, fmt(t.moreCount, { n: items.length - shown.length }))] : [])),
+        actions: [h(Btn2, {
+          key: "all",
+          className: "wbm-btn-quiet",
+          onClick: function(event) {
+            event.stopPropagation();
+            openGroup(m, group);
+          }
+        }, fmt(t.groupAll, { n: items.length }))],
+        onClick: function() {
+          openGroup(m, group);
+        }
+      });
+    }
+    function rowsOf(m, opts) {
+      var options = opts || {};
+      var list = m.records.slice();
+      if (!options.group) {
+        return list.map(function(rec) {
+          return { kind: "msg", key: rec.id, rec };
+        });
+      }
+      var rows = [];
+      var i = 0;
+      while (i < list.length) {
+        var source = list[i].source || "";
+        var j = i + 1;
+        while (j < list.length && (list[j].source || "") === source) j += 1;
+        var run = list.slice(i, j);
+        if (source && run.length >= 3) rows.push({ kind: "group", key: "group:" + source, source, items: run });
+        else run.forEach(function(rec) {
+          rows.push({ kind: "msg", key: rec.id, rec });
+        });
+        i = j;
+      }
+      return rows;
+    }
+    function GroupPane(props) {
+      var m = props.m;
+      var h = m.h;
+      var t = m.t;
+      return h("div", { className: "wbm-group-pane" }, props.items.map(function(rec) {
+        return msgCard2(m, rec, { clamp: 8 });
+      }).concat([h("div", { className: "wbm-note", key: "note" }, t.expandHint)]));
+    }
+    function openGroup(m, group) {
+      openPanel(m, {
+        id: "wb-message-group-" + group.key,
+        kind: "full",
+        title: m.t.groupDetail,
+        subtitle: group.source || m.t.noSource,
+        back: true,
+        dismissible: true,
+        render: function() {
+          return m.h(GroupPane, { m, items: group.items });
+        }
+      });
+    }
+    module2.exports = {
+      msgCard: msgCard2,
+      groupCard,
+      rowsOf,
+      GroupPane
+    };
+  }
+});
+
+// packages/addons/message/client/views/inbox/bars.cjs
+var require_bars = __commonJS({
+  "packages/addons/message/client/views/inbox/bars.cjs"(exports2, module2) {
+    "use strict";
+    var SB = require_sticky_bar();
+    var createButton = require_button();
+    var icons = require_icons2();
+    var format = require_format();
+    var panels = require_panels();
+    var Btn2 = createButton({ prefix: "wbm", Icon: icons.Icon });
+    var fmt = format.fmt;
+    var openFilters = panels.openFilters;
+    var openSearch = panels.openSearch;
+    var openDelete = panels.openDelete;
+    function iconBtn(m, name, label, onClick, extra) {
+      return m.h(Btn2, Object.assign({
+        icon: name,
+        iconOnly: true,
+        className: "wbm-icon-btn",
+        "aria-label": label,
+        title: label,
+        onClick
+      }, extra || {}));
+    }
+    function topBar(m, opts) {
+      var h = m.h;
+      var t = m.t;
+      var options = opts || {};
+      var unread = h("span", { className: "wbm-topbar-unread", key: "unread" }, fmt(t.unreadCount, { n: m.unread }));
+      if (m.selecting) {
+        return h("header", { className: "wbm-topbar", key: "top" }, [
+          h(
+            "div",
+            { className: "wbm-topbar-title", key: "title" },
+            h("span", { className: "wbm-topbar-name" }, fmt(t.selectedCount, { n: Object.keys(m.selected).length }))
+          ),
+          h("div", { className: "wbm-topbar-ops", key: "ops" }, [
+            h(Btn2, { key: "all", className: "wbm-btn-quiet", onClick: function() {
+              m.actions.selectAll();
+            } }, t.selectAll),
+            h(Btn2, { key: "none", className: "wbm-btn-quiet", onClick: function() {
+              m.actions.setSelecting(false);
+            } }, t.selectNone)
+          ])
+        ]);
+      }
+      var ops = [];
+      if (options.sourceButton) {
+        ops.push(h(Btn2, {
+          key: "source",
+          icon: "inbox",
+          className: "wbm-source-btn",
+          "data-on": m.filters.source ? "1" : "0",
+          onClick: function() {
+            openFilters(m);
+          }
+        }, m.filters.source || t.sourceAll));
+      }
+      ops.push(iconBtn(m, "list", t.select, function() {
+        m.actions.setSelecting(true);
+      }, { "data-wb-select-toggle": "1" }));
+      ops.push(iconBtn(m, "search", t.search, function() {
+        openSearch(m);
+      }));
+      ops.push(iconBtn(m, "bell", t.filters, function() {
+        openFilters(m);
+      }, { "data-on": m.filters.level || m.filters.unreadOnly ? "1" : "0" }));
+      return h("header", { className: "wbm-topbar", key: "top" }, [
+        h("div", { className: "wbm-topbar-title", key: "title" }, [
+          h("span", { className: "wbm-topbar-name", key: "name" }, t.inboxTitle),
+          unread
+        ]),
+        h("div", { className: "wbm-topbar-ops", key: "ops" }, ops)
+      ]);
+    }
+    function noticeBar(m) {
+      var h = m.h;
+      if (!m.notice) return null;
+      return h("div", {
+        className: "wbm-notice",
+        key: "notice",
+        "data-kind": m.notice.kind || "ok",
+        role: m.notice.kind === "error" ? "alert" : "status"
+      }, m.notice.text);
+    }
+    function selectionBar(m, opts) {
+      var h = m.h;
+      var t = m.t;
+      var options = opts || {};
+      var ids = Object.keys(m.selected);
+      return h(SB.StickyBar, {
+        key: "bar",
+        h,
+        React: m.React,
+        flow: options.flow || "fixed",
+        tone: "accent",
+        label: fmt(t.selectedCount, { n: ids.length }),
+        note: fmt(t.selectedCount, { n: ids.length }),
+        maxVisible: 4,
+        actions: [
+          {
+            key: "read",
+            label: t.read,
+            disabled: !ids.length,
+            onClick: function() {
+              m.actions.markRead(ids.slice()).then(function() {
+                m.actions.setSelecting(false);
+              });
+            }
+          },
+          {
+            key: "unread",
+            label: t.unread,
+            disabled: !ids.length,
+            onClick: function() {
+              m.actions.markUnread(ids.slice()).then(function() {
+                m.actions.setSelecting(false);
+              });
+            }
+          },
+          {
+            key: "delete",
+            label: t.delete,
+            tone: "danger",
+            disabled: !ids.length,
+            onClick: function() {
+              openDelete(m, ids.slice());
+            }
+          },
+          {
+            key: "cancel",
+            label: t.cancel,
+            onClick: function() {
+              m.actions.setSelecting(false);
+            }
+          }
+        ]
+      });
+    }
+    function readAllBar(m, opts) {
+      var h = m.h;
+      var t = m.t;
+      var options = opts || {};
+      return h(SB.StickyBar, {
+        key: "bar",
+        h,
+        React: m.React,
+        flow: options.flow || "fixed",
+        tone: "accent",
+        note: fmt(t.unreadCount, { n: m.unread }),
+        actions: [{
+          key: "readAll",
+          label: t.markAll,
+          primary: true,
+          disabled: !m.unread,
+          onClick: function() {
+            m.actions.markAll();
+          }
+        }]
+      });
+    }
+    module2.exports = {
+      Btn: Btn2,
+      iconBtn,
+      topBar,
+      noticeBar,
+      selectionBar,
+      readAllBar
+    };
+  }
+});
+
+// packages/addons/message/client/views/inbox/parts.cjs
+var require_parts = __commonJS({
+  "packages/addons/message/client/views/inbox/parts.cjs"(exports2, module2) {
+    "use strict";
+    var CL = require_card_list();
+    var SB = require_sticky_bar();
+    var format = require_format();
+    var panels = require_panels();
+    var cards = require_cards();
+    var bars = require_bars();
+    var rowsOf = cards.rowsOf;
+    var msgCard2 = cards.msgCard;
+    var groupCard = cards.groupCard;
+    var noticeBar = bars.noticeBar;
+    function listFlow(m, opts) {
+      var h = m.h;
+      var t = m.t;
+      var options = opts || {};
+      var rows = rowsOf(m, options);
+      var table = {};
+      rows.forEach(function(row) {
+        table[row.key] = row;
+      });
+      return h("div", {
+        className: "wbm-flow",
+        key: "flow",
+        // 窄档底条是 fixed 的：给滚动区留出与底条等高的空隙，否则最后一张卡会被压在底条下面。
+        style: options.reserveBar ? { paddingBottom: SB.spacerStyle() } : void 0,
+        onScroll: function(event) {
+          if (options.onScroll) options.onScroll(event);
+          else m.actions.rememberScroll(event.currentTarget);
+        },
+        ref: options.scrollRef
+      }, [
+        noticeBar(m),
+        h(CL.CardList, {
+          key: "list",
+          h,
+          React: m.React,
+          items: rows,
+          keyOf: function(row) {
+            return row.key;
+          },
+          loading: m.loading,
+          error: m.error,
+          errorText: m.error,
+          onRetry: function() {
+            m.actions.refresh();
+          },
+          retryLabel: t.retry,
+          empty: [t.empty, h("div", { className: "wbm-empty-hint", key: "h" }, t.emptyHint)],
+          hasMore: m.hasMore,
+          onLoadMore: function() {
+            m.actions.more();
+          },
+          moreLabel: m.loadingMore ? t.loading : t.more,
+          endLabel: m.records.length ? t.noMore : "",
+          skeletonCount: 3,
+          renderItem: function(row) {
+            if (!table[row.key]) return null;
+            return row.kind === "group" ? groupCard(m, row, options) : msgCard2(m, row.rec, options);
+          },
+          onItemClick: null,
+          onItemLongPress: options.selectable === false ? null : function(row) {
+            if (!row || row.kind !== "msg") return;
+            if (!m.selecting) m.actions.setSelecting(true);
+            m.actions.toggleSelect(row.rec.id);
+          }
+        })
+      ]);
+    }
+    module2.exports = {
+      Btn: bars.Btn,
+      LONG_CHARS: format.LONG_CHARS,
+      isLong: format.isLong,
+      fmt: format.fmt,
+      timeText: format.timeText,
+      sourceLabel: format.sourceLabel,
+      attachmentsOf: format.attachmentsOf,
+      topBar: bars.topBar,
+      msgCard: cards.msgCard,
+      groupCard: cards.groupCard,
+      rowsOf: cards.rowsOf,
+      listFlow,
+      noticeBar: bars.noticeBar,
+      selectionBar: bars.selectionBar,
+      readAllBar: bars.readAllBar,
+      openFilters: panels.openFilters,
+      openSearch: panels.openSearch,
+      openReader: panels.openReader,
+      openDelete: panels.openDelete
+    };
+  }
+});
+
+// packages/addons/message/client/views/inbox.cjs
+var require_inbox = __commonJS({
+  "packages/addons/message/client/views/inbox.cjs"(exports2, module2) {
+    "use strict";
+    var React = require("react");
+    var h = React.createElement;
+    var PS = require_panel_host();
+    var SW = require_switch();
+    var DS = require_dropdown_select();
+    var Store = require_store();
+    var P = require_parts();
+    module2.exports = function InboxWide(props) {
+      var m = Store.useInbox(props);
+      var t = m.t;
+      var pages = Math.max(1, Math.ceil((m.total || 0) / (m.st.pageSize || 20)));
+      var levels = [["", t.levelAll]];
+      Object.keys(t.level || {}).forEach(function(name) {
+        levels.push([name, t.level[name]]);
+      });
+      var toolbar = h("div", { className: "wbm-toolbar wbm-toolbar-inbox", key: "toolbar" }, [
+        h(SW.Switch, {
+          key: "unread",
+          h,
+          checked: !!m.filters.unreadOnly,
+          label: t.unreadOnly,
+          onChange: function(next) {
+            m.actions.setFilter({ unreadOnly: next });
+          }
+        }),
+        h(DS.Select, {
+          key: "level",
+          className: "wbm-select",
+          value: m.filters.level || "",
+          "aria-label": t.filterLevel,
+          onChange: function(event) {
+            m.actions.setFilter({ level: event.target.value });
+          }
+        }, levels.map(function(pair) {
+          return h("option", { key: pair[0] || "all", value: pair[0] }, pair[1]);
+        })),
+        h("input", {
+          key: "search",
+          className: "wbm-input",
+          type: "search",
+          value: m.st.draft,
+          placeholder: t.searchPlaceholder,
+          "aria-label": t.search,
+          onChange: function(event) {
+            m.actions.setText(event.target.value);
+          }
+        }),
+        h("span", { className: "wbm-sumbox", key: "sum" }, t.unreadCount.replace("{n}", String(m.unread)) + " \xB7 " + t.total.replace("{n}", String(m.total))),
+        h("span", { className: "wbm-grow", key: "grow" }),
+        m.selecting ? h(P.Btn, { key: "selnone", onClick: function() {
+          m.actions.setSelecting(false);
+        } }, t.selectNone) : h(P.Btn, { key: "sel", onClick: function() {
+          m.actions.setSelecting(true);
+        } }, t.select),
+        h(P.Btn, {
+          key: "readall",
+          kind: "primary",
+          disabled: !m.unread,
+          onClick: function() {
+            m.actions.markAll();
+          }
+        }, t.markAll),
+        h(P.Btn, { key: "refresh", icon: "refresh", onClick: function() {
+          m.actions.refresh();
+        } }, t.retry)
+      ]);
+      var selection = m.selecting ? h("div", { className: "wbm-toolbar wbm-selectbar", key: "selbar" }, [
+        h("span", { className: "wbm-sumbox", key: "n" }, P.fmt(t.selectedCount, { n: Object.keys(m.selected).length })),
+        h("span", { className: "wbm-grow", key: "g" }),
+        h(P.Btn, { key: "all", onClick: function() {
+          m.actions.selectAll();
+        } }, t.selectAll),
+        h(P.Btn, { key: "read", onClick: function() {
+          m.actions.markRead(m.actions.selectedIds());
+        } }, t.read),
+        h(P.Btn, { key: "unread", onClick: function() {
+          m.actions.markUnread(m.actions.selectedIds());
+        } }, t.unread),
+        h(P.Btn, {
+          key: "del",
+          className: "wbm-btn-danger",
+          onClick: function() {
+            P.openDelete(m, m.actions.selectedIds());
+          }
+        }, t.delete)
+      ]) : null;
+      var pager = h("div", { className: "wbm-pager", key: "pager" }, [
+        h(P.Btn, {
+          key: "prev",
+          disabled: m.st.page <= 1,
+          onClick: function() {
+            m.actions.load(m.st.page - 1, false);
+          }
+        }, t.prev),
+        h("span", { className: "wbm-pageinfo", key: "info" }, t.pageInfo.replace("{page}", String(m.st.page)).replace("{pages}", String(pages))),
+        h(P.Btn, {
+          key: "next",
+          disabled: m.st.page >= pages,
+          onClick: function() {
+            m.actions.load(m.st.page + 1, false);
+          }
+        }, t.next)
+      ]);
+      return h(
+        "div",
+        { className: "wbm-root wbm-shell wbm-shell-wide", "data-wb-layout": "wide", "data-wb-view": "inbox" },
+        h(
+          PS.PanelHost,
+          { h, React, store: m.panels },
+          h("div", { className: "wbm-screen", key: "screen" }, [
+            toolbar,
+            selection,
+            P.listFlow(m, { group: false, clamp: 99, selectable: false }),
+            pager
+          ])
+        )
+      );
+    };
+  }
+});
+
+// packages/addons/message/client/views/inbox/mid.cjs
+var require_mid = __commonJS({
+  "packages/addons/message/client/views/inbox/mid.cjs"(exports2, module2) {
+    "use strict";
+    var React = require("react");
+    var h = React.createElement;
+    var PS = require_panel_host();
+    var Store = require_store();
+    var P = require_parts();
+    module2.exports = function InboxMid(props) {
+      var m = Store.useInbox(props);
+      var current = null;
+      for (var i = 0; i < m.records.length; i += 1) {
+        if (m.records[i].id === m.midSel) current = m.records[i];
+      }
+      var reader = current ? h("div", { className: "wbm-mid-read", key: "read" }, [
+        h("div", { className: "wbm-mid-read-head", key: "head" }, [
+          h("span", { className: "wbm-msg-title", key: "t" }, current.title),
+          h(P.Btn, {
+            key: "unread",
+            className: "wbm-btn-quiet",
+            onClick: function() {
+              m.actions.markUnread([current.id]);
+            }
+          }, m.t.readerUnread),
+          h(P.Btn, {
+            key: "del",
+            className: "wbm-btn-quiet wbm-btn-danger",
+            onClick: function() {
+              P.openDelete(m, [current.id]);
+            }
+          }, m.t.delete)
+        ]),
+        h(
+          "div",
+          { className: "wbm-mid-read-body", key: "body" },
+          h(P.ReaderPane, { m, rec: current })
+        )
+      ]) : h("div", { className: "wbm-mid-empty", key: "read" }, [
+        h("div", { className: "wbm-mid-empty-title", key: "t" }, m.t.readerTitle),
+        h("div", { className: "wbm-empty-hint", key: "h" }, m.t.expandHint)
+      ]);
+      return h(
+        "div",
+        { className: "wbm-root wbm-shell wbm-shell-mid", "data-wb-layout": "mid", "data-wb-view": "inbox" },
+        h(
+          PS.PanelHost,
+          { h, React, store: m.panels },
+          h("div", { className: "wbm-screen", key: "screen" }, [
+            P.topBar(m, { sourceButton: true }),
+            h("div", { className: "wbm-mid-grid", key: "grid" }, [
+              h("div", { className: "wbm-mid-col", key: "list" }, [
+                P.listFlow(m, {
+                  group: false,
+                  clamp: 2,
+                  selectable: true,
+                  onRowClick: function(rec) {
+                    m.actions.selectInline(rec);
+                  }
+                }),
+                m.selecting ? P.selectionBar(m, { flow: "inline" }) : null
+              ]),
+              reader
+            ])
+          ])
+        )
+      );
+    };
+  }
+});
+
+// packages/addons/message/client/views/inbox/compact.cjs
+var require_compact = __commonJS({
+  "packages/addons/message/client/views/inbox/compact.cjs"(exports2, module2) {
+    "use strict";
+    var React = require("react");
+    var h = React.createElement;
+    var PS = require_panel_host();
+    var Store = require_store();
+    var P = require_parts();
+    module2.exports = function InboxCompact(props) {
+      var m = Store.useInbox(props);
+      return h(
+        "div",
+        { className: "wbm-root wbm-shell wbm-shell-compact", "data-wb-layout": "compact", "data-wb-view": "inbox" },
+        h(
+          PS.PanelHost,
+          { h, React, store: m.panels },
+          h("div", { className: "wbm-screen", key: "screen" }, [
+            P.topBar(m, { sourceButton: true }),
+            P.listFlow(m, { group: true, cap: 4, clamp: 8, selectable: true, reserveBar: m.selecting }),
+            m.selecting ? P.selectionBar(m) : null
+          ])
+        )
+      );
+    };
+  }
+});
+
+// packages/addons/message/client/views/inbox/narrow.cjs
+var require_narrow = __commonJS({
+  "packages/addons/message/client/views/inbox/narrow.cjs"(exports2, module2) {
+    "use strict";
+    var React = require("react");
+    var h = React.createElement;
+    var PS = require_panel_host();
+    var Store = require_store();
+    var P = require_parts();
+    module2.exports = function InboxNarrow(props) {
+      var m = Store.useInbox(props);
+      return h(
+        "div",
+        { className: "wbm-root wbm-shell wbm-shell-narrow", "data-wb-layout": "narrow", "data-wb-view": "inbox" },
+        h(
+          PS.PanelHost,
+          { h, React, store: m.panels },
+          h("div", { className: "wbm-screen", key: "screen" }, [
+            P.topBar(m, { sourceButton: false }),
+            P.listFlow(m, { group: true, cap: 3, clamp: 5, selectable: true, reserveBar: true }),
+            m.selecting ? P.selectionBar(m) : P.readAllBar(m)
+          ])
+        )
+      );
+    };
+  }
+});
+
+// packages/addons/message/client/views/stats/store.cjs
+var require_store2 = __commonJS({
+  "packages/addons/message/client/views/stats/store.cjs"(exports2, module2) {
+    "use strict";
+    var PS = require_panel_host();
+    var byApi = /* @__PURE__ */ new WeakMap();
+    var detached = null;
+    function unwrap(res) {
+      return res && res.result !== void 0 ? res.result : res;
+    }
+    function createStore(api) {
+      var st = {
+        api,
+        days: 14,
+        data: null,
+        loading: false,
+        error: "",
+        seq: 0,
+        panels: PS.createStore(),
+        listeners: []
+      };
+      function emit() {
+        st.listeners.slice().forEach(function(fn) {
+          try {
+            fn();
+          } catch (err) {
+          }
+        });
+      }
+      function load(days) {
+        var target = Number(days) > 0 ? Number(days) : st.days;
+        st.days = target;
+        var seq = st.seq += 1;
+        st.loading = true;
+        st.error = "";
+        emit();
+        return Promise.resolve().then(function() {
+          return api.call("message.stats", { days: target });
+        }).then(function(res) {
+          if (seq !== st.seq) return null;
+          st.data = unwrap(res) || null;
+          st.loading = false;
+          emit();
+          return st.data;
+        }).catch(function(err) {
+          if (seq !== st.seq) return null;
+          st.loading = false;
+          st.error = err && err.message || String(err || "stats failed");
+          emit();
+          return null;
+        });
+      }
+      var actions = {
+        load,
+        refresh: function() {
+          return load(st.days);
+        },
+        setDays: function(days) {
+          return load(days);
+        }
+      };
+      return {
+        st,
+        actions,
+        subscribe: function(fn) {
+          st.listeners.push(fn);
+          return function() {
+            var i = st.listeners.indexOf(fn);
+            if (i >= 0) st.listeners.splice(i, 1);
+          };
+        },
+        ensure: function() {
+          if (!st.data && !st.loading && !st.error) load(st.days);
+        },
+        dispose: function() {
+          st.listeners.length = 0;
+        }
+      };
+    }
+    function storeFor(api) {
+      if (!api) {
+        if (!detached) detached = createStore({ call: function() {
+          return Promise.resolve({});
+        } });
+        return detached;
+      }
+      var store = byApi.get(api);
+      if (!store) {
+        store = createStore(api);
+        byApi.set(api, store);
+      }
+      return store;
+    }
+    function useStats(props) {
+      var React = require("react");
+      var api = props.api;
+      var store = storeFor(api);
+      var st = store.st;
+      var setTick = React.useState(0)[1];
+      React.useEffect(function() {
+        return store.subscribe(function() {
+          setTick(function(n) {
+            return n + 1;
+          });
+        });
+      }, []);
+      React.useEffect(function() {
+        store.ensure();
+      }, [api]);
+      var t = props.t || {};
+      return {
+        h: React.createElement,
+        React,
+        api,
+        lang: props.lang,
+        t,
+        Icon: props.Icon,
+        st,
+        panels: st.panels,
+        actions: store.actions,
+        data: st.data,
+        days: st.days,
+        loading: !!st.loading && !st.data,
+        busy: !!st.loading,
+        error: st.error
+      };
+    }
+    module2.exports = { useStats, storeFor, unwrap };
+  }
+});
+
+// packages/addons/message/client/views/stats/parts.cjs
+var require_parts2 = __commonJS({
+  "packages/addons/message/client/views/stats/parts.cjs"(exports2, module2) {
+    "use strict";
+    var charts = require_stats_charts();
+    var createButton = require_button();
+    var icons = require_icons2();
+    var CH = charts.makeCharts("wbmx");
+    var Btn2 = createButton({ prefix: "wbm", Icon: icons.Icon });
+    var RANGES = [
+      { days: 7, key: "7d" },
+      { days: 14, key: "14d" },
+      { days: 30, key: "30d" },
+      { days: 90, key: "90d" }
+    ];
+    function fmt(tpl, vars) {
+      var out = String(tpl || "");
+      Object.keys(vars || {}).forEach(function(key) {
+        out = out.split("{" + key + "}").join(String(vars[key]));
+      });
+      return out;
+    }
+    function kpis(m, opts) {
+      var o = opts || {};
+      var d = m.data || {};
+      var totals = d.totals || { total: 0, unread: 0, read: 0 };
+      var oldest = d.oldestUnread && d.oldestUnread.createdAt ? CH.dateText(d.oldestUnread.createdAt) : "\u2014";
+      var items = [
+        { key: "total", label: m.t.statTotal, value: totals.total, hint: m.t.kpiTotalHint },
+        { key: "unread", label: m.t.statUnread, value: totals.unread, tone: totals.unread > 0 ? "warn" : null, hint: m.t.kpiUnreadHint },
+        { key: "read", label: m.t.statRead, value: totals.read, hint: m.t.kpiReadHint },
+        { key: "oldest", label: m.t.statOldest, value: oldest, hint: m.t.kpiOldestHint }
+      ];
+      var h = m.h;
+      return items.map(function(item) {
+        return h(CH.Kpi, {
+          key: item.key,
+          label: item.label,
+          value: item.value,
+          tone: item.tone || null,
+          hint: o.hint === false ? null : item.hint,
+          lang: m.lang
+        });
+      });
+    }
+    function trend(m, props) {
+      var p = props || {};
+      var data = m.data && m.data.trend || [];
+      var h = m.h;
+      return h(CH.Card, {
+        title: m.t.trend ? fmt(m.t.trend, { days: m.days }) : m.t.statsTitle,
+        note: m.t.trendHint,
+        span: p.span || 0,
+        children: h(CH.Trend, {
+          data,
+          series: [{ key: "count", label: m.t.statTotal, color: "var(--dsw-alias-state-business-primary)" }],
+          lang: m.lang,
+          height: p.height || 180,
+          emptyText: m.t.noData
+        })
+      });
+    }
+    function levelCard(m, props) {
+      var p = props || {};
+      var rows = (m.data && m.data.byLevel || []).map(function(row) {
+        return {
+          key: row.level,
+          label: m.t.level && m.t.level[row.level] || row.level,
+          value: row.total,
+          title: row.total + " / " + row.unread
+        };
+      });
+      var h = m.h;
+      return h(CH.Card, {
+        title: m.t.byLevel,
+        span: p.span || 0,
+        children: h(CH.BarList, { data: rows, lang: m.lang })
+      });
+    }
+    function sourceCard(m, props) {
+      var p = props || {};
+      var rows = (m.data && m.data.bySource || []).map(function(row) {
+        return { key: row.source, label: row.source, value: row.total };
+      });
+      var h2 = m.h;
+      return h2(CH.Card, {
+        title: m.t.bySource,
+        span: p.span || 0,
+        children: rows.length ? h2(CH.BarList, { data: rows, lang: m.lang }) : h2(CH.Empty, { text: m.t.noSource })
+      });
+    }
+    function stateBlock(m, opts) {
+      var h = m.h;
+      var o = opts || {};
+      if (m.loading && !m.data) {
+        return h("div", { className: "wbm-stats-state", key: "state" }, [
+          h(CH.Skeleton, {}),
+          h("div", { className: "wbm-muted", key: "tx" }, m.t.loading)
+        ]);
+      }
+      if (m.error) {
+        return h(
+          "div",
+          { className: "wbm-stats-state", key: "state" },
+          h(CH.ErrorBar, { message: m.t.loadFail + "\uFF1A" + m.error, retryLabel: m.t.retry, onRetry: function() {
+            m.actions.refresh();
+          } })
+        );
+      }
+      if (!m.data || !(m.data.totals && m.data.totals.total)) {
+        return h("div", { className: "wbm-stats-state", key: "state" }, [
+          h(CH.Empty, { text: m.t.noData, key: "e" }),
+          h("div", { className: "wbm-empty-hint", key: "h" }, o.hint || m.t.emptyHint)
+        ]);
+      }
+      return null;
+    }
+    function openRange(m) {
+      var h = m.h;
+      m.panels.push({
+        id: "range",
+        kind: "bottom",
+        title: m.t.statRange,
+        subtitle: m.t.rangeHint,
+        render: function(ctx) {
+          return h("div", { className: "wbm-sheet" }, [
+            h("div", { className: "wbm-chip-row", key: "chips" }, RANGES.map(function(range) {
+              return h("button", {
+                key: range.key,
+                type: "button",
+                className: "wbm-chip" + (m.days === range.days ? " is-on" : ""),
+                "aria-pressed": m.days === range.days ? "true" : "false",
+                onClick: function() {
+                  m.actions.setDays(range.days);
+                  ctx.close();
+                }
+              }, fmt(m.t.days, { n: range.days }));
+            })),
+            h(
+              "div",
+              { className: "wbm-sheet-foot", key: "foot" },
+              h(Btn2, {
+                key: "close",
+                onClick: function() {
+                  ctx.close();
+                }
+              }, m.t.close)
+            )
+          ]);
+        }
+      });
+    }
+    module2.exports = {
+      CH,
+      Btn: Btn2,
+      RANGES,
+      fmt,
+      kpis,
+      trend,
+      levelCard,
+      sourceCard,
+      stateBlock,
+      openRange
+    };
+  }
+});
+
+// packages/addons/message/client/views/stats.cjs
+var require_stats = __commonJS({
+  "packages/addons/message/client/views/stats.cjs"(exports2, module2) {
+    "use strict";
+    var React = require("react");
+    var h = React.createElement;
+    var ps = require_panel_host();
+    var Store = require_store2();
+    var P = require_parts2();
+    module2.exports = function StatsWide(props) {
+      var m = Store.useStats(props);
+      var state = P.stateBlock(m);
+      var head = h("div", { className: "wbm-stats-head", key: "head" }, [
+        h("div", { className: "wbm-stats-head-text", key: "txt" }, [
+          h("span", { className: "wbm-stats-title", key: "t" }, m.t.statsTitle),
+          h("span", { className: "wbm-muted", key: "h" }, m.t.statsHint)
+        ]),
+        h("span", { className: "wbm-grow", key: "g" }),
+        h("div", { className: "wbm-seg", key: "seg" }, P.RANGES.map(function(range) {
+          return h("button", {
+            key: range.key,
+            type: "button",
+            className: "wbm-seg-btn" + (m.days === range.days ? " is-on" : ""),
+            "aria-pressed": m.days === range.days ? "true" : "false",
+            onClick: function() {
+              m.actions.setDays(range.days);
+            }
+          }, P.fmt(m.t.days, { n: range.days }));
+        })),
+        h(P.Btn, {
+          key: "refresh",
+          icon: "refresh",
+          disabled: m.busy,
+          onClick: function() {
+            m.actions.refresh();
+          }
+        }, m.t.retry)
+      ]);
+      var body = h("div", { className: "wbm-stats-flow", key: "body" }, [
+        h("div", { className: "wbm-kpi-grid wbm-kpi-4", key: "kpis" }, P.kpis(m)),
+        h("div", { className: "wbmx-sgrid", key: "grid" }, [
+          P.trend(m, { span: 8, height: 220 }),
+          P.levelCard(m, { span: 4 }),
+          P.sourceCard(m, { span: 12 })
+        ])
+      ]);
+      return h(
+        "div",
+        { className: "wbm-root wbm-shell wbm-shell-wide wbm-stats", "data-wb-layout": "wide", "data-wb-view": "stats" },
+        h(
+          ps.PanelHost,
+          { h, React, store: m.panels },
+          h("div", { className: "wbm-screen", key: "screen" }, [
+            head,
+            state || body,
+            state ? null : h("div", { className: "wbm-note", key: "note" }, m.t.statsHint)
+          ])
+        )
+      );
+    };
+  }
+});
+
+// packages/addons/message/client/views/stats/mid.cjs
+var require_mid2 = __commonJS({
+  "packages/addons/message/client/views/stats/mid.cjs"(exports2, module2) {
+    "use strict";
+    var PS = require_panel_host();
+    var Store = require_store2();
+    var P = require_parts2();
+    module2.exports = function StatsMid(props) {
+      var m = Store.useStats(props);
+      var h = m.h;
+      var state = P.stateBlock(m);
+      var body = h("div", { className: "wbm-stats-flow", key: "body" }, [
+        h("div", { className: "wbm-kpi-grid wbm-kpi-4", key: "kpis" }, P.kpis(m)),
+        h("div", { className: "wbmx-sgrid", key: "grid" }, [
+          P.trend(m, { span: 8, height: 200 }),
+          P.levelCard(m, { span: 4 }),
+          P.sourceCard(m, { span: 12 })
+        ])
+      ]);
+      return h(
+        "div",
+        { className: "wbm-root wbm-shell wbm-shell-mid wbm-stats", "data-wb-layout": "mid", "data-wb-view": "stats" },
+        h(
+          PS.PanelHost,
+          { h, React: m.React, store: m.panels },
+          h("div", { className: "wbm-screen", key: "screen" }, [
+            h("div", { className: "wbm-topbar", key: "top" }, [
+              h("span", { className: "wbm-topbar-title", key: "t" }, m.t.statsTitle),
+              h("span", { className: "wbm-topbar-sub", key: "s" }, m.t.statsHint),
+              h("span", { className: "wbm-grow", key: "g" }),
+              h(P.Btn, {
+                key: "range",
+                icon: "clock",
+                className: "wbm-btn-quiet",
+                onClick: function() {
+                  P.openRange(m);
+                }
+              }, P.fmt(m.t.days, { n: m.days })),
+              h(P.Btn, {
+                key: "refresh",
+                icon: "refresh",
+                className: "wbm-btn-quiet",
+                disabled: m.busy,
+                onClick: function() {
+                  m.actions.refresh();
+                }
+              }, m.t.retry)
+            ]),
+            state || body
+          ])
+        )
+      );
+    };
+  }
+});
+
+// packages/addons/message/client/views/stats/compact.cjs
+var require_compact2 = __commonJS({
+  "packages/addons/message/client/views/stats/compact.cjs"(exports2, module2) {
+    "use strict";
+    var PS = require_panel_host();
+    var Store = require_store2();
+    var P = require_parts2();
+    module2.exports = function StatsCompact(props) {
+      var m = Store.useStats(props);
+      var h = m.h;
+      var state = P.stateBlock(m);
+      var body = h("div", { className: "wbm-stats-flow", key: "body" }, [
+        h("div", { className: "wbm-kpi-grid wbm-kpi-4", key: "kpis" }, P.kpis(m, { hint: false })),
+        h("div", { className: "wbmx-sgrid", key: "grid" }, [
+          P.trend(m, { span: 12, height: 160 }),
+          P.levelCard(m, { span: 6 }),
+          P.sourceCard(m, { span: 6 })
+        ])
+      ]);
+      return h(
+        "div",
+        { className: "wbm-root wbm-shell wbm-shell-compact wbm-stats", "data-wb-layout": "compact", "data-wb-view": "stats" },
+        h(
+          PS.PanelHost,
+          { h, React: m.React, store: m.panels },
+          h("div", { className: "wbm-screen", key: "screen" }, [
+            h("div", { className: "wbm-topbar", key: "top" }, [
+              h("span", { className: "wbm-topbar-title", key: "t" }, m.t.statsTitle),
+              h(P.Btn, {
+                key: "range",
+                icon: "clock",
+                className: "wbm-btn-quiet",
+                onClick: function() {
+                  P.openRange(m);
+                }
+              }, P.fmt(m.t.days, { n: m.days }))
+            ]),
+            state || body
+          ])
+        )
+      );
+    };
+  }
+});
+
+// packages/addons/message/client/views/stats/narrow.cjs
+var require_narrow2 = __commonJS({
+  "packages/addons/message/client/views/stats/narrow.cjs"(exports2, module2) {
+    "use strict";
+    var PS = require_panel_host();
+    var Store = require_store2();
+    var P = require_parts2();
+    module2.exports = function StatsNarrow(props) {
+      var m = Store.useStats(props);
+      var h = m.h;
+      var state = P.stateBlock(m);
+      var body = h("div", { className: "wbm-stats-flow", key: "body" }, [
+        h("div", { className: "wbm-kpi-grid wbm-kpi-2", key: "kpis" }, P.kpis(m)),
+        P.trend(m),
+        P.levelCard(m),
+        P.sourceCard(m)
+      ]);
+      return h(
+        "div",
+        { className: "wbm-root wbm-shell wbm-shell-narrow wbm-stats", "data-wb-layout": "narrow", "data-wb-view": "stats" },
+        h(
+          PS.PanelHost,
+          { h, React: m.React, store: m.panels },
+          h("div", { className: "wbm-screen", key: "screen" }, [
+            h("div", { className: "wbm-topbar", key: "top" }, [
+              h("span", { className: "wbm-topbar-title", key: "t" }, m.t.statsTitle),
+              h(P.Btn, {
+                key: "range",
+                icon: "clock",
+                className: "wbm-btn-quiet",
+                onClick: function() {
+                  P.openRange(m);
+                }
+              }, P.fmt(m.t.days, { n: m.days }))
+            ]),
+            state || body,
+            state ? null : h("div", { className: "wbm-note", key: "note" }, m.t.statsHint)
+          ])
+        )
+      );
+    };
+  }
+});
+
+// wb-shared:config-client
+var require_config_client = __commonJS({
+  "wb-shared:config-client"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aconfig-client \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "config-client")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 config-client\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["config-client"];
   }
 });
 
@@ -1516,39 +3629,20 @@ var require_notifier = __commonJS({
     var DOMAIN = "wb-addon-message";
     var BASE = "/workbench/api";
     var CFG_TTL = 3e4;
+    var configClient = require_config_client();
     var SUPPRESS_MS = 5e3;
     var LEVELS = ["info", "success", "warning", "error"];
     var state = {
       running: false,
       source: null,
       listeners: /* @__PURE__ */ new Set(),
-      cfg: { at: 0, values: null },
       audio: null,
       lastKey: "",
       lastAt: 0
     };
-    function unwrap(r) {
-      return r && r.result !== void 0 ? r.result : r;
-    }
-    function call(action, args) {
-      return fetch(BASE + "/domains/" + DOMAIN + "/actions/" + action, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(args || {})
-      }).then(function(r) {
-        return r.json();
-      }).then(unwrap);
-    }
     function loadConfig(force) {
-      var fresh = state.cfg.values && Date.now() - state.cfg.at < CFG_TTL;
-      if (!force && fresh) return Promise.resolve(state.cfg.values);
-      return call("message.configGet").then(function(body) {
-        if (!body || !body.values) return state.cfg.values || {};
-        state.cfg = { at: Date.now(), values: body.values };
-        return body.values;
-      }).catch(function() {
-        return state.cfg.values || {};
-      });
+      if (force) configClient.invalidateConfig(DOMAIN);
+      return configClient.readConfig(null, DOMAIN, {}, CFG_TTL);
     }
     function ensureAudio() {
       if (state.audio) return state.audio;
@@ -1720,2518 +3814,6 @@ var require_notifier = __commonJS({
   }
 });
 
-// packages/addons/message/client/views/config.cjs
-var require_config = __commonJS({
-  "packages/addons/message/client/views/config.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var h = React.createElement;
-    var notifier = require_notifier();
-    var SW = require_switch();
-    var NF = require_number_field();
-    var DOMAIN = "message";
-    function unwrap(r) {
-      return r && r.result !== void 0 ? r.result : r;
-    }
-    function useConfig(api, fallback) {
-      var fb = fallback || {};
-      var stateS = React.useState({
-        ready: false,
-        values: Object.assign({}, fb),
-        items: [],
-        groups: [],
-        overrides: {},
-        error: "",
-        state: null
-      });
-      var state = stateS[0];
-      var setState = stateS[1];
-      React.useEffect(function() {
-        var alive = true;
-        Promise.resolve(api.call(DOMAIN + ".configGet")).then(function(r) {
-          if (!alive) return;
-          if (r && r.ok === false) throw new Error(r && r.error || "load failed");
-          var body = unwrap(r);
-          if (!body || !body.values) throw new Error("empty config");
-          setState({
-            ready: true,
-            values: Object.assign({}, fb, body.values),
-            items: body.items || [],
-            groups: body.groups || [],
-            overrides: body.overrides || {},
-            error: "",
-            state: body
-          });
-        }).catch(function(e) {
-          if (!alive) return;
-          setState({ ready: true, values: Object.assign({}, fb), items: [], groups: [], overrides: {}, error: String(e && e.message || e), state: null });
-        });
-        return function() {
-          alive = false;
-        };
-      }, [api]);
-      function setValues(next) {
-        if (!next || typeof next !== "object") return;
-        setState(function(prev) {
-          var values = Object.assign({}, prev.values, next);
-          var body = prev.state;
-          if (body && typeof body === "object") body = Object.assign({}, body, { values });
-          return Object.assign({}, prev, { values, state: body });
-        });
-      }
-      return Object.assign({}, state, { setValues });
-    }
-    function labelOf(item, lang) {
-      return lang === "en" ? item.en || item.zh || item.id : item.zh || item.en || item.id;
-    }
-    function hintOf(item, lang) {
-      return lang === "en" ? item.hintEn || "" : item.hintZh || "";
-    }
-    function ConfigView(props) {
-      var api = props.api;
-      var t = props.t;
-      var lang = props.lang;
-      var cfg = useConfig(api, {});
-      var toastS = React.useState("");
-      var toast = toastS[0];
-      var setToast = toastS[1];
-      var localS = React.useState({});
-      var local = localS[0];
-      var setLocal = localS[1];
-      function values() {
-        return Object.assign({}, cfg.values, local);
-      }
-      function toastOnce(message) {
-        setToast(message);
-        setTimeout(function() {
-          setToast("");
-        }, 2e3);
-      }
-      var seqRef = React.useRef(0);
-      function dropLocal(id, value) {
-        setLocal(function(prev) {
-          if (!(id in prev)) return prev;
-          if (JSON.stringify(prev[id]) !== JSON.stringify(value)) return prev;
-          var next = Object.assign({}, prev);
-          delete next[id];
-          return next;
-        });
-      }
-      function save(id, value) {
-        var seq = ++seqRef.current;
-        var patch = {};
-        patch[id] = value;
-        setLocal(function(prev) {
-          var next = Object.assign({}, prev);
-          next[id] = value;
-          return next;
-        });
-        return Promise.resolve(api.call(DOMAIN + ".configSet", { values: patch })).then(function(r) {
-          if (r && r.ok === false) throw new Error(r && r.error || t.loadFail);
-          var body = unwrap(r) || {};
-          if (seq !== seqRef.current) return body;
-          if (typeof cfg.setValues === "function") cfg.setValues(body.values);
-          setLocal({});
-          toastOnce(t.saved);
-          if (notifier && typeof notifier.refreshConfig === "function") notifier.refreshConfig();
-          return body;
-        }).catch(function(e) {
-          dropLocal(id, value);
-          toastOnce(String(e && e.message || e));
-        });
-      }
-      function resetAll() {
-        Promise.resolve(api.call(DOMAIN + ".configReset", {})).then(function(r) {
-          if (r && r.ok === false) throw new Error(r && r.error || t.loadFail);
-          var body = unwrap(r) || {};
-          if (typeof cfg.setValues === "function") cfg.setValues(body.values);
-          seqRef.current += 1;
-          setLocal({});
-          toastOnce(t.saved);
-          if (notifier && typeof notifier.refreshConfig === "function") notifier.refreshConfig();
-        }).catch(function(e) {
-          toastOnce(String(e && e.message || e));
-        });
-      }
-      function resetPositionRow() {
-        var custom = values()["float.customPos"];
-        return h(
-          "div",
-          { className: "wbm-field", key: "float.resetPos" },
-          h(
-            "div",
-            { className: "wbm-field-main" },
-            h("span", { className: "wbm-field-label" }, t.resetPos),
-            h("span", { className: "wbm-field-hint" }, t.resetPosHint)
-          ),
-          h(
-            "div",
-            { className: "wbm-field-ctl" },
-            h(
-              "button",
-              { type: "button", className: "wbm-btn", disabled: !custom, onClick: function() {
-                save("float.customPos", "");
-              } },
-              props.Icon ? h(props.Icon, { name: "reset", size: 12 }) : null,
-              h("span", null, t.resetPos)
-            )
-          )
-        );
-      }
-      function control(item) {
-        var value = values()[item.id];
-        if (item.type === "bool") {
-          return h(SW.Switch, {
-            h,
-            checked: value === true,
-            label: labelOf(item, lang),
-            onChange: function(next) {
-              save(item.id, next);
-            }
-          });
-        }
-        if (item.type === "number") {
-          var pct = Math.round((Number(value) || 0) * 100);
-          return h(
-            "span",
-            { className: "wbm-field-ctl" },
-            h("input", {
-              className: "wbm-range",
-              type: "range",
-              min: item.min === void 0 ? 0 : item.min,
-              max: item.max === void 0 ? 1 : item.max,
-              step: 0.05,
-              value: Number(value) || 0,
-              "aria-label": labelOf(item, lang),
-              onChange: function(e) {
-                save(item.id, Number(e.target.value));
-              }
-            }),
-            h("span", { className: "wbm-note" }, String(pct) + "%")
-          );
-        }
-        if (item.type === "int") {
-          return h(NF.NumberField, {
-            h,
-            lang,
-            value: value === void 0 ? "" : value,
-            min: item.min,
-            max: item.max,
-            integer: true,
-            ariaLabel: labelOf(item, lang),
-            onCommit: function(next) {
-              save(item.id, next);
-            }
-          });
-        }
-        if (item.type === "time") {
-          return h("input", {
-            className: "wbm-time",
-            type: "time",
-            value: value || "",
-            "aria-label": labelOf(item, lang),
-            onChange: function(e) {
-              save(item.id, e.target.value);
-            }
-          });
-        }
-        if (item.type === "enum") {
-          return h(
-            "select",
-            {
-              className: "wbm-select",
-              value: String(value === void 0 ? "" : value),
-              "aria-label": labelOf(item, lang),
-              onChange: function(e) {
-                var hit = (item.values || []).filter(function(option) {
-                  return String(option.value) === e.target.value;
-                })[0];
-                save(item.id, hit ? hit.value : e.target.value);
-              }
-            },
-            (item.values || []).map(function(option) {
-              return h("option", { key: String(option.value), value: String(option.value) }, lang === "en" ? option.en : option.zh);
-            })
-          );
-        }
-        if (item.type === "multi") {
-          var picked = Array.isArray(value) ? value : [];
-          return h(
-            "span",
-            { className: "wbm-multis" },
-            (item.values || []).map(function(option) {
-              var on = picked.indexOf(option.value) >= 0;
-              return h(
-                "label",
-                { className: "wbm-check", key: option.value },
-                h("input", {
-                  type: "checkbox",
-                  checked: on,
-                  onChange: function() {
-                    var next = picked.slice();
-                    if (on) next = next.filter(function(x) {
-                      return x !== option.value;
-                    });
-                    else next.push(option.value);
-                    save(item.id, next);
-                  }
-                }),
-                h("span", null, lang === "en" ? option.en : option.zh)
-              );
-            })
-          );
-        }
-        return h("input", {
-          className: "wbm-input",
-          type: "text",
-          value: String(value === void 0 ? "" : value),
-          "aria-label": labelOf(item, lang),
-          onChange: function(e) {
-            save(item.id, e.target.value);
-          }
-        });
-      }
-      if (cfg.error) return h("div", { className: "wbm-err", role: "alert" }, h("span", null, cfg.error));
-      if (!cfg.ready) return h("div", { className: "wbm-empty", role: "status", "aria-busy": "true" }, t.loading);
-      if (!cfg.items.length) return h("div", { className: "wbm-empty" }, t.noData);
-      var groups = cfg.groups.length ? cfg.groups : [{ id: "", zh: "", en: "" }];
-      return h(
-        "div",
-        { className: "wbm-root wbm-config" },
-        h(
-          "div",
-          { className: "wbm-toolbar" },
-          h("span", { className: "wbm-grow" }),
-          h(
-            "button",
-            { type: "button", className: "wbm-btn", onClick: resetAll },
-            props.Icon ? h(props.Icon, { name: "reset", size: 13 }) : null,
-            h("span", null, t.resetAll)
-          )
-        ),
-        h(
-          "div",
-          { className: "wbm-note" },
-          t.configHint
-        ),
-        groups.map(function(group) {
-          var items = cfg.items.filter(function(item) {
-            return item.group === group.id;
-          });
-          if (!items.length) return null;
-          return h(
-            "div",
-            { className: "wbm-section", key: group.id || "all" },
-            group.zh || group.en ? h("h3", null, lang === "en" ? group.en || group.zh : group.zh || group.en) : null,
-            items.map(function(item) {
-              return h(
-                "div",
-                { className: "wbm-field", key: item.id, "data-config": item.id },
-                h(
-                  "div",
-                  { className: "wbm-field-main" },
-                  h("span", { className: "wbm-field-label" }, labelOf(item, lang)),
-                  hintOf(item, lang) ? h("span", { className: "wbm-field-hint" }, hintOf(item, lang)) : null
-                ),
-                h(
-                  "div",
-                  { className: "wbm-field-ctl" },
-                  control(item),
-                  item.id.indexOf("sound.") === 0 && notifier && typeof notifier.preview === "function" ? h(
-                    "button",
-                    { type: "button", className: "wbm-btn", onClick: function() {
-                      notifier.preview("info");
-                    } },
-                    props.Icon ? h(props.Icon, { name: "play", size: 12 }) : null,
-                    h("span", null, t.preview)
-                  ) : null
-                )
-              );
-            }),
-            group.id === "float" ? resetPositionRow() : null
-          );
-        }),
-        h("div", { className: "wbm-note" }, t.quietNote),
-        h("div", { className: "wbm-note" }, t.readDaysNote),
-        toast ? h("div", { className: "wbm-toast", role: "status" }, toast) : null
-      );
-    }
-    module2.exports = { ConfigView, useConfig, DOMAIN };
-  }
-});
-
-// packages/addons/message/client/views/inbox.cjs
-var require_inbox = __commonJS({
-  "packages/addons/message/client/views/inbox.cjs"(exports2, module2) {
-    "use strict";
-    var SW = require_switch();
-    module2.exports = function(deps) {
-      var React = deps.React;
-      var h = React.createElement;
-      function fmt(template, vars) {
-        return String(template).replace(/\{(\w+)\}/g, function(m, key) {
-          return vars[key] === void 0 ? m : String(vars[key]);
-        });
-      }
-      function unwrap(r) {
-        return r && r.result !== void 0 ? r.result : r;
-      }
-      function timeText(ts, lang) {
-        if (!ts) return "";
-        try {
-          return new Date(ts).toLocaleString(lang === "en" ? "en-US" : "zh-CN", { hour12: false });
-        } catch (e) {
-          return String(ts);
-        }
-      }
-      function icon(props, name, size) {
-        return props.Icon ? h(props.Icon, { name, size: size || 13 }) : null;
-      }
-      function MessageCard(props) {
-        var m = props.message;
-        var t = props.t;
-        var lang = props.lang;
-        var level = m.level || "info";
-        return h(
-          "article",
-          { className: "wbm-card lv-" + level + (m.read ? "" : " is-unread") + " wbm-msg", "data-id": m.id },
-          h(
-            "div",
-            { className: "wbm-card-top" },
-            h("span", { className: "wbm-badge lv-" + level }, t.level && t.level[level] || level),
-            h("span", { className: "wbm-title" }, m.title),
-            h("span", { className: "wbm-grow" }),
-            m.read ? h("span", { className: "wbm-badge" }, t.read) : null
-          ),
-          h(
-            "div",
-            { className: "wbm-meta" },
-            m.source ? h("span", null, t.from + "\uFF1A" + m.source) : null,
-            h("span", null, timeText(m.createdAt, lang)),
-            m.audience && m.audience !== "all" ? h("span", null, t.audience && t.audience[m.audience] || m.audience) : null
-          ),
-          h("div", { className: "wbm-body" }, m.body || t.bodyEmpty),
-          m.read ? null : h(
-            "div",
-            { className: "wbm-ops" },
-            h(
-              "button",
-              { type: "button", className: "wbm-btn", onClick: function() {
-                props.onMark([m.id]);
-              } },
-              icon(props, "check"),
-              h("span", null, t.markRead)
-            )
-          )
-        );
-      }
-      return function InboxView(props) {
-        var api = props.api;
-        var t = props.t;
-        var lang = props.lang;
-        var pageSize = 20;
-        var dataS = React.useState(null);
-        var data = dataS[0];
-        var setData = dataS[1];
-        var busyS = React.useState(true);
-        var busy = busyS[0];
-        var setBusy = busyS[1];
-        var errS = React.useState("");
-        var error = errS[0];
-        var setError = errS[1];
-        var pageS = React.useState(1);
-        var page = pageS[0];
-        var setPage = pageS[1];
-        var unreadS = React.useState(false);
-        var unreadOnly = unreadS[0];
-        var setUnreadOnly = unreadS[1];
-        var levelS = React.useState("");
-        var level = levelS[0];
-        var setLevel = levelS[1];
-        var textS = React.useState("");
-        var text = textS[0];
-        var setText = textS[1];
-        var draftS = React.useState("");
-        var draft = draftS[0];
-        var setDraft = draftS[1];
-        var tickS = React.useState(0);
-        var tick = tickS[0];
-        var setTick = tickS[1];
-        var toastS = React.useState("");
-        var toast = toastS[0];
-        var setToast = toastS[1];
-        React.useEffect(function() {
-          var timer = setTimeout(function() {
-            setText(draft.trim());
-            setPage(1);
-          }, 260);
-          return function() {
-            clearTimeout(timer);
-          };
-        }, [draft]);
-        React.useEffect(function() {
-          var alive = true;
-          setBusy(true);
-          var args = { pageNumber: page, pageSize };
-          if (unreadOnly) args.unreadOnly = true;
-          if (level) args.level = level;
-          if (text) args.text = text;
-          Promise.resolve(api.call("message.list", args)).then(function(r) {
-            if (!alive) return;
-            if (r && r.ok === false) throw new Error(r && r.error || t.loadFail);
-            setData(unwrap(r) || { records: [], total: 0, unread: 0, pageNumber: 1 });
-            setError("");
-          }).catch(function(e) {
-            if (!alive) return;
-            setError(String(e && e.message || e) || t.loadFail);
-          }).then(function() {
-            if (alive) setBusy(false);
-          });
-          return function() {
-            alive = false;
-          };
-        }, [api, page, unreadOnly, level, text, tick]);
-        var unsubscribe = null;
-        React.useEffect(function() {
-          if (!api || typeof api.subscribe !== "function") return void 0;
-          unsubscribe = api.subscribe(function(evt) {
-            if (!evt || evt.domainId !== "wb-addon-message") return;
-            setTick(function(x) {
-              return x + 1;
-            });
-          });
-          return function() {
-            if (unsubscribe) unsubscribe();
-          };
-        }, [api]);
-        function toastOnce(message) {
-          setToast(message);
-          setTimeout(function() {
-            setToast("");
-          }, 2200);
-        }
-        function mark(ids, all) {
-          var args = all ? { all: true } : { ids };
-          Promise.resolve(api.call("message.markRead", args)).then(function(r) {
-            if (r && r.ok === false) throw new Error(r && r.error || t.loadFail);
-            var body = unwrap(r) || {};
-            toastOnce(fmt(t.marked, { n: body.updated || 0 }));
-            setTick(function(x) {
-              return x + 1;
-            });
-          }).catch(function(e) {
-            toastOnce(String(e && e.message || e));
-          });
-        }
-        var records = data && data.records || [];
-        var total = data ? data.total : 0;
-        var unread = data ? data.unread : 0;
-        var pages = Math.max(1, Math.ceil(total / pageSize));
-        return h(
-          "div",
-          { className: "wbm-root wbm-inbox" },
-          h(
-            "div",
-            { className: "wbm-toolbar" },
-            h(SW.Switch, {
-              h,
-              checked: unreadOnly,
-              label: t.unreadOnly,
-              onChange: function(next) {
-                setUnreadOnly(next);
-                setPage(1);
-              }
-            }),
-            h(
-              "select",
-              { className: "wbm-select", value: level, "aria-label": t.levelAll, onChange: function(e) {
-                setLevel(e.target.value);
-                setPage(1);
-              } },
-              h("option", { value: "" }, t.levelAll),
-              ["info", "success", "warning", "error"].map(function(lv) {
-                return h("option", { key: lv, value: lv }, t.level[lv]);
-              })
-            ),
-            h("input", {
-              className: "wbm-input",
-              type: "search",
-              value: draft,
-              placeholder: t.searchPlaceholder,
-              "aria-label": t.searchPlaceholder,
-              onChange: function(e) {
-                setDraft(e.target.value);
-              }
-            }),
-            h("span", { className: "wbm-grow" }),
-            h("span", { className: "wbm-sumbox" }, h("span", null, fmt(t.total, { n: total })), h("span", null, fmt(t.unreadCount, { n: unread }))),
-            h(
-              "button",
-              { type: "button", className: "wbm-btn", disabled: !unread, onClick: function() {
-                mark(null, true);
-              } },
-              icon(props, "check-check"),
-              h("span", null, t.markAll)
-            ),
-            h(
-              "button",
-              { type: "button", className: "wbm-btn", onClick: function() {
-                setTick(function(x) {
-                  return x + 1;
-                });
-              } },
-              icon(props, "refresh"),
-              h("span", null, t.retry)
-            )
-          ),
-          error ? h("div", { className: "wbm-err", role: "alert" }, h("span", null, error), h("button", { type: "button", className: "wbm-btn", onClick: function() {
-            setTick(function(x) {
-              return x + 1;
-            });
-          } }, t.retry)) : null,
-          busy && !data ? h("div", { className: "wbm-empty", role: "status", "aria-busy": "true" }, t.loading) : null,
-          !busy && !records.length ? h("div", { className: "wbm-empty" }, text || level || unreadOnly ? t.noMatch : t.empty) : null,
-          records.length ? h(
-            "div",
-            { className: "wbm-list" },
-            records.map(function(m) {
-              return h(MessageCard, { key: m.id, message: m, t, lang, Icon: props.Icon, onMark: mark });
-            })
-          ) : null,
-          pages > 1 ? h(
-            "div",
-            { className: "wbm-pager" },
-            h("span", null, fmt(t.pageInfo, { page, pages })),
-            h("button", { type: "button", className: "wbm-btn", disabled: page <= 1, onClick: function() {
-              setPage(page - 1);
-            } }, t.prev),
-            h("button", { type: "button", className: "wbm-btn", disabled: page >= pages, onClick: function() {
-              setPage(page + 1);
-            } }, t.next)
-          ) : null,
-          toast ? h("div", { className: "wbm-toast", role: "status" }, toast) : null
-        );
-      };
-    };
-  }
-});
-
-// packages/addons/message/client/views/stats.cjs
-var require_stats = __commonJS({
-  "packages/addons/message/client/views/stats.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(deps) {
-      var React = deps.React;
-      var h = React.createElement;
-      function fmt(template, vars) {
-        return String(template).replace(/\{(\w+)\}/g, function(m, key) {
-          return vars[key] === void 0 ? m : String(vars[key]);
-        });
-      }
-      function unwrap(r) {
-        return r && r.result !== void 0 ? r.result : r;
-      }
-      return function StatsView(props) {
-        var api = props.api;
-        var t = props.t;
-        var lang = props.lang;
-        var dataS = React.useState(null);
-        var data = dataS[0];
-        var setData = dataS[1];
-        var busyS = React.useState(true);
-        var busy = busyS[0];
-        var setBusy = busyS[1];
-        var errS = React.useState("");
-        var error = errS[0];
-        var setError = errS[1];
-        var tickS = React.useState(0);
-        var tick = tickS[0];
-        var setTick = tickS[1];
-        React.useEffect(function() {
-          var alive = true;
-          setBusy(true);
-          Promise.resolve(api.call("message.stats", { days: 14 })).then(function(r) {
-            if (!alive) return;
-            if (r && r.ok === false) throw new Error(r && r.error || t.loadFail);
-            setData(unwrap(r) || null);
-            setError("");
-          }).catch(function(e) {
-            if (!alive) return;
-            setError(String(e && e.message || e) || t.loadFail);
-          }).then(function() {
-            if (alive) setBusy(false);
-          });
-          return function() {
-            alive = false;
-          };
-        }, [api, tick]);
-        if (busy && !data) return h("div", { className: "wbm-empty", role: "status", "aria-busy": "true" }, t.loading);
-        if (error) return h("div", { className: "wbm-err", role: "alert" }, h("span", null, error), h("button", { type: "button", className: "wbm-btn", onClick: function() {
-          setTick(tick + 1);
-        } }, t.retry));
-        if (!data) return h("div", { className: "wbm-empty" }, t.noData);
-        var totals = data.totals || { total: 0, unread: 0, read: 0 };
-        var maxLevel = Math.max(1, (data.byLevel || []).reduce(function(max, row) {
-          return Math.max(max, row.total);
-        }, 0));
-        var maxTrend = Math.max(1, (data.trend || []).reduce(function(max, row) {
-          return Math.max(max, row.count);
-        }, 0));
-        return h(
-          "div",
-          { className: "wbm-root wbm-stats" },
-          h(
-            "div",
-            { className: "wbm-cards" },
-            h("div", { className: "wbm-kpi" }, h("b", null, String(totals.total)), h("span", null, t.statTotal)),
-            h("div", { className: "wbm-kpi" }, h("b", null, String(totals.unread)), h("span", null, t.statUnread)),
-            h("div", { className: "wbm-kpi" }, h("b", null, String(totals.read)), h("span", null, t.statRead)),
-            h(
-              "div",
-              { className: "wbm-kpi" },
-              h("b", { style: { fontSize: "13px" } }, data.oldestUnread ? new Date(data.oldestUnread.createdAt).toLocaleDateString(lang === "en" ? "en-US" : "zh-CN") : "\u2014"),
-              h("span", null, t.statOldest)
-            )
-          ),
-          h(
-            "div",
-            { className: "wbm-section" },
-            h("h3", null, t.byLevel),
-            h(
-              "div",
-              { className: "wbm-bars" },
-              (data.byLevel || []).map(function(row) {
-                return h(
-                  "div",
-                  { className: "wbm-bar", key: row.level },
-                  h("span", null, t.level && t.level[row.level] || row.level),
-                  h("span", { className: "wbm-bar-track" }, h("span", { className: "wbm-bar-fill lv-" + row.level, style: { width: Math.round(row.total / maxLevel * 100) + "%" } })),
-                  h("span", null, String(row.total))
-                );
-              })
-            )
-          ),
-          h(
-            "div",
-            { className: "wbm-section" },
-            h("h3", null, t.bySource),
-            (data.bySource || []).length ? h(
-              "div",
-              { className: "wbm-bars" },
-              data.bySource.map(function(row) {
-                var max = Math.max(1, data.bySource[0].total);
-                return h(
-                  "div",
-                  { className: "wbm-bar", key: row.source },
-                  h("span", null, row.source || t.noSource),
-                  h("span", { className: "wbm-bar-track" }, h("span", { className: "wbm-bar-fill", style: { width: Math.round(row.total / max * 100) + "%" } })),
-                  h("span", null, String(row.total))
-                );
-              })
-            ) : h("div", { className: "wbm-note" }, t.noData)
-          ),
-          h(
-            "div",
-            { className: "wbm-section" },
-            h("h3", null, fmt(t.trend, { days: data.days })),
-            h(
-              "div",
-              { className: "wbm-trend" },
-              (data.trend || []).map(function(row) {
-                return h(
-                  "div",
-                  { className: "wbm-trend-col", key: row.date, title: row.date + " \xB7 " + row.count },
-                  h("span", { className: "wbm-trend-bar", style: { height: Math.max(2, Math.round(row.count / maxTrend * 56)) + "px" } }),
-                  h("span", null, row.date.slice(5))
-                );
-              })
-            ),
-            h("div", { className: "wbm-note" }, t.statsHint)
-          )
-        );
-      };
-    };
-  }
-});
-
-// packages/addons/lib/data-copy.cjs
-var require_data_copy = __commonJS({
-  "packages/addons/lib/data-copy.cjs"(exports2, module2) {
-    "use strict";
-    var COPY = {
-      zh: {
-        title: "\u6570\u636E",
-        subtitle: "\u53EA\u8BFB\u6D4F\u89C8\u672C\u63D2\u4EF6\u8D1F\u8D23\u7684\u8868\uFF1B\u7CFB\u7EDF\u5217\u4E0E\u5DF2\u5220\u9664\u884C\u9ED8\u8BA4\u9690\u85CF",
-        tables: "\u8868",
-        rows: "\u884C",
-        deleted: "\u5DF2\u5220\u9664",
-        rowCount: "\u5171 {n} \u884C",
-        deletedCount: "\u5176\u4E2D {n} \u884C\u5DF2\u5220\u9664",
-        search: "\u641C\u7D22\u6240\u6709\u6587\u672C\u5217\u2026",
-        pageSize: "\u6BCF\u9875",
-        includeDeleted: "\u542B\u5DF2\u5220\u9664",
-        showSystem: "\u7CFB\u7EDF\u5217",
-        refresh: "\u5237\u65B0",
-        loading: "\u8F7D\u5165\u4E2D\u2026",
-        empty: "\u8FD9\u5F20\u8868\u8FD8\u6CA1\u6709\u6570\u636E",
-        emptyTable: "\u6CA1\u6709\u53EF\u5C55\u793A\u7684\u8868",
-        loadFail: "\u6570\u636E\u670D\u52A1\u4E0D\u53EF\u7528\uFF08\u63D2\u4EF6\u7248\u672C\u8FC7\u65E7\uFF1F\uFF09",
-        retry: "\u91CD\u8BD5",
-        queryFail: "\u67E5\u8BE2\u5931\u8D25\uFF1A",
-        noRows: "\u6CA1\u6709\u5339\u914D\u7684\u884C",
-        prev: "\u4E0A\u4E00\u9875",
-        next: "\u4E0B\u4E00\u9875",
-        pageInfo: "\u7B2C {page} / {pages} \u9875",
-        jump: "\u8DF3\u8F6C",
-        total: "\u5171 {n} \u884C",
-        copied: "\u5DF2\u590D\u5236",
-        copy: "\u590D\u5236",
-        close: "\u5173\u95ED",
-        drawerTitle: "{column} \xB7 \u7B2C {row} \u884C",
-        nullText: "NULL",
-        emptyText: "\u7A7A",
-        yes: "\u662F",
-        no: "\u5426",
-        json: "JSON",
-        queryTime: "{n} ms",
-        sortAsc: "\u5347\u5E8F",
-        sortDesc: "\u964D\u5E8F",
-        filterCol: "\u7B5B\u9009\u2026",
-        filterClear: "\u6E05\u9664\u7B5B\u9009",
-        index: "\u8868\u7D22\u5F15",
-        indexSub: "\u5F53\u524D\u9009\u4E2D\u8868\u7684\u7D22\u5F15\uFF08\u53EA\u8BFB\uFF09\uFF1B\u884C\u6570\u4E3A\u6240\u5C5E\u8868\u603B\u884C\u6570\uFF0C\u4E0D\u662F\u7D22\u5F15\u6761\u76EE\u6570",
-        idxName: "\u7D22\u5F15\u540D",
-        idxColumns: "\u5217",
-        idxType: "\u7C7B\u578B",
-        idxSource: "\u6765\u6E90",
-        idxUnique: "\u552F\u4E00",
-        idxNormal: "\u666E\u901A",
-        idxAuto: "\u81EA\u52A8",
-        idxCreated: "\u663E\u5F0F\u521B\u5EFA",
-        idxCount: "\u5171 {n} \u4E2A\u7D22\u5F15",
-        idxNoExtra: "\u8BE5\u8868\u9664\u4E3B\u952E\u5916\u6CA1\u6709\u989D\u5916\u7D22\u5F15",
-        idxRowsHelp: "\u6240\u5C5E\u8868\u603B\u884C\u6570\uFF08\u542B\u5DF2\u5220\u9664\u884C\uFF09\uFF0C\u4E0D\u662F\u7D22\u5F15\u6761\u76EE\u6570",
-        idxTable: "\u8868",
-        idxRows: "\u884C\u6570",
-        idxCols: "\u5217\u6570",
-        idxKey: "\u4E3B\u952E",
-        idxIndexes: "\u7D22\u5F15",
-        idxLastWrite: "\u6700\u8FD1\u5199\u5165",
-        idxNone: "\u65E0",
-        idxEmpty: "\u5F53\u524D\u8868\u6CA1\u6709\u53EF\u7528\u7684\u7D22\u5F15\u7EDF\u8BA1",
-        idxTables: "\u8868",
-        idxAt: "\u7EDF\u8BA1\u65F6\u95F4"
-      },
-      en: {
-        title: "Data",
-        subtitle: "Read-only view of this plugin's tables; system and deleted rows are hidden by default",
-        tables: "Tables",
-        rows: "rows",
-        deleted: "deleted",
-        rowCount: "{n} rows",
-        deletedCount: "{n} deleted",
-        search: "Search all text columns\u2026",
-        pageSize: "Rows",
-        includeDeleted: "Deleted",
-        showSystem: "System",
-        refresh: "Refresh",
-        loading: "Loading\u2026",
-        empty: "This table has no rows yet",
-        emptyTable: "No tables to show",
-        loadFail: "Data service unavailable (plugin too old?)",
-        retry: "Retry",
-        queryFail: "Query failed: ",
-        noRows: "No matching rows",
-        prev: "Previous",
-        next: "Next",
-        pageInfo: "Page {page} / {pages}",
-        jump: "Jump",
-        total: "{n} rows",
-        copied: "Copied",
-        copy: "Copy",
-        close: "Close",
-        drawerTitle: "{column} \xB7 row {row}",
-        nullText: "NULL",
-        emptyText: "empty",
-        yes: "Yes",
-        no: "No",
-        json: "JSON",
-        queryTime: "{n} ms",
-        sortAsc: "ascending",
-        sortDesc: "descending",
-        filterCol: "Filter\u2026",
-        filterClear: "Clear filter",
-        index: "Table index",
-        indexSub: "Indexes of the selected table (read-only); rows are the table total, not index entries",
-        idxName: "Index name",
-        idxColumns: "Columns",
-        idxType: "Type",
-        idxSource: "Source",
-        idxUnique: "Unique",
-        idxNormal: "Normal",
-        idxAuto: "Automatic",
-        idxCreated: "Explicit",
-        idxCount: "{n} indexes",
-        idxNoExtra: "This table has no indexes other than its primary key",
-        idxRowsHelp: "Total table rows (including deleted rows), not index entries",
-        idxTable: "Table",
-        idxRows: "Rows",
-        idxCols: "Cols",
-        idxKey: "Primary key",
-        idxIndexes: "Indexes",
-        idxLastWrite: "Last write",
-        idxNone: "\u2014",
-        idxEmpty: "No index statistics available for this table",
-        idxTables: "Tables",
-        idxAt: "Generated"
-      }
-    };
-    module2.exports = COPY;
-  }
-});
-
-// packages/addons/lib/visual-tokens.cjs
-var require_visual_tokens = __commonJS({
-  "packages/addons/lib/visual-tokens.cjs"(exports2, module2) {
-    module2.exports = `
-:where(.wbt-root,.wbi-root,.wbi-cfg,.wbt-data,.wbs-data,.wbg-data,.wbi-data,.wb-desc){--wb-radius-sm:8px;--wb-radius-card:12px;--wb-space-sm:8px;--wb-space-md:14px;--wb-border:var(--dsw-alias-border-l2,color-mix(in oklab,currentColor 16%,transparent));--wb-description-bg:color-mix(in oklab,var(--dsw-alias-brand-primary,#5b7fd6) 7%,transparent);--wb-description-line:color-mix(in oklab,var(--dsw-alias-brand-primary,#5b7fd6) 34%,transparent);--wb-motion:140ms;--wb-btn-bg:transparent;--wb-btn-hover-bg:color-mix(in oklab,currentColor 6%,transparent);--wb-btn-active-bg:color-mix(in oklab,currentColor 11%,transparent);--wb-btn-primary-bg:var(--dsw-alias-brand-primary,#2563eb);--wb-btn-primary-fg:var(--dsw-alias-label-primary-inverted,#fff);--wb-btn-danger-fg:var(--dsw-alias-state-error-primary,#b91c1c);--wb-btn-size-sm:32px;--wb-btn-focus:2px solid var(--dsw-alias-brand-primary,#2563eb);--wb-btn-focus-offset:2px}
-.wb-desc{background:var(--wb-description-bg);border-left-color:var(--wb-description-line);border-radius:0 var(--wb-radius-sm) var(--wb-radius-sm) 0}
-`;
-  }
-});
-
-// packages/addons/lib/data-style.cjs
-var require_data_style = __commonJS({
-  "packages/addons/lib/data-style.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(DOMAIN, PREFIX) {
-      var P = PREFIX + "-data";
-      var CSS = [
-        require_visual_tokens(),
-        "." + P + "-search:has(.wbi-svg) input{padding-left:30px}." + P + "-search>.wbi-svg{position:absolute;left:10px;top:50%;transform:translateY(-50%)}",
-        "." + P + "-btn{transition:background var(--wb-motion),border-color var(--wb-motion)}",
-        "@media(max-width:480px){." + P + "-head>." + P + "-btn:has(.wbi-svg){width:32px;height:32px;padding:0;justify-content:center}." + P + "-head>." + P + "-btn:has(.wbi-svg) ." + P + "-btnlabel{display:none}}",
-        "." + P + "{--cfg-line:var(--wb-border);--cfg-surface:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));--cfg-muted:var(--dsw-alias-label-secondary,color-mix(in oklab,currentColor 62%,transparent));--cfg-faint:var(--dsw-alias-label-tertiary,color-mix(in oklab,currentColor 42%,transparent));--cfg-hover:var(--dsw-alias-interactive-bg-hover,color-mix(in oklab,currentColor 5%,transparent));display:grid;grid-template-columns:216px minmax(0,1fr);gap:16px;width:100%;min-width:0;color:inherit;font-size:13px;align-items:start}",
-        "." + P + "-side{position:sticky;top:12px;display:flex;flex-direction:column;gap:3px;border:1px solid var(--cfg-line);border-radius:var(--wb-radius-card);background:var(--cfg-surface);padding:8px;box-shadow:0 1px 2px color-mix(in oklab,currentColor 3%,transparent)}",
-        "." + P + "-sidetitle{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 8px;font-size:11px;font-weight:660;letter-spacing:.6px;text-transform:uppercase;color:var(--cfg-faint)}",
-        "." + P + "-stab{display:flex;flex-direction:column;gap:3px;align-items:stretch;border:1px solid transparent;background:transparent;border-radius:9px;padding:8px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;transition:background .12s ease,border-color .12s ease}",
-        "." + P + "-stab:hover{background:var(--cfg-hover)}",
-        "." + P + "-stab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px}",
-        "." + P + "-stab.on{background:color-mix(in oklab,currentColor 6%,transparent);border-color:var(--cfg-line)}",
-        "." + P + "-stab.on::before{content:'';position:absolute;left:-1px;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--dsw-alias-brand-primary,currentColor)}",
-        "." + P + "-stabname{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;line-height:1.4;min-width:0}",
-        "." + P + "-stabname span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-        "." + P + "-sidetable{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--cfg-muted);margin-top:3px;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-        "." + P + "-sidecount{margin-left:auto;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--cfg-muted);background:color-mix(in oklab,currentColor 8%,transparent);border-radius:999px;padding:1px 7px;flex:none}",
-        "." + P + "-main{display:flex;flex-direction:column;gap:10px;min-width:0;border:1px solid var(--cfg-line);border-radius:var(--wb-radius-card);background:var(--cfg-surface);padding:14px 16px 12px;box-shadow:0 1px 2px color-mix(in oklab,currentColor 3%,transparent)}",
-        "." + P + "-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}",
-        "." + P + "-headmain{min-width:0;flex:1}",
-        "." + P + "-head h2{margin:0;font-size:16px;font-weight:660;letter-spacing:.1px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:500;color:var(--cfg-muted);background:color-mix(in oklab,currentColor 6%,transparent);border-radius:6px;padding:2px 6px}",
-        "." + P + "-sub{font-size:11.5px;color:var(--cfg-muted);line-height:1.55;margin-top:4px}",
-        "." + P + "-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0 4px}",
-        "." + P + "-search{position:relative;flex:1;min-width:180px;max-width:340px}",
-        "." + P + "-search input{width:100%;border:1px solid var(--cfg-line);background:var(--dsw-alias-bg-base,transparent);color:inherit;border-radius:9px;padding:8px 11px;font:inherit;font-size:12.5px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}",
-        "." + P + "-search input:hover{border-color:color-mix(in oklab,currentColor 28%,var(--cfg-line))}",
-        "." + P + "-search input:focus{border-color:var(--dsw-alias-brand-primary,currentColor);box-shadow:0 0 0 3px color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 14%,transparent)}",
-        "." + P + "-select{border:1px solid var(--cfg-line);background:var(--dsw-alias-bg-base,transparent);color:inherit;border-radius:9px;padding:7px 10px;font:inherit;font-size:12px;outline:none}",
-        "." + P + "-select:focus{border-color:var(--dsw-alias-brand-primary,currentColor);box-shadow:0 0 0 3px color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 14%,transparent)}",
-        "." + P + "-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--cfg-line);background:transparent;color:var(--cfg-muted);border-radius:8px;padding:6px 10px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease}",
-        "." + P + "-btn:hover{background:var(--cfg-hover);color:var(--dsw-alias-label-primary,inherit)}",
-        "." + P + "-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px}",
-        "." + P + "-btn:disabled{opacity:.45;cursor:not-allowed}",
-        "." + P + "-btn[aria-busy='true']{opacity:.6}",
-        "." + P + "-tablewrap{overflow:auto;max-height:calc(100vh - 300px);border:1px solid var(--cfg-line);border-radius:11px;background:var(--dsw-alias-bg-base,transparent)}",
-        "." + P + "-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12.5px}",
-        "." + P + "-table th{position:sticky;top:0;z-index:2;background:var(--cfg-surface);border-bottom:1px solid var(--cfg-line);padding:0;text-align:left;font-weight:600;white-space:nowrap}",
-        "." + P + "-thbtn{display:flex;align-items:baseline;gap:6px;width:100%;border:0;background:transparent;color:inherit;font:inherit;font-size:11.5px;font-weight:660;letter-spacing:.2px;padding:9px 12px;cursor:pointer;text-align:left;white-space:nowrap}",
-        "." + P + "-thbtn:hover{background:var(--cfg-hover)}",
-        "." + P + "-thbtn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:-2px}",
-        "." + P + "-coltype{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;font-weight:500;color:var(--cfg-faint);letter-spacing:.3px}",
-        "." + P + "-sortmark{color:var(--dsw-alias-brand-primary,currentColor);font-size:10px}",
-        "." + P + "-rownum{position:sticky;left:0;z-index:1;background:var(--cfg-surface);color:var(--cfg-faint);text-align:right;font-variant-numeric:tabular-nums;font-size:10.5px;padding:0 8px;width:1%;white-space:nowrap;border-right:1px solid color-mix(in oklab,currentColor 7%,transparent)}",
-        "." + P + "-table thead ." + P + "-rownum{z-index:3}",
-        "." + P + "-cell{padding:7px 12px;border-bottom:1px solid color-mix(in oklab,currentColor 6%,transparent);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default;vertical-align:top}",
-        "." + P + "-table tbody tr:hover ." + P + "-cell{background:var(--cfg-hover)}",
-        "." + P + "-table tbody tr:nth-child(even) ." + P + "-cell,." + P + "-table tbody tr:nth-child(even) ." + P + "-rownum{background:color-mix(in oklab,currentColor 2.5%,transparent)}",
-        "." + P + "-cell.num{text-align:right;font-variant-numeric:tabular-nums}",
-        "." + P + "-cell.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}",
-        "." + P + "-cell.null{color:var(--cfg-faint);font-style:italic}",
-        "." + P + "-cell.json .v{color:var(--dsw-alias-brand-primary,inherit)}",
-        "." + P + "-tr.deleted ." + P + "-cell,." + P + "-tr.deleted ." + P + "-rownum{opacity:.55}",
-        "." + P + "-tr.deleted ." + P + "-cell .v{text-decoration:line-through;text-decoration-color:color-mix(in oklab,currentColor 35%,transparent)}",
-        "." + P + "-delbadge{display:inline-block;margin-left:6px;font-size:9.5px;line-height:1.5;padding:0 5px;border-radius:999px;background:color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 14%,transparent);color:var(--dsw-alias-state-error-primary,inherit);vertical-align:middle}",
-        "." + P + "-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px;font-size:11.5px;color:var(--cfg-muted)}",
-        "." + P + "-grow{flex:1}",
-        "." + P + "-pageinfo{font-variant-numeric:tabular-nums}",
-        "." + P + "-jump .wbctl-num-input{width:56px;padding:4px 7px;font-size:11.5px;text-align:right}",
-        "." + P + "-jump .wbctl-num-hint{display:none}",
-        "." + P + "-empty{border:1px dashed var(--cfg-line);border-radius:11px;padding:44px 16px;text-align:center;font-size:12.5px;color:var(--cfg-muted)}",
-        "." + P + "-err{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 32%,var(--cfg-line));border-radius:10px;padding:9px 12px;color:var(--dsw-alias-state-error-primary,inherit);font-size:12px;line-height:1.5}",
-        "." + P + "-skwrap{display:flex;flex-direction:column;gap:1px;padding:2px}",
-        "." + P + "-sk{height:26px;border-radius:4px;background:var(--dsw-alias-bg-skeleton,color-mix(in oklab,currentColor 6%,transparent));animation:" + PREFIX + "-data-pulse 1.4s ease-in-out infinite}",
-        "@keyframes " + PREFIX + "-data-pulse{0%,100%{opacity:.6}50%{opacity:1}}",
-        "." + P + "-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:40;background:var(--dsw-alias-bg-layer-1,var(--cfg-surface));border:1px solid var(--cfg-line);border-radius:999px;padding:7px 14px;font-size:12px;color:var(--dsw-alias-label-primary,inherit);box-shadow:0 6px 24px color-mix(in oklab,currentColor 18%,transparent)}",
-        "." + P + "-mask{position:fixed;inset:0;z-index:30;background:color-mix(in oklab,currentColor 26%,transparent)}",
-        "." + P + "-drawer{position:fixed;top:0;right:0;bottom:0;z-index:31;width:min(520px,92vw);display:flex;flex-direction:column;gap:12px;background:var(--dsw-alias-bg-layer-1,var(--cfg-surface));border-left:1px solid var(--cfg-line);box-shadow:-8px 0 28px color-mix(in oklab,currentColor 16%,transparent);padding:18px 20px}",
-        "." + P + "-drawer h3{margin:0;font-size:14px;font-weight:660;display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-drawer pre{margin:0;flex:1;overflow:auto;border:1px solid var(--cfg-line);border-radius:10px;background:var(--dsw-alias-bg-base,transparent);padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word}",
-        "." + P + "-drawerfoot{display:flex;gap:8px;justify-content:flex-end}",
-        "." + P + "-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
-        "@media (max-width:900px){." + P + "{grid-template-columns:minmax(0,1fr)}." + P + "-side{position:static;flex-direction:row;flex-wrap:wrap;gap:6px;padding:6px}." + P + "-sidetitle{display:none}." + P + "-stab{padding:6px 10px;flex:none}." + P + "-sidecount{display:none}." + P + "-tablewrap{max-height:calc(100vh - 260px)}}",
-        "@media (prefers-reduced-motion:reduce){." + P + " *,." + P + "-track,." + P + "-track::after,." + P + "-sk,." + P + "-drawer{transition:none;animation:none}}",
-        "." + P + "-idxsub{font-size:11.5px;color:var(--cfg-muted);line-height:1.55}",
-        "." + P + "-idxsum{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--cfg-muted)}",
-        "." + P + "-idxsum b{font-weight:660;color:var(--dsw-alias-label-primary,inherit);font-variant-numeric:tabular-nums}",
-        "." + P + "-idxtable{width:100%;table-layout:fixed}." + P + "-idxtable ." + P + "-cell{white-space:normal;overflow-wrap:anywhere;max-width:none}." + P + "-idxtable th:first-child{width:30%}." + P + "-idxtable th:nth-child(2){width:28%}",
-        "." + P + "-idxtags{display:flex;flex-wrap:wrap;gap:4px;max-width:280px}",
-        "." + P + "-idxchip{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1.6;border-radius:999px;padding:0 7px;background:color-mix(in oklab,currentColor 7%,transparent);color:var(--cfg-muted);white-space:nowrap}",
-        "." + P + "-idxchip.u{background:color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 15%,transparent);color:var(--dsw-alias-brand-primary,inherit)}",
-        "." + P + "-idxnone{color:var(--cfg-faint)}",
-        "." + P + "-frow th{padding:0 8px 6px;border-bottom:1px solid var(--cfg-line)}",
-        "." + P + "-fcell{position:relative;display:block;min-width:96px}",
-        "." + P + "-finput{width:100%;box-sizing:border-box;border:1px solid transparent;border-radius:6px;background:color-mix(in oklab,currentColor 4%,transparent);color:inherit;font:inherit;font-size:11.5px;padding:3px 18px 3px 6px;min-width:0}",
-        "." + P + "-finput:hover{background:color-mix(in oklab,currentColor 7%,transparent)}",
-        "." + P + "-finput:focus{outline:none;border-color:var(--dsw-alias-brand-primary,currentColor);background:var(--cfg-surface)}",
-        "." + P + "-fclear{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--cfg-muted);cursor:pointer;font-size:13px;line-height:1;padding:2px 4px;border-radius:4px}",
-        "." + P + "-fclear:hover{color:inherit;background:var(--cfg-hover)}",
-        "." + P + "-emptycell{padding:22px 12px;text-align:center;color:var(--cfg-muted)}",
-        "." + P + " *{box-sizing:border-box}",
-        "." + P + "-tabs{display:flex;gap:6px;border-bottom:1px solid var(--cfg-line);padding-bottom:9px}",
-        "." + P + "-tabs [aria-selected=true]{background:var(--cfg-hover);color:inherit;font-weight:660}",
-        "." + P + "-images{display:flex;gap:5px;align-items:center}",
-        "." + P + "-images img{width:36px;height:36px;object-fit:cover;border-radius:5px}",
-        "." + P + "-gallery{display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1}",
-        "." + P + "-gallery img{width:100%;height:auto;object-fit:contain;border-radius:8px}"
-      ].concat(require_switch().styles).concat(require_number_field().styles).join("\n");
-      if (DOMAIN === "storage") {
-        var buttons = "." + P + " :is(button)";
-        CSS += buttons + "{border:none;background:var(--wb-btn-bg);min-height:var(--wb-btn-size-sm);min-width:var(--wb-btn-size-sm)}" + buttons + ":enabled:hover{background:var(--wb-btn-hover-bg)}" + buttons + ":enabled:active{background:var(--wb-btn-active-bg)}" + buttons + ":disabled{background:var(--wb-btn-bg);color:var(--cfg-muted)}" + buttons + ":focus-visible{outline:var(--wb-btn-focus);outline-offset:var(--wb-btn-focus-offset)}." + P + "-fcell:has(button) input{padding-right:34px}";
-      }
-      function injectCss() {
-        if (typeof document === "undefined") return;
-        var old = document.getElementById("wb-addon-" + DOMAIN + "-data-css");
-        if (old) {
-          old.textContent = CSS;
-          return;
-        }
-        var style = document.createElement("style");
-        style.id = "wb-addon-" + DOMAIN + "-data-css";
-        style.setAttribute("data-wb-addon", "wb-addon-" + DOMAIN);
-        style.textContent = CSS;
-        document.head.appendChild(style);
-      }
-      return injectCss;
-    };
-  }
-});
-
-// packages/addons/lib/data-view.cjs
-var require_data_view = __commonJS({
-  "packages/addons/lib/data-view.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var NF = require_number_field();
-    var h = React.createElement;
-    var COPY = require_data_copy();
-    var SW = require_switch();
-    module2.exports = function createDataView(options) {
-      var DOMAIN = options.domain;
-      function icon(name) {
-        return options.Icon ? h(options.Icon, { name }) : null;
-      }
-      var P = options.prefix + "-data";
-      var configView = { useConfig: options.useConfig };
-      var columnHooks = options.columns || {};
-      var injectCss = require_data_style()(DOMAIN, options.prefix);
-      var CFG_FALLBACK = {
-        "data.pageSize": 50,
-        "data.showSystemColumns": false,
-        "data.includeDeleted": false
-      };
-      var PAGE_SIZES = [10, 25, 50, 100, 200];
-      function unwrap(r) {
-        return r && r.result !== void 0 ? r.result : r;
-      }
-      function fmt(template, vars) {
-        return String(template).replace(/\{(\w+)\}/g, function(m, key) {
-          return vars[key] === void 0 ? m : String(vars[key]);
-        });
-      }
-      function pad2(n) {
-        return n < 10 ? "0" + n : String(n);
-      }
-      function timeText(ms) {
-        var d = new Date(Number(ms));
-        if (!Number.isFinite(d.getTime())) return String(ms);
-        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-      }
-      function looksJson(value) {
-        var text = String(value).trim();
-        if (!text || text[0] !== "{" && text[0] !== "[") return false;
-        try {
-          JSON.parse(text);
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
-      function rawText(value, col) {
-        if (value === null || value === void 0) return "";
-        return String(value);
-      }
-      function DataView(props) {
-        var api = props.api;
-        var lang = props.lang === "en" ? "en" : "zh";
-        var t = Object.assign({}, COPY[lang], { indexSub: fmt(COPY[lang].indexSub, { tables: options.tables.join(" / "), domain: DOMAIN }) });
-        var cfgWrap = configView.useConfig(api, CFG_FALLBACK);
-        var cfg = cfgWrap.values;
-        var tablesS = React.useState(null);
-        var tables = tablesS[0], setTables = tablesS[1];
-        var activeS = React.useState("");
-        var active = activeS[0], setActive = activeS[1];
-        var dataS = React.useState(null);
-        var data = dataS[0], setData = dataS[1];
-        var loadingS = React.useState(false);
-        var loadingRows = loadingS[0], setLoadingRows = loadingS[1];
-        var loadingTablesS = React.useState(true);
-        var loadingTables = loadingTablesS[0], setLoadingTables = loadingTablesS[1];
-        var errorS = React.useState("");
-        var error = errorS[0], setError = errorS[1];
-        var pageS = React.useState(1);
-        var page = pageS[0], setPage = pageS[1];
-        var sizeS = React.useState(0);
-        var pageSize = sizeS[0], setPageSize = sizeS[1];
-        var sortS = React.useState("");
-        var sort = sortS[0], setSort = sortS[1];
-        var orderS = React.useState("desc");
-        var order = orderS[0], setOrder = orderS[1];
-        var searchDraftS = React.useState("");
-        var searchDraft = searchDraftS[0], setSearchDraft = searchDraftS[1];
-        var searchS = React.useState("");
-        var search = searchS[0], setSearch = searchS[1];
-        var filterDraftS = React.useState({});
-        var filterDraft = filterDraftS[0], setFilterDraft = filterDraftS[1];
-        var filtersS = React.useState({});
-        var filters = filtersS[0], setFilters = filtersS[1];
-        var includeDeletedS = React.useState(null);
-        var includeDeletedRaw = includeDeletedS[0], setIncludeDeleted = includeDeletedS[1];
-        var showSystemS = React.useState(null);
-        var showSystemRaw = showSystemS[0], setShowSystem = showSystemS[1];
-        var drawerS = React.useState(null);
-        var drawer = drawerS[0], setDrawer = drawerS[1];
-        var toastS = React.useState("");
-        var toast = toastS[0], setToast = toastS[1];
-        var filtersKey = JSON.stringify(filters);
-        var reqRef = React.useRef(0);
-        var toastTimer = React.useRef(null);
-        var refreshS = React.useState(0);
-        function refresh() {
-          loadTables();
-          refreshS[1](function(n) {
-            return n + 1;
-          });
-        }
-        var indexReqRef = React.useRef(0);
-        var indexS = React.useState(null);
-        var index = indexS[0], setIndex = indexS[1];
-        var indexBusyS = React.useState(false);
-        var indexBusy = indexBusyS[0], setIndexBusy = indexBusyS[1];
-        var cfgSize = Number(cfg["data.pageSize"]) || 50;
-        var size = pageSize || (PAGE_SIZES.indexOf(cfgSize) >= 0 ? cfgSize : 50);
-        var includeDeleted = includeDeletedRaw === null ? cfg["data.includeDeleted"] === true : includeDeletedRaw;
-        var showSystem = showSystemRaw === null ? cfg["data.showSystemColumns"] === true : showSystemRaw;
-        function say(text) {
-          setToast(text);
-          if (toastTimer.current) clearTimeout(toastTimer.current);
-          toastTimer.current = setTimeout(function() {
-            setToast("");
-          }, 1600);
-        }
-        function loadTables() {
-          setLoadingTables(true);
-          Promise.resolve((options.tablesLoader || function(a) {
-            return a.call(DOMAIN + ".dataTables");
-          })(api)).then(function(r) {
-            if (r && r.ok === false) throw new Error(r && r.error || t.loadFail);
-            var body = unwrap(r);
-            if (!body || !Array.isArray(body.tables)) throw new Error(t.loadFail);
-            setTables(body.tables);
-            setError("");
-            if (!active && body.tables.length) setActive(body.tables[0].name);
-          }).catch(function(e) {
-            setError(String(e && e.message || e) || t.loadFail);
-          }).then(function() {
-            setLoadingTables(false);
-          });
-        }
-        React.useEffect(function() {
-          injectCss();
-          loadTables();
-          return function() {
-            indexReqRef.current++;
-            if (toastTimer.current) clearTimeout(toastTimer.current);
-          };
-        }, []);
-        function selectTable(name) {
-          if (name === active) return;
-          reqRef.current++;
-          setActive(name);
-          setData(null);
-          setDrawer(null);
-          setError("");
-          setLoadingRows(true);
-          setPage(1);
-          setSort("");
-          setOrder("desc");
-          setSearch("");
-          setSearchDraft("");
-          setFilterDraft({});
-          setFilters({});
-        }
-        React.useEffect(function() {
-          if (searchDraft === search) return void 0;
-          var timer = setTimeout(function() {
-            setSearch(searchDraft);
-            setPage(1);
-          }, 280);
-          return function() {
-            clearTimeout(timer);
-          };
-        }, [searchDraft]);
-        React.useEffect(function() {
-          if (JSON.stringify(filterDraft) === JSON.stringify(filters)) return void 0;
-          var timer = setTimeout(function() {
-            setFilters(filterDraft);
-            setPage(1);
-          }, 280);
-          return function() {
-            clearTimeout(timer);
-          };
-        }, [filterDraft]);
-        React.useEffect(function() {
-          if (!active || !cfgWrap.ready || index) return void 0;
-          var req = ++reqRef.current;
-          setLoadingRows(true);
-          var args = { table: active, page, pageSize: size, order, includeDeleted };
-          if (sort) args.sort = sort;
-          if (search) args.search = search;
-          if (Object.keys(filters).length) args.filters = filters;
-          Promise.resolve((options.query || function(a, q) {
-            return a.call(DOMAIN + ".dataQuery", q);
-          })(api, args)).then(function(r) {
-            if (req !== reqRef.current) return;
-            if (r && r.ok === false) throw new Error(r && r.error || t.queryFail);
-            var body = unwrap(r);
-            if (!body) throw new Error(t.queryFail);
-            setData(body);
-            setError("");
-            if (body.page !== page) setPage(body.page);
-          }).catch(function(e) {
-            if (req !== reqRef.current) return;
-            setError(String(e && e.message || e) || t.queryFail);
-          }).then(function() {
-            if (req === reqRef.current) setLoadingRows(false);
-          });
-          return function() {
-            reqRef.current++;
-          };
-        }, [active, page, size, sort, order, search, includeDeleted, cfgWrap.ready, filtersKey, refreshS[0], !!index]);
-        React.useEffect(function() {
-          if (!drawer) return void 0;
-          function onKey(e) {
-            if (e.key === "Escape") setDrawer(null);
-          }
-          document.addEventListener("keydown", onKey);
-          return function() {
-            document.removeEventListener("keydown", onKey);
-          };
-        }, [drawer]);
-        var current = null;
-        if (tables) {
-          for (var i = 0; i < tables.length; i++) if (tables[i].name === active) current = tables[i];
-        }
-        function leaveIndex() {
-          indexReqRef.current++;
-          setIndex(null);
-          setIndexBusy(false);
-          setError("");
-        }
-        function loadIndex() {
-          reqRef.current++;
-          setError("");
-          var req = ++indexReqRef.current;
-          setIndex([]);
-          setIndexBusy(true);
-          Promise.resolve(api.call(DOMAIN + ".dataTables", { stats: true })).then(function(r) {
-            if (req !== indexReqRef.current) return;
-            if (r && r.ok === false) throw new Error(r.error || t.loadFail);
-            var payload = unwrap(r) || {};
-            var rows = (payload.tables || []).map(function(tb) {
-              return { table: tb, stats: tb.stats || null };
-            });
-            setIndex(rows);
-            setError("");
-            setIndexBusy(false);
-          }).catch(function(e) {
-            if (req !== indexReqRef.current) return;
-            setError(String(e.message || e));
-            setIndex([]);
-            setIndexBusy(false);
-          });
-        }
-        function renderIndex() {
-          var row = (index || []).filter(function(r) {
-            return r.table.name === active;
-          })[0];
-          var tb = row ? row.table : current;
-          var st = row && row.stats;
-          var indexes = st ? st.indexes || [] : [];
-          var hasExtra = indexes.some(function(ix) {
-            return ix.origin !== "pk";
-          });
-          var count = st && st.rows !== void 0 ? st.rows : tb && tb.count;
-          return h(
-            "div",
-            { className: P + "-idx" },
-            h(
-              "div",
-              { className: P + "-head" },
-              h(
-                "div",
-                { className: P + "-headmain" },
-                h("h2", null, icon("database"), tableLabel(tb), h("span", { className: P + "-code" }, active)),
-                h("div", { className: P + "-idxsub" }, t.indexSub)
-              ),
-              h("button", {
-                type: "button",
-                className: P + "-btn",
-                "aria-label": t.refresh,
-                title: t.refresh,
-                "aria-busy": indexBusy ? "true" : "false",
-                onClick: function() {
-                  loadIndex();
-                }
-              }, icon("refresh"), h("span", { className: P + "-btnlabel" }, t.refresh))
-            ),
-            st ? h(
-              "div",
-              { className: P + "-idxsum" },
-              h("span", null, t.idxRows, " ", h("b", null, String(count))),
-              h("span", null, t.idxCols, " ", h("b", null, String(st.columnCount === void 0 ? (tb.columns || []).length : st.columnCount))),
-              h("span", null, fmt(t.idxCount, { n: indexes.length }))
-            ) : null,
-            indexBusy ? options.Skeleton ? h(options.Skeleton, { lang, label: t.loading }) : h("div", { className: P + "-empty", role: "status", "aria-busy": "true" }, t.loading) : !st ? h("div", { className: P + "-empty" }, t.idxEmpty) : !hasExtra ? h("div", { className: P + "-empty" }, t.idxNoExtra) : h(
-              "div",
-              { className: P + "-tablewrap" },
-              h(
-                "table",
-                { className: P + "-table " + P + "-idxtable" },
-                h("thead", null, h(
-                  "tr",
-                  null,
-                  [t.idxName, t.idxColumns, t.idxType, t.idxSource, t.idxRows].map(function(label) {
-                    return h("th", { scope: "col", key: label }, h("span", { className: P + "-thbtn" }, label));
-                  })
-                )),
-                h("tbody", null, indexes.map(function(ix) {
-                  return h(
-                    "tr",
-                    { className: P + "-tr", key: ix.name },
-                    h("td", { className: P + "-cell mono" }, ix.name),
-                    h("td", { className: P + "-cell mono" }, (ix.columns || []).join(", ") || t.idxNone),
-                    h("td", { className: P + "-cell" }, ix.origin === "pk" ? t.idxKey : ix.unique ? t.idxUnique : t.idxNormal),
-                    h("td", { className: P + "-cell" }, /^sqlite_autoindex_/.test(ix.name) ? t.idxAuto : t.idxCreated),
-                    h("td", { className: P + "-cell num", title: t.idxRowsHelp }, String(count))
-                  );
-                }))
-              )
-            )
-          );
-        }
-        function tableLabel(tb) {
-          if (!tb || !tb.label) return "";
-          return lang === "en" ? tb.label.en || tb.label.zh : tb.label.zh || tb.label.en;
-        }
-        function colLabel(col) {
-          if (!col.label) return col.name;
-          return lang === "en" ? col.label.en || col.label.zh : col.label.zh || col.label.en;
-        }
-        function visibleColumns() {
-          var cols = data && data.columns ? data.columns.map(function(col) {
-            var hook = columnHooks[col.name];
-            return hook && hook.kind ? Object.assign({}, col, { kind: hook.kind, type: hook.type || col.type }) : col;
-          }) : [];
-          return cols.filter(function(c) {
-            return showSystem || !c.system;
-          });
-        }
-        function toggleSort(name) {
-          if (sort !== name) {
-            setSort(name);
-            setOrder("desc");
-            return;
-          }
-          if (order === "desc") {
-            setOrder("asc");
-            return;
-          }
-          setSort("");
-          setOrder("desc");
-        }
-        function ariaSort(name) {
-          if (sort !== name) return "none";
-          return order === "asc" ? "ascending" : "descending";
-        }
-        function copyCell(value) {
-          var text = value === null || value === void 0 ? "" : String(value);
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
-            else {
-              var ta = document.createElement("textarea");
-              ta.value = text;
-              ta.style.position = "fixed";
-              ta.style.opacity = "0";
-              document.body.appendChild(ta);
-              ta.select();
-              document.execCommand("copy");
-              document.body.removeChild(ta);
-            }
-            say(t.copied);
-          } catch (e) {
-          }
-        }
-        function cellText(col, value) {
-          if (value === null || value === void 0) return null;
-          if (col.kind === "bool") return value ? t.yes : t.no;
-          if (col.kind === "timestamp") return timeText(value);
-          return String(value);
-        }
-        function cellClass(col, value) {
-          var cls = P + "-cell";
-          if (value === null || value === void 0) return cls + " null";
-          if (col.kind === "number") return cls + " num";
-          if (col.kind === "id" || col.kind === "path") return cls + " mono";
-          if (col.kind === "text" && looksJson(value)) return cls + " json";
-          return cls;
-        }
-        function cellTitle(col, value) {
-          if (value === null || value === void 0) return t.nullText;
-          if (col.kind === "timestamp") return String(value);
-          if (col.kind === "bool") return value ? "1" : "0";
-          return String(value);
-        }
-        function renderCell(row, col) {
-          var value = row[col.name];
-          var hook = columnHooks[col.name];
-          function openDetail() {
-            setDrawer({ column: colLabel(col), name: col.name, row: (data.page - 1) * data.pageSize + row.__i + 1, value });
-          }
-          var text = cellText(col, value);
-          var content;
-          if (text === null) content = h("span", { className: "v" }, t.nullText);
-          else if (text === "") content = h("span", { className: "v" }, '""');
-          else content = h("span", { className: "v" }, text);
-          if (hook && hook.render) content = hook.render({ value, row, col, lang, prefix: P, openDetail });
-          return h("td", {
-            key: col.name,
-            className: cellClass(col, value),
-            title: cellTitle(col, value),
-            onClick: function() {
-              copyCell(value);
-            },
-            onDoubleClick: openDetail
-          }, content);
-        }
-        function activeFilterCount() {
-          var n = 0;
-          for (var k in filters) if (Object.prototype.hasOwnProperty.call(filters, k)) n++;
-          return n;
-        }
-        function filterCell(col) {
-          var val = filterDraft[col.name] === void 0 ? "" : filterDraft[col.name];
-          return h(
-            "th",
-            { key: col.name, scope: "col", className: P + "-fth" },
-            h(
-              "span",
-              { className: P + "-fcell" },
-              h("input", {
-                className: P + "-finput",
-                type: "search",
-                value: val,
-                placeholder: t.filterCol,
-                "aria-label": t.filterCol + " " + colLabel(col),
-                title: colLabel(col) + " \xB7 " + t.filterCol,
-                onChange: function(e) {
-                  var v = e.target.value;
-                  setFilterDraft(function(prev) {
-                    var next = Object.assign({}, prev);
-                    if (v) next[col.name] = v;
-                    else delete next[col.name];
-                    return next;
-                  });
-                }
-              }),
-              val ? h("button", {
-                type: "button",
-                className: P + "-fclear",
-                title: t.filterClear,
-                "aria-label": t.filterClear + " " + colLabel(col),
-                onClick: function() {
-                  setFilterDraft(function(prev) {
-                    var next = Object.assign({}, prev);
-                    delete next[col.name];
-                    return next;
-                  });
-                }
-              }, "\xD7") : null
-            )
-          );
-        }
-        function renderRows() {
-          if (loadingRows && !data && options.Skeleton) return h(options.Skeleton, { lang, label: t.loading });
-          if (loadingRows && !data) {
-            return h(
-              "div",
-              { className: P + "-skwrap", "aria-busy": "true" },
-              h("span", { className: P + "-sr" }, t.loading),
-              [0, 1, 2, 3, 4, 5, 6, 7].map(function(i2) {
-                return h("div", { key: i2, className: P + "-sk" });
-              })
-            );
-          }
-          if (error) {
-            return h(
-              "div",
-              { className: P + "-err", role: "alert" },
-              h("span", null, t.queryFail + error),
-              h("button", { type: "button", className: P + "-btn", onClick: refresh }, t.retry)
-            );
-          }
-          if (!data) return h("div", { className: P + "-empty" }, t.empty);
-          var cols = visibleColumns();
-          var rows = data.rows || [];
-          var narrowing = !!search || activeFilterCount() > 0;
-          return h(
-            "div",
-            { className: P + "-tablewrap" },
-            h(
-              "table",
-              { className: P + "-table" },
-              h(
-                "thead",
-                null,
-                h(
-                  "tr",
-                  null,
-                  h("th", { className: P + "-rownum", scope: "col" }, "#"),
-                  cols.map(function(col) {
-                    return h(
-                      "th",
-                      { key: col.name, scope: "col", "aria-sort": ariaSort(col.name) },
-                      h(
-                        "button",
-                        {
-                          type: "button",
-                          className: P + "-thbtn",
-                          title: colLabel(col) + " \xB7 " + col.type,
-                          onClick: function() {
-                            toggleSort(col.name);
-                          }
-                        },
-                        h("span", null, colLabel(col)),
-                        h("span", { className: P + "-coltype" }, String(col.type || "").toLowerCase()),
-                        sort === col.name ? h("span", { className: P + "-sortmark", "aria-hidden": "true" }, order === "asc" ? "\u25B2" : "\u25BC") : null
-                      )
-                    );
-                  })
-                ),
-                h(
-                  "tr",
-                  { className: P + "-frow" },
-                  h("th", { className: P + "-rownum", scope: "col" }, ""),
-                  cols.map(filterCell)
-                )
-              ),
-              h("tbody", null, rows.length ? rows.map(function(row, idx) {
-                row.__i = idx;
-                var deleted = row.deleted_at !== null && row.deleted_at !== void 0;
-                return h(
-                  "tr",
-                  { key: row.id || idx, className: P + "-tr" + (deleted ? " deleted" : "") },
-                  h("td", { className: P + "-rownum" }, (data.page - 1) * data.pageSize + idx + 1),
-                  cols.map(function(col) {
-                    var cell = renderCell(row, col);
-                    if (deleted && col.name === "id") {
-                      return React.cloneElement(cell, { key: col.name }, cell.props.children, h("span", { className: P + "-delbadge" }, t.deleted));
-                    }
-                    return cell;
-                  })
-                );
-              }) : h("tr", null, h("td", { className: P + "-emptycell", colSpan: cols.length + 1 }, narrowing ? t.noRows : t.empty)))
-            )
-          );
-        }
-        function renderFoot() {
-          var pages = data ? data.pages : 1;
-          var total = data ? data.total : 0;
-          return h(
-            "div",
-            { className: P + "-foot" },
-            h("span", null, fmt(t.total, { n: total })),
-            h("span", { className: P + "-grow" }),
-            h("button", { type: "button", className: P + "-btn", disabled: !data || page <= 1, onClick: function() {
-              setPage(Math.max(1, page - 1));
-            } }, "\u2039 " + t.prev),
-            h("span", { className: P + "-pageinfo" }, fmt(t.pageInfo, { page: data ? data.page : 1, pages })),
-            h("button", { type: "button", className: P + "-btn", disabled: !data || page >= pages, onClick: function() {
-              setPage(Math.min(pages, page + 1));
-            } }, t.next + " \u203A"),
-            h(NF.NumberField, {
-              h,
-              lang,
-              className: P + "-jump",
-              value: page,
-              min: 1,
-              max: pages,
-              integer: true,
-              ariaLabel: t.jump,
-              hint: false,
-              onCommit: function(next) {
-                if (next !== null) setPage(next);
-              }
-            }),
-            data && data.queryMs !== void 0 ? h("span", null, fmt(t.queryTime, { n: data.queryMs })) : null
-          );
-        }
-        if (!tables && loadingTables && options.Skeleton) return h(options.Skeleton, { lang, label: t.loading });
-        if (!tables && loadingTables) {
-          return h("div", { className: P + "-skwrap", "aria-busy": "true" }, h("span", { className: P + "-sr" }, t.loading), [0, 1, 2, 3].map(function(i2) {
-            return h("div", { key: i2, className: P + "-sk" });
-          }));
-        }
-        if (!tables) {
-          return h("div", { className: P + "-err", role: "alert" }, h("span", null, t.loadFail), h("button", { type: "button", className: P + "-btn", onClick: loadTables }, t.retry));
-        }
-        if (!tables.length) return h("div", { className: P + "-empty" }, t.emptyTable);
-        return h(
-          "div",
-          { className: P },
-          h(
-            "div",
-            { className: P + "-side" },
-            h("div", { className: P + "-sidetitle" }, h("span", null, icon("table"), t.tables), h("span", null, String(tables.length))),
-            tables.map(function(tb) {
-              return h(
-                "button",
-                {
-                  key: tb.name,
-                  type: "button",
-                  className: P + "-stab" + (tb.name === active ? " on" : ""),
-                  "aria-pressed": tb.name === active,
-                  onClick: function() {
-                    selectTable(tb.name);
-                  }
-                },
-                h(
-                  "span",
-                  { className: P + "-stabname" },
-                  h("span", null, tableLabel(tb)),
-                  h("span", { className: P + "-sidecount" }, tb.count === void 0 || tb.count === null ? "" : String(tb.count))
-                ),
-                h("span", { className: P + "-sidetable" }, tb.name)
-              );
-            })
-          ),
-          h(
-            "div",
-            { className: P + "-main" },
-            h(
-              "div",
-              { className: P + "-tabs", role: "tablist", "aria-label": t.title },
-              h("button", { type: "button", role: "tab", className: P + "-btn", "aria-selected": !index, onClick: leaveIndex }, icon("list"), lang === "en" ? "Row data" : "\u884C\u6570\u636E"),
-              h("button", { type: "button", role: "tab", className: P + "-btn", "aria-selected": !!index, onClick: loadIndex }, icon("database"), t.index)
-            ),
-            index && error ? h("div", { className: P + "-err", role: "alert" }, error) : null,
-            index ? renderIndex() : [
-              h(
-                "div",
-                { className: P + "-head" },
-                h(
-                  "div",
-                  { className: P + "-headmain" },
-                  h("h2", null, icon("database"), tableLabel(current), h("span", { className: P + "-code" }, active)),
-                  h(
-                    "div",
-                    { className: P + "-sub" },
-                    current && data && data.total !== void 0 ? fmt(t.rowCount, { n: data.total }) : "",
-                    current && current.deletedCount ? " \xB7 " + fmt(t.deletedCount, { n: current.deletedCount }) : "",
-                    " \xB7 " + t.subtitle
-                  )
-                ),
-                h("button", {
-                  type: "button",
-                  className: P + "-btn",
-                  "aria-label": t.refresh,
-                  title: t.refresh,
-                  "aria-busy": loadingRows ? "true" : "false",
-                  onClick: refresh
-                }, icon("refresh"), h("span", { className: P + "-btnlabel" }, t.refresh))
-              ),
-              h(
-                "div",
-                { className: P + "-toolbar" },
-                h(
-                  "div",
-                  { className: P + "-search" },
-                  icon("search"),
-                  h("input", {
-                    type: "search",
-                    value: searchDraft,
-                    placeholder: t.search,
-                    "aria-label": t.search,
-                    onChange: function(e) {
-                      setSearchDraft(e.target.value);
-                    }
-                  })
-                ),
-                h(SW.Switch, {
-                  h,
-                  checked: includeDeleted,
-                  label: t.includeDeleted,
-                  onChange: function(next) {
-                    setIncludeDeleted(next);
-                    setPage(1);
-                  }
-                }),
-                h(SW.Switch, {
-                  h,
-                  checked: showSystem,
-                  label: t.showSystem,
-                  onChange: function(next) {
-                    setShowSystem(next);
-                  }
-                }),
-                h("span", { className: P + "-grow" }),
-                h(
-                  "label",
-                  { style: { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11.5px", color: "var(--cfg-muted)" } },
-                  h("span", null, t.pageSize),
-                  h("select", {
-                    className: P + "-select",
-                    value: size,
-                    onChange: function(e) {
-                      setPageSize(Number(e.target.value));
-                      setPage(1);
-                    }
-                  }, PAGE_SIZES.map(function(n) {
-                    return h("option", { key: n, value: n }, String(n));
-                  }))
-                )
-              ),
-              renderRows(),
-              renderFoot()
-            ]
-          ),
-          drawer ? h(
-            "div",
-            null,
-            h("div", { className: P + "-mask", onClick: function() {
-              setDrawer(null);
-            } }),
-            h(
-              "aside",
-              { className: P + "-drawer", role: "dialog", "aria-modal": "true", "aria-label": drawer.column },
-              h("h3", null, fmt(t.drawerTitle, { column: drawer.column, row: drawer.row }), h("span", { className: P + "-code" }, drawer.name)),
-              columnHooks[drawer.name] && columnHooks[drawer.name].detail ? columnHooks[drawer.name].detail({ value: drawer.value, lang, prefix: P }) : h("pre", null, drawerText(drawer.value)),
-              h(
-                "div",
-                { className: P + "-drawerfoot" },
-                h("button", { type: "button", className: P + "-btn", onClick: function() {
-                  copyCell(drawer.value);
-                } }, t.copy),
-                h("button", { type: "button", className: P + "-btn", onClick: function() {
-                  setDrawer(null);
-                } }, t.close)
-              )
-            )
-          ) : null,
-          toast ? h("div", { className: P + "-toast", role: "status" }, toast) : null
-        );
-      }
-      function drawerText(value) {
-        if (value === null || value === void 0) return "NULL";
-        if (typeof value === "string" && looksJson(value)) {
-          try {
-            return JSON.stringify(JSON.parse(value), null, 2);
-          } catch (e) {
-            return value;
-          }
-        }
-        if (typeof value === "object") {
-          try {
-            return JSON.stringify(value, null, 2);
-          } catch (e) {
-            return String(value);
-          }
-        }
-        return String(value);
-      }
-      return { DataView, DOMAIN };
-    };
-  }
-});
-
-// packages/addons/message/client/views/data.cjs
-var require_data = __commonJS({
-  "packages/addons/message/client/views/data.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = require_data_view()({
-      domain: "message",
-      prefix: "wbm",
-      tables: ["message"],
-      useConfig: require_config().useConfig
-    });
-  }
-});
-
-// packages/addons/lib/highlight.cjs
-var require_highlight = __commonJS({
-  "packages/addons/lib/highlight.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(React) {
-      var h = React.createElement;
-      function sourceOf(keyword) {
-        var pattern = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        return pattern.replace(/[a-zA-Z]/g, function(letter) {
-          return "[" + letter.toLowerCase() + letter.toUpperCase() + "]";
-        });
-      }
-      return function createHighlight(prefix) {
-        var className = String(prefix || "wb") + "-hit";
-        function hit(rawText, rawKeyword) {
-          var text = rawText == null ? "" : String(rawText);
-          var keyword = rawKeyword == null ? "" : String(rawKeyword);
-          if (!keyword) return text;
-          var matcher, match, end = 0, parts = [];
-          try {
-            matcher = new RegExp(sourceOf(keyword), "g");
-          } catch (error) {
-            return text;
-          }
-          while (match = matcher.exec(text)) {
-            if (match.index > end) parts.push(text.slice(end, match.index));
-            parts.push(h("mark", { className, key: match.index }, match[0]));
-            end = match.index + match[0].length;
-            if (!match[0]) matcher.lastIndex += 1;
-          }
-          if (!parts.length) return text;
-          if (end < text.length) parts.push(text.slice(end));
-          return parts;
-        }
-        function Highlight(props) {
-          return hit(props.text, props.keyword);
-        }
-        Highlight.hit = hit;
-        return Highlight;
-      };
-    };
-  }
-});
-
-// packages/addons/lib/action-schema-style.cjs
-var require_action_schema_style = __commonJS({
-  "packages/addons/lib/action-schema-style.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(PREFIX, DOMAIN) {
-      var P = PREFIX + "-as";
-      var CSS = [
-        "." + P + "{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;font-size:13px;color:inherit}",
-        "." + P + "-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-title{font-size:15px;font-weight:660;margin:0}",
-        "." + P + "-badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--wb-border,#e3e5e9);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--dsw-alias-label-secondary,currentColor);font-variant-numeric:tabular-nums}",
-        "." + P + "-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}",
-        "." + P + "-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-search{position:relative;flex:1 1 220px;min-width:0;display:flex;align-items:center}",
-        "." + P + "-search input{width:100%;border:1px solid var(--wb-border,#e3e5e9);border-radius:8px;background:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));color:inherit;font:inherit;padding:6px 10px 6px 30px}",
-        "." + P + "-search input:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:1px}",
-        "." + P + "-search .wbi-svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--dsw-alias-label-tertiary,inherit)}",
-        "." + P + " select{border:1px solid var(--wb-border,#e3e5e9);border-radius:8px;background:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));color:inherit;font:inherit;padding:6px 8px}",
-        "." + P + " select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:1px}",
-        "." + P + "-list{display:flex;flex-direction:column;gap:8px}",
-        "." + P + "-card{border:1px solid var(--wb-border,#e3e5e9);border-radius:10px;padding:10px 12px;background:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));display:flex;flex-direction:column;gap:8px;min-width:0}",
-        "." + P + "-cardhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}",
-        "." + P + "-cardmeta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;min-height:24px}",
-        "." + P + "-cardhead code{font-weight:640;overflow-wrap:anywhere;min-width:0}",
-        "." + P + "-hintline{margin:0;color:var(--dsw-alias-label-tertiary,inherit);font-size:11.5px;line-height:1.5}",
-        "." + P + "-origins{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}",
-        "." + P + "-origins-label{font-size:11px;color:var(--wb-muted);white-space:nowrap}",
-        "." + P + "-origin{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--wb-muted);cursor:pointer;user-select:none}",
-        // 该 action 本身不支持的来源：整项置灰、不可点，示意「不是没开，是开不了」。
-        "." + P + "-origin-off{opacity:.55;cursor:not-allowed}",
-        "." + P + "-origin input[type=checkbox]{width:13px;height:13px;margin:0;accent-color:var(--wb-accent);cursor:inherit}",
-        "." + P + "-origin input[type=checkbox]:focus-visible{outline:2px solid var(--wb-accent);outline-offset:2px}",
-        "." + P + "-locked{border-color:var(--wb-warn,#b7791f);color:var(--wb-warn,#b7791f)}",
-        "." + P + "-desc{margin:0;color:var(--dsw-alias-label-secondary,inherit);line-height:1.55;font-size:12.5px}",
-        // 搜索命中：用品牌色透明度叠加而不是写死浅色，深浅主题都可读；继承文字颜色、不覆盖 ::selection。
-        "." + P + " mark." + P + "-hit{background:color-mix(in oklab,var(--dsw-alias-brand-primary,#4f6ef7) 22%,transparent);color:inherit;border-radius:2px;padding:0;font:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}",
-        "." + P + "-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:auto}",
-        "." + P + "-table th{text-align:left;font-weight:620;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,inherit);padding:4px 8px 4px 0;white-space:nowrap}",
-        "." + P + "-table td{padding:4px 8px 4px 0;vertical-align:top;border-top:1px solid color-mix(in oklab,currentColor 8%,transparent);line-height:1.5}",
-        "." + P + "-req{color:var(--dsw-alias-state-error-primary,#d9534f);font-weight:620}",
-        "." + P + "-opt{color:var(--dsw-alias-label-tertiary,inherit)}",
-        "." + P + "-none{color:var(--dsw-alias-label-tertiary,inherit);font-size:12px}",
-        "." + P + "-example{position:relative;display:flex;flex-direction:column;gap:4px}",
-        "." + P + "-examplehead{display:flex;align-items:center;justify-content:space-between;gap:8px}",
-        "." + P + "-pre{margin:0;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);color:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.5;overflow:auto;max-height:280px;white-space:pre-wrap;word-break:break-word}",
-        "." + P + "-copy{border:1px solid var(--wb-border,#e3e5e9);border-radius:7px;background:transparent;color:inherit;font:inherit;font-size:11.5px;padding:2px 8px;cursor:pointer}",
-        "." + P + "-copy:hover{background:var(--dsw-alias-interactive-bg-hover,color-mix(in oklab,currentColor 5%,transparent))}",
-        "." + P + "-copy:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}",
-        "." + P + " details>summary{cursor:pointer;font-size:11.5px;color:var(--dsw-alias-label-secondary,inherit);width:max-content}",
-        "." + P + " details>summary:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}",
-        "." + P + "-empty{padding:24px;text-align:center;border:1px dashed var(--wb-border,#e3e5e9);border-radius:10px;color:var(--dsw-alias-label-tertiary,inherit)}",
-        "." + P + "-error{padding:12px;border:1px solid var(--dsw-alias-state-error-primary,#d9534f);border-radius:10px;color:var(--dsw-alias-state-error-primary,#d9534f);display:flex;gap:10px;align-items:center}",
-        "." + P + "-toast{position:sticky;bottom:8px;align-self:flex-start;border-radius:999px;padding:3px 10px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);font-size:11.5px}",
-        "@media(max-width:600px){." + P + "-table thead{display:none}." + P + "-table td{display:block;border-top:0;padding:2px 0}." + P + "-table tr{display:block;border-top:1px solid color-mix(in oklab,currentColor 8%,transparent);padding:4px 0}}"
-      ].join("\n");
-      return function injectCss() {
-        if (typeof document === "undefined") return;
-        var id = "wb-addon-" + DOMAIN + "-actions-css";
-        var old = document.getElementById(id);
-        if (old) {
-          old.textContent = CSS;
-          return;
-        }
-        var style = document.createElement("style");
-        style.id = id;
-        style.setAttribute("data-wb-addon", "wb-addon-" + DOMAIN);
-        style.textContent = CSS;
-        document.head.appendChild(style);
-      };
-    };
-  }
-});
-
-// packages/addons/lib/action-schema-view.cjs
-var require_action_schema_view = __commonJS({
-  "packages/addons/lib/action-schema-view.cjs"(exports2, module2) {
-    "use strict";
-    var React = require("react");
-    var createHighlight = require_highlight()(React);
-    var h = React.createElement;
-    var COPY = {
-      zh: {
-        title: "Action",
-        hint: "\u8FD0\u884C\u65F6\u6CE8\u518C \xB7 \u53EA\u8BFB",
-        switchHint: "\u5141\u8BB8\u6765\u6E90\u843D\u672C\u673A\u3001\u5373\u6539\u5373\u751F\u6548\uFF1A\u52FE\u4E0A\u7684\u6765\u6E90\u624D\u80FD\u8C03\u7528\u8BE5 action\uFF0C\u5176\u4F59\u4F1A\u88AB ACTION_ORIGIN_DENIED \u62E6\u4E0B\u3002",
-        hostHint: "\u5BBF\u4E3B action \u7684\u5141\u8BB8\u6765\u6E90\uFF1B\u6807\u300C\u6765\u6E90\u56FA\u5B9A\u300D\u7684\u4E0D\u53EF\u4FEE\u6539\u3002",
-        originsLabel: "\u5141\u8BB8\u6765\u6E90",
-        originUi: "\u754C\u9762",
-        originPlugin: "\u63D2\u4EF6",
-        originAgent: "agent",
-        originSync: "\u540C\u6B65",
-        originsSaving: "\u4FDD\u5B58\u4E2D\u2026",
-        originsToast: "\u5DF2\u66F4\u65B0\u5141\u8BB8\u6765\u6E90",
-        originsFail: "\u66F4\u65B0\u5141\u8BB8\u6765\u6E90\u5931\u8D25",
-        originsEmpty: "\u81F3\u5C11\u8981\u4FDD\u7559\u4E00\u4E2A\u6765\u6E90",
-        originsUnsupported: "\u8BE5 action \u672C\u8EAB\u4E0D\u652F\u6301\u8FD9\u4E2A\u6765\u6E90",
-        originsPinned: "\u6765\u6E90\u56FA\u5B9A",
-        originsPinnedHint: "\u8BE5 action \u7684\u5141\u8BB8\u6765\u6E90\u88AB\u56FA\u5B9A\uFF08\u5B89\u5168\u7EA6\u675F\uFF09\uFF0C\u4E0D\u80FD\u4FEE\u6539",
-        domain: "\u57DF",
-        versionLabel: "\u7248\u672C",
-        shell: "\u5BBF\u4E3B",
-        count: function(shown, total) {
-          return shown + " / " + total + " \u4E2A action";
-        },
-        search: "\u641C\u7D22\u540D\u79F0\u3001\u63CF\u8FF0\u3001\u53C2\u6570\uFF08\u547D\u4E2D\u5904\u9AD8\u4EAE\uFF09",
-        filterReq: "\u5FC5\u586B\u7B5B\u9009",
-        all: "\u5168\u90E8",
-        onlyRequired: "\u542B\u5FC5\u586B\u9879",
-        onlyOptional: "\u65E0\u5FC5\u586B\u9879",
-        filterType: "\u53C2\u6570\u7C7B\u578B",
-        allTypes: "\u5168\u90E8\u7C7B\u578B",
-        filterOrigin: "\u5141\u8BB8\u6765\u6E90",
-        allOrigins: "\u5168\u90E8\u6765\u6E90",
-        colName: "\u53C2\u6570",
-        colType: "\u7C7B\u578B",
-        colReq: "\u5FC5\u586B",
-        colExtra: "\u9ED8\u8BA4 / \u679A\u4E3E / \u7EA6\u675F",
-        colDesc: "\u8BF4\u660E",
-        required: "\u5FC5\u586B",
-        optional: "\u53EF\u9009",
-        noParams: "\u65E0\u53C2\u6570",
-        paramCount: function(n) {
-          return n + " \u4E2A\u53C2\u6570";
-        },
-        examples: "\u793A\u4F8B",
-        noExamples: "\u65E0\u793A\u4F8B",
-        copy: "\u590D\u5236",
-        copied: "\u5DF2\u590D\u5236",
-        raw: "\u539F\u59CB JSON Schema",
-        loading: "\u8F7D\u5165\u4E2D\u2026",
-        loadFail: "\u8BFB\u53D6 action schema \u5931\u8D25",
-        retry: "\u91CD\u8BD5",
-        empty: "\u6CA1\u6709\u5339\u914D\u7684 action",
-        emptyRegistry: "\u8BE5\u57DF\u6CA1\u6709\u6CE8\u518C action",
-        envelope: "\u9ED8\u8BA4",
-        enumLabel: "\u679A\u4E3E",
-        range: "\u8303\u56F4",
-        length: "\u957F\u5EA6",
-        pattern: "\u6B63\u5219",
-        format: "\u683C\u5F0F",
-        items: "\u5143\u7D20\u6570"
-      },
-      en: {
-        title: "Actions",
-        hint: "runtime registry \xB7 read-only",
-        switchHint: "Allowed origins are stored locally and apply immediately: only checked origins may call the action; others get ACTION_ORIGIN_DENIED.",
-        hostHint: "Allowed origins for host actions; items marked pinned cannot be changed.",
-        originsLabel: "Origins",
-        originUi: "UI",
-        originPlugin: "Plugin",
-        originAgent: "Agent",
-        originSync: "Sync",
-        originsSaving: "Saving\u2026",
-        originsToast: "Allowed origins updated",
-        originsFail: "Failed to update allowed origins",
-        originsEmpty: "Keep at least one origin",
-        originsUnsupported: "This action does not support this origin",
-        originsPinned: "Pinned",
-        originsPinnedHint: "Allowed origins are pinned for this action (security constraint) and cannot be changed",
-        originsDefaultOn: "Allowed by default",
-        originsDefaultOff: "Off by default, can be enabled",
-        domain: "Domain",
-        versionLabel: "Version",
-        shell: "Host",
-        count: function(shown, total) {
-          return shown + " / " + total + " actions";
-        },
-        search: "Search name, description, params (matches highlighted)",
-        filterReq: "Required",
-        all: "All",
-        onlyRequired: "Has required",
-        onlyOptional: "No required",
-        filterType: "Param type",
-        allTypes: "All types",
-        filterOrigin: "Origins",
-        allOrigins: "All origins",
-        colName: "Param",
-        colType: "Type",
-        colReq: "Required",
-        colExtra: "Default / enum / constraints",
-        colDesc: "Description",
-        required: "required",
-        optional: "optional",
-        noParams: "No parameters",
-        paramCount: function(n) {
-          return n + " params";
-        },
-        examples: "Examples",
-        noExamples: "No examples",
-        copy: "Copy",
-        copied: "Copied",
-        raw: "Raw JSON Schema",
-        loading: "Loading\u2026",
-        loadFail: "Failed to read action schema",
-        retry: "Retry",
-        empty: "No matching action",
-        emptyRegistry: "This domain has no registered action",
-        envelope: "Default",
-        enumLabel: "Enum",
-        range: "Range",
-        length: "Length",
-        pattern: "Pattern",
-        format: "Format",
-        items: "Items"
-      }
-    };
-    function typeLabel(schema) {
-      if (!schema || typeof schema !== "object") return "";
-      if (Array.isArray(schema.type)) return schema.type.join(" | ");
-      if (typeof schema.type === "string") {
-        if (schema.type === "array" && schema.items) {
-          var inner = typeLabel(schema.items);
-          return inner ? inner + "[]" : "array";
-        }
-        return schema.type;
-      }
-      if (Array.isArray(schema.oneOf)) return schema.oneOf.map(typeLabel).filter(Boolean).join(" | ");
-      if (Array.isArray(schema.anyOf)) return schema.anyOf.map(typeLabel).filter(Boolean).join(" | ");
-      return "";
-    }
-    function typeNames(schema) {
-      var label = typeLabel(schema);
-      if (!label) return [];
-      return label.split("|").map(function(x) {
-        return x.trim().replace(/\[\]$/, "");
-      }).filter(Boolean);
-    }
-    function scalar(value) {
-      if (typeof value === "string") return JSON.stringify(value);
-      return String(value);
-    }
-    function extraText(schema, t) {
-      if (!schema || typeof schema !== "object") return "";
-      var parts = [];
-      if (Object.prototype.hasOwnProperty.call(schema, "default")) {
-        parts.push(t.envelope + " " + scalar(schema.default));
-      }
-      if (Array.isArray(schema.enum)) {
-        parts.push(t.enumLabel + " " + schema.enum.map(scalar).join(" / "));
-      }
-      if (typeof schema.minimum === "number" || typeof schema.maximum === "number") {
-        var lo = typeof schema.minimum === "number" ? schema.minimum : null;
-        var hi = typeof schema.maximum === "number" ? schema.maximum : null;
-        if (lo !== null && hi !== null) parts.push(t.range + " \u2265" + lo + " \u4E14 \u2264" + hi);
-        else if (lo !== null) parts.push(t.range + " \u2265" + lo);
-        else parts.push(t.range + " \u2264" + hi);
-      }
-      if (typeof schema.minLength === "number" || typeof schema.maxLength === "number") {
-        parts.push(t.length + " " + (schema.minLength ?? 0) + "\u2013" + (schema.maxLength ?? "\u221E"));
-      }
-      if (typeof schema.minItems === "number" || typeof schema.maxItems === "number") {
-        parts.push(t.items + " " + (schema.minItems ?? 0) + "\u2013" + (schema.maxItems ?? "\u221E"));
-      }
-      if (typeof schema.pattern === "string") parts.push(t.pattern + " " + schema.pattern);
-      if (typeof schema.format === "string") parts.push(t.format + " " + schema.format);
-      return parts.join(" \xB7 ");
-    }
-    function paramRows(action) {
-      var input = action && action.input && typeof action.input === "object" ? action.input : {};
-      var props = input.properties && typeof input.properties === "object" ? input.properties : {};
-      var required = Array.isArray(input.required) ? input.required : [];
-      return Object.keys(props).map(function(key) {
-        var schema = props[key] && typeof props[key] === "object" ? props[key] : {};
-        return {
-          name: key,
-          schema,
-          type: typeLabel(schema),
-          types: typeNames(schema),
-          required: required.indexOf(key) >= 0,
-          description: typeof schema.description === "string" ? schema.description : ""
-        };
-      });
-    }
-    module2.exports = function createActionSchemaView(options) {
-      var raw = String(options.domain || "");
-      var SOURCE = options.source === "actions.list" ? "actions.list" : "actionSchema";
-      var DOMAIN = SOURCE === "actions.list" ? raw : raw.indexOf("wb-addon-") === 0 ? raw : "wb-addon-" + raw;
-      var LIST_DOMAIN = options.listDomain ? String(options.listDomain) : DOMAIN;
-      var prefix = options.prefix;
-      var P = prefix + "-as";
-      var Icon2 = options.Icon || null;
-      var injectCss = require_action_schema_style()(prefix, DOMAIN);
-      var Highlight = createHighlight(P);
-      function icon(name, size) {
-        return Icon2 ? h(Icon2, { name, size: size || 14 }) : null;
-      }
-      function plainCopy(text) {
-        if (typeof document === "undefined") return;
-        var area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "readonly");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        try {
-          document.execCommand("copy");
-        } catch (e) {
-        }
-        document.body.removeChild(area);
-      }
-      function ActionSchemaView(props) {
-        var lang = props.lang === "en" ? "en" : "zh";
-        var t = COPY[lang];
-        var api = props.api;
-        var snapState = React.useState(null);
-        var snap = snapState[0], setSnap = snapState[1];
-        var errState = React.useState("");
-        var err = errState[0], setErr = errState[1];
-        var loadingState = React.useState(true);
-        var loading = loadingState[0], setLoading = loadingState[1];
-        var reloadState = React.useState(0);
-        var reload = reloadState[0], setReload = reloadState[1];
-        var queryState = React.useState("");
-        var query = queryState[0], setQuery = queryState[1];
-        var reqState = React.useState("all");
-        var reqMode = reqState[0], setReqMode = reqState[1];
-        var typeState = React.useState("");
-        var typePick = typeState[0], setTypePick = typeState[1];
-        var originFilterState = React.useState("");
-        var originPick = originFilterState[0], setOriginPick = originFilterState[1];
-        var toastState = React.useState("");
-        var toast = toastState[0], setToast = toastState[1];
-        var savingState = React.useState("");
-        var saving = savingState[0], setSaving = savingState[1];
-        React.useEffect(function() {
-          injectCss();
-        }, []);
-        React.useEffect(function() {
-          var alive = true;
-          setLoading(true);
-          setErr("");
-          var pending;
-          var actionName = SOURCE === "actions.list" ? "actions.list" : DOMAIN.replace(/^wb-addon-/, "") + ".actionSchema";
-          var callArgs = SOURCE === "actions.list" ? { detail: true, domain: LIST_DOMAIN } : void 0;
-          if (api && typeof api.call === "function") {
-            pending = Promise.resolve(api.call(actionName, callArgs)).then(function(r) {
-              if (r && r.ok === false) return r;
-              return r && r.result || r;
-            });
-          } else {
-            pending = Promise.reject(new Error("no call api"));
-          }
-          Promise.resolve(pending).then(function(r) {
-            if (!alive) return;
-            if (!r || r.ok === false) {
-              setSnap(null);
-              setErr(String(r && (r.error || r.text) || t.loadFail));
-            } else {
-              setSnap(r);
-            }
-            setLoading(false);
-          }, function(e) {
-            if (!alive) return;
-            setSnap(null);
-            setErr(String(e && e.message || e || t.loadFail));
-            setLoading(false);
-          });
-          return function() {
-            alive = false;
-          };
-        }, [reload]);
-        function copy(text) {
-          var done = function() {
-            setToast(t.copied);
-          };
-          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-            navigator.clipboard.writeText(text).then(done, function() {
-              plainCopy(text);
-              done();
-            });
-            return;
-          }
-          plainCopy(text);
-          done();
-        }
-        var ORIGINS = ["ui", "plugin", "agent", "sync"];
-        var originText = { ui: t.originUi, plugin: t.originPlugin, agent: t.originAgent, sync: t.originSync };
-        function setOrigins(action, origin) {
-          var name = action.name;
-          var current = Array.isArray(action.origins) ? action.origins.slice() : [];
-          var index = current.indexOf(origin);
-          var next = index >= 0 ? current.filter(function(o) {
-            return o !== origin;
-          }) : current.concat([origin]);
-          if (next.length === 0) {
-            setToast(t.originsEmpty);
-            return;
-          }
-          next = ORIGINS.filter(function(o) {
-            return next.indexOf(o) >= 0;
-          });
-          setSaving(name);
-          setToast("");
-          var fail = function(e) {
-            setSaving("");
-            setToast(t.originsFail + "\uFF1A" + String(e && e.message || e || ""));
-          };
-          var done = function(r) {
-            setSaving("");
-            var payload = r && typeof r === "object" && Object.prototype.hasOwnProperty.call(r, "result") ? r.result : r;
-            if (r && r.ok === false) {
-              setToast(t.originsFail + "\uFF1A" + String(r.error || r.text || ""));
-              return;
-            }
-            var value = payload && Array.isArray(payload.origins) ? payload.origins : next;
-            var source = payload && typeof payload.source === "string" ? payload.source : action.originsSource;
-            setSnap(function(prev) {
-              if (!prev || !Array.isArray(prev.actions)) return prev;
-              return Object.assign({}, prev, {
-                actions: prev.actions.map(function(a) {
-                  if (!a || a.name !== name) return a;
-                  return Object.assign({}, a, { origins: value, originsSource: source });
-                })
-              });
-            });
-            setToast(t.originsToast);
-          };
-          if (!api || typeof api.call !== "function") {
-            fail(new Error("no call api"));
-            return;
-          }
-          Promise.resolve(api.call("actions.setActionOrigins", { action: name, origins: next })).then(done, fail);
-        }
-        var all = snap && Array.isArray(snap.actions) ? snap.actions.filter(function(a) {
-          return a && a.domain === DOMAIN;
-        }) : [];
-        var info = snap && Array.isArray(snap.domains) ? snap.domains.filter(function(d) {
-          return d && d.id === DOMAIN;
-        })[0] || null : null;
-        var typeOptions = [];
-        all.forEach(function(a) {
-          paramRows(a).forEach(function(row) {
-            row.types.forEach(function(name) {
-              if (typeOptions.indexOf(name) < 0) typeOptions.push(name);
-            });
-          });
-        });
-        typeOptions.sort();
-        var kw = String(query || "").trim();
-        var q = kw.toLowerCase();
-        var visible = all.filter(function(a) {
-          var rows = paramRows(a);
-          if (q) {
-            var hay = [a.name || "", a.description || ""].concat(rows.map(function(row) {
-              return row.name + " " + row.type + " " + row.description;
-            })).join(" ").toLowerCase();
-            if (hay.indexOf(q) < 0) return false;
-          }
-          var hasRequired = rows.some(function(row) {
-            return row.required;
-          });
-          if (reqMode === "required" && !hasRequired) return false;
-          if (reqMode === "optional" && hasRequired) return false;
-          if (typePick && !rows.some(function(row) {
-            return row.types.indexOf(typePick) >= 0;
-          })) return false;
-          if (originPick && (!Array.isArray(a.origins) || a.origins.indexOf(originPick) < 0)) return false;
-          return true;
-        });
-        function paramRow(row) {
-          var extra = extraText(row.schema, t);
-          return h(
-            "tr",
-            { key: row.name },
-            h("td", { className: P + "-mono" }, Highlight.hit(row.name, kw)),
-            h("td", { className: P + "-mono" }, Highlight.hit(row.type, kw)),
-            h("td", { className: row.required ? P + "-req" : P + "-opt" }, row.required ? t.required : t.optional),
-            // extra（默认 / 枚举 / 约束）不在过滤 haystack 里，因此也不高亮，保持「显示即命中」口径。
-            h("td", { className: P + "-mono" }, extra),
-            h("td", null, Highlight.hit(row.description, kw))
-          );
-        }
-        function originsChips(action) {
-          if (!Array.isArray(action.origins)) return null;
-          if (action.originsSource === "invalid") {
-            return h("span", { className: P + "-badge " + P + "-locked", title: t.originsPinnedHint, "data-origins-invalid": action.name }, t.originsPinned);
-          }
-          var busy = saving === action.name;
-          var pinned = action.name === "actions.setActionOrigins";
-          var supported = Array.isArray(action.originsDeclared) ? action.originsDeclared : action.origins;
-          return h(
-            "div",
-            { className: P + "-origins", "data-origins-row": action.name },
-            h("span", { className: P + "-origins-label" }, t.originsLabel),
-            ORIGINS.map(function(origin) {
-              var on = action.origins.indexOf(origin) >= 0;
-              var allowed = supported.indexOf(origin) >= 0;
-              var preset = Array.isArray(action.originsDefault) ? action.originsDefault : supported;
-              var byDefault = preset.indexOf(origin) >= 0;
-              return h(
-                "label",
-                {
-                  key: origin,
-                  className: P + "-origin" + (allowed ? "" : " " + P + "-origin-off"),
-                  title: pinned ? t.originsPinnedHint : !allowed ? t.originsUnsupported : originText[origin] + " \xB7 " + action.name + " \xB7 " + (byDefault ? t.originsDefaultOn : t.originsDefaultOff)
-                },
-                h("input", {
-                  type: "checkbox",
-                  checked: on,
-                  disabled: busy || pinned || !allowed,
-                  "data-origin": origin,
-                  "data-origin-row": action.name,
-                  "data-origin-supported": allowed ? "1" : "0",
-                  onChange: function() {
-                    setOrigins(action, origin);
-                  }
-                }),
-                h("span", null, originText[origin])
-              );
-            }),
-            busy ? h("span", { className: P + "-origins-label" }, t.originsSaving) : null
-          );
-        }
-        function card(action) {
-          var rows = paramRows(action);
-          var examples = Array.isArray(action.examples) ? action.examples : [];
-          return h(
-            "div",
-            { className: P + "-card", key: action.name },
-            h(
-              "div",
-              { className: P + "-cardhead" },
-              h(
-                "div",
-                { className: P + "-cardmeta" },
-                h("code", { className: P + "-mono" }, Highlight.hit(action.name, kw)),
-                h("span", { className: P + "-badge" }, rows.length ? t.paramCount(rows.length) : t.noParams),
-                rows.some(function(row) {
-                  return row.required;
-                }) ? h("span", { className: P + "-badge " + P + "-req" }, t.required) : null
-              ),
-              originsChips(action)
-            ),
-            action.description ? h("p", { className: P + "-desc" }, Highlight.hit(action.description, kw)) : null,
-            rows.length ? h(
-              "table",
-              { className: P + "-table" },
-              h("thead", null, h(
-                "tr",
-                null,
-                h("th", null, t.colName),
-                h("th", null, t.colType),
-                h("th", null, t.colReq),
-                h("th", null, t.colExtra),
-                h("th", null, t.colDesc)
-              )),
-              h("tbody", null, rows.map(paramRow))
-            ) : h("div", { className: P + "-none" }, t.noParams),
-            h(
-              "div",
-              { className: P + "-example" },
-              h(
-                "div",
-                { className: P + "-examplehead" },
-                h("span", { className: P + "-none" }, t.examples),
-                examples.length ? h("button", {
-                  type: "button",
-                  className: P + "-copy",
-                  "data-copy-example": action.name,
-                  onClick: function() {
-                    copy(JSON.stringify(examples.length === 1 ? examples[0] : examples, null, 2));
-                  }
-                }, t.copy) : null
-              ),
-              examples.length ? examples.map(function(example, index) {
-                return h("pre", { className: P + "-pre", key: index }, JSON.stringify(example, null, 2));
-              }) : h("div", { className: P + "-none" }, t.noExamples)
-            ),
-            h(
-              "details",
-              null,
-              h("summary", null, t.raw),
-              h("pre", { className: P + "-pre" }, JSON.stringify(action.input || {}, null, 2))
-            )
-          );
-        }
-        var body;
-        if (loading) {
-          body = h("div", { className: P + "-empty", role: "status" }, t.loading);
-        } else if (err) {
-          body = h(
-            "div",
-            { className: P + "-error", role: "alert" },
-            h("span", null, t.loadFail + "\uFF1A" + err),
-            h("button", { type: "button", className: P + "-copy", onClick: function() {
-              setReload(reload + 1);
-            } }, t.retry)
-          );
-        } else if (!all.length) {
-          body = h("div", { className: P + "-empty" }, t.emptyRegistry);
-        } else if (!visible.length) {
-          body = h("div", { className: P + "-empty" }, t.empty);
-        } else {
-          body = h("div", { className: P + "-list" }, visible.map(card));
-        }
-        return h(
-          "div",
-          { className: P },
-          h(
-            "div",
-            { className: P + "-head" },
-            h("h3", { className: P + "-title" }, t.title),
-            h("span", { className: P + "-badge" }, t.domain + " " + DOMAIN),
-            info && info.version ? h("span", { className: P + "-badge" }, t.versionLabel + " v" + info.version) : null,
-            snap && snap.shellVersion ? h("span", { className: P + "-badge" }, t.shell + " v" + snap.shellVersion) : null,
-            h("span", { className: P + "-badge" }, t.count(visible.length, all.length)),
-            h("span", { className: P + "-none" }, t.hint)
-          ),
-          h("p", { className: P + "-hintline" }, SOURCE === "actions.list" ? t.hostHint : t.switchHint),
-          snap ? h(
-            "div",
-            { className: P + "-toolbar" },
-            h(
-              "label",
-              { className: P + "-search" },
-              icon("search", 14),
-              h("input", {
-                type: "search",
-                value: query,
-                placeholder: t.search,
-                "aria-label": t.search,
-                onChange: function(e) {
-                  setQuery(e.target.value);
-                }
-              })
-            ),
-            h(
-              "label",
-              { className: P + "-none" },
-              t.filterReq + " ",
-              h(
-                "select",
-                { value: reqMode, "aria-label": t.filterReq, onChange: function(e) {
-                  setReqMode(e.target.value);
-                } },
-                h("option", { value: "all" }, t.all),
-                h("option", { value: "required" }, t.onlyRequired),
-                h("option", { value: "optional" }, t.onlyOptional)
-              )
-            ),
-            h(
-              "label",
-              { className: P + "-none" },
-              t.filterType + " ",
-              h(
-                "select",
-                { value: typePick, "aria-label": t.filterType, onChange: function(e) {
-                  setTypePick(e.target.value);
-                } },
-                h("option", { value: "" }, t.allTypes),
-                typeOptions.map(function(name) {
-                  return h("option", { value: name, key: name }, name);
-                })
-              )
-            ),
-            h(
-              "label",
-              { className: P + "-none" },
-              t.filterOrigin + " ",
-              h(
-                "select",
-                { value: originPick, "aria-label": t.filterOrigin, "data-origin-filter": "", onChange: function(e) {
-                  setOriginPick(e.target.value);
-                } },
-                h("option", { value: "" }, t.allOrigins),
-                ORIGINS.map(function(origin) {
-                  return h("option", { value: origin, key: origin }, originText[origin]);
-                })
-              )
-            )
-          ) : null,
-          body,
-          toast ? h("div", { className: P + "-toast", role: "status" }, toast) : null
-        );
-      }
-      return { ActionSchemaView, DOMAIN, typeLabel, paramRows };
-    };
-  }
-});
-
-// packages/addons/message/client/views/actions.cjs
-var require_actions = __commonJS({
-  "packages/addons/message/client/views/actions.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = require_action_schema_view()({
-      domain: "message",
-      prefix: "wbm"
-    });
-  }
-});
-
 // packages/addons/message/client/float/style.cjs
 var require_style = __commonJS({
   "packages/addons/message/client/float/style.cjs"(exports2, module2) {
@@ -4241,43 +3823,43 @@ var require_style = __commonJS({
         ".wbm-float-root{position:fixed;left:0;top:0;width:0;height:0;z-index:860;pointer-events:none;-webkit-app-region:no-drag}",
         ".wbm-float-root .wbm-float-btn{position:absolute;left:0;top:0;right:auto;bottom:auto;display:inline-flex;align-items:center;justify-content:center;",
         "box-sizing:border-box;width:46px;height:46px;padding:0;flex:0 0 auto;border-radius:50%;",
-        "--wbm-float-bg:var(--dsw-alias-button-floating-fill,var(--wb-card,#2c2c2e));",
+        "--wbm-float-bg:var(--dsw-alias-button-floating-fill,var(--wb-card));",
         "--wbm-float-ink:var(--dsw-alias-label-primary,var(--wb-muted,currentColor));",
         "--wbm-float-line:var(--dsw-alias-border-l2,var(--wb-border,rgba(255,255,255,.14)));",
-        "--wbm-float-danger:var(--dsw-alias-state-error-primary,var(--wb-danger,#dc2626));",
+        "--wbm-float-danger:var(--dsw-alias-state-error-primary,var(--wb-danger));",
         "border:1px solid var(--wbm-float-line);background:var(--wbm-float-bg);color:var(--wbm-float-ink);",
         "cursor:grab;pointer-events:auto;-webkit-app-region:no-drag;overflow:visible;",
         // 触屏拖动时不要被页面滚动抢走指针，文字也不要被选中。
         "touch-action:none;-webkit-user-select:none;user-select:none;",
-        "box-shadow:0 8px 22px rgba(0,0,0,.24),0 1px 3px rgba(0,0,0,.18);",
+        "box-shadow:0 8px 22px color-mix(in oklab,var(--wbm-float-ink) 22%,transparent),0 1px 3px color-mix(in oklab,var(--wbm-float-ink) 16%,transparent);",
         "transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}",
         // 首次定位完成后才允许 left/top 过渡（挂载瞬间不要从左上角滑过来）。
         ".wbm-float-root .wbm-float-btn[data-ready]{transition:left .18s ease,top .18s ease,transform .18s ease,",
         "box-shadow .18s ease,background .18s ease,border-color .18s ease}",
         // 拖拽中必须跟手：关掉过渡，hover 的位移也一并取消。
-        ".wbm-float-root .wbm-float-btn[data-dragging=1]{cursor:grabbing;transition:none}",
-        ".wbm-float-root .wbm-float-btn[data-dragging=1]:hover{transform:none;",
-        "box-shadow:0 8px 22px rgba(0,0,0,.24),0 1px 3px rgba(0,0,0,.18)}",
-        ".wbm-float-root .wbm-float-btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.2);",
+        '.wbm-float-root .wbm-float-btn[data-dragging="1"]{cursor:grabbing;transition:none}',
+        '.wbm-float-root .wbm-float-btn[data-dragging="1"]:hover{transform:none;',
+        "box-shadow:0 8px 22px color-mix(in oklab,var(--wbm-float-ink) 22%,transparent),0 1px 3px color-mix(in oklab,var(--wbm-float-ink) 16%,transparent)}",
+        ".wbm-float-root .wbm-float-btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px color-mix(in oklab,var(--wbm-float-ink) 26%,transparent),0 1px 3px color-mix(in oklab,var(--wbm-float-ink) 18%,transparent);",
         "background:var(--dsw-alias-button-floating-hover,var(--wbm-float-bg))}",
         ".wbm-float-root .wbm-float-btn:active{transform:translateY(0)}",
-        ".wbm-float-root .wbm-float-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,var(--wb-accent,#2563eb));outline-offset:2px}",
+        ".wbm-float-root .wbm-float-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,var(--wb-accent));outline-offset:2px}",
         ".wbm-float-root .wbm-float-btn svg{display:block;width:21px;height:21px;flex:0 0 auto}",
         ".wbm-float-root .wbm-float-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;",
         "box-sizing:border-box;border-radius:999px;display:none;align-items:center;justify-content:center;",
-        "background:var(--wbm-float-danger,#dc2626);color:var(--dsw-alias-label-on-color,#fff);",
+        "background:var(--wbm-float-danger);color:var(--dsw-alias-label-on-color);",
         "font-size:11px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums;",
         "box-shadow:0 0 0 2px var(--wbm-float-bg)}",
         ".wbm-float-root .wbm-float-btn[data-unread] .wbm-float-badge{display:inline-flex}",
         // 半隐藏时角标会有一半在视口外，直接收起角标；来新消息会先临时展开再显示。
-        ".wbm-float-root .wbm-float-btn[data-collapsed=1] .wbm-float-badge{display:none}",
-        ".wbm-float-root .wbm-float-btn[data-pulse=1]{animation:wbm-float-bounce .6s cubic-bezier(.34,1.56,.64,1)}",
+        '.wbm-float-root .wbm-float-btn[data-collapsed="1"] .wbm-float-badge{display:none}',
+        '.wbm-float-root .wbm-float-btn[data-pulse="1"]{animation:wbm-float-bounce .6s cubic-bezier(.34,1.56,.64,1)}',
         "@keyframes wbm-float-bounce{0%{transform:translateY(0)}35%{transform:translateY(-7px)}70%{transform:translateY(0)}100%{transform:translateY(0)}}",
-        "@media (max-width:640px){.wbm-float-root .wbm-float-btn{width:40px;height:40px}",
-        ".wbm-float-root .wbm-float-btn svg{width:18px;height:18px}}",
+        ":where([data-wb-lt640]) .wbm-float-root .wbm-float-btn{width:40px;height:40px}",
+        ":where([data-wb-lt640]) .wbm-float-root .wbm-float-btn svg{width:18px;height:18px}",
         // 降低动态偏好：不做位移，只让描边闪一次颜色。
-        "@media (prefers-reduced-motion: reduce){.wbm-float-root .wbm-float-btn[data-pulse=1]{animation:none;",
-        "border-color:var(--dsw-alias-brand-primary,var(--wb-accent,#2563eb))}",
+        '@media (prefers-reduced-motion: reduce){.wbm-float-root .wbm-float-btn[data-pulse="1"]{animation:none;',
+        "border-color:var(--dsw-alias-brand-primary,var(--wb-accent))}",
         ".wbm-float-root .wbm-float-btn{transition:none}}"
       ];
     };
@@ -4285,7 +3867,7 @@ var require_style = __commonJS({
 });
 
 // packages/addons/message/client/float/button.cjs
-var require_button = __commonJS({
+var require_button2 = __commonJS({
   "packages/addons/message/client/float/button.cjs"(exports2, module2) {
     "use strict";
     var ICON_PATH = "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z";
@@ -4531,8 +4113,9 @@ var require_mount = __commonJS({
   "packages/addons/message/client/float/mount.cjs"(exports2, module2) {
     "use strict";
     var styles = require_style();
-    var buttons = require_button();
+    var buttons = require_button2();
     var geo = require_geometry();
+    var configClient = require_config_client();
     var DOMAIN = "wb-addon-message";
     var BASE = "/workbench/api";
     var STYLE_ID = "wb-message-float-style";
@@ -4566,6 +4149,19 @@ var require_mount = __commonJS({
         });
       };
     }
+    function makeConfigApi(fetchImpl) {
+      return {
+        call: function(action, args) {
+          return fetchImpl(BASE + "/domains/wb-shell/actions/" + encodeURIComponent(action), {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(args || {})
+          }).then(function(res) {
+            return res.json();
+          });
+        }
+      };
+    }
     function createMount(options) {
       var opts = options || {};
       var doc = opts.doc || (typeof document !== "undefined" ? document : null);
@@ -4574,6 +4170,7 @@ var require_mount = __commonJS({
       var notifier = opts.notifier || null;
       var fetchImpl = opts.fetchImpl || (win && win.fetch ? win.fetch.bind(win) : null);
       var call = fetchImpl ? makeCall(fetchImpl) : null;
+      var configApi = fetchImpl ? makeConfigApi(fetchImpl) : null;
       var state = {
         mounted: false,
         root: null,
@@ -4737,7 +4334,7 @@ var require_mount = __commonJS({
         var text = geo.formatPos(state.rx, state.ry);
         state.customText = text;
         state.hasCustom = true;
-        Promise.resolve(call("message.configSet", { values: { "float.customPos": text } })).catch(function() {
+        Promise.resolve(configClient.writeConfig(configApi, DOMAIN, { "float.customPos": text })).catch(function() {
         });
       }
       function applyConfig(values) {
@@ -4953,10 +4550,8 @@ var require_mount = __commonJS({
       }
       function loadConfig() {
         if (!call) return Promise.resolve(state.enabled);
-        return call("message.configGet", {}).then(function(body) {
-          applyConfig(body && body.values);
-          return state.enabled;
-        }).catch(function() {
+        return configClient.readConfig(configApi, DOMAIN, {}, 3e4).then(function(values) {
+          applyConfig(values);
           return state.enabled;
         });
       }
@@ -5049,65 +4644,102 @@ var require_mount = __commonJS({
   }
 });
 
+// wb-shared:inject-styles
+var require_inject_styles = __commonJS({
+  "wb-shared:inject-styles"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Ainject-styles \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "inject-styles")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 inject-styles\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["inject-styles"];
+  }
+});
+
 // packages/addons/message/client/client.src.cjs
 (function() {
   var root = typeof window !== "undefined" ? window : null;
   var host = root && root.__WB_HOST__;
-  if (!host || !host.react) {
+  if (!host) {
     if (typeof console !== "undefined") console.error("[dsh-workbench-message] \u5BBF\u4E3B\u524D\u7AEF\u672A\u5C31\u7EEA\uFF0C\u65E0\u6CD5\u6CE8\u518C\u63D2\u4EF6\u754C\u9762");
     module.exports = { name: "dsh-workbench-message", inject: [], apply: function() {
     } };
     return;
   }
-  var React = host.react;
-  var h = host.h;
+  var React = require("react");
+  var h = React.createElement;
   var icons = require_icons2(), ICONS = icons.ICONS, Icon2 = icons.Icon, tabIcon = icons.tabIcon;
   var COPY = require_copy();
   var CSS = require_styles();
-  var configView = require_config();
-  var inboxFactory = require_inbox();
-  var statsFactory = require_stats();
-  var DataView = require_data().DataView;
-  var ActionSchemaView = require_actions().ActionSchemaView;
+  var InboxWide = require_inbox();
+  var InboxMid = require_mid();
+  var InboxCompact = require_compact();
+  var InboxNarrow = require_narrow();
+  var StatsWide = require_stats();
+  var StatsMid = require_mid2();
+  var StatsCompact = require_compact2();
+  var StatsNarrow = require_narrow2();
   var notifier = require_notifier();
   var floatMount = require_mount();
-  var InboxView = inboxFactory({ React });
-  var StatsView = statsFactory({ React });
   function langOf(props) {
     return props.lang === "en" ? "en" : "zh";
   }
-  function withCopy(Inner, extra) {
+  function withCopy(Inner) {
     return function Wrapped(props) {
-      var lang = langOf(props);
-      var view = Object.assign(
-        { api: props.api, lang, t: COPY[lang], Icon: Icon2 },
-        typeof extra === "function" ? extra(props) : extra || {}
-      );
-      return h(Inner, view);
+      var p = props || {};
+      var lang = langOf(p);
+      return h(Inner, Object.assign({}, p, {
+        api: p.api,
+        lang,
+        t: p.t || COPY[lang] || COPY.zh,
+        Icon: p.Icon || Icon2
+      }));
     };
   }
-  var Inbox2 = withCopy(InboxView, null);
-  var Stats = withCopy(StatsView, null);
-  var Config = withCopy(configView.ConfigView, null);
+  var Inbox2 = withCopy(InboxWide);
+  var InboxMidView = withCopy(InboxMid);
+  var InboxCompactView = withCopy(InboxCompact);
+  var InboxNarrowView = withCopy(InboxNarrow);
+  var Stats = withCopy(StatsWide);
+  var StatsMidView = withCopy(StatsMid);
+  var StatsCompactView = withCopy(StatsCompact);
+  var StatsNarrowView = withCopy(StatsNarrow);
+  var injectStyles = require_inject_styles();
   function ensureStyles() {
-    if (typeof document === "undefined" || !document.head) return;
-    if (document.getElementById("wb-message-style")) return;
-    var style = document.createElement("style");
-    style.id = "wb-message-style";
-    style.textContent = CSS;
-    document.head.appendChild(style);
+    injectStyles({ id: "wb-message-style", css: CSS, addon: "wb-addon-message" });
   }
   ensureStyles();
   host.registerAddon({
     id: "wb-addon-message",
-    version: "0.1.10",
+    version: "0.6.2",
     icon: ICONS["message-square"],
     views: [
-      { id: "stats", icon: tabIcon("chart"), title: { zh: "\u7EDF\u8BA1", en: "Stats" }, component: Stats },
-      { id: "inbox", icon: tabIcon("inbox"), title: { zh: "\u6536\u4EF6\u7BB1", en: "Inbox" }, component: Inbox2 },
-      { id: "config", icon: tabIcon("settings"), title: { zh: "\u914D\u7F6E", en: "Config" }, component: Config },
-      { id: "data", icon: tabIcon("database"), title: { zh: "\u6570\u636E", en: "Data" }, component: DataView },
-      { id: "actions", icon: tabIcon("list"), title: { zh: "Action", en: "Actions" }, component: ActionSchemaView }
+      {
+        id: "stats",
+        icon: tabIcon("chart"),
+        title: { zh: "\u7EDF\u8BA1", en: "Stats" },
+        component: Stats,
+        display: [
+          { id: "mid", when: { minWidth: 760, maxWidth: 899 }, component: StatsMidView },
+          { id: "compact", when: { minWidth: 520, maxWidth: 759 }, component: StatsCompactView },
+          { id: "narrow", when: { maxWidth: 519 }, component: StatsNarrowView }
+        ]
+      },
+      {
+        id: "inbox",
+        icon: tabIcon("inbox"),
+        title: { zh: "\u6536\u4EF6\u7BB1", en: "Inbox" },
+        component: Inbox2,
+        display: [
+          { id: "mid", when: { minWidth: 760, maxWidth: 899 }, component: InboxMidView },
+          { id: "compact", when: { minWidth: 520, maxWidth: 759 }, component: InboxCompactView },
+          { id: "narrow", when: { maxWidth: 519 }, component: InboxNarrowView }
+        ]
+      }
     ]
   });
   try {

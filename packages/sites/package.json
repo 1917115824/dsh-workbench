@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-sites",
-  "version": "1.12.13",
+  "version": "1.23.3",
   "type": "module",
   "description": "个人工作台站点插件：目录树、链接与标签",
   "main": "lib/index.js",
@@ -8,26 +8,24 @@
     "addon": {
       "id": "wb-addon-sites",
       "title": "站点",
-      "description": "站点 + 统计/记录/配置/数据四个视图：目录树、链接与标签，附表数据浏览",
-      "version": "1.12.13",
-      "minShell": "0.8.0",
+      "description": "站点 + 统计/记录两个视图：目录树、链接与标签；配置项由宿主统一配置中心渲染",
+      "version": "1.23.3",
+      "minShell": "0.21.0",
       "tables": [
         "site",
         "site_node",
-        "site_node_mapping",
-        "tag_mapping"
+        "site_node_mapping"
       ],
       "views": [
         "stats",
-        "sites",
-        "config",
-        "data"
+        "sites"
       ],
       "toolActions": [
         "sites.capabilities",
         "sites.list",
         "sites.get",
         "sites.create",
+        "sites.bulkCreate",
         "sites.update",
         "sites.delete",
         "sites.stats",
@@ -43,13 +41,7 @@
         "siteNodes.create",
         "siteNodes.rename",
         "siteNodes.move",
-        "siteNodes.delete",
-        "sites.configGet",
-        "sites.configSet",
-        "sites.configReset",
-        "sites.configOptions",
-        "sites.dataTables",
-        "sites.dataQuery"
+        "siteNodes.delete"
       ],
       "client": "lib/client.js"
     }
@@ -60,7 +52,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
@@ -73,7 +65,7 @@
       ]
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "files": [
@@ -81,7 +73,8 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "author": "ityyq777",

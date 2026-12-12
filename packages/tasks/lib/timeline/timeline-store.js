@@ -1,4 +1,4 @@
-import { logChange, now } from '../db/db-core.js';
+import { now } from '../db/db-core.js';
 export { TIMELINE_DDL } from "../db/timeline-schema.js";
 export function timelineError(code, message, details = {}) { return Object.assign(new Error(message), {code, ...details}); }
 export function timelineIdArg(args, required = true) {
@@ -22,7 +22,6 @@ export function timelineOut(row) {
   return {id:row.id,timelineId:row.id,timelineKey:row.id,title:row.title,description:row.description,createdAt:row.created_at,updatedAt:row.updated_at,deletedAt:row.deleted_at,rev:row.rev};
 }
 export function timelineChange(db, table, row, origin, api, op = 'update') {
-  logChange(db,table,row.id,op,row,origin,row.updated_at);
   api.emit('tasks-changed',{id:row.id,op});
   api.emit('task-timelines-changed',{id:row.id,op});
 }
@@ -48,7 +47,7 @@ export function setMembership(db, taskId, timelineId, origin, api, {ts=now(), to
   if (project) {
     db.prepare('UPDATE task SET timeline_key=?,updated_at=?,rev=rev+1 WHERE id=?').run(timelineId,ts,String(taskId));
     const task = db.prepare('SELECT * FROM task WHERE id=?').get(String(taskId));
-    if (task) { logChange(db,'task',task.id,'update',task,origin,ts); api.emit('tasks-changed',{id:task.id,op:'update'}); }
+    if (task) { ; api.emit('tasks-changed',{id:task.id,op:'update'}); }
   }
   const ids = [old?.deleted_at === null ? old.timeline_id : null,timelineId];
   if (touched) { for(const id of ids) if(id) touched.add(id); }

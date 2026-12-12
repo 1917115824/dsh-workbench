@@ -3,7 +3,7 @@
  *
  * 从 db.js 拆出，纯结构调整，行为不变（2026-11-09）。
  */
-import { quoteIdent, dropIndexesFor, now, newId, idOf, todayStr, dateText, timeMs, tableExists, columnsOf, hasColumn, metaGet, metaSet, tx, logChange, insertNode, createSchema, seedDefaultTree } from "./db-core.js";
+import { quoteIdent, dropIndexesFor, now, newId, idOf, todayStr, dateText, timeMs, tableExists, columnsOf, hasColumn, metaGet, metaSet, tx, insertNode, createSchema, seedDefaultTree, ensureColumns, TASK_TABLE_DEF, NODE_TABLE_DEF } from "./db-core.js";
 
 function legacyName(base, ts) {
   const d = new Date(ts);
@@ -380,12 +380,11 @@ function dropTaskTypeColumn(db, report) {
   report.droppedTypeColumn = true;
 }
 
-/** 旧库补 task_node.description（表描述）；新库由 NODE_DDL 直接建好。 */
+/** 旧库按声明补齐 task_node 缺列（表描述等）；新库由 NODE_DDL 直接建好。 */
 export function ensureNodeColumns(db, report) {
   if (!tableExists(db, "task_node")) return;
-  if (hasColumn(db, "task_node", "description")) return;
-  db.exec("ALTER TABLE task_node ADD COLUMN description TEXT NOT NULL DEFAULT ''");
-  if (report) report.nodeDescriptionAdded = true;
+  const result = ensureColumns(db, "task_node", NODE_TABLE_DEF.columns);
+  if (report && result.added.indexOf("description") >= 0) report.nodeDescriptionAdded = true;
 }
 
 /** 原子删除任务手动排序；失败时恢复索引与列，保留所有任务数据。 */
@@ -407,11 +406,7 @@ function dropTaskSortColumn(db, report) {
 export function ensureTaskColumns(db, report) {
   if (!tableExists(db, "task") || !hasColumn(db, "task", "created_at")) return;
   dropTaskSortColumn(db, report || {});
-  if (!hasColumn(db, "task", "dedupe_key")) db.exec("ALTER TABLE task ADD COLUMN dedupe_key TEXT");
-  if (!hasColumn(db, "task", "review")) db.exec("ALTER TABLE task ADD COLUMN review TEXT NOT NULL DEFAULT ''");
-  if (!hasColumn(db, "task", "owner")) db.exec("ALTER TABLE task ADD COLUMN owner TEXT");
-  if (!hasColumn(db, "task", "claimed_at")) db.exec("ALTER TABLE task ADD COLUMN claimed_at INTEGER");
-  if (!hasColumn(db, "task", "claim_token")) db.exec("ALTER TABLE task ADD COLUMN claim_token TEXT");
+  ensureColumns(db, "task", TASK_TABLE_DEF.columns);
   dropTaskTypeColumn(db, report || {});
 }
 
@@ -419,14 +414,13 @@ export function ensureTaskColumns(db, report) {
  * 已完成任务不再需要优先级：一次性把历史库里 status=2 的 priority 清零。
  *
  * 新写入由 tasks.js 保证（create/update/bulkUpdate 都会把 DONE 的 priority 归一为 0），
- * 这里只修历史数据。改动走 sync_change_log（origin=migrate），云端能收到这次修正；
- * meta 标记保证只跑一次，之后用户手动改库也不会被反复覆盖。
+ * 这里只修历史数据。meta 标记保证只跑一次，之后用户手动改库也不会被反复覆盖。
  */
 /**
  * 优先级不变量回填（幂等，每次启动都跑）：
  * - 非 ACTIVE（已关闭/已完成/已重启）一律 P0；
  * - ACTIVE 不允许 P0，历史遗留的 0 值回落到 P1。
- * 只处理未删除行，避免给墓碑行涨 rev；独立库没有 sync_change_log 时跳过变更日志。
+ * 只处理未删除行，避免给墓碑行涨 rev。
  */
 export function normalizePriorities(db, report) {
   const ts = now();
@@ -441,14 +435,7 @@ export function normalizePriorities(db, report) {
           const id = String(row.id);
           const rev = Number(row.rev || 0) + 1;
           updateOne.run(value, ts, rev, id);
-          const full = load.get(id);
-          if (full) {
-            try {
-              logChange(db, "task", id, "update", full, "migrate", ts);
-            } catch (e) {
-              /* 独立库（单测/导出）没有 sync_change_log：照常回填，跳过变更日志 */
-            }
-          }
+          load.get(id);
         }
         return rows.length;
       }

@@ -11,7 +11,7 @@
  *   - 页面从隐藏转可见：重拉一次，纠正漏事件
  *
  * 位置与收起：
- *   - 位置存 `float.customPos`（"rx,ry" 归一化中心），拖拽松手时经 configSet 写一次；
+ *   - 位置存 `float.customPos`（"rx,ry" 归一化中心），拖拽松手时经宿主 wb.configCenterSet 写一次；
  *     空串/非法值回退 `float.position` 指定的角位。
  *   - 距左右边缘 48px 内、空闲 `float.idleSeconds` 秒后，按钮半隐藏贴边；
  *     悬停/聚焦/拖拽/无交互计时未到时不收。
@@ -23,6 +23,7 @@
 var styles = require("./style.cjs");
 var buttons = require("./button.cjs");
 var geo = require("./geometry.cjs");
+var configClient = require("../../../lib/config-client.cjs");
 
 var DOMAIN = "wb-addon-message";
 var BASE = "/workbench/api";
@@ -59,6 +60,19 @@ function makeCall(fetchImpl) {
   };
 }
 
+// 配置在宿主 wb-shell 域：悬浮球写位置、读开关都走统一配置中心，不再调插件自己的配置 action。
+function makeConfigApi(fetchImpl) {
+  return {
+    call: function (action, args) {
+      return fetchImpl(BASE + "/domains/wb-shell/actions/" + encodeURIComponent(action), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(args || {}),
+      }).then(function (res) { return res.json(); });
+    },
+  };
+}
+
 /**
  * @param {{doc?: Document, win?: Window, fetchImpl?: Function, host?: Object, notifier?: Object}} [options]
  */
@@ -70,6 +84,7 @@ function createMount(options) {
   var notifier = opts.notifier || null;
   var fetchImpl = opts.fetchImpl || (win && win.fetch ? win.fetch.bind(win) : null);
   var call = fetchImpl ? makeCall(fetchImpl) : null;
+  var configApi = fetchImpl ? makeConfigApi(fetchImpl) : null;
 
   var state = {
     mounted: false,
@@ -255,7 +270,7 @@ function createMount(options) {
     var text = geo.formatPos(state.rx, state.ry);
     state.customText = text;
     state.hasCustom = true;
-    Promise.resolve(call("message.configSet", { values: { "float.customPos": text } })).catch(function () {});
+    Promise.resolve(configClient.writeConfig(configApi, DOMAIN, { "float.customPos": text })).catch(function () {});
   }
 
   function applyConfig(values) {
@@ -496,12 +511,10 @@ function createMount(options) {
 
   function loadConfig() {
     if (!call) return Promise.resolve(state.enabled);
-    return call("message.configGet", {})
-      .then(function (body) {
-        applyConfig(body && body.values);
-        return state.enabled;
-      })
-      .catch(function () { return state.enabled; });
+    return configClient.readConfig(configApi, DOMAIN, {}, 30000).then(function (values) {
+      applyConfig(values);
+      return state.enabled;
+    });
   }
 
   function bind() {

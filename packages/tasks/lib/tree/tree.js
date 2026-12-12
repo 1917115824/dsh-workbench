@@ -11,15 +11,7 @@ import { nodeMap } from '../db/db.js';
  * 叶子节点 type='1'（TABLE），组节点 type='0'（GROUP）。
  */
 
-import {
-  now,
-  idOf,
-  tx,
-  logChange,
-  rowNode,
-  childrenOf,
-  treeRoot,
-} from "../db/db.js";
+import { now, idOf, tx, rowNode, childrenOf, treeRoot } from "../db/db.js";
 
 const NODE_TYPES = { GROUP: "0", TABLE: "1", ROOT_GROUP: "2" };
 const TYPE_NAMES = { 组: "0", 任务组: "0", 表: "1", 任务表: "1" };
@@ -160,7 +152,6 @@ function renameAction(db, args, origin, api, inside = false) {
   const ts = now();
   write(db, function () {
     db.prepare("UPDATE task_node SET name=?, updated_at=?, rev=rev+1 WHERE id=?").run(name, ts, id);
-    logChange(db, "task_node", id, "upsert", Object.assign({}, node, { name: name, updated_at: ts, rev: Number(node.rev) + 1 }), origin, ts);
   });
   api.emit("task-nodes-changed", { id: id, op: "rename" });
   return { node: rowNode(Object.assign({}, node, { name: name, updated_at: ts, rev: Number(node.rev) + 1 }), []) };
@@ -175,7 +166,6 @@ function resort(db, parentId, ts, origin) {
     if (Number(row.sort) !== i) {
       const next = Object.assign({}, row, { sort: i, updated_at: ts, rev: Number(row.rev) + 1 });
       db.prepare("UPDATE task_node SET sort=?, updated_at=?, rev=rev+1 WHERE id=?").run(i, ts, String(row.id));
-      logChange(db, "task_node", String(row.id), "upsert", next, origin, ts);
     }
     i++;
   }
@@ -238,14 +228,6 @@ function moveAction(db, args, origin, api, inside = false) {
         ts,
         String(row.id),
       );
-      logChange(db, "task_node", String(row.id), "upsert", Object.assign({}, row, {
-        parent_id: String(row.id) === String(source.id) ? String(newParent.id) : String(row.parent_id),
-        path: nextPath,
-        depth: nextDepth,
-        sort: String(row.id) === String(source.id) ? newSort : Number(row.sort),
-        updated_at: ts,
-        rev: Number(row.rev) + 1,
-      }), origin, ts);
     }
 
     const ordered = db.prepare(
@@ -258,7 +240,6 @@ function moveAction(db, args, origin, api, inside = false) {
       if (Number(row.sort) !== i) {
         const next = Object.assign({}, row, { sort: i, updated_at: ts, rev: Number(row.rev) + 1 });
         db.prepare("UPDATE task_node SET sort=?, updated_at=?, rev=rev+1 WHERE id=?").run(i, ts, String(row.id));
-        logChange(db, "task_node", String(row.id), "upsert", next, origin, ts);
       }
       i++;
     }
@@ -284,7 +265,6 @@ function deleteAction(db, args, origin, api) {
       for (const t of tasks) {
         const tomb = Object.assign({}, t, { deleted_at: ts, updated_at: ts, rev: Number(t.rev) + 1 });
         db.prepare("UPDATE task SET deleted_at=?, updated_at=?, rev=rev+1 WHERE id=?").run(ts, ts, String(t.id));
-        logChange(db, "task", String(t.id), "delete", tomb, origin, ts);
         api.emit("tasks-changed", { id: String(t.id), op: "delete" });
         taskCount++;
       }
@@ -292,7 +272,6 @@ function deleteAction(db, args, origin, api) {
     for (const row of rows) {
       const tomb = Object.assign({}, row, { deleted_at: ts, updated_at: ts, rev: Number(row.rev) + 1 });
       db.prepare("UPDATE task_node SET deleted_at=?, updated_at=?, rev=rev+1 WHERE id=?").run(ts, ts, String(row.id));
-      logChange(db, "task_node", String(row.id), "delete", tomb, origin, ts);
     }
   });
   api.emit("task-nodes-changed", { id: id, op: "delete" });
@@ -372,7 +351,6 @@ function updateNodeAction(db, args, origin, api, inside = false) {
       ts,
       id,
     );
-    logChange(db, "task_node", id, "upsert", next, origin, ts);
   });
   api.emit("task-nodes-changed", { id: id, op: "update" });
   return { ok: true, changed: true, node: rowNode(next, []) };

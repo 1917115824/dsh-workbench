@@ -4,7 +4,8 @@
  * 三件事：
  * 1. 调度：定时循环（默认，每账户独立到期）或 IMAP IDLE（服务器推 EXISTS）。
  * 2. 闸门：每一轮都先问 `vault.status`，保险箱锁着就整轮跳过——绝不为后台同步缓存明文密码。
- * 3. 通知：真正插入了新信才发 `mail.synced` 事件；装了消息插件再推一条消息中心提醒。
+ * 3. 通知：真正插入了新信才发 `mail.synced` 广播；再往宿主事件队列推一条 mail.messages-synced，
+ *    由订阅方（消息插件）自己消费，本插件不判断谁装了、也不等消费结果。
  *
  * 设计见 `docs/邮件自动同步设计.md`。
  */
@@ -15,7 +16,7 @@ const SCHED_TICK_MS = 5000; // 调度粒度：每 5 秒看一次谁到期，避�
 const START_DELAY_MS = 3000; // 应用启动后先让界面把首屏加载完
 const MAX_BACKOFF_MS = 5 * 60 * 1000;
 
-const defaults = { enabled: true, mode: "interval", intervalSec: 300, pageSize: 20, notify: true };
+const defaults = { enabled: true, mode: "interval", intervalSec: 300, pageSize: 20, notify: true, onUnlock: true };
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -33,13 +34,15 @@ export function createAutoSync({ db, engine, api, log }) {
 
   function config() {
     try {
-      const v = configValues(db);
+      // 值来自宿主统一配置中心的缓存（bindHostConfig 已接好），这里不再碰数据库。
+      const v = configValues();
       return {
         enabled: v["autosync.enabled"] !== false,
         mode: v["autosync.mode"] === "idle" ? "idle" : "interval",
         intervalSec: Math.min(Math.max(Number(v["autosync.intervalSec"]) || defaults.intervalSec, 60), 1800),
         pageSize: Math.min(Math.max(Number(v["list.pageSize"]) || defaults.pageSize, 10), 50),
         notify: v["autosync.notify"] !== false,
+        onUnlock: v["autosync.onUnlock"] !== false,
       };
     } catch {
       return { ...defaults };
@@ -97,7 +100,10 @@ export function createAutoSync({ db, engine, api, log }) {
       inserted: res.inserted,
       exists: res.exists,
     });
-    if (!cfg.notify || typeof api.hasDomain !== "function" || !api.hasDomain("wb-addon-message")) return;
+    // 通知走宿主事件队列：mail 只管把「哪些新信到了」推出去，不关心谁在消费，
+    // 也不判断消息插件装没装——没有订阅者时队列会把事件直接落 done。
+    if (!cfg.notify) return;
+    if (!api.events || typeof api.events.push !== "function") return;
     let rows = [];
     try {
       rows = db
@@ -109,26 +115,24 @@ export function createAutoSync({ db, engine, api, log }) {
       rows = [];
     }
     const latest = rows[0];
-    const title = "新邮件（" + (acc.name || acc.email) + "）：" + (latest?.subject || "（无主题）");
-    const body = rows
-      .map((r) => (r.from_name || r.from_addr || "未知发件人") + " · " + (r.subject || "（无主题）"))
-      .join("\n");
     try {
-      await api.call(
-        "message.send",
-        {
-          title: title.slice(0, 120),
-          body: body.slice(0, 3000),
-          level: "info",
-          source: "mail",
-          audience: "user",
-          // 同一批新信只提醒一次：uid 最大的那封变了才会生成新键。
-          dedupeKey: "mail:new:" + acc.id + ":" + (latest?.uid || res.exists || 0),
-          meta: { accountId: acc.id, inserted: res.inserted },
-        },
-      );
+      api.events.push("mail.messages-synced", {
+        accountId: acc.id,
+        accountName: acc.name || acc.email,
+        mailbox: res.mailbox,
+        inserted: res.inserted,
+        exists: res.exists,
+        // 同一批新信只提醒一次：uid 最大的那封变了才会生成新键。
+        latestUid: latest?.uid || res.exists || 0,
+        messages: rows.map((r) => ({
+          subject: r.subject || "",
+          fromName: r.from_name || "",
+          fromAddr: r.from_addr || "",
+          uid: r.uid,
+        })),
+      });
     } catch (error) {
-      log("mail: 推送到消息中心失败", message(error));
+      log("mail: 投递新邮件事件失败", message(error));
     }
   }
 
@@ -220,6 +224,43 @@ export function createAutoSync({ db, engine, api, log }) {
     })();
   }
 
+  /**
+   * 立刻同步一轮（不等下一个到期时间）。
+   *
+   * 触发场景：保险箱刚被解锁——这时候才拿得到密码，早点同步比等定时器体感好。
+   * 正在跑就跳过，保证同一时刻只有一轮在打服务器。
+   */
+  async function syncNow(reason) {
+    if (status.busy) return { skipped: true, reason: "busy" };
+    const cfg = config();
+    if (!cfg.enabled) return { skipped: true, reason: "disabled" };
+    if (await vaultLocked()) return { skipped: true, reason: "locked" };
+    status.busy = true;
+    let inserted = 0;
+    try {
+      const list = accounts();
+      for (const acc of list) {
+        await runAccount(acc, cfg);
+        inserted += Number(stateOf(acc.id).lastInserted) || 0;
+      }
+      log("mail: 触发即时同步（" + String(reason || "manual") + "），账户 " + list.length + " 个，新信 " + inserted + " 封");
+      return { accounts: list.length, inserted: inserted };
+    } finally {
+      status.busy = false;
+    }
+  }
+
+  /**
+   * 保险箱解锁触发的即时同步：先看 autosync.onUnlock 开关。
+   *
+   * 关掉时直接返回跳过结果、不进入 syncNow——不连服务器、不置 busy、也不写新信。
+   * 配置读不到时按默认 true 走，避免一次读库异常把即时同步永久关掉。
+   */
+  function syncOnUnlock(reason) {
+    if (!config().onUnlock) return Promise.resolve({ skipped: true, reason: "unlock-sync-off" });
+    return syncNow(reason);
+  }
+
   function start() {
     restart();
   }
@@ -284,14 +325,75 @@ export function createAutoSync({ db, engine, api, log }) {
       }),
     };
   }
-  return { start, stop, restart, statusReport, syncNew };
+  return { start, stop, restart, statusReport, syncNew, syncNow, syncOnUnlock };
 }
 
 /**
  * 只读状态：界面上要能看到"自动同步开没开、上一次什么时候成功、有没有因为保险箱锁着被跳过"。
  * 刻意不给任何写操作——开关和间隔都走 mail.configSet，避免两套配置入口。
  */
+const SKIP_REASONS = {
+  busy: "已有一轮同步在跑",
+  disabled: "自动同步已关闭",
+  locked: "保险箱仍锁着",
+  "unlock-sync-off": "配置里关闭了「解锁保险箱后立即同步」",
+};
+function skipReason(reason) {
+  return SKIP_REASONS[reason] || String(reason || "");
+}
+
 export function registerAutoSyncActions(api, autoSync) {
+  // 订阅查询入口：宿主每轮 drain 先问一次「此刻订阅哪些事件」，再决定是否投给 mail.onEvent。
+  // 读配置而不是缓存：用户一关「解锁保险箱后立即同步」，下一次投递就按新集合来。
+  api.action("mail.eventSubscriptions", {
+    // 与 mail.onEvent 同一权限边界：只允许宿主以 plugin 来源调用。
+    origins: ["plugin"],
+    description:
+      "内部订阅查询入口（由宿主事件队列按轮调用，不是给 agent/界面用的）：返回邮件域此刻需要接收的事件类型集合。自动同步或「解锁保险箱后立即同步」关闭时返回空集合。",
+    input: { type: "object", properties: {}, additionalProperties: false },
+    execute: () => {
+      try {
+        const v = configValues();
+        const on = v["autosync.enabled"] !== false && v["autosync.onUnlock"] !== false;
+        return { types: on ? ["vault.unlocked"] : [] };
+      } catch (error) {
+        // 配置还没就绪时按默认订阅处理：宁可多收一条事件，也不要漏掉解锁补齐。
+        api.log("mail: 读取订阅配置失败，按默认订阅处理", String((error && error.message) || error));
+        return { types: ["vault.unlocked"] };
+      }
+    },
+    render: (r) => {
+      const types = (r && r.types) || [];
+      return types.length ? "订阅事件：" + types.join("、") : "此刻不订阅事件";
+    },
+  });
+
+  api.action("mail.onEvent", {
+    // 只允许插件来源：由宿主事件队列投递，agent/界面调不到。
+    origins: ["plugin"],
+    description:
+      "内部事件入口（由宿主事件队列投递，不是给 agent/界面用的）：宿主把本插件订阅的所有事件都投到这里，按 args.type 分派。当前处理 vault.unlocked——保险箱解锁后立刻同步一轮收件箱，不必等定时器；「解锁保险箱后立即同步」关掉、自动同步关闭、正在同步或仍锁着时跳过并给出原因。",
+    input: {
+      type: "object",
+      properties: {
+        eventId: { type: "string", description: "宿主事件 id（记进日志便于溯源）" },
+        type: { type: "string", description: "事件类型，例如 vault.unlocked" },
+      },
+    },
+    execute: (args) => {
+      const type = String((args && args.type) || "");
+      if (type !== "vault.unlocked") return { ok: true, handled: false, type, ignored: true };
+      return autoSync
+        .syncOnUnlock("vault-unlocked:" + String((args && args.eventId) || ""))
+        .then((r) => Object.assign({ ok: true, handled: true, type }, r));
+    },
+    render: (r) => {
+      if (!r || r.ignored) return "已忽略未处理的事件";
+      if (r.skipped) return "跳过即时同步：" + skipReason(r.reason);
+      return "已即时同步：" + (r.accounts || 0) + " 个账户，新信 " + (r.inserted || 0) + " 封";
+    },
+  });
+
   api.action("mail.autoSyncStatus", {
     description: "只读：邮件自动同步的开关、方式、上次成功时间与每账户状态（受保险箱锁定影响时 counted 在 skippedLocked）",
     input: { type: "object", properties: {}, additionalProperties: false },

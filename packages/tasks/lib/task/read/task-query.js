@@ -1,6 +1,6 @@
-/** 列表查询。与 tasks.js 的循环依赖只在函数调用期读取，顶层不求值。 */
+/** 列表查询。助手统一从 ../kernel.js 取，不要再 import 注册表 tasks.js。 */
 import { idOf, addDays, todayStr, nodeMap, taskOut } from "../../db/db.js";
-import { asCode, STATUS_NAMES, STATUSES, requireTable, dateArg, withNotices, tagMissingNotices } from "../../tasks.js";
+import { asCode, STATUS_NAMES, STATUSES, requireTable, dateArg, withNotices, tagMissingNotices } from "../kernel.js";
 import { dateRangeFilter } from "./task-publish-filter.js";
 import { activityFilter } from "../../stats/activity-calendar.js";
 import { clampPriority } from "../model/task-priority.js";

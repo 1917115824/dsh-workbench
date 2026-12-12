@@ -1,29 +1,70 @@
+import { sessionKey } from "../session/roles.js";
 import { actionErrorText } from "../actions/action-output.js";
 import { randomUUID } from "node:crypto";
 import { getSyncStateText, setSyncStateText } from "../core/index.js";
-import { SyncEngine, SyncHttpError, listConflicts, resolveConflict } from "../sync/sync.js";
-import { createBackup, importBackup, normalizeImportPolicy } from "./backup.js";
+import { SyncEngine, SyncHttpError, listConflicts, pruneConflicts, resolveConflict } from "../sync/sync.js";
+import { createBackup, importBackup, normalizeBackupFormat, normalizeImportPolicy } from "./backup.js";
 import { publicCategories } from "./categories.js";
-export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, subscribers, listDomains, SHELL_VERSION, sessionModeOf, setSessionMode, audit, backupDomains, actionNames, invoke, log, schemaSnapshot }) {
-    /** 云端 fetch 封装（带 access token；401 时尝试 refresh 一次）。 */
-    async function cloudFetch(path, init, retry = true) {
+import { normalizeUrl } from "./cloud-config.js";
+import { buildDeviceInfo } from "./device/info.js";
+import { hostname } from "node:os";
+import { CLEAR_CONFIRM } from "./data-clear.js";
+import { shortDomain, stampOf } from "./migration/guard.js";
+/**
+ * 云端请求的默认超时。云端地址配错、或者私人云服务没起来时，TCP 会一直挂着等内核超时，
+ * 页面就会一直停在加载态；所以每个云端请求都必须带 deadline，内置探测用 3s，普通数据
+ * 请求给 5s。
+ */
+const CLOUD_TIMEOUT_MS = 5_000;
+const CLOUD_PROBE_TIMEOUT_MS = 3_000;
+/** 把超时与网络错误收敛成一句能读懂的原因，交给 /account 的 cloud_error 回显。 */
+function cloudRequestError(error, timeoutMs) {
+    const e = error;
+    const message = String(e?.message ?? error ?? "");
+    const aborted = e?.name === "AbortError" || /abort/i.test(message);
+    if (aborted)
+        return Object.assign(new Error("cloud request timed out after " + timeoutMs + "ms"), { code: "CLOUD_TIMEOUT" });
+    const cause = e?.cause ? String(e.cause.code ?? e.cause.message ?? "") : "";
+    return Object.assign(new Error("cloud request failed: " + message + (cause ? " (" + cause + ")" : "")), { code: "CLOUD_UNREACHABLE" });
+}
+export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, subscribers, listDomains, SHELL_VERSION, sessionRoles, audit, backupDomains, actionNames, invoke, log, schemaSnapshot, applyCloudConfig, reloadCloudConfigFromDisk, publicCloudConfig, clearAllData, extraSyncDomains, getSyncSchedule, onCredsChanged, dbPath, dataDir, resourcesContent }) {
+    /**
+     * 云端 fetch 封装（带 access token；401 时尝试 refresh 一次）。
+     * 第四个参数是超时预算：它保证请求一定有结果，调用方拿到的要么是数据、要么是带原因的异常。
+     */
+    async function cloudFetch(path, init, retry = true, timeoutMs = CLOUD_TIMEOUT_MS) {
         const headers = {
             "content-type": "application/json",
             ...init?.headers,
         };
         if (state.creds)
             headers.authorization = "Bearer " + state.creds.accessToken;
-        const res = await fetch(state.cloudUrl + path, {
-            ...init,
-            headers,
-            body: init?.json ? JSON.stringify(init.json) : init?.body,
-        });
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        let res;
+        try {
+            res = await fetch(state.cloudUrl + path, {
+                ...init,
+                headers,
+                body: init?.json ? JSON.stringify(init.json) : init?.body,
+                signal: init?.signal ?? controller.signal,
+            });
+        }
+        catch (e) {
+            throw cloudRequestError(e, timeoutMs);
+        }
+        finally {
+            clearTimeout(timer);
+        }
         if (res.status === 401 && retry && state.creds?.refreshToken) {
+            const refreshController = new AbortController();
+            const refreshTimer = setTimeout(() => refreshController.abort(), timeoutMs);
             const r = await fetch(state.cloudUrl + "/v1/auth/refresh", {
                 method: "POST",
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify({ refresh_token: state.creds.refreshToken }),
-            }).then((x) => x.json());
+                signal: refreshController.signal,
+            }).catch((e) => { throw cloudRequestError(e, timeoutMs); }).then((x) => { clearTimeout(refreshTimer); return x; }).then((x) => x.json());
             if (r.ok) {
                 state.creds = {
                     accessToken: r.accessToken,
@@ -32,12 +73,50 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                     deviceId: r.deviceId,
                 };
                 saveCreds(state.creds);
-                return cloudFetch(path, init, false);
+                return cloudFetch(path, init, false, timeoutMs);
             }
             state.creds = null;
             saveCreds(null);
         }
         return res.json();
+    }
+    /**
+     * 原始 Response 版本：给业务域的 setup.cloud 用。业务域自己读状态码与字节流，
+     * 宿主只负责带令牌、401 刷新一次；不设固定超时，长下载由调用方给 signal。
+     */
+    async function cloudRequest(path, init = {}, retry = true) {
+        const headers = { ...init.headers };
+        if (state.creds)
+            headers.authorization = "Bearer " + state.creds.accessToken;
+        let res;
+        try {
+            res = await fetch(state.cloudUrl + path, { ...init, headers });
+        }
+        catch (e) {
+            throw cloudRequestError(e, CLOUD_TIMEOUT_MS);
+        }
+        if (res.status === 401 && retry && state.creds?.refreshToken) {
+            const refreshed = await fetch(state.cloudUrl + "/v1/auth/refresh", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ refresh_token: state.creds.refreshToken }),
+            })
+                .then((x) => x.json())
+                .catch(() => null);
+            if (refreshed?.ok) {
+                state.creds = {
+                    accessToken: refreshed.accessToken,
+                    refreshToken: refreshed.refreshToken,
+                    userId: refreshed.userId,
+                    deviceId: refreshed.deviceId,
+                };
+                saveCreds(state.creds);
+                return cloudRequest(path, init, false);
+            }
+            state.creds = null;
+            saveCreds(null);
+        }
+        return res;
     }
     /** 云端健康检查缓存：首页/账号页共用，避免同步事件风暴时反复探测。 */
     let cloudHealthCache = null;
@@ -48,7 +127,7 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
             return cloudHealthCache.value;
         const started = now;
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3_000);
+        const timer = setTimeout(() => controller.abort(), CLOUD_PROBE_TIMEOUT_MS);
         let value;
         try {
             const res = await fetch(state.cloudUrl + "/v1/health", { signal: controller.signal });
@@ -79,25 +158,33 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
         const r = await cloudFetch(path, { method: "POST", json });
         if (r && r.ok === false) {
             const code = String(r.code ?? "sync_error");
-            const status = code === "version_conflict" || code === "sync_locked" || code.startsWith("session_") ? 409 : Number(r.status) || 400;
+            // 409 只留给「另一台设备正在同步」；会话失效类错误走 401，宿主据此重新 open，
+            // 不再像 v2 那样把会话过期的 401 当成 409 去重试树表版本。
+            const status = code === "sync_locked" ? 409 : code.startsWith("session_") ? 401 : Number(r.status) || 400;
             throw new SyncHttpError(status, code, String(r.error ?? code), r);
         }
         return r;
     }
     const syncTransport = {
         open: (protocol, deviceId) => syncCall("/v1/sync/open", { protocol, device_id: deviceId }),
+        summary: (body) => syncCall("/v1/sync/summary", body),
+        rows: (body) => syncCall("/v1/sync/rows", body),
         push: (body) => syncCall("/v1/sync/push", body),
-        pull: (body) => syncCall("/v1/sync/pull", body),
-        snapshot: (body) => syncCall("/v1/sync/snapshot", body),
         full: (body) => syncCall("/v1/sync/full", body),
         close: (body) => syncCall("/v1/sync/close", body),
     };
     function syncDomains() {
-        return [...domains.values()].map((rec) => ({
-            id: rec.def.id,
-            tables: rec.def.tables,
-            sync: rec.def.sync,
-        }));
+        // 业务域之后接上宿主自己的伪域（统一配置方案）：它们不是可注册插件，
+        // 但同样需要按「域 → 表」参与同步。
+        const extra = typeof extraSyncDomains === "function" ? extraSyncDomains() : [];
+        return [
+            ...[...domains.values()].map((rec) => ({
+                id: rec.def.id,
+                tables: rec.def.tables,
+                sync: rec.def.sync,
+            })),
+            ...extra,
+        ];
     }
     function ensureSyncIdentity() {
         if (!state.creds)
@@ -113,6 +200,13 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
         return { userId: state.creds.userId, deviceId: state.creds.deviceId, epoch };
     }
     let syncBusy = false;
+    // 进度快照：engine 每轮都新建，进度只能留在模块里，/sync/status 与顶栏才有同一份。
+    let syncProgress = null;
+    const onSyncEvent = (event, data) => {
+        if (event === "sync-status")
+            syncProgress = data;
+        emit(event, data);
+    };
     async function runSync() {
         if (syncBusy)
             return { ok: false, error: "sync already running", skipped: true };
@@ -127,7 +221,7 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                 userId: identity.userId,
                 deviceId: identity.deviceId,
                 epoch: identity.epoch,
-                onEvent: emit,
+                onEvent: onSyncEvent,
             });
             const report = await engine.run();
             return report;
@@ -261,23 +355,25 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                     // categories 是宿主定义的栏目表（顺序即首页顺序）；客户端缺它时回退单网格渲染。
                     return send(200, { ok: true, domains: listDomains(), categories: publicCategories(), shellVersion: SHELL_VERSION });
                 }
-                if (p === "/record" && m === "GET") {
-                    const sid = String(url.searchParams.get("sessionId") ?? "").trim();
-                    if (!sid)
-                        return send(400, { ok: false, error: "缺少 sessionId" });
-                    return send(200, { ok: true, sessionId: sid, enabled: sessionModeOf(state.db, sid) });
+                if (p === "/role-catalog" && (m === "GET" || m === "POST")) {
+                    try {
+                        const result = m === "GET" ? { roles: sessionRoles.catalog.list() } : sessionRoles.catalog.mutate(JSON.parse((await rawBodyOf(256 * 1024)).toString()));
+                        return send(200, { ok: true, ...result });
+                    }
+                    catch (error) {
+                        return send(400, { ok: false, error: error instanceof Error ? error.message : String(error) });
+                    }
                 }
-                if (p === "/record" && m === "POST") {
-                    const body = await bodyOf();
-                    const sid = String(body?.sessionId ?? "").trim();
-                    if (!sid || sid.length > 200)
-                        return send(400, { ok: false, error: "sessionId 不合法" });
-                    if (typeof body?.enabled !== "boolean")
-                        return send(400, { ok: false, error: "enabled 必须是布尔值" });
-                    const enabled = body.enabled === true;
-                    setSessionMode(state.db, sid, enabled, clock.now());
-                    emit("record-mode", { sessionId: sid, enabled });
-                    return send(200, { ok: true, sessionId: sid, enabled });
+                if (p === "/session-role" && (m === "GET" || m === "POST")) {
+                    try {
+                        const body = m === "POST" ? await bodyOf() : undefined;
+                        const sid = sessionKey(m === "GET" ? url.searchParams.get("sessionId") : body?.sessionId);
+                        const cfg = m === "GET" ? sessionRoles.info(sid) : sessionRoles.patch(sid, body);
+                        return send(200, { ok: true, ...cfg });
+                    }
+                    catch (error) {
+                        return send(400, { ok: false, error: error instanceof Error ? error.message : String(error) });
+                    }
                 }
                 if (p === "/audit" && m === "GET") {
                     // 审计页数据：列表 + 可选统计。参数与 audit.list 保持一致，便于同一套筛选复用到 UI。
@@ -304,6 +400,20 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                         return send(500, { ok: false, error: String((e && e.message) || e) });
                     }
                 }
+                if (p === "/resources/content" && (m === "GET" || m === "HEAD")) {
+                    // 资源库内容出口：宿主内置能力，不在子插件 hook 链路上，支持 Range 续传。
+                    if (typeof resourcesContent !== "function")
+                        return send(503, { ok: false, error: "resources unavailable" });
+                    const out = await resourcesContent(Object.fromEntries(url.searchParams), req.headers.range);
+                    res.writeHead(out.status, out.headers || {});
+                    if (out.body && typeof out.body.pipe === "function") {
+                        out.body.pipe(res);
+                    }
+                    else {
+                        res.end(out.body ? JSON.stringify(out.body) : "");
+                    }
+                    return;
+                }
                 if (p === "/schema" && m === "GET") {
                     // 只读 schema 快照：Action 页用它渲染运行时注册，不经过 action 执行链路。
                     try {
@@ -314,13 +424,44 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                         return send(500, { ok: false, error: String((e && e.message) || e) });
                     }
                 }
+                if (p === "/backup/domain-db" && m === "GET") {
+                    // 「导出本域库」：迁移失败的域不能用 modules 导出（backup 会挡 enabled=false），
+                    // 这里直接给整库快照文件，保证用户在任何失败形态下都能把数据拿出去。
+                    const domainId = String(url.searchParams.get("domain") ?? "").trim();
+                    if (!domainId)
+                        return send(400, { ok: false, error: "需要 domain" });
+                    if (!domains.has(domainId))
+                        return send(404, { ok: false, error: "没有这个业务域：" + domainId });
+                    try {
+                        const raw = state.db.serialize();
+                        const buffer = Buffer.from(raw);
+                        const filename = "workbench-" + shortDomain(domainId) + "-" + stampOf(clock.now()) + ".db";
+                        res.writeHead(200, {
+                            "content-type": "application/vnd.sqlite3",
+                            "content-disposition": "attachment; filename=\"" + filename + "\"",
+                            "content-length": buffer.length,
+                            "cache-control": "no-store",
+                        });
+                        res.end(buffer);
+                        return;
+                    }
+                    catch (e) {
+                        log("业务域整库导出失败", domainId, e);
+                        return send(500, { ok: false, code: "export", error: String((e && e.message) || e) });
+                    }
+                }
                 if (p === "/backup/export" && m === "GET") {
                     const raw = url.searchParams.get("modules");
                     const ids = raw && raw !== "all" ? raw.split(",").map((x) => x.trim()).filter(Boolean) : null;
+                    // v2：按表导出，`tables=域.表名,...`；旧调用方的 `modules` 仍接受，等价于该模块全部持久表。
+                    const rawTables = url.searchParams.get("tables");
+                    const tableIds = rawTables && rawTables !== "all" ? rawTables.split(",").map((x) => x.trim()).filter(Boolean) : null;
+                    // format 缺省 zip（可回导）；json/csv/txt 是只读导出，MIME 由导出侧给出。
+                    const format = normalizeBackupFormat(url.searchParams.get("format"));
                     try {
-                        const backup = await createBackup({ domains: backupDomains(), shellVersion: SHELL_VERSION, moduleIds: ids });
+                        const backup = await createBackup({ domains: backupDomains(), shellVersion: SHELL_VERSION, moduleIds: ids, tableIds, format });
                         res.writeHead(200, {
-                            "content-type": "application/zip",
+                            "content-type": backup.contentType,
                             "content-disposition": "attachment; filename=\"" + backup.filename + "\"",
                             "content-length": backup.buffer.length,
                             "cache-control": "no-store",
@@ -368,6 +509,29 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                         });
                     }
                 }
+                if (p === "/data/clear" && m === "POST") {
+                    const body = await bodyOf();
+                    const confirm = String((body && body.confirm) || "").trim();
+                    if (confirm !== CLEAR_CONFIRM) {
+                        return send(400, {
+                            ok: false,
+                            code: "confirm_required",
+                            error: "请先输入「" + CLEAR_CONFIRM + "」确认",
+                            confirm: CLEAR_CONFIRM,
+                        });
+                    }
+                    if (syncBusy) {
+                        return send(409, { ok: false, code: "sync_running", error: "正在同步，请稍后再试" });
+                    }
+                    try {
+                        const result = clearAllData();
+                        return send(200, { ok: true, ...result });
+                    }
+                    catch (e) {
+                        log("数据清空失败", String((e && e.message) || e));
+                        return send(500, { ok: false, code: "clear_failed", error: String((e && e.message) || e) });
+                    }
+                }
                 const actionM = /^\/domains\/([^/]+)\/actions\/([^/]+)$/.exec(p);
                 if (actionM && m === "POST") {
                     const id = decodeURIComponent(actionM[1]);
@@ -396,7 +560,7 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                         userId: identity?.userId ?? "",
                         deviceId: identity?.deviceId ?? "",
                         epoch: identity?.epoch ?? "",
-                        onEvent: emit,
+                        onEvent: onSyncEvent,
                     });
                     const cloud = state.creds
                         ? await cloudHealth()
@@ -405,13 +569,23 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                         ok: true,
                         logged_in: Boolean(state.creds),
                         ...engine.status(),
+                        // 声明为临时/未声明的表：同步页把它们列出来并说明「不参与同步」。
+                        excluded: engine.skippedTables(),
                         running: syncBusy,
+                        progress: syncProgress,
                         cloud,
+                        // 自动同步的排期：页面据此显示「下次同步」或「已暂停」。
+                        schedule: getSyncSchedule ? getSyncSchedule() : null,
                     });
                 }
                 if (p === "/sync/conflicts" && m === "GET") {
                     const limit = Number(url.searchParams.get("limit") ?? "100");
                     return send(200, { ok: true, conflicts: listConflicts(state.db, limit) });
+                }
+                // 清理「已自动处置」的冲突留档：只删本地记录，不碰业务数据。
+                if (p === "/sync/conflicts/prune" && m === "POST") {
+                    const removed = pruneConflicts(state.db);
+                    return send(200, { ok: true, removed });
                 }
                 const conflictM = /^\/sync\/conflicts\/(\d+)\/resolve$/.exec(p);
                 if (conflictM && m === "POST") {
@@ -423,13 +597,164 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                     const ok = resolveConflict(state.db, Number(conflictM[1]), action, clock.now(), syncDomains());
                     return send(ok ? 200 : 404, { ok });
                 }
+                if (p === "/cloud/config" && m === "GET") {
+                    // 命令行或别的进程可能刚改过配置文件，先对齐再回显。
+                    reloadCloudConfigFromDisk?.();
+                    return send(200, {
+                        ok: true,
+                        ...publicCloudConfig(state.cloudConfig),
+                        cloud_url: state.cloudUrl,
+                        logged_in: Boolean(state.creds),
+                    });
+                }
+                if (p === "/cloud/config" && m === "POST") {
+                    const b = await bodyOf();
+                    try {
+                        const cfg = applyCloudConfig(b);
+                        cloudHealthCache = null;
+                        return send(200, { ok: true, ...cfg });
+                    }
+                    catch (e) {
+                        return send(400, { ok: false, error: actionErrorText(e) });
+                    }
+                }
+                if (p === "/cloud/test" && m === "POST") {
+                    // 允许带草稿配置：设置页点“测试连接”时还没保存，必须按输入框里的地址与密钥探测，
+                    // 否则测的永远是上一次保存的地址。缺省才回落到已保存配置。
+                    const draft = await bodyOf().catch(() => ({}));
+                    const draftPrivate = (draft && draft.private) || {};
+                    let baseUrl = state.cloudConfig.sharedUrl;
+                    let token = "";
+                    let probeMode = state.cloudConfig.mode;
+                    if (draft && (draft.mode === "private" || draft.mode === "shared" || draft.mode === "none")) {
+                        probeMode = draft.mode;
+                    }
+                    if (probeMode === "none")
+                        return send(200, { ok: true, reachable: false, status: 0, mode: "none" });
+                    if (probeMode === "private")
+                        baseUrl = state.cloudConfig.private.url;
+                    if (probeMode === "private" && typeof draftPrivate.url === "string" && draftPrivate.url.trim()) {
+                        try {
+                            baseUrl = normalizeUrl(draftPrivate.url);
+                        }
+                        catch (e) {
+                            return send(200, {
+                                ok: true,
+                                reachable: false,
+                                status: 0,
+                                error: actionErrorText(e),
+                                mode: probeMode,
+                                base_url: draftPrivate.url,
+                            });
+                        }
+                    }
+                    if (probeMode === "private" && typeof draftPrivate.secret === "string" && draftPrivate.secret.trim()) {
+                        token = draftPrivate.secret.trim();
+                    }
+                    else if (probeMode === "private" && baseUrl === state.cloudConfig.private.url) {
+                        token = state.cloudConfig.private.secret;
+                    }
+                    else if (probeMode === "shared" && state.cloudConfig.mode === "shared") {
+                        token = state.creds?.accessToken || "";
+                    }
+                    const reasonOf = (e) => {
+                        const err = e;
+                        const cause = err && err.cause ? err.cause : null;
+                        const detail = (cause && (cause.code || cause.message)) || (err && err.message) || String(e);
+                        return String(detail);
+                    };
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), CLOUD_PROBE_TIMEOUT_MS);
+                    const started = Date.now();
+                    let health;
+                    try {
+                        const res = await fetch(baseUrl + "/v1/health", { signal: controller.signal });
+                        health = { reachable: res.ok, status: res.status, ...(res.ok ? await res.json() : {}) };
+                    }
+                    catch (e) {
+                        health = { reachable: false, status: 0, error: reasonOf(e) };
+                    }
+                    finally {
+                        clearTimeout(timer);
+                    }
+                    let account = null;
+                    if (token) {
+                        try {
+                            const res = await fetch(baseUrl + "/v1/me", {
+                                headers: { authorization: "Bearer " + token },
+                            });
+                            if (res.ok)
+                                account = await res.json();
+                            else if (res.status === 401)
+                                account = { unauthorized: true };
+                        }
+                        catch {
+                            account = null;
+                        }
+                    }
+                    return send(200, {
+                        ok: true,
+                        ...health,
+                        base_url: baseUrl,
+                        latency_ms: Date.now() - started,
+                        authorized: Boolean(account && !account.unauthorized),
+                        unauthorized: Boolean(account && account.unauthorized),
+                        user: account && !account.unauthorized ? account.user : null,
+                        devices: account && !account.unauthorized && Array.isArray(account.devices) ? account.devices : [],
+                        mode: probeMode,
+                    });
+                }
                 if (p === "/account" && m === "GET") {
+                    reloadCloudConfigFromDisk?.();
+                    // 云端连不上不等于「没配置云端」：类型照已保存的配置回显，另用 cloud_reachable
+                    // 说明这一轮探测结果，界面才能区分「仅本机」与「私人云端但服务没起来」。
+                    const cloudMode = state.cloudConfig.mode;
                     if (!state.creds)
-                        return send(200, { ok: true, logged_in: false });
-                    const me = await cloudFetch("/v1/me");
-                    return send(200, { ok: true, logged_in: true, user: me.user, devices: me.devices });
+                        return send(200, { ok: true, logged_in: false, mode: cloudMode, cloud_reachable: null });
+                    try {
+                        const me = await cloudFetch("/v1/me", undefined, true, CLOUD_PROBE_TIMEOUT_MS);
+                        return send(200, { ok: true, logged_in: true, mode: cloudMode, cloud_reachable: true, user: me.user, devices: me.devices });
+                    }
+                    catch (e) {
+                        return send(200, {
+                            ok: true,
+                            logged_in: false,
+                            mode: cloudMode,
+                            cloud_reachable: false,
+                            cloud_error: actionErrorText(e),
+                        });
+                    }
+                }
+                if (p === "/device" && m === "GET") {
+                    // 只读本机、不探测云端：云端连不上时这张卡仍要能说清「这台机器是谁」。
+                    // 字段由 buildDeviceInfo 逐个挑，密钥/令牌一律不进入返回体。
+                    const identity = state.creds ? ensureSyncIdentity() : null;
+                    const status = new SyncEngine({
+                        db: state.db,
+                        domains: syncDomains(),
+                        transport: syncTransport,
+                        clock,
+                        userId: identity?.userId ?? "",
+                        deviceId: identity?.deviceId ?? "",
+                        epoch: identity?.epoch ?? "",
+                        onEvent: onSyncEvent,
+                    }).status();
+                    return send(200, buildDeviceInfo({
+                        db: state.db,
+                        dbPath: String(dbPath ?? ""),
+                        dataDir: String(dataDir ?? ""),
+                        shellVersion: SHELL_VERSION,
+                        cloudConfig: state.cloudConfig,
+                        creds: state.creds ? { userId: state.creds.userId, deviceId: state.creds.deviceId } : null,
+                        sync: status,
+                        hostname: hostname(),
+                        env: process.env,
+                    }));
                 }
                 if (p === "/account/login" && m === "POST") {
+                    if (state.cloudConfig.mode !== "shared") {
+                        return send(400, { ok: false, error: "当前云端类型不是共享云端" });
+                    }
                     const b = await bodyOf();
                     const deviceId = state.creds?.deviceId ?? "shell-" + Math.random().toString(36).slice(2, 10);
                     const r = await cloudFetch(b.signup ? "/v1/auth/signup" : "/v1/auth/login", {
@@ -446,15 +771,20 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                         saveCreds(state.creds);
                         cloudHealthCache = null;
                         emit("account-changed", { logged_in: true });
+                        onCredsChanged?.();
                         void runSync().catch((e) => log("登录后首轮同步失败", e));
                     }
                     return send(r.ok ? 200 : 401, r);
                 }
                 if (p === "/account/logout" && m === "POST") {
+                    if (state.cloudConfig.mode === "private") {
+                        return send(400, { ok: false, error: "私人云端不需要退出登录，请在云端设置中停用" });
+                    }
                     state.creds = null;
                     saveCreds(null);
                     cloudHealthCache = null;
                     emit("account-changed", { logged_in: false });
+                    onCredsChanged?.();
                     return send(200, { ok: true });
                 }
                 return send(404, { ok: false, error: "no route " + m + " " + p });
@@ -464,5 +794,5 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
             }
         },
     }, "workbench-http"), "workbench-http");
-    return { runSync };
+    return { runSync, cloudRequest };
 }

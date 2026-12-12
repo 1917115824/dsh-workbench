@@ -6,31 +6,40 @@
  * 也不提供 exportData/importData，因此不会进入备份包。
  */
 
+import { createTableSql, defineTable, ensureTable } from "../../lib/backend/schema.js";
+
 export const MESSAGE_TABLE = "message";
 
-export const MESSAGE_DDL = [
-  "CREATE TABLE IF NOT EXISTS message (" +
-    "id TEXT PRIMARY KEY," +
-    "title TEXT NOT NULL," +
-    "body TEXT NOT NULL DEFAULT ''," +
-    "level TEXT NOT NULL DEFAULT 'info'," +
-    "source TEXT NOT NULL DEFAULT ''," +
-    "audience TEXT NOT NULL DEFAULT 'all'," +
-    "dedupe_key TEXT," +
-    "meta TEXT NOT NULL DEFAULT ''," +
-    "created_at INTEGER NOT NULL," +
-    "read_at INTEGER," +
-    "deleted_at INTEGER," +
-    "rev INTEGER NOT NULL DEFAULT 1" +
-    ");",
-];
+const MESSAGE_TABLE_DEF = defineTable({
+  name: MESSAGE_TABLE,
+  columns: [
+    { name: "id", type: "TEXT", primaryKey: true },
+    { name: "title", type: "TEXT", notNull: true },
+    { name: "body", type: "TEXT", notNull: true, default: "" },
+    { name: "level", type: "TEXT", notNull: true, default: "info" },
+    { name: "source", type: "TEXT", notNull: true, default: "" },
+    { name: "audience", type: "TEXT", notNull: true, default: "all" },
+    { name: "dedupe_key", type: "TEXT" },
+    { name: "meta", type: "TEXT", notNull: true, default: "" },
+    { name: "created_at", type: "INTEGER", notNull: true },
+    { name: "read_at", type: "INTEGER" },
+    { name: "deleted_at", type: "INTEGER" },
+    { name: "rev", type: "INTEGER", notNull: true, default: 1 },
+  ],
+  indexes: [
+    // 去重键只在存活行之间唯一：软删掉的旧消息不占位。
+    "CREATE UNIQUE INDEX IF NOT EXISTS uk_message_dedupe ON message(dedupe_key) WHERE dedupe_key IS NOT NULL AND deleted_at IS NULL;",
+    "CREATE INDEX IF NOT EXISTS idx_message_created ON message(deleted_at, created_at DESC);",
+    "CREATE INDEX IF NOT EXISTS idx_message_unread ON message(deleted_at, read_at);",
+  ],
+});
 
-export const MESSAGE_INDEX_DDL = [
-  // 去重键只在存活行之间唯一：软删掉的旧消息不占位。
-  "CREATE UNIQUE INDEX IF NOT EXISTS uk_message_dedupe ON message(dedupe_key) WHERE dedupe_key IS NOT NULL AND deleted_at IS NULL;",
-  "CREATE INDEX IF NOT EXISTS idx_message_created ON message(deleted_at, created_at DESC);",
-  "CREATE INDEX IF NOT EXISTS idx_message_unread ON message(deleted_at, read_at);",
-];
+/** 声明式表结构：建表、补列、索引都由此展开，供结构审计读取。 */
+export const SCHEMA_TABLES = [MESSAGE_TABLE_DEF];
+
+/** 兼容既有导出：由同一份声明生成。 */
+export const MESSAGE_DDL = [createTableSql(MESSAGE_TABLE_DEF)];
+export const MESSAGE_INDEX_DDL = MESSAGE_TABLE_DEF.indexes;
 
 let clockNow = null;
 let lastTs = 0;
@@ -97,14 +106,6 @@ export function rowMessage(row) {
   };
 }
 
-export function ensureSchema(db, log) {
-  const logger = typeof log === "function" ? log : function () {};
-  for (const sql of MESSAGE_DDL) db.exec(sql);
-  for (const sql of MESSAGE_INDEX_DDL) {
-    try {
-      db.exec(sql);
-    } catch (error) {
-      logger("message addon: 索引创建失败：" + String((error && error.message) || error));
-    }
-  }
+export function ensureSchema(db) {
+  for (const table of SCHEMA_TABLES) ensureTable(db, table);
 }

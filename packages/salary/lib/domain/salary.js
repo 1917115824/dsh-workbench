@@ -176,6 +176,86 @@ export function createSalary({ db, host, log }) {
     return { deleted: true, id: row.id };
   }
 
+  // 备份导入：按 id UPSERT，id 对不上再用自然键（发薪日 + 所属期 + 应发 + 实发 + 备注）兜底。
+  // 三档策略与 docs/specs/15-数据备份.md 一致；软删的行不参与匹配，也不会被复活。
+  const IMPORT_POLICIES = ["newest", "skip", "overwrite"];
+  const IMPORT_KEYS = MONEY_FIELDS.map((f) => f.column);
+
+  function importRow(raw) {
+    const payDate = requireDate(raw.payDate, "发薪日期");
+    const cycle = normalizeCycle(raw.cycle);
+    const employmentType = normalizeEmploymentType(raw.employmentType);
+    const period = incomePeriod(raw.incomePeriod, payDate, cycle);
+    const money = moneyInput(raw);
+    const gross = hasValue(raw.grossPay) ? money.grossPay : derivedTotals(money).gross;
+    const net = hasValue(raw.netPay) ? money.netPay : round2(Math.max(gross - sumKeys(money, SOCIAL_KEYS) - money.incomeTax - money.postTaxDeduction, 0));
+    const note = String(raw.note === undefined ? "" : raw.note).trim();
+    const stamp = {
+      created: Number(raw.createdAt) > 0 ? Number(raw.createdAt) : now(),
+      updated: Number(raw.updatedAt) > 0 ? Number(raw.updatedAt) : now(),
+      rev: Number(raw.rev) > 0 ? Number(raw.rev) : 1,
+    };
+    const backupId = typeof raw.id === "string" ? raw.id.trim() : "";
+    let local = backupId ? one("SELECT * FROM salary_record WHERE id=?", backupId) : null;
+    if (!local) {
+      local = one(
+        `SELECT * FROM salary_record WHERE deleted_at IS NULL AND pay_date=? AND IFNULL(income_period,'')=?
+           AND ABS(gross_pay-?)<0.005 AND ABS(net_pay-?)<0.005 AND note=? ORDER BY created_at LIMIT 1`,
+        payDate,
+        period || "",
+        gross,
+        net,
+        note,
+      );
+    }
+    const values = MONEY_FIELDS.map((f) => (f.key === "grossPay" ? gross : f.key === "netPay" ? net : money[f.key]));
+    return {
+      local,
+      stamp,
+      row: [payDate, period, cycle, employmentType, ...values, note],
+    };
+  }
+
+  function importRecords(records, policy) {
+    const mode = IMPORT_POLICIES.includes(policy) ? policy : "newest";
+    const report = { ok: true, imported: 0, skipped: 0, failed: 0, policy: mode };
+    const list = Array.isArray(records) ? records : [];
+    const columns = ["pay_date", "income_period", "cycle", "employment_type", ...IMPORT_KEYS, "note"];
+    const assignments = columns.map((column) => column + "=excluded." + column).join(", ");
+    for (const raw of list) {
+      try {
+        if (!raw || typeof raw !== "object") throw new Error("工资记录格式不正确");
+        const { local, stamp, row } = importRow(raw);
+        if (local && local.deleted_at !== null && local.deleted_at !== undefined) {
+          report.skipped += 1;
+          continue;
+        }
+        if (local) {
+          const outdated = mode === "newest" && Number(local.updated_at) >= stamp.updated;
+          if (mode === "skip" || outdated) {
+            report.skipped += 1;
+            continue;
+          }
+        }
+        const id = local ? local.id : (typeof raw.id === "string" && raw.id.trim() ? raw.id.trim() : newId("sal"));
+        run(
+          `INSERT INTO salary_record (id, ${columns.join(", ")}, created_at, updated_at, rev) VALUES (${Array.from({ length: columns.length + 4 }, () => "?").join(", ")})
+           ON CONFLICT(id) DO UPDATE SET ${assignments}, created_at=excluded.created_at, updated_at=excluded.updated_at, rev=excluded.rev, deleted_at=NULL`,
+          id,
+          ...row,
+          stamp.created,
+          stamp.updated,
+          stamp.rev,
+        );
+        report.imported += 1;
+      } catch {
+        report.failed += 1;
+      }
+    }
+    report.ok = report.failed === 0;
+    return report;
+  }
+
   function breakdown(rows) {
     const fields = {};
     for (const field of MONEY_FIELDS) fields[field.key] = round2(rows.reduce((sum, r) => sum + (Number(r[field.key]) || 0), 0));
@@ -334,11 +414,6 @@ export function createSalary({ db, host, log }) {
     return all("SELECT * FROM salary_record WHERE deleted_at IS NULL ORDER BY pay_date, created_at").map(salaryRow);
   }
 
-  function dataQuery(input = {}) {
-    if (input.table !== "salary_record") throw new Error("不允许查询该表");
-    const limit = Math.min(Math.max(Number(input.limit) || 20, 1), 100);
-    return { table: input.table, rows: all("SELECT * FROM salary_record LIMIT ?", limit).map(salaryRow) };
-  }
 
-  return { status, list, get, create, update, remove, stats, dump, dataQuery, record };
+  return { status, list, get, create, update, remove, stats, dump, record, importRecords };
 }

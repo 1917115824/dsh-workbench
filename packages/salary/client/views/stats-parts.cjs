@@ -1,4 +1,5 @@
 "use strict";
+var SS = require("../../../lib/scroll-strip.cjs");
 /**
  * 统计页的纯渲染件：只接收数据与回调，不持有状态。
  * 折线本体统一走 packages/addons/lib/stats-charts.cjs 的 Trend，
@@ -7,16 +8,16 @@
 
 // 与 styles.cjs 里的 .wbsal-series i.s* / .wbsal-line.s* 同色，避免图例与折线不同色。
 var TONE_COLOR = {
-  s1: "var(--wb-accent,#2563eb)",
-  s2: "var(--wb-ok,#16a34a)",
-  s3: "var(--wb-warn,#d97706)",
-  s4: "color-mix(in oklab,var(--wb-accent,#2563eb) 45%,var(--wb-danger,#dc2626))",
-  s5: "color-mix(in oklab,var(--wb-ok,#16a34a) 55%,var(--wb-accent,#2563eb))",
-  s6: "color-mix(in oklab,var(--wb-warn,#d97706) 60%,var(--wb-danger,#dc2626))",
-  sum: "color-mix(in oklab,var(--wb-muted,#8b94a6) 45%,var(--wb-accent,#2563eb))",
-  t1: "var(--wb-accent,#2563eb)",
-  t2: "color-mix(in oklab,var(--wb-ok,#16a34a) 60%,var(--wb-muted,#8b94a6))",
-  t3: "color-mix(in oklab,var(--wb-warn,#d97706) 55%,var(--wb-muted,#8b94a6))",
+  s1: "var(--wb-accent)",
+  s2: "var(--wb-ok)",
+  s3: "var(--wb-warn)",
+  s4: "color-mix(in oklab,var(--wb-accent) 45%,var(--wb-danger))",
+  s5: "color-mix(in oklab,var(--wb-ok) 55%,var(--wb-accent))",
+  s6: "color-mix(in oklab,var(--wb-warn) 60%,var(--wb-danger))",
+  sum: "color-mix(in oklab,var(--wb-muted) 45%,var(--wb-accent))",
+  t1: "var(--wb-accent)",
+  t2: "color-mix(in oklab,var(--wb-ok) 60%,var(--wb-muted))",
+  t3: "color-mix(in oklab,var(--wb-warn) 55%,var(--wb-muted))",
 };
 
 /** 分段式小开关：口径 / 金额口径 / 年份切换共用。 */
@@ -31,15 +32,26 @@ function segGroup(h, options, value, onPick, ariaLabel) {
 }
 
 /** 图例即开关：点一下隐藏对应折线，再点恢复。 */
-function seriesSwitch(h, series, shown, onToggle, ariaLabel) {
-  return h("div", { className: "wbsal-series", role: "group", "aria-label": ariaLabel }, series.map(function (m) {
+/**
+ * 折线开关组。
+ * opts.strip 为真时套共享 ScrollStrip：窄档六条线横排会挤出视口，横滑只是这里的局部手段，
+ * 主结构（月份/分区）绝不靠横滑承载。
+ */
+function seriesSwitch(h, series, shown, onToggle, ariaLabel, opts) {
+  var buttons = series.map(function (m) {
     return h("button", {
       key: m.key, type: "button", className: shown[m.key] === false ? "off" : "",
       "aria-pressed": shown[m.key] !== false,
       title: (shown[m.key] === false ? "显示" : "隐藏") + m.label,
       onClick: function () { onToggle(m.key); },
     }, h("i", { className: m.tone }), m.label);
-  }));
+  });
+  if (opts && opts.strip) {
+    // 横滑条外面仍套 .wbsal-series：色点与圆角按钮的样式按这条类名走，缺了它会退回原生按钮。
+    return h("div", { className: "wbsal-series wbsal-series-strip" },
+      h(SS.ScrollStrip, { h: h, React: opts.React, label: ariaLabel, role: "group" }, buttons));
+  }
+  return h("div", { className: "wbsal-series", role: "group", "aria-label": ariaLabel }, buttons);
 }
 
 function anyShown(series, shown) {
@@ -59,8 +71,10 @@ function tipCard(h, ctx) {
   if (ctx.note) kids.push(h("em", { key: "n" }, ctx.note));
   var length = ctx.length || 1;
   var ratio = length > 1 ? ctx.index / (length - 1) : 0;
+  // 380px 级别下提示卡本身就有 148px 宽，靠边时再按中心定位会溢出卡片，左右两档都钳住。
+  var side = ratio > 0.62 ? " is-right" : ratio < 0.14 ? " is-left" : "";
   return h("div", {
-    className: "wbsal-tip" + (ratio > 0.62 ? " is-right" : ""),
+    className: "wbsal-tip" + side,
     style: { left: (ratio * 100) + "%" },
   }, kids);
 }
@@ -81,20 +95,36 @@ function trendCard(opts) {
   // 悬停下标只在合法范围内生效，tipTitle/tipRows 传回调时也要防越界取到 undefined。
   var idx = typeof opts.hover === "number" && opts.hover >= 0 && opts.hover < rows.length ? opts.hover : null;
   var row = idx === null ? null : rows[idx];
+  // 共享 Trend 只认鼠标（onMouseEnter/onMouseLeave）；触屏要靠外层补一次点选：
+  // 按下落在折线区域内就定位到最近的点，落在绘图区外则清除提示。
+  function pickByPointer(event) {
+    if (!opts.onHover || !rows.length) return;
+    if (event.pointerType === "mouse") return;
+    var host = event.currentTarget.getBoundingClientRect();
+    var left = opts.left || 60;
+    var usable = host.width - left - 12;
+    if (usable <= 0) return;
+    var ratio = (event.clientX - host.left - left) / usable;
+    if (ratio < -0.05 || ratio > 1.05) { opts.onHover(null); return; }
+    opts.onHover(Math.round(Math.max(0, Math.min(1, ratio)) * (rows.length - 1)));
+  }
   return h("div", { className: "wbsal-card wbsal-section" },
     h("div", { className: "wbsal-section-head" },
       h("h3", null, opts.title),
       h("div", { className: "wbsal-section-tools" },
         opts.note ? h("span", { className: "wbsal-section-note" }, opts.note) : null,
-        seriesSwitch(h, opts.series || [], shown, opts.onToggle, (opts.title || "折线") + "显示开关"))),
+        seriesSwitch(h, opts.series || [], shown, opts.onToggle, (opts.title || "折线") + "显示开关", { strip: opts.strip, React: opts.React }))),
     empty
       ? h(CH.Empty, { text: opts.emptyText || "还没有可画的记录" })
-      : h("div", { className: "wbsal-linechart" },
+      : h("div", { className: "wbsal-linechart", onPointerDown: pickByPointer },
         h(CH.Trend, {
           data: rows.map(function (row) { return row; }),
           series: series,
           lang: opts.lang,
           height: opts.height || 210,
+          // 窄档左右留白各留 44/12，画布不会被刻度吃掉一半。
+          left: opts.left || 60,
+          right: 12,
           showLegend: false,
           visible: shown,
           active: idx,

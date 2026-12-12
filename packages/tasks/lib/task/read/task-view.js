@@ -1,41 +1,6 @@
 /**
- * 任务 action 的文本渲染与历史查询：不碰写入路径，方便单独阅读与测试。
+ * 任务 action 的文本渲染：不碰写入路径，方便单独阅读与测试。
  */
-
-import { idOf } from "../../db/db.js";
-
-export function taskHistory(db, args) {
-  const id = idOf(args.id || args.taskId);
-  if (!id) throw new Error("缺少 id");
-  const limit = Math.max(1, Math.min(500, Number(args.limit) || 50));
-  const rows = db.prepare(
-    "SELECT op, payload, origin, updated_at FROM sync_change_log WHERE table_name='task' AND row_id=? ORDER BY updated_at DESC LIMIT ?",
-  ).all(id, limit);
-  const entries = rows.map(function (r) {
-    let payload = null;
-    try { payload = r.payload ? JSON.parse(String(r.payload)) : null; } catch (e) { payload = String(r.payload || ""); }
-    return { op: String(r.op), origin: r.origin || null, at: r.updated_at, payload: payload };
-  });
-  return { id: String(id), count: entries.length, entries: entries };
-}
-
-export function changelog(db, args) {
-  const limit = Math.max(1, Math.min(1000, Number(args.limit) || 100));
-  const since = args.since ? String(args.since) : null;
-  const tables = Array.isArray(args.tables) && args.tables.length ? args.tables.map(String) : ["task", "tag_mapping"];
-  const where = ["table_name IN (" + tables.map(function () { return "?"; }).join(",") + ")"];
-  const params = tables.slice();
-  if (since) { where.push("updated_at>=?"); params.push(since); }
-  params.push(limit);
-  const stmt = db.prepare(
-    "SELECT table_name, row_id, op, origin, updated_at FROM sync_change_log WHERE " + where.join(" AND ") + " ORDER BY updated_at DESC LIMIT ?",
-  );
-  const rows = stmt.all.apply(stmt, params);
-  return { since: since, count: rows.length, entries: rows.map(function (r) {
-    return { table: r.table_name, rowId: r.row_id, op: r.op, origin: r.origin || null, at: r.updated_at };
-  }) };
-}
-
 
 const STATUS_TEXT = { "0": "已开启", "1": "已关闭", "2": "已完成", "3": "已重启", "4": "已接取" };
 

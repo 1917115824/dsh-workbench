@@ -1,17 +1,18 @@
 /**
- * 任务插件的配置项：白名单 schema + 本地读写。
+ * 任务插件的配置项：白名单声明 + 宿主统一配置中心的读缓存。
  *
- * 配置只存覆盖项，默认值留在代码里；存放位置是已有的 meta 表
- * （键 `config.tasks.<id>`），因此不建新表、不参与云端同步，也不进入备份。
- * 读取永远宽松：表缺失/JSON 坏/取值越界都回退默认值并给出 warnings；
- * 只有 configSet 会抛错（带 id 与原因）。
+ * 配置的定义（ITEMS/GROUPS）仍是本文件里的唯一事实源，但「配置方案」的存储、
+ * 校验与写入全部交给宿主：registerDomain 时用 configDecl() 声明，宿主登记到
+ * host_config_scheme，并按 `configScheme.<业务域>.active` 决定本机当前方案。
+ * 因此本文件不再建表、不再读写 meta 覆盖项、也不再做方案 CRUD。
+ *
+ * 读取路径是 `api.config.values()` 的本地缓存：首次读取时整份取回并按声明校验
+ * 一次（越界/坏值回退默认并记 warning，与旧行为一致），宿主 onChange 时失效。
+ * 配置读写只走宿主配置中心（wb.configCenter*）；插件不再注册 tasks.config* 兼容 action。
  */
-
-import { tableExists, tx } from "../db/db.js";
 
 export const DOMAIN = "tasks";
 export const SCHEMA_VERSION = 1;
-
 const GROUPS = [
   { id: "ui", zh: "界面", en: "Interface" },
   { id: "list", zh: "列表", en: "List" },
@@ -148,22 +149,22 @@ const ITEMS = [
     aliases: { recentPublish: "recent", recentDone: "recent", recentShutdown: "recent", trend: "eventTrend" },
   },
   {
-    id: "stats.recentPublishLimit", group: "stats", type: "int", surface: "ui", apply: "mount", default: 10, min: 1, max: 50,
+    id: "stats.recentPublishLimit", condition: { dependent_config_key: "stats.sections", condition_value: "recent" }, group: "stats", type: "int", surface: "ui", apply: "mount", default: 10, min: 1, max: 50,
     zh: "最近发布条数", en: "Recently published rows",
     hintZh: "「最近发布」区块显示多少条（1–50）", hintEn: "Rows in Recently published (1–50)",
   },
   {
-    id: "stats.recentDoneLimit", group: "stats", type: "int", surface: "ui", apply: "mount", default: 10, min: 1, max: 50,
+    id: "stats.recentDoneLimit", condition: { dependent_config_key: "stats.sections", condition_value: "recent" }, group: "stats", type: "int", surface: "ui", apply: "mount", default: 10, min: 1, max: 50,
     zh: "最近完成条数", en: "Recently completed rows",
     hintZh: "「最近完成」区块显示多少条（1–50）", hintEn: "Rows in Recently completed (1–50)",
   },
   {
-    id: "stats.recentShutdownLimit", group: "stats", type: "int", surface: "ui", apply: "mount", default: 10, min: 1, max: 50,
+    id: "stats.recentShutdownLimit", condition: { dependent_config_key: "stats.sections", condition_value: "recent" }, group: "stats", type: "int", surface: "ui", apply: "mount", default: 10, min: 1, max: 50,
     zh: "最近关闭条数", en: "Recently closed rows",
     hintZh: "「最近关闭」区块显示多少条（1–50）", hintEn: "Rows in Recently closed (1–50)",
   },
   {
-    id: "stats.recentClaimedLimit", group: "stats", type: "int", surface: "ui", apply: "mount", default: 10, min: 1, max: 50,
+    id: "stats.recentClaimedLimit", condition: { dependent_config_key: "stats.sections", condition_value: "recent" }, group: "stats", type: "int", surface: "ui", apply: "mount", default: 10, min: 1, max: 50,
     zh: "最近接取条数", en: "Recently claimed rows",
     hintZh: "「最近接取」页签显示多少条（1–50）；只统计有真实接取时间的任务", hintEn: "Rows in Recently claimed (1–50); only tasks with a real claim time",
   },
@@ -201,56 +202,150 @@ const ITEMS = [
   },
 ];
 
-const BY_ID = Object.create(null);
-for (const item of ITEMS) BY_ID[item.id] = item;
-
-function keyOf(id) {
-  return "config." + DOMAIN + "." + id;
-}
-
-function ensureMeta(db) {
-  if (!tableExists(db, "meta")) {
-    db.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);");
-  }
-}
-
-function metaSet(db, key, value) {
-  db.prepare("INSERT INTO meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(String(key), String(value));
-}
-
-function metaDelete(db, key) {
-  db.prepare("DELETE FROM meta WHERE k=?").run(String(key));
-}
-
-function metaRows(db) {
-  try {
-    return db.prepare("SELECT k,v FROM meta WHERE k LIKE ?").all("config." + DOMAIN + ".%");
-  } catch (e) {
-    return [];
-  }
-}
+/* ── 声明：旧 ITEMS/GROUPS → 宿主 DomainConfigDecl ───────────────────── */
 
 function optionsOf(item) {
   return (item.values || []).map(function (o) {
-    return { value: o.value, zh: o.zh, en: o.en };
+    return { value: o.value, label: o.zh };
   });
 }
 
-function publicItem(item) {
+/** 旧 type 映射：bool→switch、int→slider、enum→select、multi→multiselect、string→input/textarea。 */
+function uiOf(item) {
+  if (item.type === "bool" || item.type === "boolean") return { uiType: "switch", valueType: "boolean" };
+  if (item.type === "int" || item.type === "number") return { uiType: "slider", valueType: "number" };
+  if (item.type === "multi") return { uiType: "multiselect", valueType: "string[]" };
+  if (item.type === "enum") {
+    const values = (item.values || []).map(function (o) { return o.value; });
+    const numeric = values.length > 0 && values.every(function (v) { return typeof v === "number"; });
+    return { uiType: "select", valueType: numeric ? "number" : "string" };
+  }
+  // 纯文本一律 input；旧 ITEMS 里暂时没有长文本项，保留 textarea 的映射入口。
+  return { uiType: item.multiline ? "textarea" : "input", valueType: "string" };
+}
+
+function declItem(item, index) {
+  const ui = uiOf(item);
   const out = {
-    id: item.id, group: item.group, surface: item.surface, apply: item.apply,
-    type: item.type, default: item.default, zh: item.zh, en: item.en,
-    hintZh: item.hintZh || "", hintEn: item.hintEn || "",
+    key: item.id,
+    name: item.zh,
+    description: item.hintZh || "",
+    group: item.group,
+    uiType: ui.uiType,
+    valueType: ui.valueType,
+    order: index,
+    default: item.default,
   };
-  if (item.values) out.options = optionsOf(item);
   if (item.min !== undefined) out.min = item.min;
   if (item.max !== undefined) out.max = item.max;
+  if (ui.uiType === "slider") out.step = 1;
+  if (item.values) out.options = optionsOf(item);
+  // 条件展示由宿主统一执行：声明里写依赖，页面不再逐处手写判断。
+  if (item.condition) out.condition = item.condition;
+
   return out;
 }
 
-function typeLabel(item) {
-  return item.id + "（" + item.type + "）";
+/** 宿主 DomainConfigDecl：registerDomain({ config: configDecl() }) 用。 */
+export function configDecl() {
+  return {
+    groups: GROUPS.map(function (group, index) {
+      return { key: group.id, title: group.zh, order: index };
+    }),
+    items: ITEMS.map(declItem),
+  };
 }
+
+/* ── 读取：api.config 值缓存 ─────────────────────────────────────────── */
+
+let hostConfig = null;
+let unsubscribe = null;
+let cachedValues = null;
+let cachedWarnings = [];
+
+/** setup 时把宿主配置句柄与 action 调用器接进来；重复绑定会先退订旧监听。 */
+export function bindHostConfig(api) {
+  if (!api) return;
+  hostConfig = api.config && typeof api.config.values === "function" ? api.config : null;
+  if (unsubscribe) {
+    try { unsubscribe(); } catch (e) { /* 旧监听已失效，忽略 */ }
+    unsubscribe = null;
+  }
+  cachedValues = null;
+  cachedWarnings = [];
+  if (hostConfig && typeof hostConfig.onChange === "function") {
+    unsubscribe = hostConfig.onChange(function () {
+      cachedValues = null;
+    });
+  }
+}
+
+/** 未绑定宿主的兜底（单测直接 import）：只给声明默认值，不再读任何库。 */
+function defaultValues() {
+  const values = Object.create(null);
+  for (const item of ITEMS) values[item.id] = Array.isArray(item.default) ? item.default.slice() : item.default;
+  return values;
+}
+
+function rawValues() {
+  if (hostConfig) {
+    try {
+      const values = hostConfig.values();
+      if (values && typeof values === "object") return values;
+    }
+    catch (e) { /* 宿主读失败就退回声明默认值，不影响任务页 */ }
+  }
+  return defaultValues();
+}
+
+/**
+ * 首次读取时整份取回并按声明校验：宿主值越界（例如绕过配置页直接写库）也回退默认，
+ * 与旧版「读取永远宽松」的口径保持一致。
+ */
+function computeValues() {
+  const raw = rawValues();
+  const values = Object.create(null);
+  const warnings = [];
+  for (const item of ITEMS) {
+    const src = raw[item.id];
+    if (src === undefined) {
+      values[item.id] = Array.isArray(item.default) ? item.default.slice() : item.default;
+      continue;
+    }
+    try {
+      values[item.id] = coerceValue(item, src);
+    }
+    catch (e) {
+      values[item.id] = Array.isArray(item.default) ? item.default.slice() : item.default;
+      warnings.push({ code: "config_invalid", id: item.id, message: String((e && e.message) || e) + "，已回退默认" });
+    }
+  }
+  return { values: values, warnings: warnings };
+}
+
+function currentValues() {
+  if (!cachedValues) {
+    const computed = computeValues();
+    cachedValues = computed.values;
+    cachedWarnings = computed.warnings;
+  }
+  return cachedValues;
+}
+
+function copyValues() {
+  const src = currentValues();
+  const out = {};
+  for (const key of Object.keys(src)) out[key] = Array.isArray(src[key]) ? src[key].slice() : src[key];
+  return out;
+}
+
+function currentScheme() {
+  if (!hostConfig || typeof hostConfig.scheme !== "function") return null;
+  const scheme = hostConfig.scheme();
+  return scheme ? { id: String(scheme.id), name: String(scheme.name), updatedAt: null } : null;
+}
+
+/* ── 校验：兼容层与读缓存共用 ───────────────────────────────────────── */
 
 /** 校验并规整一个值；失败时抛错（消息里带 id 与原因）。 */
 export function coerceValue(item, raw) {
@@ -295,168 +390,37 @@ export function coerceValue(item, raw) {
   throw new Error(label + " 的类型不受支持：" + item.type);
 }
 
-/**
- * 读取配置：返回覆盖项 + 合并默认值后的值 + warnings。
- * 坏 JSON、非法值、未知/已废弃 id 都不会抛错。
- */
-export function loadConfig(db) {
+/** 旧调用点的签名带 db，忽略即可：数据源已经换成宿主配置中心。 */
+export function loadConfig(_db) {
+  const values = copyValues();
   const overrides = Object.create(null);
-  const values = Object.create(null);
-  const warnings = [];
-  for (const item of ITEMS) values[item.id] = item.default;
-  let rows = [];
-  try {
-    rows = metaRows(db);
-  } catch (e) {
-    warnings.push({ code: "config_unreadable", message: "配置表不可读，使用默认值" });
-    rows = [];
+  for (const item of ITEMS) {
+    if (JSON.stringify(values[item.id]) !== JSON.stringify(item.default)) overrides[item.id] = values[item.id];
   }
-  const prefix = "config." + DOMAIN + ".";
-  for (const row of rows) {
-    const id = String(row.k).slice(prefix.length);
-    const item = BY_ID[id];
-    if (!item) {
-      warnings.push({ code: "config_unknown_key", id: id, message: "未知配置项已忽略：" + id });
-      continue;
-    }
-    let parsed;
-    try {
-      parsed = JSON.parse(String(row.v));
-    } catch (e) {
-      warnings.push({ code: "config_bad_json", id: id, message: "配置值不是合法 JSON，已回退默认：" + id });
-      continue;
-    }
-    try {
-      const v = coerceValue(item, parsed);
-      overrides[id] = v;
-      values[id] = v;
-    } catch (e) {
-      warnings.push({ code: "config_invalid", id: id, message: String((e && e.message) || e) + "，已回退默认" });
-    }
-  }
-  return { values: values, overrides: overrides, warnings: warnings };
+  return { values: values, overrides: overrides, warnings: cachedWarnings.slice(), scheme: currentScheme() };
 }
 
 /** 服务端只关心值。 */
-export function configValues(db) {
-  return loadConfig(db).values;
+export function configValues(_db) {
+  return copyValues();
 }
 
-export function configState(db) {
-  const loaded = loadConfig(db);
+/** 旧配置页用的状态快照；新界面走宿主配置页，这里只为旧调用点保留。 */
+export function configState(_db) {
+  const loaded = loadConfig();
   return {
     domain: DOMAIN,
     schemaVersion: SCHEMA_VERSION,
     groups: GROUPS,
-    items: ITEMS.map(publicItem),
+    items: ITEMS.map(function (item) {
+      return { id: item.id, group: item.group, type: item.type, default: item.default, zh: item.zh, en: item.en };
+    }),
     values: loaded.values,
     overrides: loaded.overrides,
     warnings: loaded.warnings,
-    table: "meta",
+    scheme: loaded.scheme,
+    schemes: [],
   };
-}
-
-function writeValues(db, raw, origin) {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("values 需要 { 配置项: 值 } 形式");
-  const ids = Object.keys(raw);
-  if (!ids.length) throw new Error("没有要保存的配置项");
-  const prepared = [];
-  for (const id of ids) {
-    const item = BY_ID[id];
-    if (!item) throw new Error("未知配置项：" + id + "（可用 tasks.configOptions 查看全部）");
-    prepared.push({ id: id, value: coerceValue(item, raw[id]) });
-  }
-  const ts = Date.now();
-  tx(db, function () {
-    for (const row of prepared) metaSet(db, keyOf(row.id), JSON.stringify(row.value));
-  });
-  return {
-    changed: prepared.map(function (r) { return r.id; }),
-    values: (function () { const v = Object.create(null); for (const p of prepared) v[p.id] = p.value; return v; })(),
-    state: configState(db),
-    updatedAt: ts,
-    origin: String(origin || "ui"),
-  };
-}
-
-function resetValues(db, ids) {
-  let targets = ids;
-  if (targets === undefined || targets === null || !Array.isArray(targets) || !targets.length) {
-    targets = ITEMS.map(function (i) { return i.id; });
-  }
-  for (const id of targets) {
-    if (!BY_ID[id]) throw new Error("未知配置项：" + id);
-  }
-  tx(db, function () {
-    for (const id of targets) metaDelete(db, keyOf(id));
-  });
-  return { reset: targets, state: configState(db) };
-}
-
-function renderItems(items) {
-  return items.join(", ");
-}
-
-function configItemSchema() {
-  return {
-    type: "object",
-    description: "要保存的配置项，键为配置 id、值为新值",
-    additionalProperties: true,
-  };
-}
-
-export function registerConfigActions(api) {
-  const db = api.db;
-  ensureMeta(db);
-
-  api.action("tasks.configGet", {
-    description: "读取任务插件的全部配置项（含默认值、覆盖值、校验告警）；配置只存本地 meta 表，不参与云端同步",
-    input: { type: "object", properties: {} },
-    execute: function () { return configState(db); },
-    render: function (s) {
-      const lines = ["任务配置（" + s.items.length + " 项）"];
-      for (const item of s.items) lines.push("- " + item.id + " = " + JSON.stringify(s.values[item.id]) + (s.overrides[item.id] === undefined ? "（默认）" : ""));
-      for (const w of s.warnings || []) lines.push("! " + w.message);
-      return lines.join("\n");
-    },
-  });
-
-  api.action("tasks.configSet", {
-    description: "保存一项或多项配置（白名单校验，整批原子）；值非法会报错并指出配置 id",
-    input: { type: "object", properties: { values: configItemSchema() }, required: ["values"] },
-    examples: [{ values: { "list.pageSize": 24, "stats.range": "90d" } }],
-    execute: function (args, ctx) {
-      const res = writeValues(db, args && args.values, ctx && ctx.origin);
-      return res;
-    },
-    render: function (r) { return "已保存任务配置：" + renderItems(r.changed); },
-  });
-
-  api.action("tasks.configReset", {
-    description: "删除配置覆盖项，恢复默认值；ids 省略时重置全部",
-    input: {
-      type: "object",
-      properties: { ids: { type: "array", items: { type: "string" }, description: "要重置的配置 id" } },
-    },
-    execute: function (args) { return resetValues(db, args && args.ids); },
-    render: function (r) { return "已恢复默认：" + renderItems(r.reset); },
-  });
-
-  api.action("tasks.configOptions", {
-    description: "列出可配置项、类型与默认值（给 agent 查 id 用）",
-    input: { type: "object", properties: {} },
-    execute: function () {
-      const s = configState(db);
-      return { domain: DOMAIN, groups: s.groups, items: s.items };
-    },
-    render: function (r) {
-      const lines = ["可配置项 " + r.items.length + " 个"];
-      for (const item of r.items) {
-        lines.push("- " + item.id + "（" + item.type + "，" + item.surface + "）默认 " + JSON.stringify(item.default) + (item.options ? "，可选 " + item.options.map(function (o) { return o.value; }).join("/") : ""));
-      }
-      return lines.join("\n");
-    },
-  });
 }
 
 export const CONFIG_GROUPS = GROUPS;

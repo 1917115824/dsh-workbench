@@ -6,13 +6,13 @@ module.exports = [
   // 作为统计页「活动与趋势」分区的一员时占满一行；脱离栅格容器时该声明无副作用。
   "grid-column:span 12;",
   "--hm-gap:3px;",
-  "--hm-hue-done:var(--wb-ok,#18a058);",
-  "--hm-hue-publish:var(--wbt-accent,var(--wb-accent,#11a89b));",
-  "--hm-hue-shutdown:var(--wb-danger,#e5484d);",
-  "--hm-hue-claimed:var(--wb-warn,#d48806);",
+  "--hm-hue-done:var(--wb-ok);",
+  "--hm-hue-publish:var(--wbt-accent,var(--wb-accent));",
+  "--hm-hue-shutdown:var(--wb-danger);",
+  "--hm-hue-claimed:var(--wb-warn);",
   // 目标是计划口径，用中性灰蓝，弱于四类彩色事件；灰阶在浅底上对比度低，
   // 四档取 26/42/58/74%（比四类事件更高），保证与空白格、与相邻档都能分辨。
-  "--hm-hue-target:var(--wb-muted,#8b8f96);",
+  "--hm-hue-target:var(--wb-muted);",
   "--hm-surface:var(--wbt-surface,color-mix(in oklab,currentColor 4%,transparent));",
   "--hm-empty:color-mix(in oklab,var(--wbt-line,color-mix(in oklab,currentColor 18%,transparent)) 55%,var(--hm-surface));",
   "--hm-done-1:color-mix(in oklab,var(--hm-hue-done) 14%,var(--hm-surface));",

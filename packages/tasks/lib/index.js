@@ -1,32 +1,28 @@
 /**
  * 任务记录业务插件（DSH 原生插件）。
- *
  * 所有业务逻辑都在本地 SQLite 完成；云端只负责备份。
  * 宿主由 dsh-workbench 提供，通过 ctx.workbench.registerDomain 注册。
- * 5.2.17：标签筛选列表体改用共享 filter-checklist（搜索 + 滚动分页 + 三态文案）。
- * 5.2.18：年度活动热力图新增「目标」计划维度（target_date），单独口径、不计入活动总数。
- * 5.2.19：统计页新增「事件趋势」折线卡，发布/目标/完成/关闭/接取五条曲线，与年度活动同口径。
- * 5.2.20：时间线成员点击改为任务预览面板（复用列表卡片与操作按钮）；`tasks.timeline` 补齐 tags/workspaces。
- * 5.2.21：统计页版面重做——分区信息层级、KPI 两级字号、删除与事件趋势重复的旧趋势卡；存量区块开关 trend 迁移到 eventTrend。
- * 5.2.23：预览面板收尾——只保留右上角 × 一个关闭入口，滚动收敛到内容区（标题栏与 × 固定），滚动条跟随主题。
- * 5.2.25：日期输入统一到共享日期控件（lib/date-picker.cjs）——创建/编辑弹窗的发布、目标、完成、关闭日期与统计页自定义范围都用 DatePicker/RangePicker。
- * 5.2.24：事件趋势折线图可交互——图例点击开关序列（至少保留一条）、按日期悬停/键盘取值提示、量程按可见序列重算；序列顺序改为发布→目标→接取→关闭→完成（换序不换色）。
+ * 当前版本：5.17.0（以 package.json 为准）。
+ * 版本历史见 CHANGELOG.md。
  */
 
 import { registerActivityCalendarAction } from "./stats/activity-calendar.js";
 import { registerTimelineStatsAction } from "./stats/timeline-stats.js";
 import { DIFFICULTY_GUIDANCE } from "./task/model/task-difficulty.js";
-import { bindClock, ensureSchema } from "./db/db.js";
+import { bindClock, bindMeta, ensureSchema } from "./db/db.js";
+import { createRequire } from "node:module";
+
+// 版本号只认 package.json：首页插件卡读的就是这里注册的 version，
+// 之前手写字面量经常忘记跟着 package.json 一起改，卡片会一直显示旧版本。
+const ADDON_VERSION = createRequire(import.meta.url)("../package.json").version;
 import { ensureTaskTagSource } from "./tagging/tagging.js";
 import { exportTasksData, importTasksData } from "./infra/backup.js";
 import { taskSync } from "./infra/sync.js";
 import { registerTaskActions } from "./tasks.js";
 import { registerTreeActions } from "./tree/tree.js";
 import { registerOverviewAction } from "./stats/overview.js";
-import { registerConfigActions } from "./infra/config.js";
-import { registerDataActions } from "./infra/data.js";
-import { registerPublisherCommand } from "./publisher/command.js";
-import { commandCatalog } from "./publisher/catalog.js";
+import { bindHostConfig, configDecl } from "./infra/config.js";
+import { TASK_ROLES } from "./publisher/roles.js";
 
 export const inject = ["workbench"];
 
@@ -37,74 +33,23 @@ function requireApi() {
 }
 
 
-/**
- * 只读「Action」页的数据源完全由插件自己维护：注册时记录 action 定义，
- * 再由本插件注册的 <域>.actionSchema 返回，不经过宿主 schema 接口。
- */
-function trackActions(api) {
-  const defs = new Map();
-  const rawAction = typeof api.action === "function" ? api.action.bind(api) : null;
-  if (rawAction) {
-    api.action = function (name, def) {
-      defs.set(name, def || {});
-      return rawAction(name, def);
-    };
-  }
-  return defs;
-}
-
-/**
- * 只读命令目录：「命令」页与 agent 都用它发现本插件注册了哪些斜杠命令。
- * 数据来自 publisher/catalog.js 的同一份数组，页面不重复维护文案。
- */
-function registerCommandsAction(api) {
-  api.action("tasks.commands", {
-    description: "只读：返回本插件注册的斜杠命令目录（名称、用途、用法、输入提示、字符上限、示例、说明，含只读提示词模板），供「命令」页渲染；不执行命令、不写库、不产生审计",
-    input: { type: "object", properties: {}, additionalProperties: false },
-    examples: [{}],
-    execute: () => {
-      const commands = commandCatalog();
-      return { count: commands.length, commands: commands };
-    },
-  });
-}
-
-function registerActionSchemaAction(api, defs, domain) {
-  const prefix = domain.replace(/^wb-addon-/, "");
-  api.action(prefix + ".actionSchema", {
-    description: "只读：返回本插件运行时注册的 action schema（供「Action」页渲染；不执行任何 action、不写库、不产生审计）",
-    input: { type: "object", properties: {}, additionalProperties: false },
-    execute: () => ({
-      shellVersion: api.shellVersion || "",
-      domains: [{ id: domain, version: api.addon && api.addon.version ? api.addon.version : "" }],
-      actions: Array.from(defs, ([name, def]) => ({
-        name: name,
-        domain: domain,
-        description: typeof def.description === "string" ? def.description : "",
-        input: def.input && typeof def.input === "object" ? def.input : { type: "object", properties: {} },
-        examples: Array.isArray(def.examples) ? def.examples : [],
-      })),
-    }),
-  });
-}
 
 /** 旧 addon 形态的初始化函数，单测/兼容直接调用。 */
 export function setup(api) {
   domainApi = api;
+  // 配置读写全部委托宿主配置中心（api.config 缓存 + onChange 失效），插件不再持有配置表。
+  bindHostConfig(api);
   if (typeof api.now === "function") bindClock(api.now);
+  // meta 句柄必须在 ensureSchema 之前绑定：schema 版本与迁移报告要写进宿主 meta。
+  bindMeta(api.db, api.meta);
   ensureSchema(api.db, api.log);
   // 标签来源登记：标签域（tags ≥ 1.7.1）要求 item_type 先注册才能写 tag_mapping。
   ensureTaskTagSource(api.db, api.log);
-  const actionDefs = trackActions(api);
   registerTaskActions(api);
   registerActivityCalendarAction(api);
   registerTimelineStatsAction(api);
   registerTreeActions(api);
   registerOverviewAction(api);
-  registerConfigActions(api);
-  registerDataActions(api);
-  registerCommandsAction(api);
-  registerActionSchemaAction(api, actionDefs, "wb-addon-tasks");
   if (typeof api.registerSearchProvider === "function") {
     api.registerSearchProvider({
       domainId: "wb-addon-tasks",
@@ -128,10 +73,29 @@ export function apply(ctx) {
       host.registerDomain({
         id: "wb-addon-tasks",
         title: "任务",
-        description: "任务树 + 统计/记录/时间线/配置/数据五个视图：紧急/已关闭/已开启/已完成/总览，可按标签筛选（需安装标签插件），附统计报表与只读数据浏览",
-        version: "5.2.40",
+        description: "任务树 + 统计/记录/时间线/工作区/Action 五个视图：紧急/已关闭/已开启/已完成/总览，可按标签筛选（需安装标签插件），附统计报表（数据浏览走宿主统一「数据」页；配置已交给宿主统一配置中心）",
+        version: ADDON_VERSION,
+        // 更新来源：宿主「插件」页按它查新版本并安装（只认官方 npm registry）。
+        update: { source: "npm", package: "dsh-workbench-tasks" },
         category: "work",
-        tables: ["task", "task_node", "task_timeline", "task_timeline_link", "task_workspace", "task_workspace_link"],
+        roles: TASK_ROLES,
+        // 六张表都随备份迁移、也参与云同步，逐张声明数据性质（缺省按未声明处理=不同步）。
+        tables: [
+          { name: "task", persistence: "persistent", backupKey: "tasks" },
+          { name: "task_node", persistence: "persistent", backupKey: "taskNodes" },
+          { name: "task_timeline", persistence: "persistent", backupKey: "taskTimelines" },
+          { name: "task_timeline_link", persistence: "persistent", backupKey: "taskTimelineLinks" },
+          { name: "task_workspace", persistence: "persistent", backupKey: "taskWorkspaces" },
+          { name: "task_workspace_link", persistence: "persistent", backupKey: "taskWorkspaceLinks" },
+        ],
+        // 标签表属 wb-addon-tags：任务会新建标签、读写映射并在启动时登记来源，故显式共享（write 才允许写）。
+        sharedTables: [
+          { name: "tag", access: "write" },
+          { name: "tag_mapping", access: "write" },
+          { name: "tag_source", access: "write" },
+        ],
+        // 配置声明交给宿主：宿主据此建 host_config_scheme、渲染统一配置页并迁移旧 task_config_scheme。
+        config: configDecl(),
         sync: taskSync,
         // 贡献声明：任务往「条目操作」插槽里挂「从邮件建任务」。
         // 与 mail 的 slotHosts 配对；对方没装时 capabilities 会写明"暂无落点"。
@@ -141,8 +105,9 @@ export function apply(ctx) {
           { id: "stats", title: { zh: "统计", en: "Stats" } },
           { id: "tasks", title: { zh: "记录", en: "Records" } },
           { id: "timeline", title: { zh: "时间线", en: "Timeline" } },
-          { id: "config", title: { zh: "配置", en: "Config" } },
-          { id: "data", title: { zh: "数据", en: "Data" } },
+          // 客户端一直在注册「工作区」页签，服务端漏声明会让它在首页没有入口、
+          // 只能靠地址栏进；总览页的 E2 检查就是抓这种前后端视图错位。
+          { id: "workspace", title: { zh: "工作区", en: "Workspaces" } },
         ],
         capability: {
           summary: "记录可执行、可交付的工作项（任务），支持任务树、时间线、重启链与工作区关联。",
@@ -162,7 +127,7 @@ export function apply(ctx) {
               ],
               primaryAction: "tasks.create",
               keyArgs: ["tableId", "tablePath", "createMissing", "pathDescriptions", "title", "description", "priority", "difficulty", "targetDate", "tags", "tagIds", "dedupeKey"],
-              dedupe: "同 dedupeKey 的未删除任务会被复用；自动记录建议使用稳定键，如 dsh-session:<id>。",
+              dedupe: "同 dedupeKey 的未删除任务会被复用；自动记录建议使用稳定键，如 dsh-session:<会话>:<需求标识>:<条目序号>。",
               relations: [
                 { kind: "taskNode", via: "tableId", description: "先调用 taskNodes.overview 查看全文描述、类型、路径与子树计数，再用 tasks.create 的 tableId 选表；group/root_group 只能装子节点，table 才能直接放任务。创建必须显式tableId或tablePath且互斥；无默认表。优先tasks.capabilities/resolveTable核对职责；新路径授权后用createMissing+pathDescriptions。" },
                 { kind: "tag", via: "tags / tagIds", description: "用标签做主题归类（工作/生活/学习/开发 已是标签）；传标签名会自动建。" },
@@ -210,7 +175,7 @@ export function apply(ctx) {
             { name: "type", type: "0|1|2|3|4", description: "仅 tasks.update 使用：0=改状态 1=改优先级 2=改标题 3=改描述 4=改感受；这是“更新模式”，不是任务类型（任务没有类型字段，用标签表达）" },
             { name: "review", type: "string", description: "完成后的感受/复盘自由文本，通常随完成一起写入" },
             { name: "range / from / to", type: "7d|30d|90d|365d|all / YYYY-MM-DD", description: "仅统计类 action：range 是快捷区间（缺省 30d），from+to 手动区间是闭区间 [from,to]，两端都含；同时传时以 from/to 为准" },
-            { name: "dedupeKey", type: "string", description: "去重键：同键的未删除任务会被复用而不是新建，自动记录建议用 dsh-session:<id>" },
+            { name: "dedupeKey", type: "string", description: "去重键：同键的未删除任务会被复用而不是新建，自动记录建议用 dsh-session:<会话>:<需求标识>:<条目序号>" },
             { name: "source / timelineId / timelineKey / restartKey", type: "0|1|2 / string", description: "来源：0=无时间线普通任务；1=加入手动创建的有效时间线，需要timelineId（timelineKey为deprecated兼容别名）；2=重启，需restartKey且原任务已有有效归属，自动继承同一线；无归属先手动建线并关联，失败零写。重启固定开启、优先级1–10缺省1。" },
           ],
           notFor: ["不要用它保存聊天记录、日志或临时笔记"],
@@ -235,7 +200,4 @@ export function apply(ctx) {
       }),
     "tasks-domain",
   );
-  // 斜杠命令：缺少 commands 服务时 registerPublisherCommand 内部静默跳过，
-  // 不影响插件加载（ACP/无 UI 环境没有该服务）。
-  ctx.effect(() => registerPublisherCommand(ctx), "tasks-publisher-command");
 }

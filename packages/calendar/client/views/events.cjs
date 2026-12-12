@@ -1,52 +1,121 @@
 "use strict";
-/** 日程：近 14 天列表 + 新建 + 删除。 */
-var NF = require("../../../lib/number-field.cjs");
-module.exports = function Events(props) {
-  var h = props.h, React = props.React, api = props.api, lang = props.lang;
-  var C = require("../ui/common.cjs");
-  var now = Date.now();
-  var load = C.useLoad(React, api, "calendar.eventsBetween", { from: now - 86400000, to: now + 14 * 86400000, limit: 200 }, []);
-  var st = React.useState({ open: false, title: "", start: "", duration: 60, location: "", attendees: "" });
-  var form = st[0], setForm = st[1];
-  var msg = React.useState(null);
-  // 时长只做校验提示，非法时不提交也不改写用户输入（后端仍保留兜底）。
-  var durationCheck = NF.validateNumber(form.duration, { min: 5, max: 1440, integer: true, lang: lang });
-  function set(k, v) { setForm(Object.assign({}, form, { [k]: v })); }
-  function openForm() {
-    var d = new Date(Date.now() + 86400000); d.setHours(10, 0, 0, 0);
-    var local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    setForm({ open: true, title: "", start: local, duration: 60, location: "", attendees: "" });
+/**
+ * 桌面兜底（≥900）：按日分组的 14 天日程 + 页内新建表单。
+ *
+ * 不声明 display，只作为宽档之外的兜底；取数与面板仍走共享 store，
+ * 所以从窄屏拉宽到桌面时选中日、日历开关、窗口缓存都还在。
+ */
+var controller = require("./events/controller.cjs");
+var frame = require("./events/frame.cjs");
+var agenda = require("./events/agenda.cjs");
+var panels = require("./events/panels.cjs");
+var C = require("../ui/common.cjs");
+var I = require("../ui/icons.cjs");
+var F = require("../ui/format.cjs");
+
+module.exports = function DesktopEvents(props) {
+  var h = props.h;
+  var React = props.React;
+  var lang = props.lang;
+  var ctrl = controller.useEvents(React, props);
+  var st = ctrl.state;
+  var ctx = { h: h, React: React, C: C, api: props.api, lang: lang, ctrl: ctrl };
+
+  var openS = React.useState(false);
+  var open = openS[0];
+  var setOpen = openS[1];
+  var titleS = React.useState("");
+  var title = titleS[0];
+  var setTitle = titleS[1];
+  var startS = React.useState("");
+  var start = startS[0];
+  var setStart = startS[1];
+  var locS = React.useState("");
+  var loc = locS[0];
+  var setLoc = locS[1];
+  var errS = React.useState("");
+  var err = errS[0];
+  var setErr = errS[1];
+
+  function begin() {
+    setOpen(true);
+    setStart(F.toLocalInput(F.atTime(st.anchor, 10)));
+    setErr("");
   }
+
   function submit() {
-    if (!form.title.trim()) { msg[1]({ kind: "error", text: "标题不能为空" }); return; }
-    var startAt = new Date(form.start).getTime();
-    if (!Number.isFinite(startAt)) { msg[1]({ kind: "error", text: "开始时间不合法" }); return; }
-    if (!durationCheck.ok) { msg[1]({ kind: "error", text: durationCheck.error }); return; }
-    var attendees = form.attendees.split(/[,，;；\n]/).map(function (s) { return s.trim(); }).filter(Boolean).map(function (email) { return { email: email }; });
-    C.call(api, "calendar.eventCreate", { title: form.title.trim(), startAt: startAt, endAt: startAt + durationCheck.value * 60000, location: form.location, attendees: attendees }).then(function () { msg[1]({ kind: "ok", text: "已创建" }); setForm(Object.assign({}, form, { open: false })); load.refresh(); }).catch(function (e) { msg[1]({ kind: "error", text: C.errText(e) }); });
+    var startTs = F.fromLocalInput(start);
+    if (!String(title).trim() || !isFinite(startTs)) {
+      setErr(lang === "en" ? "Title and a valid time are required" : "请填写标题与合法时间");
+      return;
+    }
+    ctrl.actions
+      .createEvent({ title: String(title).trim(), startAt: startTs, endAt: startTs + 3600000, location: loc })
+      .then(function () {
+        setOpen(false);
+        setTitle("");
+        setLoc("");
+        setErr("");
+      })
+      .catch(function (e) {
+        setErr(String((e && e.message) || e));
+      });
   }
-  function remove(id) { C.call(api, "calendar.eventDelete", { id: id }).then(function () { load.refresh(); }).catch(function (e) { msg[1]({ kind: "error", text: C.errText(e) }); }); }
-  var items = (load.data && load.data.items) || [];
-  var groups = {};
-  items.forEach(function (ev) {
-    var k = new Date(ev.startAt).toLocaleDateString(lang === "en" ? "en-US" : "zh-CN", { month: "short", day: "numeric", weekday: "short" });
-    (groups[k] = groups[k] || []).push(ev);
+
+  var form = open
+    ? h("div", { className: "wbca-form", key: "form" }, [
+      h("label", { key: "t", className: "wbca-field" }, [
+        h("span", { key: "l", className: "wbca-label" }, lang === "en" ? "Title" : "标题"),
+        h("input", { key: "i", className: "wbca-input", value: title, autoFocus: true, onChange: function (e) { setTitle(e.target.value); } }),
+      ]),
+      h("div", { key: "row", className: "wbca-form-grid" }, [
+        h("label", { key: "s", className: "wbca-field" }, [
+          h("span", { key: "l", className: "wbca-label" }, lang === "en" ? "Starts" : "开始"),
+          h("input", { key: "i", className: "wbca-input", type: "datetime-local", value: start, onChange: function (e) { setStart(e.target.value); } }),
+        ]),
+        h("label", { key: "l", className: "wbca-field" }, [
+          h("span", { key: "l2", className: "wbca-label" }, lang === "en" ? "Location" : "地点"),
+          h("input", { key: "i", className: "wbca-input", value: loc, onChange: function (e) { setLoc(e.target.value); } }),
+        ]),
+      ]),
+      err ? h("div", { key: "e", className: "wbca-form-error" }, err) : null,
+      h("div", { key: "acts", className: "wbca-detail-actions" }, [
+        h("button", { key: "ok", type: "button", className: "wbca-btn", onClick: submit }, lang === "en" ? "Add" : "添加"),
+        h("button", { key: "no", type: "button", className: "wbca-btn", onClick: function () { setOpen(false); } }, lang === "en" ? "Cancel" : "取消"),
+      ]),
+    ])
+    : null;
+
+  var days = [];
+  for (var i = -1; i <= 13; i += 1) days.push(F.addDays(F.todayKey(), i));
+  var blocks = days.map(function (day) {
+    var items = ctrl.eventsOn(day);
+    if (!items.length && i < 0) return null;
+    return h("div", { key: day, className: "wbca-dayblock" },
+      h(agenda.DayAgenda, agenda.bind(ctx, {
+        dayKey: day,
+        events: items,
+        showHead: true,
+        density: "D2",
+      })));
+  }).filter(Boolean);
+
+  var top = frame.TopBar({
+    h: h,
+    title: lang === "en" ? "Calendar" : "日程",
+    sub: F.fmtWeekRange(st.anchor, lang),
+    children: [
+      h("button", { key: "cal", type: "button", className: "wbca-iconbtn", onClick: function () { panels.openCalendarPick(ctx); } }, h(I.Icon, { h: h, name: "calendar", size: 16 }), h("span", null, lang === "en" ? "Calendars" : "日历")),
+      h("button", { key: "add", type: "button", className: "wbca-iconbtn", "data-primary": "1", onClick: open ? function () { setOpen(false); } : begin }, h(I.Icon, { h: h, name: open ? "chevron-left" : "plus", size: 16 }), h("span", null, open ? (lang === "en" ? "Back" : "收起") : lang === "en" ? "New" : "新建")),
+    ],
   });
-  return h("div", { className: "wbca-page" },
-    h("div", { className: "wbca-head" }, h("div", null, h("h2", null, "日程"), h("p", { className: "wbca-sub" }, "近 14 天；提醒通过消息插件发送")), h(C.Btn, { h: h, kind: "primary", onClick: openForm }, "新建事件")),
-    h(C.Notice, { h: h, text: msg[0] && msg[0].text, kind: msg[0] && msg[0].kind }),
-    form.open ? h("div", { className: "wbca-card" },
-      h(C.Field, { h: h, label: "标题" }, h("input", { className: "wbca-input", value: form.title, onChange: function (e) { set("title", e.target.value); } })),
-      h("div", { className: "wbca-row" },
-        h(C.Field, { h: h, label: "开始" }, h("input", { className: "wbca-input", type: "datetime-local", value: form.start, onChange: function (e) { set("start", e.target.value); } })),
-        h(C.Field, { h: h, label: "时长（分钟）" }, h(NF.NumberField, { h: h, lang: lang, value: form.duration, min: 5, max: 1440, integer: true,
-          ariaLabel: "时长（分钟）", onDraft: function (next) { set("duration", next); }, onCommit: function (next) { set("duration", String(next)); } }))),
-      h(C.Field, { h: h, label: "地点" }, h("input", { className: "wbca-input", value: form.location, onChange: function (e) { set("location", e.target.value); } })),
-      h(C.Field, { h: h, label: "参与人", hint: "邮箱，用逗号分隔" }, h("input", { className: "wbca-input", value: form.attendees, onChange: function (e) { set("attendees", e.target.value); } })),
-      h("div", { className: "wbca-actions" }, h(C.Btn, { h: h, kind: "primary", onClick: submit, disabled: !durationCheck.ok }, "保存"), h(C.Btn, { h: h, onClick: function () { set("open", false); } }, "取消"))) : null,
-    load.loading ? h(C.Empty, { h: h, text: "加载中…" }) : load.error ? h(C.Notice, { h: h, kind: "error", text: load.error }) : items.length === 0 ? h(C.Empty, { h: h, text: "这段时间没有安排" }) :
-      Object.keys(groups).map(function (day) { return h("section", { key: day, className: "wbca-group" }, h("h3", null, day), groups[day].map(function (ev) {
-        return h("div", { key: ev.id, className: "wbca-list-row" }, h("div", { className: "wbca-time" }, new Date(ev.startAt).toLocaleTimeString(lang === "en" ? "en-US" : "zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false })), h("div", { className: "wbca-main" }, h("strong", null, ev.title), h("span", { className: "wbca-muted" }, [ev.location, ev.attendees ? ev.attendees.length + " 人" : ""].filter(Boolean).join(" · "))), h("button", { type: "button", className: "wbca-icon-btn", title: "删除", onClick: function () { remove(ev.id); } }, "×"));
-      })); })
-  );
+
+  return h(frame.Frame, {
+    h: h,
+    React: React,
+    ctrl: ctrl,
+    variant: "desktop",
+    top: top,
+    body: h("div", { className: "wbca-agenda" }, [form].concat(blocks)),
+  });
 };

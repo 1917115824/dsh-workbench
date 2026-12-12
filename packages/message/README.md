@@ -4,9 +4,15 @@
 
 ## 安装
 
+DSH 0.2.3 起可直接在「设置 → 插件 → 安装第三方插件」里粘贴下面的 npm 包名安装（已装的包也能在同一页选版本升级）；
+没有该对话框的版本，用命令行等价写法：
+
 ```sh
 dsh plugin --profile web add dsh-workbench-message
 ```
+
+宿主包名是 `dsh-workbench-host`：业务模块依赖它，先装宿主、或随业务模块一起装。
+旧包名 `dsh-workbench` 是别人的插件（lee259 的右侧文件工作区），不是本项目的宿主，别按它安装。
 
 安装或升级后按 DSH 提示重启/刷新。
 
@@ -14,7 +20,7 @@ dsh plugin --profile web add dsh-workbench-message
 
 ## 兼容性
 
-- DSH：`>=0.2.0-rc.1 <0.3.0`
+- DSH：`>=0.2.0-rc.1`
 - Node：`>=22.5`
 
 ## 仓库

@@ -9,7 +9,7 @@ const deny = (origin) => { if (origin && origin !== "ui" && origin !== "agent") 
 // 保险箱锁定门禁：本地缓存里的发件人、主题、正文同样是隐私数据，锁定期间读写一律拒绝。
 // 只有不含邮件内容的动作（服务商预设表、本域 action 清单）放行。
 const VAULT_LOCKED = "VAULT_LOCKED";
-const PUBLIC_ACTIONS = new Set(["mail.providerList", "mail.actionSchema"]);
+const PUBLIC_ACTIONS = new Set(["mail.providerList"]);
 const lockedError = () => {
   const e = new Error("保险箱已锁定，邮件内容不可查看；请先在「保险箱」页解锁后重试");
   e.code = VAULT_LOCKED;
@@ -19,7 +19,6 @@ const lockedError = () => {
 const providerTable = () => ({ schema: PROVIDER_SCHEMA, providers: PROVIDERS });
 
 export function registerMailActions(api, mail) {
-  const defs = [];
   // 保险箱未安装、状态读不到或明确 locked，都按锁定处理（fail-closed）。
   async function requireVaultUnlocked() {
     let st;
@@ -31,22 +30,32 @@ export function registerMailActions(api, mail) {
     const v = st && st.result !== undefined ? st.result : st;
     if (!v || v.locked !== false) throw lockedError();
   }
-  // 0.6.0：账户先选保险箱里的「账号集合」，邮箱地址与授权码都从集合来。
-  // 集合由保险箱插件提供，这里只做只读校验；保险箱锁定/未安装时先被 requireVaultUnlocked 拦下。
+  // 0.7.0（保险箱 0.6.0）：邮箱账户绑一个保险箱集合，邮箱地址来自集合里 kind=account 的凭据明文，
+  // 授权码是同一集合里的另一条凭据。账号不再是集合字段，所以这里先按类型找凭据，
+  // 再用 plugin 租约取明文（不会把明文留在响应之外）。
   async function readAccountSet(accountSetId, secretId) {
     const id = String(accountSetId || "").trim();
-    if (!id) throw new Error("请先选择账号集合（保险箱「集合与账号」里的账号集合）");
+    if (!id) throw new Error("请先选择保险箱里的账号集合（里面要有一条类型为「账号」的凭据）");
     let raw;
     try {
       raw = await api.call("vault.setGet", { id }, "plugin");
     } catch (e) {
-      throw new Error("读取账号集合失败：" + (e && e.message ? e.message : "保险箱不可用"));
+      throw new Error("读取集合失败：" + (e && e.message ? e.message : "保险箱不可用"));
     }
     const set = raw && raw.result !== undefined ? raw.result : raw;
-    if (!set || !set.id) throw new Error("所选账号集合不存在，请重新选择");
-    const account = String(set.account || "").trim();
-    if (!account) throw new Error("所选集合没有填写账号，请先到保险箱给它填上账号");
+    if (!set || !set.id) throw new Error("所选集合不存在，请重新选择");
     const secrets = Array.isArray(set.secrets) ? set.secrets : [];
+    const accountSecret = secrets.find((x) => x && Array.isArray(x.kinds) && x.kinds.indexOf("account") >= 0);
+    if (!accountSecret) throw new Error("所选集合里没有类型为「账号」的凭据，请先到保险箱添加一条");
+    let leased;
+    try {
+      leased = await api.call("vault.lease", { id: accountSecret.id, purpose: "mail.account" }, "plugin");
+    } catch (e) {
+      throw new Error("读取集合账号失败：" + (e && e.message ? e.message : "保险箱不可用"));
+    }
+    const payload = leased && leased.result !== undefined ? leased.result : leased;
+    const account = String((payload && payload.secret) || "").trim();
+    if (!account) throw new Error("集合里的账号凭据是空的，请先到保险箱填写");
     const sid = String(secretId || "").trim();
     if (sid && !secrets.some((x) => x && x.id === sid)) throw new Error("所选凭据不在这个账号集合里，请重新选择");
     return { id: set.id, account };
@@ -54,7 +63,6 @@ export function registerMailActions(api, mail) {
   const action = (name, def) => {
     const run = def.execute;
     const execute = PUBLIC_ACTIONS.has(name) ? run : (args, ctx) => requireVaultUnlocked().then(() => run(args, ctx));
-    defs.push({ name, description: def.description, input: def.input });
     api.action(name, { ...def, execute });
   };
   // 原有动作保留宿主的本机访问开关；草稿与附件使用不可解锁的策略。
@@ -85,6 +93,12 @@ export function registerMailActions(api, mail) {
     originsDefault: ["ui"], description: "新建邮箱账户（仅 UI）：先选保险箱「集合与账号」里的账号集合，邮箱地址由集合账号带出；secretId 必须是该集合里的凭据", input: obj({ name: S("账户名，必填"), email: S("邮箱地址，由所选集合的账号带出，界面不手填"), accountSetId: S("保险箱账号集合 id，必填"), imapHost: S("IMAP 主机"), imapPort: N("IMAP 端口，默认 993"), imapTls: B("IMAP 是否 TLS"), smtpHost: S("SMTP 主机"), smtpPort: N("SMTP 端口，默认 465"), smtpTls: B("SMTP 是否 TLS"), username: S("登录名，默认集合账号"), secretId: S("账号集合内的保险箱凭据 id"), enabled: B("是否启用") }, ["name", "email", "accountSetId"]), execute: async (args, ctx) => { deny(ctx.origin); const set = await readAccountSet(args.accountSetId, args.secretId); return mail.createAccount({ name: args.name, email: set.account, accountSetId: set.id, imapHost: args.imapHost, imapPort: args.imapPort, imapTls: args.imapTls, smtpHost: args.smtpHost, smtpPort: args.smtpPort, smtpTls: args.smtpTls, username: args.username, secretId: args.secretId, enabled: args.enabled }); } });
   action("mail.accountUpdate", { origins: ["ui", "agent"],
     originsDefault: ["ui"], description: "更新邮箱账户（仅 UI）：账号集合必填，邮箱地址由所选集合的账号带出；secretId 必须是该集合里的凭据", input: obj({ id: S("账户 id"), name: S("名称"), email: S("邮箱，由所选集合的账号带出"), accountSetId: S("保险箱账号集合 id，必填"), imapHost: S("IMAP 主机"), imapPort: N("IMAP 端口"), imapTls: B("IMAP TLS"), smtpHost: S("SMTP 主机"), smtpPort: N("SMTP 端口"), smtpTls: B("SMTP TLS"), username: S("登录名"), secretId: S("账号集合内的凭据 id"), enabled: B("是否启用") }, ["id", "accountSetId"]), execute: async (args, ctx) => { deny(ctx.origin); const set = await readAccountSet(args.accountSetId, args.secretId); return mail.updateAccount({ id: args.id, name: args.name, email: set.account, accountSetId: set.id, imapHost: args.imapHost, imapPort: args.imapPort, imapTls: args.imapTls, smtpHost: args.smtpHost, smtpPort: args.smtpPort, smtpTls: args.smtpTls, username: args.username, secretId: args.secretId, enabled: args.enabled }); } });
+  action("mail.accountSetPreview", {
+    origins: ["ui"],
+    description: "读取保险箱集合里的账号凭据（仅 UI）：返回邮箱地址，用于选中集合后自动带出地址与服务商预设",
+    input: obj({ accountSetId: S("保险箱集合 id，必填") }, ["accountSetId"]),
+    execute: async (args, ctx) => { deny(ctx.origin); const set = await readAccountSet(args.accountSetId, ""); return { email: set.account }; },
+  });
   action("mail.accountDelete", { origins: ["ui", "agent"],
     originsDefault: ["ui"], description: "软删除邮箱账户并隐藏其本地数据，不清除缓存或修改远端邮箱（仅 UI）", input: obj({ id: S("账户 id") }, ["id"]), execute: (args, ctx) => { deny(ctx.origin); return mail.deleteAccount(args.id); } });
   action("mail.accountTest", { origins: ["ui", "agent"],
@@ -112,14 +126,11 @@ export function registerMailActions(api, mail) {
     originsDefault: ["ui"], description: "通过 SMTP 发送纯文本邮件；回复继承原信会话，转发不携带附件（默认仅 UI）。" + result, input: obj({ accountId: S("账户 id，必填"), to: A("收件人数组"), cc: A("抄送数组"), subject: S("主题"), text: S("正文"), mode, originId: S("原信 id；回复、全部回复或转发时必填") }, ["accountId", "to"]), execute: (args, ctx) => { deny(ctx.origin); return mail.send({ accountId: args.accountId, to: args.to, cc: args.cc, subject: args.subject, text: args.text, mode: args.mode, originId: args.originId }); } });
   action("mail.messageMarkRead", { origins: ["ui", "agent"],
     originsDefault: ["ui"], description: "同步设置已读或未读（默认仅 UI），id 或 ids 至少一项", input: { ...obj({ id: S("邮件 id"), ids: A("批量邮件 id"), read: B("true 已读、false 未读，默认 true") }), anyOf: [{ required: ["id"] }, { required: ["ids"] }] }, execute: (args, ctx) => { deny(ctx.origin); return mail.markRead({ id: args.id, ids: args.ids, read: args.read }); } });
+  uiOnly("mail.messageStar", "同步设置星标（\\Flagged）；id 或 ids 至少一项，仅 UI，不可由 agent 解锁", { ...obj({ id: S("邮件 id"), ids: A("批量邮件 id"), star: B("true 加星标、false 取消，默认 true") }), anyOf: [{ required: ["id"] }, { required: ["ids"] }] }, (args) => mail.star({ id: args.id, ids: args.ids, star: args.star }));
   action("mail.messageMove", { origins: ["ui", "agent"],
     originsDefault: ["ui"], description: "移动邮件至同一账户的文件夹；同步原邮箱（默认仅 UI）", input: obj({ id: S("邮件 id"), mailbox: S("目标文件夹") }, ["id", "mailbox"]), execute: (args, ctx) => { deny(ctx.origin); return mail.move({ id: args.id, mailbox: args.mailbox }); } });
   action("mail.messageDelete", { origins: ["ui", "agent"],
-    originsDefault: ["ui"], description: "将邮件移入废纸篓，不执行永久删除（默认仅 UI）", input: obj({ id: S("邮件 id") }, ["id"]), execute: (args, ctx) => { deny(ctx.origin); return mail.remove({ id: args.id }); } });
+    originsDefault: ["ui"], description: "将邮件移入废纸篓，不执行永久删除（默认仅 UI）；单封传 id，批量传 ids，一次连接批量移动并返回 done/failed", input: { ...obj({ id: S("邮件 id"), ids: A("批量邮件 id") }), anyOf: [{ required: ["id"] }, { required: ["ids"] }] }, execute: (args, ctx) => { deny(ctx.origin); return Array.isArray(args.ids) ? mail.remove({ ids: args.ids }) : mail.remove({ id: args.id }); } });
   action("mail.sync", { origins: ["ui", "agent"],
     originsDefault: ["ui"], description: "从 IMAP 抓一页邮件头和状态（默认仅 UI）；续页时须一起传入上一页的 nextBeforeUid 与 uidValidity，nextBeforeUid 为 0 表示到底。", input: { ...obj({ id: S("账户 id"), mailbox: S("文件夹，默认 INBOX"), limit: N("1–50，默认 20"), beforeUid: { type: "integer", minimum: 1, description: "上一页的 nextBeforeUid（不含）" }, uidValidity: { type: "integer", minimum: 1, description: "上一页的 uidValidity，防止跨代误读" } }, ["id"]), dependentRequired: { beforeUid: ["uidValidity"], uidValidity: ["beforeUid"] } }, execute: (args, ctx) => { deny(ctx.origin); return mail.sync(args.id, { mailbox: args.mailbox, limit: args.limit, beforeUid: args.beforeUid, uidValidity: args.uidValidity }); } });
-  action("mail.dataTables", { description: "只读：邮件域表清单", input: obj({}), execute: () => ({ tables: [{ name: "mail_account", columns: ["id", "name", "email", "imap_host", "smtp_host", "secret_id", "enabled"] }, { name: "mail_mailbox", columns: ["id", "account_id", "name", "role"] }, { name: "mail_message", columns: ["id", "account_id", "mailbox", "uid", "subject", "from_addr", "date_at", "flags"] }, { name: "mail_attachment", columns: ["id", "message_id", "filename", "mime", "size"] }] }) });
-  action("mail.dataQuery", { origins: ["ui", "agent"],
-    originsDefault: ["ui"], description: "只读：白名单表查询（仅 UI）", input: obj({ table: S("表名"), limit: N("1–100") }, ["table"]), execute: (args, ctx) => { deny(ctx.origin); return mail.dataQuery ? mail.dataQuery({ table: args.table, limit: args.limit }) : { rows: [] }; } });
-  action("mail.actionSchema", { description: "只读：本域 action 清单与输入 schema", input: obj({}), execute: () => ({ shellVersion: api.shellVersion || "", domains: [{ id: "wb-addon-mail", version: (api.addon && api.addon.version) || "0.4.2" }], actions: defs.filter((d) => d.name !== "mail.actionSchema").map((d) => ({ ...d, domain: "wb-addon-mail", examples: d.examples || [] })) }) });
 }

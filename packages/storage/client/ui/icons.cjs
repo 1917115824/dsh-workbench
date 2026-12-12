@@ -11,6 +11,7 @@ function sizeOf(props) {
 var set = icons.create("wbi", {
   box: require("lucide-react/icons/box").default,
   plus: require("lucide-react/icons/plus").default,
+  minus: require("lucide-react/icons/minus").default,
   search: require("lucide-react/icons/search").default,
   refresh: require("lucide-react/icons/refresh-cw").default,
   pencil: require("lucide-react/icons/pencil").default,
@@ -32,8 +33,9 @@ var set = icons.create("wbi", {
   location: require("lucide-react/icons/map-pin").default,
   check: require("lucide-react/icons/check-square").default,
   close: require("lucide-react/icons/x").default,
+  pilcrow: require("lucide-react/icons/pilcrow").default,
   table: require("lucide-react/icons/table").default,
   reset: require("lucide-react/icons/rotate-ccw").default,
 }, { fallback: "box", focusable: true, sizeOf: sizeOf });
 
-module.exports = { ICONS: set.ICONS, Icon: set.Icon };
+module.exports = { ICONS: set.ICONS, Icon: set.Icon, label: set.label };

@@ -8,6 +8,16 @@ export type WriteOrigin = "ui" | "agent" | "sync";
 declare function tableExists(db: DatabaseSync, tableName: string): boolean;
 export declare function writeConflict(db: DatabaseSync, tableName: string, rowId: string, kind: string, resolution: string, local: Record<string, unknown> | null, server: Record<string, unknown> | null, serverUpdatedAt: number | null, localUpdatedAt: number | null): void;
 /**
+ * 按同步轮次刷新留档：一轮同步结束后，把「这一轮没有重新判过」的旧记录删掉，
+ * 让面板只反映最近一次同步的结论，而不是从上线起只增不删。
+ *
+ * `tables` 只传本轮同步成功的表：失败的表保留上一条留档，避免排障线索被一起抹掉。
+ * `before` 必须是本轮开始时的**本地**毫秒时间（Date.now()），不能用校准后的时钟——
+ * `writeConflict` 里的 `resolved_at` 来自本机 `monoNow()`，两者同一时间基准才能比较。
+ * 返回删除条数。
+ */
+export declare function pruneStaleConflicts(db: DatabaseSync, tables: string[], before: number): number;
+/**
  * 应用一条远端 upsert（pull 路径）：严格行级 LWW。
  *  - 本地 updated_at 更大：保留本地，写 conflict_shadow；
  *  - 相等：payload 相同则幂等，不同则以服务端为准并写 shadow；
@@ -23,15 +33,6 @@ export declare function applyRemoteDelete(db: DatabaseSync, tableName: string, r
 /** 记录一条死信（单行/单表失败，不阻塞其他表）。 */
 export declare function recordDeadLetter(db: DatabaseSync, tableName: string, rowId: string, op: string, payload: string | null, error: string): void;
 /** 读取待推送的变更尾部（seq > afterSeq），按 seq 升序。 */
-export declare function pendingChanges(db: DatabaseSync, afterSeq: number, limit?: number): {
-    seq: number;
-    table_name: string;
-    row_id: string;
-    op: string;
-    payload: string | null;
-    origin: string;
-    updated_at: number;
-}[];
 /** 记录已同步水位（数字；v1 兼容）。 */
 export declare function setSyncState(db: DatabaseSync, key: string, value: number): void;
 export declare function getSyncState(db: DatabaseSync, key: string): number;

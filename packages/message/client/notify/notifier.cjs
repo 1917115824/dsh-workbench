@@ -5,7 +5,7 @@
  * 为什么自己订阅事件：宿主桥 `window.__WB_HOST__` 只暴露 react/jsx/registerAddon，
  * 不向插件模块提供 api 对象，所以提示音走工作台自己的 HTTP 契约：
  *   GET  /workbench/api/events                      （SSE，domain-event 里取 message.created）
- *   POST /workbench/api/domains/wb-addon-message/actions/message.configGet
+ *   POST /workbench/api/domains/wb-shell/actions/wb.configCenterGet （读宿主统一配置）
  *
  * 声音用 WebAudio 现场合成，不打包音频文件；浏览器要求用户手势后才能出声，
  * 因此在第一次 pointerdown 时解锁 AudioContext（capture + once，不影响页面点击）。
@@ -14,6 +14,7 @@
 var DOMAIN = "wb-addon-message";
 var BASE = "/workbench/api";
 var CFG_TTL = 30000;
+var configClient = require("../../../lib/config-client.cjs");
 var SUPPRESS_MS = 5000;
 var LEVELS = ["info", "success", "warning", "error"];
 
@@ -21,36 +22,15 @@ var state = {
   running: false,
   source: null,
   listeners: new Set(),
-  cfg: { at: 0, values: null },
   audio: null,
   lastKey: "",
   lastAt: 0,
 };
 
-function unwrap(r) {
-  return r && r.result !== undefined ? r.result : r;
-}
-
-function call(action, args) {
-  return fetch(BASE + "/domains/" + DOMAIN + "/actions/" + action, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(args || {}),
-  })
-    .then(function (r) { return r.json(); })
-    .then(unwrap);
-}
-
 function loadConfig(force) {
-  var fresh = state.cfg.values && Date.now() - state.cfg.at < CFG_TTL;
-  if (!force && fresh) return Promise.resolve(state.cfg.values);
-  return call("message.configGet")
-    .then(function (body) {
-      if (!body || !body.values) return state.cfg.values || {};
-      state.cfg = { at: Date.now(), values: body.values };
-      return body.values;
-    })
-    .catch(function () { return state.cfg.values || {}; });
+  // 配置读写统一走宿主配置中心；缓存与并发去重由共享模块负责，这里只保留强制刷新入口。
+  if (force) configClient.invalidateConfig(DOMAIN);
+  return configClient.readConfig(null, DOMAIN, {}, CFG_TTL);
 }
 
 function ensureAudio() {

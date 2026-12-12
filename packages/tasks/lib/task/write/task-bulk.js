@@ -4,34 +4,13 @@ import { ownershipFields, renderOwnership } from '../model/task-ownership-path.j
 /**
  * 批量写入：bulkUpdate / bulkCreate / bulkDelete。
  *
- * 复用 tasks.js 的字段校验与行写入助手；这里只管批量语义（dryRun、skipMissing、逐条 change）。
- * 与 tasks.js 是允许的循环依赖：两边都只在调用期取对方的函数，顶层不做求值。
+ * 复用 ../kernel.js 的字段校验与行写入助手；这里只管批量语义（dryRun、skipMissing、逐条 change）。
  */
 
 import { setMembership, touchTimelines } from "../../timeline/timeline-store.js";
-import { now, idOf, todayStr, logChange, taskOut, nodeMap } from "../../db/db.js";
+import { now, idOf, todayStr, taskOut, nodeMap } from "../../db/db.js";
 import { tagsAvailable, replaceTaskTags } from "../../tagging/tagging.js";
-import {
-  PATCH_FIELDS,
-  DIFF_COLUMNS,
-  STATUSES,
-  STATUS_NAMES,
-  asCode,
-  priorityForStatus,
-  clampDifficulty,
-  dateArg,
-  requireTable,
-  checkRequiredDates,
-  getTask,
-  saveTaskRow,
-  writeChange,
-  currentTaskTagIds,
-  resolveTagPatch,
-  withNotices,
-  tagMissingNotices,
-  createTask,
-  emitChange,
-} from "../../tasks.js";
+import { PATCH_FIELDS, DIFF_COLUMNS, STATUSES, STATUS_NAMES, asCode, priorityForStatus, clampDifficulty, dateArg, requireTable, checkRequiredDates, getTask, saveTaskRow, writeChange, currentTaskTagIds, resolveTagPatch, withNotices, tagMissingNotices, createTask, emitChange } from "../kernel.js";
 
 export function idList(argsIds) {
   const ids = Array.isArray(argsIds) ? argsIds.map(function (x) { return idOf(x); }).filter(Boolean) : [];
@@ -100,7 +79,9 @@ export function applyPatchRow(db, cur, patch, ts) {
   if (next.status === "2" && (next.difficulty === null || next.difficulty === undefined)) next.difficulty = 0;
   if (next.status !== "0" && next.status !== "4") next.priority = 0;
   else if (!next.priority) next.priority = 1;
-  if (next.status === "1" || next.status === "2") { next.owner = null; next.claimed_at = null; next.claim_token = null; }
+  // 进入终态只清「仍持锁」的凭据：claimed_at 与 owner 是历史事实（真实接取时间、办结人），
+  // 清掉会让「最近接取」与审计回溯永远查不到，5.8.0 起保留。
+  if (next.status === "1" || next.status === "2") next.claim_token = null;
   if (next.status === "1" && !next.shutdown_date) next.shutdown_date = todayStr();
   checkRequiredDates(next);
   next.updated_at = ts;
@@ -203,7 +184,6 @@ export function bulkDelete(db, args, origin, api) {
         setMembership(db,id,null,origin,buffered,{ts,project:false,touched});
         const next = Object.assign({}, cur, { timeline_key:null, deleted_at: ts, updated_at: ts, rev: Number(cur.rev) + 1 });
         saveTaskRow(db, next);
-        logChange(db, "task", next.id, "delete", null, origin, ts);
         emitChange(buffered, next.id, "delete");
       }
     }

@@ -45,6 +45,23 @@ test('执行前核对远端身份，已读为幂等成功，缺回执为失败',
   assert.deepEqual(result.failed.map(f => f.item.id), ['local', 'moved', 'denied']);
 });
 
+test('批量删除：逐封进度回调，失败的单封立刻放回（回滚乐观隐藏）', async () => {
+  const targets = ['a', 'b', 'c'].map((id) => message(id));
+  const progress = [], restored = [];
+  const result = await bulk.executeBatch({ call(n, args) {
+    if (n === 'mail.messageGet') return message(args.id);
+    if (args.id === 'b') throw new Error('denied');
+    return { trashed: true };
+  } }, 'trash', targets, active, {
+    restore: (id) => restored.push(id),
+    progress: (done, total) => progress.push([done, total]),
+  });
+  assert.deepEqual(result.done, ['a', 'c']);
+  assert.deepEqual(result.failed.map((f) => f.item.id), ['b']);
+  assert.deepEqual(restored, ['b']);
+  assert.deepEqual(progress, [[1, 3], [2, 3], [3, 3]]);
+});
+
 test('交互：勾选后取消零写入，确认冻结集合，切页清空选择', async () => {
   const slots = [], calls = [];
   let index = 0;
@@ -52,15 +69,25 @@ test('交互：勾选后取消零写入，确认冻结集合，切页清空选�
     return [slots[i], f => { slots[i] = f(slots[i]); }]; },
     useRef(v) { return slots[index++] ||= { current: v }; }, useEffect(){ } };
   const h = (type, props, ...children) => ({ type, props: props || {}, children });
+  const kidsOf = n => { const own = n && n.children; const c = n && (own && own.length ? own : n.props && n.props.children); return c == null ? [] : Array.isArray(c) ? c : [c]; };
+  const text = n => (typeof n === 'string' ? n : Array.isArray(n) ? n.map(text).join('') : kidsOf(n).map(text).join(''));
+  const walk = n => (Array.isArray(n) ? n.flatMap(walk) : n && typeof n === 'object' ? [n, ...kidsOf(n).flatMap(walk)] : []);
   const list = [message('a'), message('b')];
   const render = (scope = 'page1') => { index = 0; return bulk.useBulk({ React, h, items: list, scope, accounts: [], refresh() {},
     api: { call(n, { id }) { calls.push([n, id]); return n === 'mail.messageGet' ? message(id) : { trashed: true }; } } }); };
-  const btn = (ui, title) => ui.toolbar.children.find(node => node?.children?.[0] === title)?.props;
+  // 工具栏按钮走共享按钮 + 图标标签，按节点上的文案查找，不依赖具体层级。
+  const btn = (ui, label) => {
+    for (const root of [ui.tools, ui.toolbar]) {
+      const hit = walk(root).find(n => n.props && typeof n.props.onClick === 'function' && text(n).includes(label));
+      if (hit) return hit.props;
+    }
+    throw new Error('找不到按钮：' + label + '；现有：' + [ui.tools, ui.toolbar].map(r => walk(r).map(text).join('|')).join(' / '));
+  };
   let ui = render(); btn(ui, '选择邮件').onClick(); ui = render();
   ui.wrapRow(list[0], {}).children[0].props.onChange({ target: { checked: true } });
-  ui = render(); btn(ui, '选中邮件移入废纸篓（1）').onClick(); ui = render();
+  ui = render(); btn(ui, '移入废纸篓（1）').onClick(); ui = render();
   assert.equal(ui.locked(), true); btn(ui, '取消').onClick(); assert.deepEqual(calls, []);
-  ui = render(); btn(ui, '本页全选').onClick(); ui = render(); btn(ui, '选中邮件移入废纸篓（2）').onClick();
+  ui = render(); btn(ui, '本页全选').onClick(); ui = render(); btn(ui, '移入废纸篓（2）').onClick();
   list.push(message('new')); ui = render(); await btn(ui, '确认移入废纸篓').onClick();
   assert.deepEqual(calls.filter(([n]) => n === 'mail.messageDelete').map(([,id]) => id), ['a','b']);
   ui = render(); btn(ui, '选择邮件').onClick(); ui = render(); btn(ui, '本页全选').onClick();

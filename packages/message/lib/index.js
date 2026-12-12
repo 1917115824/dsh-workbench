@@ -1,18 +1,20 @@
 /**
  * 消息业务插件（DSH 原生插件）。
- *
- * 定位：工作台内统一的「消息发送入口」——agent、子插件、界面都调用 message.send；
- * 消息只落本机 SQLite（显式 sync:{tables:[]}，也不提供备份导入导出），
- * 有新消息时由客户端 notifier 播放提示音。
- *
- * 与其他插件保持弱耦合：本插件不 import 任何业务插件；其他插件调用本域只能走
- * 宿主的 host.invoke("message.send", args)，或用客户端 api.call 的前缀路由。
+ * 工作台内统一的消息发送入口：agent、子插件、界面都调用 message.send。
+ * 消息只落本机 SQLite，不同步、不进备份；配置由宿主统一配置中心维护。
+ * 与其他插件弱耦合：不 import 业务插件，跨域调用走 host.invoke("message.send") 或客户端 api.call。
+ * 当前版本：0.6.0（以 package.json 为准）。
+ * 版本历史见 CHANGELOG.md。
  */
 
 import { bindClock, ensureSchema, now, rowMessage } from "./db/db.js";
-import { configValues, registerConfigActions } from "./infra/config.js";
-import { registerDataActions } from "./infra/data.js";
+import { createRequire } from "node:module";
+
+// 版本号只认 package.json：首页插件卡读的就是这里注册的 version。
+const ADDON_VERSION = createRequire(import.meta.url)("../package.json").version;
+import { bindHostConfig, configDecl, configValues } from "./infra/config.js";
 import { pruneMessages, registerMessageActions } from "./domain/messages.js";
+import { registerEventConsumers } from "./domain/events.js";
 
 export const inject = ["workbench"];
 
@@ -23,46 +25,16 @@ function requireApi() {
 }
 
 /** 只读「Action」页的数据源由插件自己维护，不经过宿主 schema 接口。 */
-function trackActions(api) {
-  const defs = new Map();
-  const rawAction = typeof api.action === "function" ? api.action.bind(api) : null;
-  if (rawAction) {
-    api.action = function (name, def) {
-      defs.set(name, def || {});
-      return rawAction(name, def);
-    };
-  }
-  return defs;
-}
-
-function registerActionSchemaAction(api, defs, domain) {
-  const prefix = domain.replace(/^wb-addon-/, "");
-  api.action(prefix + ".actionSchema", {
-    description: "只读：返回本插件运行时注册的 action schema（供「Action」页渲染；不执行任何 action、不写库、不产生审计）",
-    input: { type: "object", properties: {}, additionalProperties: false },
-    execute: () => ({
-      shellVersion: api.shellVersion || "",
-      domains: [{ id: domain, version: api.addon && api.addon.version ? api.addon.version : "" }],
-      actions: Array.from(defs, ([name, def]) => ({
-        name: name,
-        domain: domain,
-        description: typeof def.description === "string" ? def.description : "",
-        input: def.input && typeof def.input === "object" ? def.input : { type: "object", properties: {} },
-        examples: Array.isArray(def.examples) ? def.examples : [],
-      })),
-    }),
-  });
-}
 
 export function setup(api) {
   domainApi = api;
   if (typeof api.now === "function") bindClock(api.now);
   ensureSchema(api.db, api.log);
-  const actionDefs = trackActions(api);
+  // 先接宿主配置中心：下面注册 action、清理旧消息都要读当前生效值。
+  bindHostConfig(api);
   registerMessageActions(api);
-  registerConfigActions(api);
-  registerDataActions(api);
-  registerActionSchemaAction(api, actionDefs, "wb-addon-message");
+  // 邮件新信提醒不再由邮件插件直调 message.send，改成订阅宿主事件队列。
+  registerEventConsumers(api);
   // 启动时先按保留策略清一次，避免长期不开工作台后积压。
   try {
     const pruned = pruneMessages(api.db, configValues(api.db), now());
@@ -81,18 +53,28 @@ export function apply(ctx) {
       host.registerDomain({
         id: "wb-addon-message",
         title: "消息",
-        description: "统一消息入口：子插件与 agent 都能发消息，含未读计数、提示音与保留期清理；含统计、收件箱、配置、数据与 Action 五个视图",
-        version: "0.1.9",
+        description: "统一消息入口：子插件与 agent 都能发消息，含未读计数、提示音与保留期清理；含统计、收件箱与 Action 三个视图（数据浏览走宿主统一「数据」页，配置走宿主设置里的「插件配置」）",
+        version: ADDON_VERSION,
+        // 更新来源：宿主「插件」页按它查新版本并安装（只认官方 npm registry）。
+        update: { source: "npm", package: "dsh-workbench-message" },
         category: "comm",
-        tables: ["message"],
+        // 消息是本机通知记录：没有导出、不同步，性质是临时。
+        tables: [
+          { name: "message", persistence: "ephemeral" },
+        ],
+        // 订阅改成运行时查询：宿主每轮投递前问 message.eventSubscriptions 此刻订阅什么，
+        // 集合由本插件内存变量决定，可在运行中调整、立即生效。没有对外发布的事件。
+        events: {
+          subscriptionAction: "message.eventSubscriptions",
+        },
+        // 宿主统一配置中心：声明即登记，配置页由宿主渲染；本域不再自建配置表。
+        config: configDecl(),
         // 只在本机保存：显式声明不同步任何表（不写 sync 时宿主默认按行同步）。
+        // 配置方案由宿主的 wb-shell-config 伪域负责同步与备份，本插件不参与。
         sync: { tables: [] },
         views: [
           { id: "stats", title: { zh: "统计", en: "Stats" } },
           { id: "inbox", title: { zh: "收件箱", en: "Inbox" } },
-          { id: "config", title: { zh: "配置", en: "Config" } },
-          { id: "data", title: { zh: "数据", en: "Data" } },
-          { id: "actions", title: { zh: "Action", en: "Actions" } },
         ],
         capability: {
           taskOwnership: { boundary: "发消息用 message.send；开发、修复消息插件的工作项用 tasks.create。", query: "message" },
@@ -131,12 +113,13 @@ export function apply(ctx) {
             { name: "meta", type: "object", description: "附加 JSON，最多 2000 字节" },
             { name: "unreadOnly / levels / text / since / before", type: "boolean|string[]|string|number", description: "message.list 的过滤条件" },
             { name: "ids / all / before", type: "string[]|boolean|number", description: "message.markRead 的三种标记方式" },
+            { name: "ids", type: "string[]", description: "message.markUnread / message.delete 的目标（必填）；delete 是软删除，行留在库里但不再出现在收件箱" },
           ],
           notFor: ["不要用它承载需要长期跟进的事项（那是任务）", "不要在插件加载期反复发送启动成功之类的噪音"],
           notes: [
             "消息只在本机保存：不参与同步，也不进入备份包，换机后不会带过去。",
             "已读消息默认保留 30 天（可配置），未读不按时间清理；总量上限 5000 条，超出从最旧的已读开始删。",
-            "提示音由客户端播放，可在配置页关闭、调音量并设置免打扰时间段。",
+            "提示音由客户端播放，可在工作台设置页的「插件配置」里关闭、调音量并设置免打扰时间段。",
           ],
         },
         setup,

@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-storage",
-  "version": "1.5.15",
+  "version": "1.8.1",
   "type": "module",
   "description": "个人工作台储物插件：名称、品牌、位置、单位、库存文本与标签",
   "main": "lib/index.js",
@@ -8,17 +8,15 @@
     "addon": {
       "id": "wb-addon-storage",
       "title": "储物",
-      "description": "储物：统计/记录/配置/数据四个视图",
-      "version": "1.5.15",
+      "description": "储物：统计/记录两个视图，配置已交给宿主统一配置中心",
+      "version": "1.8.1",
       "minShell": "0.8.0",
       "tables": [
         "storage"
       ],
       "views": [
         "stats",
-        "storage",
-        "config",
-        "data"
+        "storage"
       ],
       "toolActions": [
         "storage.capabilities",
@@ -30,13 +28,7 @@
         "storage.bulkDelete",
         "storage.stats",
         "storageTags.search",
-        "storageTags.byIds",
-        "storage.configGet",
-        "storage.configSet",
-        "storage.configReset",
-        "storage.configOptions",
-        "storage.dataTables",
-        "storage.dataQuery"
+        "storageTags.byIds"
       ],
       "client": "lib/client.js"
     }
@@ -47,7 +39,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
@@ -60,7 +52,7 @@
       ]
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "files": [
@@ -68,7 +60,8 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "author": "ityyq777",

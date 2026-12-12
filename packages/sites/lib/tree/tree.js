@@ -9,18 +9,7 @@
  * - 删除节点只软删子树与映射，不删站点。
  */
 
-import {
-  now,
-  newId,
-  idOf,
-  tx,
-  logChange,
-  rowNode,
-  childrenOf,
-  nodeById,
-  subtreeRows,
-  insertNode,
-} from "../db/db.js";
+import { now, newId, idOf, tx, rowNode, childrenOf, nodeById, subtreeRows, insertNode } from "../db/db.js";
 
 const NAME_MAX = 40;
 
@@ -126,7 +115,6 @@ function createAction(db, args, origin, api) {
   };
   tx(db, function () {
     insertNode(db, row);
-    logChange(db, "site_node", id, "create", row, origin, ts);
   });
   api.emit("site-nodes-changed", { id: id, parentId: row.parent_id, op: "create" });
   return { node: rowNode(row, []) };
@@ -142,12 +130,6 @@ function renameAction(db, args, origin, api) {
   const ts = now();
   tx(db, function () {
     db.prepare("UPDATE site_node SET name=?, description=?, updated_at=?, rev=rev+1 WHERE id=?").run(name, description, ts, id);
-    logChange(db, "site_node", id, "upsert", Object.assign({}, node, {
-      name: name,
-      description: description,
-      updated_at: ts,
-      rev: Number(node.rev) + 1,
-    }), origin, ts);
   });
   api.emit("site-nodes-changed", { id: id, op: "rename" });
   return { node: rowNode(Object.assign({}, node, {
@@ -167,7 +149,6 @@ function resort(db, parentId, ts, origin) {
     if (Number(row.sort) !== i) {
       const next = Object.assign({}, row, { sort: i, updated_at: ts, rev: Number(row.rev) + 1 });
       db.prepare("UPDATE site_node SET sort=?, updated_at=?, rev=rev+1 WHERE id=?").run(i, ts, String(row.id));
-      logChange(db, "site_node", String(row.id), "upsert", next, origin, ts);
     }
     i++;
   }
@@ -226,14 +207,6 @@ function moveAction(db, args, origin, api) {
         ts,
         String(row.id),
       );
-      logChange(db, "site_node", String(row.id), "upsert", Object.assign({}, row, {
-        parent_id: isSource ? newParentId : String(row.parent_id),
-        path: nextPath,
-        depth: nextDepth,
-        sort: isSource ? newSort : Number(row.sort),
-        updated_at: ts,
-        rev: Number(row.rev) + 1,
-      }), origin, ts);
     }
 
     const ordered = db.prepare(
@@ -246,7 +219,6 @@ function moveAction(db, args, origin, api) {
       if (Number(row.sort) !== i) {
         const next = Object.assign({}, row, { sort: i, updated_at: ts, rev: Number(row.rev) + 1 });
         db.prepare("UPDATE site_node SET sort=?, updated_at=?, rev=rev+1 WHERE id=?").run(i, ts, String(row.id));
-        logChange(db, "site_node", String(row.id), "upsert", next, origin, ts);
       }
       i++;
     }
@@ -272,14 +244,12 @@ function deleteAction(db, args, origin, api) {
       for (const m of mappings) {
         const tomb = Object.assign({}, m, { deleted_at: ts, updated_at: ts, rev: Number(m.rev) + 1 });
         db.prepare("UPDATE site_node_mapping SET deleted_at=?, updated_at=?, rev=rev+1 WHERE id=?").run(ts, ts, String(m.id));
-        logChange(db, "site_node_mapping", String(m.id), "delete", tomb, origin, ts);
         removedMappings++;
       }
     }
     for (const row of rows) {
       const tomb = Object.assign({}, row, { deleted_at: ts, updated_at: ts, rev: Number(row.rev) + 1 });
       db.prepare("UPDATE site_node SET deleted_at=?, updated_at=?, rev=rev+1 WHERE id=?").run(ts, ts, String(row.id));
-      logChange(db, "site_node", String(row.id), "delete", tomb, origin, ts);
     }
   });
   api.emit("site-nodes-changed", { id: id, op: "delete" });
@@ -374,7 +344,7 @@ export function registerSiteTreeActions(api) {
   });
 
   action("siteNodes.move", {
-    description: "移动目录；moveType=0 作为目标子目录，2 作为目标同级（目标之后）",
+    description: "移动目录；moveType=0 作为目标子目录，2 作为目标同级（目标之后）。移回根级时以某个根级目录为 target 并传 moveType=2（目标父为根即落在根级）",
     input: {
       type: "object",
       properties: {

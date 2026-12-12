@@ -1,16 +1,20 @@
 /**
  * 标签业务插件（DSH 原生插件）。
  * 所有业务逻辑都在本地 SQLite 完成；云端只负责备份。
- * 1.7.2：统计页自定义日期范围改用共享 DatePicker（lib/date-picker.cjs），删除插件内复制的区间控件。
+ * 当前版本以 package.json 为准。
+ * 版本历史见 CHANGELOG.md。
  */
 
 import { bindClock, ensureSchema } from "./db/db.js";
+import { createRequire } from "node:module";
+
+// 版本号只认 package.json：首页插件卡读的就是这里注册的 version。
+const ADDON_VERSION = createRequire(import.meta.url)("../package.json").version;
 import { exportTagsData, importTagsData } from "./infra/backup.js";
 import { tagSync } from "./infra/sync.js";
 import { registerTagActions } from "./domain/tags.js";
 import { ensureSourceSchema, registerSourceActions } from "./domain/sources.js";
-import { registerConfigActions } from "./infra/config.js";
-import { registerDataActions } from "./infra/data.js";
+import { bindHostConfig, configDecl } from "./infra/config.js";
 
 export const inject = ["workbench"];
 
@@ -20,52 +24,16 @@ function requireApi() {
   return domainApi;
 }
 
-/**
- * 只读「Action」页的数据源完全由插件自己维护：注册时记录 action 定义，
- * 再由本插件注册的 <域>.actionSchema 返回，不经过宿主 schema 接口。
- */
-function trackActions(api) {
-  const defs = new Map();
-  const rawAction = typeof api.action === "function" ? api.action.bind(api) : null;
-  if (rawAction) {
-    api.action = function (name, def) {
-      defs.set(name, def || {});
-      return rawAction(name, def);
-    };
-  }
-  return defs;
-}
-
-function registerActionSchemaAction(api, defs, domain) {
-  const prefix = domain.replace(/^wb-addon-/, "");
-  api.action(prefix + ".actionSchema", {
-    description: "只读：返回本插件运行时注册的 action schema（供「Action」页渲染；不执行任何 action、不写库、不产生审计）",
-    input: { type: "object", properties: {}, additionalProperties: false },
-    execute: () => ({
-      shellVersion: api.shellVersion || "",
-      domains: [{ id: domain, version: api.addon && api.addon.version ? api.addon.version : "" }],
-      actions: Array.from(defs, ([name, def]) => ({
-        name: name,
-        domain: domain,
-        description: typeof def.description === "string" ? def.description : "",
-        input: def.input && typeof def.input === "object" ? def.input : { type: "object", properties: {} },
-        examples: Array.isArray(def.examples) ? def.examples : [],
-      })),
-    }),
-  });
-}
 
 export function setup(api) {
   domainApi = api;
+  // 配置读取全部走宿主 api.config（声明值 + 当前方案覆盖项），先绑定再注册业务 action。
+  bindHostConfig(api);
   if (typeof api.now === "function") bindClock(api.now);
   ensureSchema(api.db, api.log);
   ensureSourceSchema(api.db, api.log);
-  const actionDefs = trackActions(api);
   registerTagActions(api);
   registerSourceActions(api);
-  registerConfigActions(api);
-  registerDataActions(api);
-  registerActionSchemaAction(api, actionDefs, "wb-addon-tags");
   if (typeof api.registerSearchProvider === "function") {
     api.registerSearchProvider({
       domainId: "wb-addon-tags",
@@ -89,16 +57,24 @@ export function apply(ctx) {
       host.registerDomain({
         id: "wb-addon-tags",
         title: "标签",
-        description: "创建与管理标签，为站点等业务提供标签归类；含统计/记录/配置/数据四个视图",
-        version: "1.7.7",
+        description: "创建与管理标签，为站点等业务提供标签归类；含统计/记录两个视图，配置项声明给宿主统一配置中心",
+        version: ADDON_VERSION,
+        // 更新来源：宿主「插件」页按它查新版本并安装（只认官方 npm registry）。
+        update: { source: "npm", package: "dsh-workbench-tags" },
         category: "work",
-        tables: ["tag", "tag_mapping"],
+        // 标签与映射都随同步/备份走。
+        tables: [
+          { name: "tag", persistence: "persistent", backupKey: "tags" },
+          { name: "tag_mapping", persistence: "persistent", backupKey: "mappings" },
+          // 来源注册表只在本机 meta 库，不参与同步与备份；声明为 ephemeral 是给 db 白名单代理看的。
+          { name: "tag_source", persistence: "ephemeral" },
+        ],
         sync: tagSync,
+        // 配置项交给宿主配置中心：宿主负责表、方案、迁移与客户端配置视图。
+        config: configDecl(),
         views: [
           { id: "stats", title: { zh: "统计", en: "Stats" } },
           { id: "tags", title: { zh: "记录", en: "Records" } },
-          { id: "config", title: { zh: "配置", en: "Config" } },
-          { id: "data", title: { zh: "数据", en: "Data" } },
         ],
         capability: {
           taskOwnership: { boundary: "标签归类记录使用 tags.create；开发、修复标签插件的工作项使用 tasks.create。", query: "tags" },
@@ -134,10 +110,13 @@ export function apply(ctx) {
             { name: "itemIds", type: "string[]", description: "要挂/解标签的业务对象 id 列表；与 tagIds 做笛卡尔积写入" },
             { name: "itemType", type: "string", description: "业务对象类型，缺省 task；站点用 site。未知类型会被拒绝，task/site 之外的类型不会自动出现在站点或任务视图里" },
             { name: "pageNumber / pageSize", type: "number", description: "分页，页码从 1 开始；pageSize 上限由插件配置决定（默认 12）" },
+            { name: "color", type: "string", description: "调色板下标 0–7（tags.setStyle）；空串表示跟随按名字派生取色，不存死色值" },
+            { name: "group / groupName", type: "string", description: "分组名（tags.setStyle / tags.list 过滤）；空串=未分组，list 过滤用 __none__ 表示只看未分组，最长 32 字符" },
+            { name: "sourceId / targetId", type: "string", description: "tags.merge 的两端：sourceId 的关联并入 targetId 后源标签软删；目标已有的同一对象关联会被跳过" },
             { name: "range / from / to", type: "7d|30d|90d|365d|all / YYYY-MM-DD", description: "仅统计类 action：range 缺省 30d；from+to 是闭区间 [from,to]，两端都含" },
           ],
           notFor: ["不要用标签代替任务标题或站点描述"],
-          notes: ["标签名最大 64 字符且同一时刻唯一（软删的不占位）；存量重名在插件升级时按 created_at 最早者自动合并，映射改挂到保留者。", "备份导入遇到「不同 id、同名」的标签时按名字合并并计入 skipped。", "tags.link 的 itemType 默认 task；站点标签由站点插件写入。"],
+          notes: ["颜色与分组是表现层字段：颜色只存调色板下标（0–7），分组空串表示未分组；删除标签不会影响业务对象。", "tags.merge 在单事务内改挂关联并软删源标签，目标缺少颜色/分组时继承源标签的样式。", "tags.references 只回 itemType + itemId（不跨域取名），前端自行展示业务对象标识。", "标签名最大 64 字符且同一时刻唯一（软删的不占位）；存量重名在插件升级时按 created_at 最早者自动合并，映射改挂到保留者。", "备份导入遇到「不同 id、同名」的标签时按名字合并并计入 skipped。", "tags.link 的 itemType 默认 task；站点标签由站点插件写入。"],
         },
         setup,
         exportData: () => exportTagsData(requireApi()),

@@ -38,7 +38,11 @@ var set = icons.create("wbt", {
   tag: require("lucide-react/icons/tag").default,
   clock: require("lucide-react/icons/clock").default,
   refresh: require("lucide-react/icons/refresh-cw").default,
+  // 窄屏顶栏与 chips 行：更多用三点、展开用上下折角、目录入口用叠层。
+  more: require("lucide-react/icons/ellipsis").default,
+  up: require("lucide-react/icons/chevron-up").default,
+  layers: require("lucide-react/icons/layers").default,
   // 「原邮件」回链：从邮件建出来的任务要能跳回去看一眼原文。
 }, {});
 
-module.exports = { ICONS: set.ICONS, Icon: set.Icon };
+module.exports = { ICONS: set.ICONS, Icon: set.Icon, label: set.label };

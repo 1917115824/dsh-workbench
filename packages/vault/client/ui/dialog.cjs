@@ -8,7 +8,8 @@
  */
 var createOverlay = require("../../../lib/overlay.cjs");
 var stagedFactory = require("../../../lib/staged-dialog.cjs");
-var GLYPHS = require("./icons.cjs").ICONS;
+var Icons = require("./icons.cjs");
+var GLYPHS = Icons.ICONS;
 
 var Dialog = createOverlay({
   tag: "div",
@@ -24,7 +25,17 @@ var Dialog = createOverlay({
     return h(
       "div",
       { className: "wbv-modal-head" },
-      props.title ? h("h3", { className: "wbv-modal-title", id: props.titleId }, props.title) : h("span", null),
+      props.title
+        ? h(
+            "h3",
+            { className: "wbv-modal-title", id: props.titleId },
+            // 标题文字保持为唯一子节点（有图标时放进数组），读屏与文本断言都能拿到标题原文。
+            (props.icon && GLYPHS[props.icon])
+              ? [h(GLYPHS[props.icon], { size: Icons.SIZES.card, "aria-hidden": true, focusable: false }),
+                  h("span", { className: "wbv-modal-title-text" }, props.title)]
+              : props.title,
+          )
+        : h("span", null),
       props.onClose
         ? h(
             "button",
@@ -36,7 +47,7 @@ var Dialog = createOverlay({
               disabled: props.busy,
               onClick: props.onClose,
             },
-            Close ? h(Close, { size: 15, strokeWidth: 2, "aria-hidden": true, focusable: false }) : "×",
+            Close ? h(Close, { size: Icons.SIZES.inline, strokeWidth: 2, "aria-hidden": true, focusable: false }) : "×",
           )
         : null,
     );
@@ -44,8 +55,8 @@ var Dialog = createOverlay({
 });
 
 /**
- * 二次确认弹层：危险操作（删除凭据/集合/分组）统一走这里，替代桌面端不可用的
- * window.confirm，并且可以带一个额外的选择项（如「组内集合改挂到」）。
+ * 二次确认弹层：危险操作（删除凭据/凭据集/凭据集组）统一走这里，替代桌面端不可用的
+ * window.confirm，并且可以带一个额外的选择项（如「组内凭据集改挂到」）。
  */
 function ConfirmDialog(props) {
   var h = props.h;
@@ -56,6 +67,7 @@ function ConfirmDialog(props) {
       React: props.React,
       title: props.title || "请确认",
       titleId: props.titleId || "wbv-confirm-title",
+      icon: props.icon || (props.primary ? "" : "triangle-alert"),
       onClose: props.busy ? null : props.onCancel,
       closeOnEscape: !props.busy,
       closeOnMask: !props.busy,
@@ -100,7 +112,17 @@ var FormDialog = stagedFactory.createStagedDialog({
     return h(
       "div",
       { className: "wbv-modal-head" },
-      props.title ? h("h3", { className: "wbv-modal-title", id: props.titleId }, props.title) : h("span", null),
+      props.title
+        ? h(
+            "h3",
+            { className: "wbv-modal-title", id: props.titleId },
+            // 标题文字保持为唯一子节点（有图标时放进数组），读屏与文本断言都能拿到标题原文。
+            (props.icon && GLYPHS[props.icon])
+              ? [h(GLYPHS[props.icon], { size: Icons.SIZES.card, "aria-hidden": true, focusable: false }),
+                  h("span", { className: "wbv-modal-title-text" }, props.title)]
+              : props.title,
+          )
+        : h("span", null),
       props.onClose
         ? h(
             "button",
@@ -112,7 +134,7 @@ var FormDialog = stagedFactory.createStagedDialog({
               disabled: !!props.submitting,
               onClick: props.onClose,
             },
-            Close ? h(Close, { size: 15, strokeWidth: 2, "aria-hidden": true, focusable: false }) : "×",
+            Close ? h(Close, { size: Icons.SIZES.inline, strokeWidth: 2, "aria-hidden": true, focusable: false }) : "×",
           )
         : null,
     );

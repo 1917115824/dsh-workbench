@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { ensureSchema } from "../lib/db/db.js";
 import { createSync } from "../lib/domain/sync.js";
 import { imapRecent, imapList, imapFetchBody } from "../lib/infra/imap.js";
+import { closeReusePool } from "../lib/infra/imap-session.js";
 import { testTls } from "./tls-fixture.mjs";
 
 async function service(t, { plain = false, denyUpgrade = false } = {}) {
@@ -91,11 +92,26 @@ async function service(t, { plain = false, denyUpgrade = false } = {}) {
             out(tag + " NO denied");
             continue;
           }
-          const id = Number(cmd.split(" ")[2]),
+          const ids = cmd.split(" ")[2].split(",").map(Number),
             dest = cmd.split('"')[1];
-          state[dest].set(101, state[box].get(id));
-          state[box].delete(id);
-          out(`* OK [COPYUID 9 ${id} 101] copied`);
+          let next = 101;
+          while (state[dest].has(next)) next++;
+          const mapped = [];
+          for (const id of ids) {
+            state[dest].set(next, state[box].get(id));
+            state[box].delete(id);
+            mapped.push(next);
+            next++;
+          }
+          // 真实服务器按源 UID 升序回 COPYUID；两组集合逐项对应
+          const pairs = ids.map((src, i) => ({ src, dst: mapped[i] })).sort((a, b) => a.src - b.src);
+          const range = (list) =>
+            list.length === 1
+              ? String(list[0])
+              : list.every((n, i) => i === 0 || n === list[i - 1] + 1)
+                ? `${list[0]}:${list[list.length - 1]}`
+                : list.join(",");
+          out(`* OK [COPYUID 9 ${range(pairs.map((p) => p.src))} ${range(pairs.map((p) => p.dst))}] copied`);
         } else {
           out(tag + " BAD unsupported");
           continue;
@@ -201,4 +217,47 @@ test("两份本地数据库经同一 TLS 邮箱同步已读/移动/废纸篓；�
   assert.equal(preserved.body, "keep me");
   assert.ok(preserved.uid < 0);
   assert.equal(a.at("INBOX", 54).uid_validity, 2);
+});
+
+test("复用连接批量删除：一条 TLS/LOGIN 连接、10 封合成一条 UID MOVE", async (t) => {
+  const { acc, state } = await service(t);
+  const db = new DatabaseSync(":memory:");
+  ensureSchema(db);
+  db.exec("INSERT INTO mail_account (id,name,email,imap_host,smtp_host,created_at,updated_at) VALUES ('a','A','a@local.test','localhost','localhost',0,0)");
+  const api = createSync({
+    db,
+    account: () => ({ imap_host: acc.host, imap_port: acc.port, imap_tls: 1, username: acc.user }),
+    password: async () => ({ user: acc.user, secret: "pw" }),
+    message: (id) => db.prepare("select * from mail_message where id=?").get(id),
+  });
+  db.prepare("INSERT INTO mail_mailbox(id,account_id,name,role,updated_at) VALUES(?,?,?,?,0)").run("t", "a", "Trash", "trash");
+  await api.sync("a", { limit: 50 });
+  state.trace = [];
+  const ids = db.prepare("select id from mail_message where mailbox='INBOX' order by uid desc limit 10").all().map((r) => r.id);
+  const started = Date.now();
+  const out = await api.remove({ ids });
+  const elapsed = Date.now() - started;
+  assert.ok(elapsed < 2000, `10 封批量删除应 ≤2s，实际 ${elapsed}ms`);
+  console.log(`BATCH DELETE ${ids.length} mails in ${elapsed}ms`);
+  assert.deepEqual(out.done.sort(), ids.sort());
+  assert.equal(out.failed.length, 0);
+  const move = state.trace.filter((x) => x.cmd.startsWith("UID MOVE"));
+  assert.equal(move.length, 1, "10 封应合成一条 UID MOVE");
+  assert.equal(move[0].cmd.split(" ")[2].split(",").length, 10);
+  // 同步时建立的连接还在池里，批量删除直接复用它：一次登录都没有
+  assert.equal(state.trace.filter((x) => x.cmd.startsWith("LOGIN")).length, 0, "应复用同步建立的连接");
+  assert.equal(db.prepare("select count(*) n from mail_message where mailbox='Trash'").get().n, 10);
+
+  // 复用连接：紧接着的标记已读 + 再删一封不应重新登录，也不能互相串包。
+  state.trace = [];
+  const next = db.prepare("select * from mail_message where mailbox='INBOX' order by uid desc limit 1").get();
+  await api.markRead({ id: next.id });
+  const singleAt = Date.now();
+  await api.remove({ id: next.id });
+  const singleMs = Date.now() - singleAt;
+  assert.ok(singleMs < 200, `单封删除应 ≤200ms，实际 ${singleMs}ms`);
+  console.log(`SINGLE DELETE in ${singleMs}ms`);
+  assert.equal(state.trace.filter((x) => x.cmd.startsWith("LOGIN")).length, 0, "连接应被复用");
+  assert.equal(db.prepare("select count(*) n from mail_message where mailbox='Trash'").get().n, 11);
+  closeReusePool();
 });

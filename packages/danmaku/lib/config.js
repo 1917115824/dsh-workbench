@@ -1,7 +1,7 @@
 "use strict";
-// 配置项定义与读写：配置不建表，沿用宿主 meta 表的 `config.<domain>.<id>` 键。
-
-import { tableExists } from "./db/db.js";
+// 配置项元数据与读取：ITEMS / GROUPS 仍是唯一事实源；「配置项的值」与「配置方案」
+// 由宿主统一配置中心维护（表 host_config_scheme），本插件只在内存里缓存当前生效值。
+// 插件不再建自己的 <域>_config_scheme 表，也不再读写 meta 里的覆盖项。
 
 export const DOMAIN = "wb-addon-danmaku";
 export const SCHEMA_VERSION = 1;
@@ -194,21 +194,101 @@ export const ITEMS = [
 
 const ITEM_BY_ID = new Map(ITEMS.map((item) => [item.id, item]));
 
-function keyOf(id) {
-  return `config.${DOMAIN}.${id}`;
+// ── 宿主统一配置中心 ───────────────────────────────────────────────────────
+
+/** 模块级宿主句柄：setup 里由 bindHostConfig 注入。 */
+let hostConfig = null;
+let unsubscribe = null;
+/** 生效值缓存：null 表示需要重新读一次（首次读取或宿主通知变更后）。 */
+let cache = null;
+
+/**
+ * 旧 ITEMS.type → 宿主 DomainConfigDecl 的 uiType / valueType。
+ * 注意：小数项不能声明成 slider——宿主对 slider 一律取整（0.92 会被抹成 1），
+ * 所以 number 走 input 控件 + step 0.01，由宿主按 valueType=number 校验范围。
+ */
+function declTypes(item) {
+  if (item.type === "bool") return { uiType: "switch", valueType: "boolean" };
+  if (item.type === "int") return { uiType: "slider", valueType: "number" };
+  if (item.type === "number") return { uiType: "input", valueType: "number" };
+  if (item.type === "enum") return { uiType: "select", valueType: "string" };
+  if (item.type === "multi") return { uiType: "multiselect", valueType: "string[]" };
+  if (item.type === "textarea") return { uiType: "textarea", valueType: "string" };
+  return { uiType: "input", valueType: "string" };
 }
 
-function metaRows(db) {
-  if (!tableExists(db, "meta")) return [];
-  return db.prepare(`SELECT k, v FROM meta WHERE k LIKE 'config.${DOMAIN}.%'`).all();
+/**
+ * 声明给宿主统一配置中心：registerDomain({ config: configDecl() })。
+ * 完全由 ITEMS / GROUPS 映射，不另立一套事实源；宿主据此渲染配置页并校验写入。
+ */
+export function configDecl() {
+  const groups = GROUPS.map((group, index) => ({ key: group.id, title: group.zh, order: index + 1 }));
+  const items = ITEMS.map((item, index) => {
+    const types = declTypes(item);
+    const decl = {
+      key: item.id,
+      name: item.zh,
+      description: item.hintZh || "",
+      group: item.group,
+      uiType: types.uiType,
+      valueType: types.valueType,
+      order: index + 1,
+      default: item.default,
+    };
+    if (typeof item.min === "number") decl.min = item.min;
+    if (typeof item.max === "number") decl.max = item.max;
+    if (types.valueType === "number") decl.step = types.uiType === "slider" ? 1 : 0.01;
+    if (Array.isArray(item.values) && item.values.length) {
+      decl.options = item.values.map((option) => ({ value: option.value, label: option.zh }));
+    }
+    return decl;
+  });
+  return { groups, items };
 }
 
-function metaSet(db, key, value) {
-  db.prepare("INSERT INTO meta(k, v) VALUES(?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(key, String(value));
-}
-
-function metaDelete(db, key) {
-  db.prepare("DELETE FROM meta WHERE k = ?").run(key);
+/**
+ * 绑定宿主配置句柄：保存 api.config（读生效值）与 api.call（兼容 action 转调用），
+ * 订阅本域变更并在通知时清缓存。onChange 可选，在缓存失效之后调用（此时读到的是新值）。
+ * 返回退订函数，setup 的 dispose 里调用。
+ */
+export function bindHostConfig(api, onChange) {
+  if (typeof unsubscribe === "function") {
+    try {
+      unsubscribe();
+    } catch (error) {
+      /* 旧订阅已失效，继续重绑 */
+    }
+  }
+  unsubscribe = null;
+  hostConfig = api && api.config && typeof api.config.values === "function" ? api.config : null;
+  cache = null;
+  if (hostConfig && typeof hostConfig.onChange === "function") {
+    unsubscribe = hostConfig.onChange((change) => {
+      cache = null;
+      if (typeof onChange !== "function") return;
+      try {
+        onChange(change || {});
+      } catch (error) {
+        /* 监听方异常不能影响配置中心自己的通知循环 */
+      }
+    });
+  }
+  // 退订句柄只认本次订阅：重绑过之后旧句柄不会误杀新订阅。
+  const own = unsubscribe;
+  let released = false;
+  return function unbind() {
+    if (released) return;
+    released = true;
+    if (typeof own === "function") {
+      try {
+        own();
+      } catch (error) {
+        /* 已退订 */
+      }
+    }
+    if (unsubscribe === own) unsubscribe = null;
+    cache = null;
+  };
 }
 
 function coerce(item, raw) {
@@ -252,68 +332,72 @@ export function publicItem(item) {
   };
 }
 
-export function loadConfig(db) {
-  const stored = new Map();
+/** 从宿主的生效值重建缓存；坏值/未知项都退化为 warning，不抛错。 */
+function readState() {
+  const values = Object.create(null);
+  const overrides = Object.create(null);
   const warnings = [];
-  for (const row of metaRows(db)) {
-    const id = row.k.slice(`config.${DOMAIN}.`.length);
-    if (!id) continue;
+  for (const item of ITEMS) values[item.id] = item.default;
+  if (hostConfig) {
+    let raw = null;
     try {
-      stored.set(id, JSON.parse(row.v));
+      raw = hostConfig.values();
     } catch (error) {
-      warnings.push(`${id}: 已存值不是合法 JSON，使用默认值`);
+      warnings.push({ code: "config_read_failed", message: "读取宿主配置失败：" + String((error && error.message) || error) });
+    }
+    if (raw && typeof raw === "object") {
+      for (const id of Object.keys(raw)) {
+        const item = ITEM_BY_ID.get(id);
+        if (!item) {
+          warnings.push({ code: "config_unknown_key", id: id, message: "未知配置项已忽略：" + id });
+          continue;
+        }
+        const got = coerce(item, raw[id]);
+        if (got.warning) warnings.push({ code: "config_invalid", id: id, message: got.warning + "，已回退默认" });
+        values[id] = got.value;
+      }
     }
   }
-  const values = {};
-  const overrides = {};
+  // 覆盖项按「生效值 ≠ 声明默认值」推断：宿主句柄不暴露覆盖项明细，这里只求兼容旧读法。
   for (const item of ITEMS) {
-    const raw = stored.get(item.id);
-    const got = coerce(item, raw);
-    values[item.id] = got.value;
-    if (got.warning) warnings.push(got.warning);
-    if (raw !== undefined) overrides[item.id] = got.value;
+    if (JSON.stringify(values[item.id]) !== JSON.stringify(item.default)) overrides[item.id] = values[item.id];
   }
-  return { values, overrides, warnings };
+  let scheme = null;
+  if (hostConfig && typeof hostConfig.scheme === "function") {
+    try {
+      scheme = hostConfig.scheme() || null;
+    } catch (error) {
+      scheme = null;
+    }
+  }
+  return { values: values, overrides: overrides, warnings: warnings, scheme: scheme };
 }
 
-export function configState(db) {
-  const loaded = loadConfig(db);
+/**
+ * 读取当前生效配置：声明默认值 ← 宿主当前方案的覆盖项，再附 warnings。
+ * 返回结构沿用旧版 { values, overrides, warnings, scheme }，调用点不用改。
+ */
+export function loadConfig() {
+  if (!cache) cache = readState();
+  return cache;
+}
+
+export function configValues() {
+  return loadConfig().values;
+}
+
+/** 配置页/诊断用的快照（兼容旧读法；宿主配置页读的是 wb.configCenterGet）。 */
+export function configState() {
+  const loaded = loadConfig();
   return {
     domain: DOMAIN,
     schemaVersion: SCHEMA_VERSION,
+    host: Boolean(hostConfig),
     groups: GROUPS,
     items: ITEMS.map(publicItem),
     values: loaded.values,
     overrides: loaded.overrides,
     warnings: loaded.warnings,
-    table: "meta",
+    scheme: loaded.scheme,
   };
-}
-
-export function itemById(id) {
-  return ITEM_BY_ID.get(id) || null;
-}
-
-export function writeConfig(db, patch) {
-  if (!patch || typeof patch !== "object") throw new Error("values 必须是对象");
-  const changed = [];
-  for (const [id, raw] of Object.entries(patch)) {
-    const item = ITEM_BY_ID.get(id);
-    if (!item) continue;
-    const got = coerce(item, raw);
-    if (got.warning) throw new Error(got.warning);
-    const current = loadConfig(db).values[id];
-    if (JSON.stringify(current) === JSON.stringify(got.value)) continue;
-    metaSet(db, keyOf(id), JSON.stringify(got.value));
-    changed.push(id);
-  }
-  return { changed, state: configState(db) };
-}
-
-export function resetConfig(db, ids) {
-  const targets = Array.isArray(ids) && ids.length ? ids : ITEMS.map((item) => item.id);
-  for (const id of targets) {
-    if (ITEM_BY_ID.has(id)) metaDelete(db, keyOf(id));
-  }
-  return configState(db);
 }

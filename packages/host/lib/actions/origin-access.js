@@ -1,3 +1,4 @@
+import { HOST_META_DOMAIN, metaDelete, metaGet, metaSet } from "../core/index.js";
 /**
  * 来源全集，按固定顺序。
  * 这里刻意不从 @wb/sdk 运行时导入：宿主打包产物要能独立安装，不依赖 SDK 包在运行时存在。
@@ -30,10 +31,10 @@ export function normalizeOrigins(input) {
 }
 function writeMeta(handle, key, value) {
     if (value === null) {
-        handle.prepare("DELETE FROM meta WHERE k = ?").run(key);
+        metaDelete(handle, HOST_META_DOMAIN, key);
         return;
     }
-    handle.prepare("INSERT INTO meta(k, v) VALUES(?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(key, value);
+    metaSet(handle, HOST_META_DOMAIN, key, value);
 }
 export function createOriginAccess(db, options = {}) {
     // 宿主一定给 db；这里留空值是给「无库」的测试与降级路径用：没有库就只有声明默认值。
@@ -67,8 +68,7 @@ export function createOriginAccess(db, options = {}) {
             return { value: null, failed: false };
         let raw = "";
         try {
-            const row = store.prepare("SELECT v FROM meta WHERE k = ?").get(originAccessKey(action));
-            raw = row && row.v !== undefined && row.v !== null ? String(row.v).trim() : "";
+            raw = (metaGet(store, HOST_META_DOMAIN, originAccessKey(action)) ?? "").trim();
         }
         catch {
             return { value: null, failed: true };

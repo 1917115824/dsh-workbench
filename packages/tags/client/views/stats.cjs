@@ -1,8 +1,10 @@
-// 标签统计视图：一次拉取 tags.statsReport，区块化渲染。
+// 标签统计视图正文：一次拉取 tags.statsReport，区块化渲染。
+// 取数/筛选状态在../stats/store.cjs（壳之上），本文件只管画；四档壳见 ./stats/{wide,mid,compact,narrow}.cjs。
 var React = require("react");
 var h = React.createElement;
 var charts = require("../stats/charts.cjs");
-var configView = require("./config.cjs");
+var statsStore = require("../stats/store.cjs");
+var SPEC = require("../stats/spec.cjs").SPEC;
 var TopTags = require("../stats/top-tags.cjs").TopTags;
 
 var COPY = {
@@ -23,6 +25,7 @@ var COPY = {
     stale: "沉睡标签", staleNote: "从未使用或 90 天未使用",
     recent: "最近使用", recentNote: "按最近使用时间降序",
     colName: "标签", colCount: "使用次数", colLast: "最近使用", colShare: "占比",
+    colIdle: "闲置", idleUnit: "天",
     never: "从未使用", noStale: "没有沉睡标签", noRecent: "还没有使用记录",
     noData: "还没有标签。在「标签」页创建后，这里会自动汇总",
     typeSite: "站点", typeTask: "任务", typeStorage: "物品", typeOther: "其他",
@@ -44,112 +47,78 @@ var COPY = {
     stale: "Stale tags", staleNote: "Never used or unused for 90 days",
     recent: "Recently used", recentNote: "Most recent first",
     colName: "Tag", colCount: "Uses", colLast: "Last used", colShare: "Share",
+    colIdle: "Idle", idleUnit: "d",
     never: "Never", noStale: "No stale tags", noRecent: "No usage yet",
     noData: "No tags yet. Create one on the Tags page and the summary appears here.",
     typeSite: "Sites", typeTask: "Tasks", typeStorage: "Items", typeOther: "Other",
   },
 };
 
-var RANGES = ["7d", "30d", "90d", "365d", "all"];
-
-var CFG_FALLBACK = { "stats.range": "30d", "stats.top": 10, "stats.showKpi": true };
-
-function TagsStatsView(props) {
-  var lang = props.lang === "en" ? "en" : "zh";
-  var cfg = configView.useConfig(props.api, CFG_FALLBACK);
-  if (!cfg.ready) {
-    return h("div", { style: { padding: "48px", textAlign: "center", fontSize: "12.5px", opacity: .6 } }, lang === "en" ? "Loading…" : "载入中…");
-  }
-  return h(TagsStatsBody, Object.assign({}, props, { cfg: cfg.values }));
-}
+var DAY = 86400000;
 
 function TagsStatsBody(props) {
   var lang = props.lang === "en" ? "en" : "zh";
   var t = COPY[lang];
   var api = props.api;
-  var cfg = props.cfg || {};
-  var cfgRange = RANGES.indexOf(cfg["stats.range"]) >= 0 ? cfg["stats.range"] : "30d";
-  var cfgTop = Math.floor(Number(cfg["stats.top"]));
-  if (!(cfgTop >= 5)) cfgTop = 10;
-  if (cfgTop > 100) cfgTop = 100;
+  // 壳只传形态口径；没有壳（直接挂正文）时按宽档画。
+  var opts = props.shellOpts || SPEC.wide;
+  var ch = React.useMemo(function () { return charts.makeCharts("wbg"); }, []);
+  var snap = statsStore.useSnapshot(React);
+  React.useEffect(function () { statsStore.ensure(api); }, [api]);
+
+  var cfg = snap.cfg || {};
   var cfgSections = Array.isArray(cfg["stats.sections"]) ? cfg["stats.sections"] : null;
   function sectionOn(key) { return !cfgSections || cfgSections.indexOf(key) >= 0; }
-  var ch = React.useMemo(function () { return charts.makeCharts("wbg"); }, []);
-  var rangePair = React.useState(cfgRange);
-  var range = rangePair[0], setRange = rangePair[1];
-  var dataPair = React.useState(null);
-  var data = dataPair[0], setData = dataPair[1];
-  var errPair = React.useState("");
-  var err = errPair[0], setErr = errPair[1];
-  var loadPair = React.useState(true);
-  var loading = loadPair[0], setLoading = loadPair[1];
-  var req = React.useRef(0);
-  var customPair = React.useState(null);
-  var custom = customPair[0], setCustom = customPair[1];
-  var todayDay = React.useMemo(function () {
-    var d = new Date();
-    function p(n) { return String(n).padStart(2, "0"); }
-    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-  }, []);
-  var customFrom = custom && custom.from ? custom.from : "";
-  var customTo = custom && custom.to ? custom.to : "";
+  var data = snap.data;
+  var err = snap.error;
+  var loading = snap.loading;
+  var custom = snap.custom || {};
+  var customFrom = custom.from || "";
+  var customTo = custom.to || "";
   var customOk = !!(customFrom && customTo && customFrom <= customTo);
   var customHint = "";
   if (!customOk && (customFrom || customTo)) {
     customHint = customFrom && customTo ? t.rangeInvalid : t.rangeIncomplete;
   }
+  var todayDay = React.useMemo(function () {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, "0"); }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }, []);
 
-  var load = React.useCallback(function (silent) {
-    // 起止日期只填了一半或顺序颠倒时先不发请求，保留上一份结果，避免闪回预设范围。
-    if ((customFrom || customTo) && !customOk) return Promise.resolve();
-    var id = ++req.current;
-    if (!silent) setLoading(true);
-    var args = { top: cfgTop, topTagsLimit: 100 };
-    if (customOk) { args.from = customFrom; args.to = customTo; } else { args.range = range; }
-    return Promise.resolve(api.call("tags.statsReport", args))
-      .then(function (r) { return r && r.result !== undefined ? r.result : r; })
-      .then(function (d) { if (id === req.current) { setData(d); setErr(""); } })
-      .catch(function (e) { if (id === req.current) setErr(String((e && e.message) || e || "load failed")); })
-      .then(function () { if (id === req.current) setLoading(false); });
-  }, [api, range, customOk, customFrom, customTo, cfgTop]);
-
-  React.useEffect(function () { load(false); }, [load]);
-
-  React.useEffect(function () {
-    if (!api || typeof api.subscribe !== "function") return undefined;
-    var timer = null;
-    var pending = false;
-    var off = api.subscribe(function (payload) {
-      var ev = payload && payload.event;
-      if (ev !== "tags-changed" && ev !== "tasks-changed" && ev !== "sites-changed" && ev !== "storage-changed") return;
-      if (typeof document !== "undefined" && document.visibilityState && document.visibilityState !== "visible") {
-        pending = true;
-        return;
-      }
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(function () { load(true); }, 800);
-    });
-    function onVisible() {
-      if (typeof document !== "undefined" && document.visibilityState === "visible" && pending) {
-        pending = false;
-        load(true);
-      }
-    }
-    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
-    return function () {
-      if (timer) clearTimeout(timer);
-      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
-      if (typeof off === "function") off();
-    };
-  }, [api, load]);
-
-  var options = RANGES.map(function (key) {
+  var options = statsStore.RANGES.map(function (key) {
     return { key: key, label: t["range" + (key === "all" ? "All" : key.replace("d", ""))] };
   });
 
-  var children = [];
-  if (!data && loading) children.push(h(ch.Skeleton, { key: "sk" }));
-  if (!data && !loading && err) children.push(h(ch.Card, { key: "err", span: 12 }, h(ch.Empty, { text: t.loadFail })));
+  // 排行表的列白名单：壳决定保留哪几列（视图层裁列，不用 CSS 藏列）。
+  function listColumn(key) {
+    if (key === "count") return { key: "count", label: t.colCount, num: true };
+    if (key === "lastUsedAt") {
+      return {
+        key: "lastUsedAt", label: t.colLast,
+        render: function (row) { return row.lastUsedAt ? ch.dateText(row.lastUsedAt) : t.never; },
+      };
+    }
+    if (key === "idleDays") {
+      return {
+        key: "idleDays", label: t.colIdle, num: true,
+        render: function (row) {
+          if (!row.lastUsedAt) return t.never;
+          var days = Math.floor((Date.now() - Number(row.lastUsedAt)) / DAY);
+          return (days > 0 ? days : 0) + " " + t.idleUnit;
+        },
+      };
+    }
+    return { key: "name", label: t.colName, className: "wbg-c-name" };
+  }
+  function columnsOf(keys) {
+    return (keys || ["name"]).map(listColumn);
+  }
+
+  // 先把所有候选区块备好，再按配置与壳的形态挑选——避免在渲染中途改 hooks。
+  var nodes = {};
+  if (!data && loading) nodes.sk = h(ch.Skeleton, { key: "sk" });
+  if (!data && !loading && err) nodes.err = h(ch.Card, { key: "err", span: 12 }, h(ch.Empty, { text: t.loadFail }));
   if (data && data.totals) {
     var totals = data.totals;
     var rates = data.rates || {};
@@ -171,7 +140,7 @@ function TagsStatsBody(props) {
         ? (typeName[x.key] || x.label) + " " + x.mappings + " links, " + items + " objects"
         : (typeName[x.key] || x.label) + " " + x.mappings + " 条关联，" + items + " 个对象";
     }).join(lang === "en" ? "; " : "；");
-    children.push(h("div", { key: "kpi", className: "wbg-kpis" },
+    nodes.kpi = h("div", { key: "kpi", className: opts.kpiClass || "wbg-kpis" },
       h(ch.Kpi, { label: t.tags, value: totals.tags, hint: t.current, lang: lang }),
       h(ch.Kpi, { label: t.used, value: totals.used, hint: ch.pct(rates.usedRatio) + " " + t.ofTotal, tone: "ok", lang: lang }),
       h(ch.Kpi, { label: t.mappings, value: totals.mappings, hint: t.current, lang: lang }),
@@ -180,80 +149,92 @@ function TagsStatsBody(props) {
       h(ch.Kpi, { label: t.newTags, value: totals.newTags, hint: t.inRange, lang: lang }),
       h(ch.Kpi, { label: t.newMappings, value: totals.newMappings, hint: t.inRange, lang: lang }),
       h(ch.Kpi, { label: t.stale, value: (data.lists && data.lists.stale ? data.lists.stale.length : 0), hint: t.current, lang: lang }),
-    ));
+    );
 
     if (totals.tags === 0) {
-      children.push(h(ch.Card, { key: "empty", span: 12 }, h(ch.Empty, { text: t.noData })));
+      nodes.empty = h(ch.Card, { key: "empty", span: 12 }, h(ch.Empty, { text: t.noData }));
     } else {
-      children.push(h(ch.Card, { key: "usage", span: 6, title: t.usage, note: t.usageNote },
-        h(ch.Histogram, { data: usageData, lang: lang, color: ch.colors[0] })));
-      children.push(h(TopTags, {
+      nodes.usage = h(ch.Card, { key: "usage", span: 6, title: t.usage, note: t.usageNote },
+        h(ch.Histogram, { data: usageData, lang: lang, color: ch.colors[0], height: opts.histHeight || undefined }));
+      nodes.top = h(TopTags, {
         key: "top", rows: ((data.rankings && data.rankings.topTags) || []).slice(0, 100), total: totals.tags, lang: lang,
         onSelect: function (row) { if (props.onNavigate) props.onNavigate("tags", { text: row.name }); },
-      }));
-      children.push(h(ch.Card, { key: "types", span: 4, title: t.types, note: t.typesNote },
+      });
+      nodes.types = h(ch.Card, { key: "types", span: 4, title: t.types, note: t.typesNote },
         h(ch.Donut, {
           data: donutData,
           total: totals.mappings, lang: lang, centerLabel: t.mappings,
-          aria: donutAria,
-        })));
-      children.push(h(ch.Card, { key: "trend", span: 8, title: t.trend, note: t.trendNote },
+          aria: donutAria, legendBottom: !!opts.donutLegendBottom,
+        }));
+      nodes.trend = h(ch.Card, { key: "trend", span: 8, title: t.trend, note: t.trendNote },
         h(ch.Trend, {
-          data: data.trend || [], lang: lang,
+          data: data.trend || [], lang: lang, height: opts.trendHeight || undefined,
           series: [
             { key: "tags", label: t.newTagSeries, color: ch.colors[0] },
             { key: "mappings", label: t.newMapSeries, color: ch.colors[1] },
           ],
-        })));
-      children.push(h(ch.Card, { key: "stale", span: 6, title: t.stale, note: t.staleNote },
+        }));
+      nodes.stale = h(ch.Card, { key: "stale", span: 6, title: t.stale, note: t.staleNote },
         h(ch.DataTable, {
           rows: (data.lists && data.lists.stale) || [], lang: lang, empty: t.noStale,
-          columns: [
-            { key: "name", label: t.colName },
-            { key: "count", label: t.colCount, num: true },
-            { key: "lastUsedAt", label: t.colLast, render: function (r) { return r.lastUsedAt ? ch.dateText(r.lastUsedAt) : t.never; } },
-          ],
-        })));
-      children.push(h(ch.Card, { key: "recent", span: 6, title: t.recent, note: t.recentNote },
+          columns: columnsOf(opts.staleCols),
+        }));
+      nodes.recent = h(ch.Card, { key: "recent", span: 6, title: t.recent, note: t.recentNote },
         h(ch.DataTable, {
           rows: (data.lists && data.lists.recent) || [], lang: lang, empty: t.noRecent,
-          columns: [
-            { key: "name", label: t.colName },
-            { key: "count", label: t.colCount, num: true },
-            { key: "lastUsedAt", label: t.colLast, render: function (r) { return ch.dateText(r.lastUsedAt); } },
-          ],
-        })));
+          columns: columnsOf(opts.recentCols),
+        }));
     }
-    children.push(h(ch.Warnings, { key: "warn", items: data.warnings || [] }));
+    nodes.warn = h(ch.Warnings, { key: "warn", items: data.warnings || [] });
   }
 
-  children = children.filter(function (node) {
-    var k = node && node.key;
-    if (!k || k === "sk" || k === "err" || k === "warn" || k === "empty") return true;
-    if (k === "kpi") return cfg["stats.showKpi"] !== false;
-    return sectionOn(k);
-  });
+  function visible(key) {
+    var node = nodes[key];
+    if (!node) return null;
+    if (key === "kpi") return cfg["stats.showKpi"] !== false ? node : null;
+    if (key === "sk" || key === "err" || key === "empty" || key === "warn") return node;
+    return sectionOn(key) ? node : null;
+  }
 
-  return h("div", { className: "wbg-stats" },
-    h(ch.RangeSwitch, {
-      options: options, value: customFrom || customTo ? null : range,
-      onChange: function (key) { setCustom(null); setRange(key); },
-      custom: { from: customFrom, to: customTo },
-      onCustomChange: function (next) { setCustom({ from: next.from || "", to: next.to || "" }); },
-      onCustomClear: function () { setCustom(null); },
-      customHint: customHint, today: todayDay,
-      fromLabel: t.rangeFrom, toLabel: t.rangeTo, clearLabel: t.rangeClear, customAria: t.rangeCustom,
-      onRefresh: function () { load(false); },
-      loading: loading, generatedAt: data && data.generatedAt, refreshLabel: t.refresh, timeLabel: t.asOf,
-    }),
-    err && data ? h(ch.ErrorBar, { message: err, onRetry: function () { load(false); }, retryLabel: t.retry }) : null,
-    h("div", { className: "wbg-sgrid" }, children.filter(function (node) { return node.key === "kpi"; })),
-    h("div", { className: "wbg-stats-columns" },
-      children.some(function (node) { return node.key === "top"; })
-        ? h("div", { className: "wbg-top-column" }, children.filter(function (node) { return node.key === "top"; })) : null,
-      h("div", { className: "wbg-sgrid wbg-stats-main" }, children.filter(function (node) { return node.key !== "top" && node.key !== "kpi"; })),
-    ),
+  var rootClass = "wbg-stats" + (opts.shellClass ? " " + opts.shellClass : "");
+  var head = h(ch.RangeSwitch, {
+    options: options, value: customFrom || customTo ? null : snap.range,
+    onChange: function (key) { statsStore.setRange(key); },
+    custom: { from: customFrom, to: customTo },
+    onCustomChange: function (next) { statsStore.setCustom(next); },
+    onCustomClear: function () { statsStore.clearCustom(); },
+    customHint: customHint, today: todayDay,
+    fromLabel: t.rangeFrom, toLabel: t.rangeTo, clearLabel: t.rangeClear, customAria: t.rangeCustom,
+    onRefresh: function () { statsStore.refresh(); },
+    loading: loading, generatedAt: data && data.generatedAt, refreshLabel: t.refresh, timeLabel: t.asOf,
+  });
+  var errBar = err && data ? h(ch.ErrorBar, { message: err, onRetry: function () { statsStore.refresh(); }, retryLabel: t.retry }) : null;
+
+  if (opts.layout === "two") {
+    var main = ["sk", "err", "empty", "usage", "types", "trend", "stale", "recent", "warn"].map(visible).filter(Boolean);
+    return h("div", { className: rootClass, "data-wb-layout": opts.key },
+      head,
+      errBar,
+      h("div", { className: "wbg-sgrid" }, visible("kpi")),
+      h("div", { className: "wbg-stats-columns" },
+        visible("top") ? h("div", { className: "wbg-top-column" }, visible("top")) : null,
+        h("div", { className: "wbg-sgrid wbg-stats-main" }, main),
+      ),
+    );
+  }
+
+  // 单列流：顺序按 69 §4.3 线框——KPI → Top 榜 → 用量 → 类型 → 趋势 → 沉睡 → 近期新增。
+  var flow = ["kpi", "sk", "err", "empty", "top", "usage", "types", "trend", "stale", "recent", "warn"].map(visible).filter(Boolean);
+  return h("div", { className: rootClass, "data-wb-layout": opts.key },
+    head,
+    errBar,
+    h("div", { className: "wbg-sgrid wbg-stats-flow" }, flow),
   );
 }
 
-module.exports = { TagsStatsView: TagsStatsView };
+// 兼容旧入口：没有壳时等同宽档。
+function TagsStatsView(props) {
+  return TagsStatsBody(Object.assign({}, props, { shellOpts: SPEC.wide }));
+}
+
+module.exports = { TagsStatsView: TagsStatsView, TagsStatsBody: TagsStatsBody };

@@ -56,3 +56,40 @@ test("非法导入被跳过", () => {
   assert.equal(r.imported, 0);
   assert.equal(r.skipped, 0);
 });
+
+test("备份导入幂等：同一份备份导入两次不新增联系人或分组", () => {
+  const { c } = make();
+  const g = c.createGroup({ name: "同事" });
+  c.create({ name: "张三", org: "Acme", fields: [{ kind: "email", value: "z@a.test" }], groups: [g.id] });
+  const payload = () => ({ contacts: c.list({}).items, groups: c.groups() });
+
+  const first = c.importBackup(payload(), "newest");
+  assert.equal(first.failed, 0);
+  assert.equal(c.list({}).items.length, 1);
+  assert.equal(c.groups().length, 1);
+  assert.equal(c.list({}).items[0].groups.length, 1);
+
+  // 老备份没有 id：分组按同名、联系人按「姓名 + 单位」兜底。
+  const noIds = payload();
+  noIds.contacts = noIds.contacts.map((x) => ({ ...x, id: undefined }));
+  noIds.groups = noIds.groups.map((x) => ({ ...x, id: undefined }));
+  assert.equal(c.importBackup(noIds, "overwrite").failed, 0);
+  assert.equal(c.list({}).items.length, 1);
+  assert.equal(c.groups().length, 1);
+});
+
+test("备份导入三档策略作用于联系人", () => {
+  const { c } = make();
+  const ct = c.create({ name: "李四", fields: [{ kind: "email", value: "l@a.test" }] });
+  const newer = { ...ct, title: "备份新头衔", updatedAt: ct.updatedAt + 5000 };
+  const older = { ...ct, title: "备份旧头衔", updatedAt: ct.updatedAt - 5000 };
+
+  c.importBackup({ contacts: [newer], groups: [] }, "skip");
+  assert.equal(c.one(ct.id).title, "");
+  c.importBackup({ contacts: [older], groups: [] }, "newest");
+  assert.equal(c.one(ct.id).title, "");
+  c.importBackup({ contacts: [newer], groups: [] }, "newest");
+  assert.equal(c.one(ct.id).title, "备份新头衔");
+  c.importBackup({ contacts: [older], groups: [] }, "overwrite");
+  assert.equal(c.one(ct.id).title, "备份旧头衔");
+});

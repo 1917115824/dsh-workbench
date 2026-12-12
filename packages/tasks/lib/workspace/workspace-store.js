@@ -4,7 +4,7 @@
  * 口径：任何一方（link / workspace / task）已软删，关联就不可见；
  * 删除工作区不删任务，删除任务会连带软删它的关联行；不做级联硬删。
  */
-import { logChange, now } from '../db/db-core.js';
+import { now } from '../db/db-core.js';
 
 export function workspaceError(code, message, details = {}) {
   return Object.assign(new Error(message), { code, ...details });
@@ -95,7 +95,6 @@ function writeLink(db, workspaceId, taskId, ts, origin, api, op) {
   db.prepare(
     'INSERT INTO task_workspace_link(id,workspace_id,task_id,created_at,updated_at,deleted_at,rev) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET workspace_id=excluded.workspace_id,task_id=excluded.task_id,updated_at=excluded.updated_at,deleted_at=excluded.deleted_at,rev=excluded.rev',
   ).run(...Object.values(row));
-  logChange(db, 'task_workspace_link', id, op, row, origin, ts);
   api.emit('tasks-changed', { id: String(taskId), op: 'workspace' });
   api.emit('task-workspaces-changed', { id, workspaceId: String(workspaceId), taskId: String(taskId), op });
   return row;
@@ -104,7 +103,6 @@ function writeLink(db, workspaceId, taskId, ts, origin, api, op) {
 function softDeleteLink(db, row, ts, origin, api) {
   const next = Object.assign({}, row, { deleted_at: ts, updated_at: ts, rev: Number(row.rev) + 1 });
   db.prepare('UPDATE task_workspace_link SET deleted_at=?,updated_at=?,rev=? WHERE id=?').run(ts, ts, next.rev, row.id);
-  logChange(db, 'task_workspace_link', row.id, 'delete', next, origin, ts);
   api.emit('tasks-changed', { id: String(row.task_id), op: 'workspace' });
   api.emit('task-workspaces-changed', { id: row.id, workspaceId: String(row.workspace_id), taskId: String(row.task_id), op: 'delete' });
 }
@@ -181,7 +179,6 @@ export function removeWorkspace(db, workspaceId, origin, api, ts = now(), dryRun
     for (const link of links) softDeleteLink(db, link, ts, origin, api);
     const next = Object.assign({}, workspace, { deleted_at: ts, updated_at: ts, rev: Number(workspace.rev) + 1 });
     db.prepare('UPDATE task_workspace SET deleted_at=?,updated_at=?,rev=? WHERE id=?').run(ts, ts, next.rev, workspace.id);
-    logChange(db, 'task_workspace', workspace.id, 'delete', next, origin, ts);
     api.emit('task-workspaces-changed', { id: String(workspace.id), op: 'delete' });
     api.emit('tasks-changed', { id: String(workspace.id), op: 'workspace' });
   }

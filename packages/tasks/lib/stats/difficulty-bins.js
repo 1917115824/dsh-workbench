@@ -1,6 +1,7 @@
 // 难度分布的维度归一与分桶：统计页把「当前存量」与「按事件区间」两种口径统一成一张柱图，
 // 分桶规则（0.5 步进、0 与空归「未设置」）与事件口径的区间接入都放这里，stats.js 只负责取数编排。
 import { eventRange } from "./events.js";
+import { scopeFilter } from "./node-scope.js";
 
 export const DIFFICULTY_DIMENSIONS = ["all", "done", "publish", "claimed", "shutdown"];
 
@@ -36,14 +37,16 @@ export function buildDifficultyBins(rows) {
 }
 
 /** dimension=all 走当前存量；其余四维与年度活动日历同口径、只统计区间内的任务。 */
-export function difficultyBinsFor(db, dimension, range) {
+export function difficultyBinsFor(db, dimension, range, scope) {
   if (dimension === "all") {
+    const narrow = scopeFilter(scope);
     return buildDifficultyBins(db.prepare(
-      "SELECT difficulty, COUNT(*) AS n FROM task WHERE deleted_at IS NULL GROUP BY difficulty",
-    ).all());
+      "SELECT difficulty, COUNT(*) AS n FROM task WHERE deleted_at IS NULL" + narrow.sql + " GROUP BY difficulty",
+    ).all(...narrow.params));
   }
   const slice = eventRange(dimension, range.from, range.to);
+  const narrow = scopeFilter(scope, "t");
   return buildDifficultyBins(db.prepare(
-    "SELECT difficulty, COUNT(*) AS n FROM task t WHERE " + slice.sql + " GROUP BY difficulty",
-  ).all(slice.params[0], slice.params[1]));
+    "SELECT difficulty, COUNT(*) AS n FROM task t WHERE " + slice.sql + narrow.sql + " GROUP BY difficulty",
+  ).all(...slice.params, ...narrow.params));
 }

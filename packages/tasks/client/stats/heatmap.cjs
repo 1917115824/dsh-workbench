@@ -9,23 +9,28 @@ function Heatmap(props) {
   var tipState = React.useState(""), tip = tipState[0], setTip = tipState[1];
   var refreshState = React.useState(0), refresh = refreshState[0], setRefresh = refreshState[1];
   var cache = React.useMemo(function(){return new Map();},[props.api]);
+  // 缓存键必须带节点范围：同一年的「全部」与某个子树的日历是两份数据，混用会画错格子。
+  var scopeKey = String(props.nodeId || "");
+  var key = year + "|" + scopeKey;
   React.useEffect(function() {
     if (props.active === false) return;
     var alive = true;
     setResult(null); setError(false); setTip("");
-    if (!cache.has(year)) {
-      var request = Promise.resolve().then(function(){return props.api.call("tasks.activityCalendar",{year:year});}).then(function(r){
+    if (!cache.has(key)) {
+      var args = {year:year};
+      if (scopeKey) args.nodeId = scopeKey;
+      var request = Promise.resolve().then(function(){return props.api.call("tasks.activityCalendar",args);}).then(function(r){
         if (!r || r.ok === false) throw new Error("calendar unavailable");
         var data = r.result === undefined ? r : r.result;
         if (data.year !== year || !Array.isArray(data.days)) throw new Error("invalid calendar");
         return data;
       });
-      cache.set(year,request);
-      request.catch(function(){if(cache.get(year)===request)cache.delete(year);});
+      cache.set(key,request);
+      request.catch(function(){if(cache.get(key)===request)cache.delete(key);});
     }
-    cache.get(year).then(function(data){if(alive)setResult(data);},function(){if(alive)setError(true);});
+    cache.get(key).then(function(data){if(alive)setResult(data);},function(){if(alive)setError(true);});
     return function(){alive=false;};
-  },[props.api,props.active,year,cache,refresh]);
+  },[props.api,props.active,year,key,scopeKey,cache,refresh]);
   React.useEffect(function(){
     if (!props.api.subscribe) return;
     return props.api.subscribe(function(p){if(p && p.event === "tasks-changed"){cache.clear();setRefresh(function(n){return n+1;});}});
@@ -35,7 +40,7 @@ function Heatmap(props) {
   var ready = result && result.year === year;
   var total = ready ? result.days.reduce(function(n,d){return n+model.count(d,type);},0) : 0;
   var content;
-  if(error)content=h("div",{className:"wbt-hm-state",role:"alert"},t.error," · ",h("button",{className:"wbt-hm-control",onClick:function(){cache.delete(year);setRefresh(function(n){return n+1;});}},t.retry));
+  if(error)content=h("div",{className:"wbt-hm-state",role:"alert"},t.error," · ",h("button",{className:"wbt-hm-control",onClick:function(){cache.delete(key);setRefresh(function(n){return n+1;});}},t.retry));
   else if(!ready)content=h("div",{role:"status","aria-label":t.loading},h("div",{className:"wbt-hm-skeleton","aria-hidden":true}),t.loading);
   else if(!total)content=h("div",{className:"wbt-hm-state",role:"status"},t.empty[type]);
   else content=h(React.Fragment,null,

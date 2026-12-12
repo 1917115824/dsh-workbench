@@ -1,4 +1,5 @@
 "use strict";
+var DS = require("../../../lib/dropdown-select.cjs");
 var createOverlay = require("../../../lib/overlay.cjs");
 module.exports = function (React) {
   var h = React.createElement;
@@ -30,7 +31,7 @@ module.exports = function (React) {
       h("h3", null, t.timelineMerge),
       h("p", null, t.timelineMergeHint),
       h("label", { className: "wbt-field" }, h("span", null, t.timelineTarget),
-        h("select", { className: "wbt-input", autoFocus: true, disabled: busy, value: target, onChange: function (e) { setTarget(e.target.value); setPreview(null); } }, props.items.map(function (x) { return h("option", { key: x.timelineKey, value: x.timelineKey }, x.title || x.timelineKey); }))),
+        h(DS.Select, { className: "wbt-input", autoFocus: true, disabled: busy, value: target, onChange: function (e) { setTarget(e.target.value); setPreview(null); } }, props.items.map(function (x) { return h("option", { key: x.timelineKey, value: x.timelineKey }, x.title || x.timelineKey); }))),
       preview !== null ? h("p", { role: "status" }, t.timelinePreviewCount.replace("{n}", preview.wouldUpdate)) : null,
       error ? h("p", { role: "alert", className: "wbt-err" }, t.error + error) : null,
       h("div", { className: "wbt-modal-foot" },

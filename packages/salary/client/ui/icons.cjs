@@ -7,6 +7,8 @@ var set = icons.create("wbsal", {
   "database": require("lucide-react/icons/database").default,
   "list": require("lucide-react/icons/list").default,
   "wallet": require("lucide-react/icons/wallet").default,
+  "calendar-days": require("lucide-react/icons/calendar-days").default,
+  "plus": require("lucide-react/icons/plus").default,
 });
 
-module.exports = { ICONS: set.ICONS, Icon: set.Icon };
+module.exports = { ICONS: set.ICONS, Icon: set.Icon, label: set.label };

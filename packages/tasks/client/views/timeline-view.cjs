@@ -3,6 +3,8 @@
 module.exports = function (deps) {
   var React = deps.React, h = React.createElement, COPY = deps.COPY;
   var controls = require("../timeline/timeline-controls.cjs")(React), AddMembers = require("../timeline/timeline-add-members.cjs")(React);
+// 窄档判据走共享层。
+var DV = require("../../../lib/display-variants.cjs");
   var Merge = require("../timeline/timeline-merge.cjs")(React);
   var MemberRows = require("../timeline/timeline-member-rows.cjs")(React, deps.statusInfo);
   var TaskPreview = require("../modals/task-preview.cjs")(React, deps.TaskItem);
@@ -20,6 +22,8 @@ module.exports = function (deps) {
   }
   function TimelineView(props) {
     var lang = props.lang === "en" ? "en" : "zh", t = COPY[lang], api = props.api;
+    // 窄档：两列改上下，时间线列表在上、成员在下，各自独立滚动。
+    var compact = DV.isCompact(props.display);
     var tr = require("../timeline/timeline-copy.cjs")(t);
     var queryS = React.useState(""), query = queryS[0], setQuery = queryS[1];
     var draftS = React.useState(""), draft = draftS[0], setDraft = draftS[1];
@@ -52,7 +56,7 @@ module.exports = function (deps) {
     var timelineS = React.useState(null), timelineTask = timelineS[0], setTimelineTask = timelineS[1];
     var createS = React.useState(null), createState = createS[0], setCreateState = createS[1];
     var toastS = React.useState(""), toast = toastS[0], setToast = toastS[1];
-    var cfg = deps.configView.useConfig(api, deps.CFG_FALLBACK).values;
+    var cfg = deps.configClient.useConfig(api, "tasks", deps.CFG_FALLBACK).values;
     React.useEffect(function () { deps.injectCss(); }, []);
     React.useEffect(function () {
       var cancelled = false; setBusy(true); setError("");
@@ -124,7 +128,7 @@ module.exports = function (deps) {
     }
     function savedTask(result) { if (result) say(receipts.receipt(result)); }
     function closeMerge() { setMerge(false); if (mergeButton.current) mergeButton.current.focus({ preventScroll: true }); }
-    return h("div", { className: "wbt-root wbt-timeline-view" },
+    return h("div", { className: "wbt-root wbt-timeline-view" + (compact ? " wbt-compact" : ""), "data-wb-layout": compact ? "compact" : "wide" },
       h("div", { className: "wbt-timeline-toolbar" },
         h("div", { className: "wbt-timeline-toolbar-main" },
           h("form", { className: "wbt-timeline-search", onSubmit: function (e) { e.preventDefault(); setPage(1); setQuery(draft.trim()); } },

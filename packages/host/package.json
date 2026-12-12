@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-host",
-  "version": "0.9.1",
+  "version": "0.36.1",
   "type": "module",
   "main": "lib/index.js",
   "engines": {
@@ -19,7 +19,7 @@
       "platform": "web"
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "exports": {
@@ -58,6 +58,7 @@
     "client",
     "cordis.patch.yml",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ]
 }

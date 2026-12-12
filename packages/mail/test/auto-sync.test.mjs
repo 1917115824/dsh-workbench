@@ -45,9 +45,12 @@ function makeEngine(overrides = {}) {
 function makeApi({ locked = false, hasMessage = true, onCall = null } = {}) {
   const sent = [];
   const events = [];
+  // 通知已改走宿主事件队列：events 是推送句柄，emitted 记进程内广播。
+  const pushed = [];
   const api = {
     sent,
-    events,
+    pushed,
+    events: { push: (type, payload) => { pushed.push({ type, payload }); } },
     action: () => {},
     call: async (name, args) => {
       if (name === "vault.status") return { locked };
@@ -60,6 +63,7 @@ function makeApi({ locked = false, hasMessage = true, onCall = null } = {}) {
     },
     emit: (event, data) => events.push({ event, data }),
     hasDomain: (id) => (id === "wb-addon-message" ? hasMessage : false),
+    get emitted() { return events; },
   };
   return api;
 }
@@ -88,10 +92,10 @@ test("远端没有新信时不走完整同步", async () => {
   const sync = createAutoSync({ db, engine, api, log: () => {} });
   assert.deepEqual(await sync.syncNew({ id: "a1", name: "工作" }, cfgOf()), { inserted: 0, exists: 5 });
   assert.equal(engine.calls.sync.length, 0, "没有新信不应该抓信头");
-  assert.equal(api.events.length, 0);
+  assert.equal(api.emitted.length, 0);
 });
 
-test("有新信时按 uidNext 判定，抓到插入后发事件并推消息中心", async () => {
+test("有新信时按 uidNext 判定，抓到插入后发广播并推宿主事件", async () => {
   const db = makeDb();
   db.prepare("INSERT INTO mail_message(id,account_id,mailbox,uid,subject,from_name,from_addr) VALUES (?,?,?,?,?,?,?)").run(
     "m9",
@@ -108,26 +112,31 @@ test("有新信时按 uidNext 判定，抓到插入后发事件并推消息中�
   const r = await sync.syncNew({ id: "a1", name: "工作" }, cfgOf());
   assert.equal(r.inserted, 2);
   assert.deepEqual(engine.calls.sync, [{ id: "a1", args: { mailbox: "INBOX", limit: 20 } }]);
-  assert.deepEqual(api.events[0], { event: "mail.synced", data: { accountId: "a1", mailbox: "INBOX", inserted: 2, exists: 5 } });
-  assert.equal(api.sent.length, 1);
-  assert.match(api.sent[0].title, /新邮件（工作）：季度复盘/);
-  assert.match(api.sent[0].dedupeKey, /^mail:new:a1:9$/, "同一批新信只提醒一次，键取最大 uid");
+  assert.deepEqual(api.emitted[0], { event: "mail.synced", data: { accountId: "a1", mailbox: "INBOX", inserted: 2, exists: 5 } });
+  assert.equal(api.pushed.length, 1, "新信应推一条宿主事件");
+  const pushed = api.pushed[0];
+  assert.equal(pushed.type, "mail.messages-synced");
+  assert.equal(pushed.payload.accountId, "a1");
+  assert.equal(pushed.payload.latestUid, 9, "同一批新信只提醒一次，键取最大 uid");
+  assert.equal(pushed.payload.messages[0].subject, "季度复盘");
+  assert.equal(api.sent.length, 0, "通知不再直接发消息中心");
 });
 
-test("没装消息插件或关了通知时不推消息，但事件照发", async () => {
+test("通知只受 notify 开关控制：关掉后不推事件，界面广播照发", async () => {
   const db = makeDb();
   const engine = makeEngine();
-  const noMessage = makeApi({ hasMessage: false });
-  const a = createAutoSync({ db, engine, api: noMessage, log: () => {} });
-  await a.syncNew({ id: "a1", name: "工作" }, cfgOf());
-  assert.equal(noMessage.events.length, 1, "事件是界面刷新的唯一信号，与消息插件无关");
-  assert.equal(noMessage.sent.length, 0);
+  const api = makeApi({ hasMessage: false });
+  const sync = createAutoSync({ db, engine, api, log: () => {} });
+  await sync.syncNew({ id: "a1", name: "工作" }, cfgOf());
+  assert.equal(api.emitted.length, 1, "事件是界面刷新的唯一信号，与消息插件无关");
+  assert.equal(api.pushed.length, 1, "没装消息插件也照样推，由订阅方自己决定");
 
   const db2 = makeDb();
   const quiet = makeApi();
   const b = createAutoSync({ db: db2, engine, api: quiet, log: () => {} });
   await b.syncNew({ id: "a1", name: "工作" }, cfgOf({ notify: false }));
-  assert.equal(quiet.sent.length, 0);
+  assert.equal(quiet.pushed.length, 0, "关掉通知后不再推宿主事件");
+  assert.equal(quiet.emitted.length, 1, "界面广播与通知开关无关");
 });
 
 test("探测失败抛给调用方，由调度器退避重试", async () => {

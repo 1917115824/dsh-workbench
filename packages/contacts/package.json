@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-contacts",
-  "version": "0.1.7",
+  "version": "0.1.30",
   "description": "个人工作台联系人插件：本地联系人、分组、多值字段与 vCard 导入导出",
   "type": "module",
   "main": "lib/index.js",
@@ -9,14 +9,15 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "wb": {
     "addon": {
       "id": "wb-addon-contacts",
       "title": "联系人",
-      "version": "0.1.7",
+      "version": "0.1.30",
       "minShell": "0.8.0",
       "tables": [
         "contact",
@@ -28,9 +29,7 @@
         "contacts",
         "groups",
         "importExport",
-        "config",
-        "data",
-        "actions"
+        "config"
       ],
       "toolActions": [
         "contacts.status",
@@ -45,15 +44,13 @@
         "contacts.groupDelete",
         "contacts.importVcf",
         "contacts.exportVcf",
-        "contacts.dataTables",
-        "contacts.dataQuery",
         "contacts.actionSchema"
       ],
       "client": "lib/client.js"
     }
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
@@ -66,7 +63,7 @@
       "platform": "web"
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "exports": {

@@ -1,4 +1,4 @@
-// 由 scripts/build-addon-clients.mjs 生成；请修改对应 client/client.src.cjs 后重新构建。
+// 由 scripts/build/build-addon-clients.mjs 生成；请修改对应 client/client.src.cjs 后重新构建。
 window.__ModuleLoader__ = window.__ModuleLoader__ || { modules: {}, load: function (m) { this.modules[m.id] = m.factory; } };
 window.__ModuleLoader__.load({
   id: "dsh-workbench-sites",
@@ -38,529 +38,19 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// packages/addons/lib/filter-checklist.cjs
-var require_filter_checklist = __commonJS({
-  "packages/addons/lib/filter-checklist.cjs"(exports2, module2) {
-    "use strict";
-    var React2 = require("react");
-    var h2 = React2.createElement;
-    var NEAR = 24;
-    function nearBottom(el, threshold) {
-      if (!el) return false;
-      var gap = Number(threshold);
-      if (!isFinite(gap) || gap < 0) gap = NEAR;
-      return el.scrollTop + el.clientHeight >= el.scrollHeight - gap;
-    }
-    function FilterChecklist(props) {
-      var items = props.items || [];
-      var selected = props.selected || [];
-      var disabled = props.disabled === true;
-      var loading = props.loading === true;
-      var hasMore = props.hasMore === true;
-      var query = props.query || "";
-      var total = typeof props.total === "number" ? props.total : items.length;
-      var title = props.title || "\u5168\u90E8";
-      var selectedText = props.selectedText || "\u5DF2\u9009";
-      var clearText = props.clearText || "\u6E05\u7A7A";
-      var searchPlaceholder = props.searchPlaceholder || "\u641C\u7D22";
-      var emptyText = props.emptyText || "\u6682\u65E0\u6570\u636E";
-      var noMatchText = props.noMatchText || "\u6CA1\u6709\u5339\u914D\u9879";
-      var loadingText = props.loadingText || "\u52A0\u8F7D\u4E2D\u2026";
-      var noMoreText = typeof props.noMoreText === "string" ? props.noMoreText : "\u6CA1\u6709\u66F4\u591A";
-      var onToggle = props.onToggle || function() {
-      };
-      var onQuery = props.onQuery || function() {
-      };
-      var onLoadMore = props.onLoadMore;
-      var onClear = props.onClear || function() {
-      };
-      var single = props.mode === "single";
-      var onPick = typeof props.onPick === "function" ? props.onPick : onToggle;
-      function toggle(id) {
-        if (disabled) return;
-        onToggle(id);
-      }
-      function scroll(e) {
-        if (disabled || loading || !hasMore || !onLoadMore) return;
-        if (nearBottom(e.currentTarget)) onLoadMore();
-      }
-      var head = h2(
-        "div",
-        { className: "wbck-head" },
-        h2("span", { className: "wbck-grow" }, title + (total ? " \xB7 " + total : "")),
-        !single && selected.length ? h2("span", { className: "wbck-sel" }, selectedText + " " + selected.length) : null,
-        !single && (selected.length || query) ? h2("button", {
-          type: "button",
-          className: "wbck-clear",
-          title: clearText,
-          disabled,
-          onClick: function() {
-            if (disabled) return;
-            onClear();
-          }
-        }, clearText) : null
-      );
-      var body;
-      if (!items.length) {
-        body = h2("div", { className: "wbck-note", role: "status" }, loading ? loadingText : query ? noMatchText : emptyText);
-      } else {
-        body = items.map(function(x) {
-          var on = selected.indexOf(String(x.id)) >= 0;
-          if (single) {
-            return h2(
-              "button",
-              {
-                key: x.id,
-                type: "button",
-                role: "radio",
-                "aria-checked": on ? "true" : "false",
-                className: "wbck-opt" + (on ? " is-on" : ""),
-                disabled,
-                onClick: function() {
-                  if (disabled) return;
-                  onPick(x.id);
-                }
-              },
-              h2("span", { className: "wbck-nm", title: x.name }, x.name),
-              x.meta ? h2("span", { className: "wbck-meta" }, x.meta) : null
-            );
-          }
-          return h2(
-            "label",
-            { key: x.id, className: "wbck-opt" + (on ? " is-on" : "") },
-            h2("input", {
-              type: "checkbox",
-              checked: on,
-              disabled,
-              onChange: function() {
-                toggle(x.id);
-              }
-            }),
-            h2("span", { className: "wbck-nm", title: x.name }, x.name),
-            x.meta ? h2("span", { className: "wbck-meta" }, x.meta) : null
-          );
-        });
-        var more = loading ? loadingText : hasMore ? "" : noMoreText;
-        if (more) body = body.concat([h2("div", { key: "__more", className: "wbck-more", role: "status" }, more)]);
-      }
-      return h2(
-        "div",
-        { className: "wbck", "data-role": "checklist" },
-        h2(
-          "div",
-          { className: "wbck-search" },
-          h2("input", {
-            type: "search",
-            autoFocus: props.autoFocus !== false,
-            className: "wbck-input",
-            placeholder: searchPlaceholder,
-            "aria-label": searchPlaceholder,
-            value: query,
-            disabled,
-            onChange: function(e) {
-              onQuery(e.target.value);
-            }
-          })
-        ),
-        props.beforeHead || null,
-        head,
-        h2("div", {
-          className: "wbck-list",
-          onScroll: scroll,
-          role: single ? "radiogroup" : void 0,
-          "aria-label": single ? props.groupLabel || searchPlaceholder : void 0,
-          "aria-busy": loading ? "true" : "false"
-        }, body)
-      );
-    }
-    module2.exports = FilterChecklist;
-    module2.exports.nearBottom = nearBottom;
-  }
-});
-
-// packages/addons/lib/search-picker.cjs
-var require_search_picker = __commonJS({
-  "packages/addons/lib/search-picker.cjs"(exports2, module2) {
-    "use strict";
-    var React2 = require("react");
-    var h2 = React2.createElement;
-    var FilterChecklist = require_filter_checklist();
-    var DEFAULT_TEXTS = {
-      all: "\u5168\u90E8",
-      selected: "\u5DF2\u9009",
-      clear: "\u6E05\u7A7A",
-      searchPlaceholder: "\u641C\u7D22",
-      empty: "\u6682\u65E0\u6570\u636E",
-      noMatch: "\u6CA1\u6709\u5339\u914D\u9879",
-      loading: "\u52A0\u8F7D\u4E2D\u2026",
-      noMore: "\u6CA1\u6709\u66F4\u591A"
-    };
-    function asText(x) {
-      return String(x == null ? "" : x).toLowerCase();
-    }
-    function filterLocal(items, query) {
-      var q = String(query || "").trim();
-      if (!q) return items;
-      var needle = asText(q);
-      return items.filter(function(x) {
-        return asText(x.name).indexOf(needle) >= 0 || asText(x.meta).indexOf(needle) >= 0;
-      });
-    }
-    function useRemoteSource(conf) {
-      var RT = conf.React || React2;
-      var open = conf.open;
-      var query = conf.query;
-      var fetchPage = conf.fetchPage;
-      var pageSize = conf.pageSize;
-      var debounce = conf.debounce;
-      var dedupe = conf.dedupe;
-      var mapPage = conf.mapPage;
-      var reloadKey = conf.reloadKey;
-      var rowsS = RT.useState([]);
-      var totalS = RT.useState(0);
-      var pageS = RT.useState(0);
-      var moreS = RT.useState(false);
-      var loadS = RT.useState(false);
-      var seq = RT.useRef ? RT.useRef(0) : { current: 0 };
-      function load(q, pageNumber, append) {
-        var mine = ++seq.current;
-        loadS[1](true);
-        return Promise.resolve(fetchPage(q, pageNumber)).then(function(raw) {
-          if (mine !== seq.current) return;
-          loadS[1](false);
-          var next = mapPage ? mapPage(raw, pageNumber) : raw || {};
-          var list = next.rows || [];
-          rowsS[1](function(prev) {
-            if (!append) return list;
-            var joined = dedupe === false ? prev.concat(list) : prev.concat(list);
-            if (dedupe === false) return joined;
-            var seen = {};
-            return joined.filter(function(x) {
-              var key = String(x.id);
-              if (seen[key]) return false;
-              seen[key] = true;
-              return true;
-            });
-          });
-          totalS[1](typeof next.total === "number" ? next.total : list.length);
-          pageS[1](next.page || pageNumber);
-          moreS[1](!!next.hasMore);
-        }).catch(function() {
-          if (mine === seq.current) loadS[1](false);
-        });
-      }
-      RT.useEffect(
-        function() {
-          if (!open) return void 0;
-          var timer = setTimeout(
-            function() {
-              load(query, 1, false);
-            },
-            query ? debounce : 0
-          );
-          return function() {
-            clearTimeout(timer);
-          };
-        },
-        [open, query, reloadKey]
-      );
-      return {
-        rows: rowsS[0],
-        total: totalS[0],
-        page: pageS[0],
-        hasMore: moreS[0],
-        loading: loadS[0],
-        loadQuery: load,
-        reset: function() {
-          seq.current += 1;
-          rowsS[1]([]);
-          totalS[1](0);
-          pageS[1](0);
-          moreS[1](false);
-          loadS[1](false);
-        }
-      };
-    }
-    function SearchPicker(props) {
-      var RT = props.React || React2;
-      var texts = Object.assign({}, DEFAULT_TEXTS, props.texts || {});
-      var classes = props.classes || {};
-      var mode = props.mode === "single" ? "single" : "multi";
-      var disabled = props.disabled === true;
-      var selected = (props.selected || []).map(String);
-      var items = props.items || null;
-      var fetchPage = props.fetchPage || null;
-      var pageSize = props.pageSize || 20;
-      var debounce = props.debounce === void 0 ? 200 : props.debounce;
-      var allItems = items || [];
-      var openS = RT.useState(false);
-      var open = openS[0];
-      var queryS = RT.useState("");
-      var query = queryS[0];
-      var boxRef = RT.useRef ? RT.useRef(null) : { current: null };
-      var remote = fetchPage ? useRemoteSource({
-        React: RT,
-        open,
-        query,
-        fetchPage,
-        pageSize,
-        debounce,
-        dedupe: props.dedupe,
-        mapPage: props.mapPage,
-        reloadKey: props.reloadKey
-      }) : null;
-      var rows = remote ? remote.rows : filterLocal(allItems, query);
-      var loading = remote ? remote.loading : false;
-      var total = remote ? remote.total : rows.length;
-      var hasMore = remote ? remote.hasMore : false;
-      RT.useEffect(function() {
-        if (!open || typeof document === "undefined") return void 0;
-        function onDown(e) {
-          var box = boxRef.current;
-          if (box && !box.contains(e.target)) openS[1](false);
-        }
-        function onKey(e) {
-          if (e.key === "Escape") openS[1](false);
-        }
-        document.addEventListener("mousedown", onDown);
-        document.addEventListener("keydown", onKey);
-        return function() {
-          document.removeEventListener("mousedown", onDown);
-          document.removeEventListener("keydown", onKey);
-        };
-      }, [open]);
-      function commit(next) {
-        if (props.onChange) props.onChange(next);
-      }
-      function toggle(id) {
-        if (disabled) return;
-        var key = String(id);
-        if (mode === "single") {
-          openS[1](false);
-          if (props.onPick) props.onPick(key, rowOf(key));
-          commit([key]);
-          return;
-        }
-        var next = selected.slice();
-        var i = next.indexOf(key);
-        if (i >= 0) next.splice(i, 1);
-        else next.push(key);
-        commit(next);
-      }
-      function rowOf(id) {
-        var hit = rows.filter(function(x) {
-          return String(x.id) === String(id);
-        })[0];
-        if (hit) return hit;
-        return (allItems || []).filter(function(x) {
-          return String(x.id) === String(id);
-        })[0] || null;
-      }
-      var label = props.label || texts.all;
-      var caret = props.caret === void 0 ? "\u25BE" : props.caret;
-      var count = selected.length;
-      var chips = props.renderSelected ? props.renderSelected({ ids: selected, toggle, nameOf: props.nameOf || rowOf, texts }) : null;
-      return h2(
-        "div",
-        { className: classes.root, ref: boxRef },
-        h2(
-          "button",
-          {
-            type: "button",
-            className: classes.btn + (count ? " " + (classes.btnOn || "is-on") : ""),
-            "aria-haspopup": "dialog",
-            "aria-expanded": open ? "true" : "false",
-            disabled,
-            onClick: function(e) {
-              if (props.stopPropagation) e.stopPropagation();
-              openS[1](!open);
-            }
-          },
-          props.icon ? props.icon : null,
-          label + (count ? " \xB7 " + count : ""),
-          typeof caret === "function" ? caret : caret
-        ),
-        chips,
-        open ? h2(
-          "div",
-          {
-            className: classes.menu,
-            role: props.menuRole,
-            style: props.menuStyle,
-            onClick: props.stopPropagation ? function(e) {
-              e.stopPropagation();
-            } : void 0
-          },
-          h2(FilterChecklist, {
-            mode,
-            items: rows,
-            selected,
-            onToggle: toggle,
-            onPick: toggle,
-            query,
-            onQuery: queryS[1],
-            title: props.title || label,
-            total,
-            selectedText: texts.selected,
-            clearText: texts.clear,
-            onClear: function() {
-              commit([]);
-              queryS[1]("");
-            },
-            searchPlaceholder: texts.searchPlaceholder,
-            loading,
-            hasMore,
-            onLoadMore: remote ? function() {
-              remote.loadQuery(query, (remote.page || 1) + 1, true);
-            } : void 0,
-            emptyText: texts.empty,
-            noMatchText: texts.noMatch,
-            loadingText: texts.loading,
-            noMoreText: texts.noMore,
-            groupLabel: props.title || label,
-            autoFocus: props.autoFocus,
-            beforeHead: props.beforeHead || null
-          }),
-          props.footer || null
-        ) : null
-      );
-    }
-    module2.exports = SearchPicker;
-    module2.exports.filterLocal = filterLocal;
-    module2.exports.DEFAULT_TEXTS = DEFAULT_TEXTS;
-  }
-});
-
-// packages/addons/lib/tag-filter.cjs
+// wb-shared:tag-filter
 var require_tag_filter = __commonJS({
-  "packages/addons/lib/tag-filter.cjs"(exports2, module2) {
-    "use strict";
-    var React2 = require("react");
-    var h2 = React2.createElement;
-    var SearchPicker = require_search_picker();
-    module2.exports = function createTagFilter(options) {
-      var conf = options || {};
-      var classes = conf.classes || {};
-      var pageSize = conf.pageSize || 20;
-      var debounce = conf.debounce === void 0 ? 200 : conf.debounce;
-      var dedupe = conf.dedupe !== false;
-      var mapPage = conf.mapPage || function(out, pageNumber) {
-        return {
-          rows: out.records || [],
-          total: out.total || 0,
-          page: out.current || pageNumber,
-          hasMore: !!out.hasNext
-        };
-      };
-      var items = conf.items || function(rows) {
-        return rows.map(function(x) {
-          return { id: x.id, name: x.name };
-        });
-      };
-      var text = conf.text || function() {
-        return {};
-      };
-      var icon = conf.icon || function() {
-        return null;
-      };
-      var caret = conf.caret === void 0 ? "\u25BE" : conf.caret;
-      var enabled = conf.enabled || function() {
-        return true;
-      };
-      var renderSelected = conf.renderSelected || null;
-      return function TagFilter2(props) {
-        var api = props.api;
-        var ids = props.ids || [];
-        var onChange = props.onChange || function() {
-        };
-        var tx = text(props);
-        var namesS = React2.useState({});
-        var names = namesS[0];
-        function mergeNames(rows) {
-          if (!rows || !rows.length) return;
-          namesS[1](function(prev) {
-            var next = Object.assign({}, prev);
-            var changed = false;
-            rows.forEach(function(x) {
-              if (next[String(x.id)] !== x.name) {
-                next[String(x.id)] = x.name;
-                changed = true;
-              }
-            });
-            return changed ? next : prev;
-          });
-        }
-        React2.useEffect(
-          function() {
-            if (!ids.length || !conf.names) return;
-            var wanted = ids.filter(function(id) {
-              return !names[String(id)];
-            });
-            if (!wanted.length) return;
-            var args = conf.names.args ? conf.names.args(wanted) : { ids: wanted };
-            api.call(conf.names.action, args).then(function(r) {
-              if (!r || !r.ok) return;
-              mergeNames(r.result && r.result.records || []);
-            }).catch(function() {
-            });
-          },
-          [ids.join(",")]
-        );
-        function fetchPage(q, pageNumber) {
-          return api.call(conf.action, { text: q || "", pageNumber, pageSize }).then(function(r) {
-            if (!r || !r.ok) return { rows: [], total: 0, page: pageNumber, hasMore: false };
-            var next = mapPage(r.result || {}, pageNumber);
-            mergeNames(next.rows);
-            return { rows: items(next.rows), total: next.total, page: next.page, hasMore: next.hasMore };
-          });
-        }
-        function nameOf(id) {
-          return names[String(id)] || String(id).slice(0, 6);
-        }
-        if (!enabled(props)) return null;
-        return h2(SearchPicker, {
-          h: h2,
-          React: React2,
-          mode: "multi",
-          label: tx.label,
-          title: tx.all,
-          fetchPage,
-          pageSize,
-          debounce,
-          dedupe,
-          classes,
-          menuRole: conf.menuRole,
-          menuStyle: conf.menuStyle,
-          stopPropagation: conf.stopPropagation,
-          reloadKey: props.reloadKey,
-          texts: {
-            all: tx.all,
-            selected: tx.selected,
-            clear: tx.clear,
-            searchPlaceholder: tx.searchPlaceholder,
-            empty: tx.empty,
-            noMatch: tx.noMatch,
-            loading: tx.loading,
-            noMore: tx.noMore
-          },
-          icon: icon(props, "tag", 13),
-          caret: typeof caret === "function" ? caret(props) : caret,
-          selected: ids,
-          onChange,
-          nameOf,
-          renderSelected: renderSelected ? function(ctx) {
-            return renderSelected({
-              ids: ctx.ids,
-              names,
-              toggle: ctx.toggle,
-              text: tx,
-              classes,
-              h: h2
-            });
-          } : null
-        });
-      };
-    };
+  "wb-shared:tag-filter"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Atag-filter \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "tag-filter")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 tag-filter\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["tag-filter"];
   }
 });
 
@@ -641,1466 +131,86 @@ var require_tagfilter = __commonJS({
   }
 });
 
-// packages/addons/lib/overlay.cjs
+// wb-shared:icon-toggle
+var require_icon_toggle = __commonJS({
+  "wb-shared:icon-toggle"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aicon-toggle \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "icon-toggle")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 icon-toggle\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["icon-toggle"];
+  }
+});
+
+// wb-shared:split-panel
+var require_split_panel = __commonJS({
+  "wb-shared:split-panel"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Asplit-panel \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "split-panel")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 split-panel\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["split-panel"];
+  }
+});
+
+// wb-shared:overlay
 var require_overlay = __commonJS({
-  "packages/addons/lib/overlay.cjs"(exports2, module2) {
-    "use strict";
-    var defaultReact = require("react");
-    var FOCUSABLE = "button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href]";
-    module2.exports = function createOverlay2(options) {
-      var opts = options || {};
-      var React2 = opts.React || defaultReact;
-      var h2 = React2.createElement;
-      var tag = opts.tag || "section";
-      var maskClass = opts.maskClass;
-      var dialogClass = opts.dialogClass;
-      var dialogClassOf = opts.dialogClassOf || function() {
-        return "";
-      };
-      var ariaLabelOf = opts.ariaLabelOf || function(props) {
-        return props["aria-label"] || props.title;
-      };
-      var ariaLabelledByOf = opts.ariaLabelledByOf || function() {
-        return null;
-      };
-      var header = opts.header || null;
-      var closeOnEscape = opts.closeOnEscape || function() {
-        return true;
-      };
-      var closeOnMask = opts.closeOnMask || function() {
-        return true;
-      };
-      var extraKeyDown = opts.onKeyDown || null;
-      var autoFocusDialog = opts.autoFocusDialog !== false;
-      var focusableSelector = opts.focusableSelector || FOCUSABLE;
-      function Modal(props) {
-        var R = props.React || React2;
-        var ref = R.useRef(null);
-        R.useEffect(function() {
-          var previous = typeof document !== "undefined" ? document.activeElement : null;
-          var focusIt = props.autoFocus !== void 0 ? props.autoFocus : autoFocusDialog;
-          if (focusIt && ref.current) ref.current.focus();
-          return function() {
-            if (previous && previous.isConnected) previous.focus();
-          };
-        }, []);
-        function onKeyDown(e) {
-          if (extraKeyDown && extraKeyDown(e, props, ref)) return;
-          if (e.key === "Escape") {
-            if (!(props.closeOnEscape !== void 0 ? props.closeOnEscape : closeOnEscape(props))) return;
-            e.preventDefault();
-            e.stopPropagation();
-            if (props.onClose) props.onClose();
-            return;
-          }
-          if (e.key !== "Tab" || !ref.current) return;
-          var els = ref.current.querySelectorAll(focusableSelector);
-          if (!els.length) {
-            e.preventDefault();
-            return;
-          }
-          var first = els[0];
-          var last = els[els.length - 1];
-          if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
-            e.preventDefault();
-            last.focus();
-          }
-          if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
-        var labelledBy = ariaLabelledByOf(props);
-        return h2(
-          "div",
-          {
-            className: maskClass,
-            onMouseDown: function(e) {
-              var allowed = props.closeOnMask !== void 0 ? props.closeOnMask : closeOnMask(props);
-              if (e.target === e.currentTarget && props.onClose && allowed) props.onClose();
-            }
-          },
-          h2(
-            tag,
-            {
-              className: dialogClass + dialogClassOf(props),
-              role: "dialog",
-              "aria-modal": true,
-              "aria-label": labelledBy ? null : ariaLabelOf(props),
-              "aria-labelledby": labelledBy || null,
-              ref,
-              tabIndex: -1,
-              onKeyDown
-            },
-            header ? header(props) : null,
-            props.children
-          )
-        );
-      }
-      return Modal;
-    };
+  "wb-shared:overlay"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aoverlay \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "overlay")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 overlay\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["overlay"];
   }
 });
 
-// packages/addons/lib/stepper.cjs
-var require_stepper = __commonJS({
-  "packages/addons/lib/stepper.cjs"(exports2, module2) {
-    "use strict";
-    function stepState(index, current, maxVisited) {
-      if (index === current) return "current";
-      if (index < current) return "done";
-      if (index <= maxVisited) return "visited";
-      return "todo";
-    }
-    function Steps(props) {
-      var h2 = props.h;
-      var steps = props.steps || [];
-      var current = props.current || 0;
-      var maxVisited = props.maxVisited === void 0 ? current : props.maxVisited;
-      var invalid = props.invalid || {};
-      var disabled = !!props.disabled;
-      var label = props.label || "\u6B65\u9AA4";
-      return h2(
-        "nav",
-        { className: "wbctl-steps" + (props.className ? " " + props.className : ""), "aria-label": label },
-        h2(
-          "ol",
-          { className: "wbctl-step-list" },
-          steps.map(function(step, index) {
-            var state = stepState(index, current, maxVisited);
-            var canJump = !disabled && typeof props.onJump === "function" && state !== "current" && state !== "todo";
-            var isInvalid = !!invalid[index] || !!invalid[step.key];
-            return h2(
-              "li",
-              { key: step.key || index, className: "wbctl-step-item" },
-              h2(
-                "button",
-                {
-                  type: "button",
-                  className: "wbctl-step",
-                  "data-state": state,
-                  "data-invalid": isInvalid ? "true" : null,
-                  "aria-current": state === "current" ? "step" : void 0,
-                  "aria-label": index + 1 + " \xB7 " + step.label + (state === "done" ? "\uFF08\u5DF2\u5B8C\u6210\uFF09" : ""),
-                  disabled: disabled || state === "todo",
-                  title: step.hint || "",
-                  onClick: function() {
-                    if (canJump) props.onJump(index);
-                  }
-                },
-                h2("span", { className: "wbctl-step-index", "aria-hidden": "true" }, state === "done" ? "\u2713" : String(index + 1)),
-                h2("span", { className: "wbctl-step-label" }, step.label),
-                step.hint ? h2("span", { className: "wbctl-step-hint" }, step.hint) : null,
-                step.optional ? h2("span", { className: "wbctl-step-opt" }, "\u53EF\u9009") : null
-              )
-            );
-          })
-        )
-      );
-    }
-    var STYLES = [
-      ".wbctl-steps{display:block;min-width:0}",
-      ".wbctl-step-list{display:flex;align-items:stretch;gap:6px;list-style:none;margin:0 0 14px;padding:0;min-width:0}",
-      ".wbctl-step-item{display:flex;flex:1 1 0;min-width:0}",
-      ".wbctl-step{display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0;padding:7px 9px;border:1px solid var(--wb-line,var(--wb-border));border-radius:10px;background:transparent;color:var(--wb-muted,inherit);font:inherit;font-size:12px;line-height:1.35;text-align:left;cursor:default;transition:background .14s ease,border-color .14s ease,color .14s ease}",
-      ".wbctl-step[data-state=done],.wbctl-step[data-state=visited]{color:inherit;cursor:pointer}",
-      ".wbctl-step[data-state=done]{border-color:color-mix(in oklab,var(--wb-ok,var(--wb-accent,#2563eb)) 36%,var(--wb-border))}",
-      ".wbctl-step[data-state=current]{border-color:color-mix(in oklab,var(--wb-accent,#2563eb) 58%,var(--wb-border));background:color-mix(in oklab,var(--wb-accent,#2563eb) 8%,transparent);color:inherit;font-weight:600}",
-      ".wbctl-step[data-state=visited]:hover,.wbctl-step[data-state=done]:hover{background:color-mix(in oklab,currentColor 7%,transparent)}",
-      ".wbctl-step[data-invalid=true]{border-color:var(--wb-danger,#d33)}",
-      ".wbctl-step:focus-visible{outline:2px solid var(--wb-accent,#2563eb);outline-offset:2px}",
-      ".wbctl-step:disabled{cursor:default;opacity:.72}",
-      ".wbctl-step-index{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:50%;font-size:11px;font-variant-numeric:tabular-nums;background:color-mix(in oklab,currentColor 15%,transparent)}",
-      ".wbctl-step[data-state=current] .wbctl-step-index{background:var(--wb-accent,#2563eb);color:var(--wb-on-accent,#fff)}",
-      ".wbctl-step[data-state=done] .wbctl-step-index{background:color-mix(in oklab,var(--wb-ok,var(--wb-accent,#2563eb)) 20%,transparent);color:var(--wb-ok,var(--wb-accent,#2563eb))}",
-      ".wbctl-step-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-      ".wbctl-step-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;opacity:.62}",
-      ".wbctl-step-opt{flex:none;font-size:10px;font-weight:400;opacity:.55}",
-      "@media (max-width:760px){.wbctl-step{padding:6px 7px;font-size:11.5px}.wbctl-step-hint,.wbctl-step-opt{display:none}.wbctl-step-index{width:18px;height:18px;font-size:10px}}",
-      "@media (max-width:520px){.wbctl-step-list{gap:4px}.wbctl-step-label{white-space:normal}.wbctl-step{gap:5px}}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-step{transition:none}}"
-    ];
-    module2.exports = { Steps, stepState, styles: STYLES };
-  }
-});
-
-// packages/addons/lib/staged-dialog.cjs
+// wb-shared:staged-dialog
 var require_staged_dialog = __commonJS({
-  "packages/addons/lib/staged-dialog.cjs"(exports2, module2) {
-    "use strict";
-    var defaultReact = require("react");
-    var overlayFactory = require_overlay();
-    var stepper = require_stepper();
-    function validateStep(step) {
-      if (!step || typeof step.validate !== "function") return "";
-      var message = step.validate();
-      return message ? String(message) : "";
+  "wb-shared:staged-dialog"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Astaged-dialog \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
     }
-    function firstFailing(steps) {
-      var list = steps || [];
-      for (var i = 0; i < list.length; i += 1) {
-        var message = validateStep(list[i]);
-        if (message) return { index: i, key: list[i] && list[i].key, message };
-      }
-      return null;
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "staged-dialog")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 staged-dialog\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
     }
-    function createStagedDialog(options) {
-      var opts = options || {};
-      var React2 = opts.React || defaultReact;
-      var h2 = React2.createElement;
-      var dialogClass = ((opts.dialogClass || "") + " wbctl-dialog").trim();
-      var Overlay = overlayFactory(
-        Object.assign({}, opts, {
-          React: React2,
-          dialogClass,
-          // 首焦点由外壳送进对话框，字段由 focusStep 负责，避免打开瞬间落进第一个输入框。
-          autoFocusDialog: opts.autoFocusDialog !== false
-        })
-      );
-      function StagedDialog(props) {
-        var R = props.React || React2;
-        var steps = props.steps || [];
-        var count = steps.length;
-        var busy = !!props.submitting || !!props.busy;
-        var indexState = R.useState(props.initialStep || 0);
-        var rawIndex = indexState[0];
-        var setIndex = indexState[1];
-        var index = count === 0 ? 0 : Math.min(Math.max(rawIndex, 0), count - 1);
-        var visitedState = R.useState(props.initialStep || 0);
-        var maxVisited = count === 0 ? 0 : Math.min(Math.max(visitedState[0], index), count - 1);
-        var setMaxVisited = visitedState[1];
-        var errorState = R.useState("");
-        var stepError = errorState[0];
-        var setStepError = errorState[1];
-        var invalidState = R.useState({});
-        var invalid = invalidState[0];
-        var setInvalid = invalidState[1];
-        var bodyRef = R.useRef(null);
-        var mounted = R.useRef(true);
-        function runValidate(step) {
-          return validateStep(step);
-        }
-        function markInvalid(i, bad) {
-          setInvalid(function(prev) {
-            var next2 = Object.assign({}, prev);
-            if (bad) next2[i] = true;
-            else delete next2[i];
-            return next2;
-          });
-        }
-        function focusBody() {
-          var el = bodyRef.current;
-          if (el && typeof el.focus === "function") el.focus();
-        }
-        R.useEffect(
-          function() {
-            if (!mounted.current) return;
-            focusBody();
-          },
-          [index]
-        );
-        R.useEffect(function() {
-          mounted.current = true;
-          return function() {
-            mounted.current = false;
-          };
-        }, []);
-        function goTo(i) {
-          if (busy || i < 0 || i >= count) return;
-          setIndex(i);
-          if (i > maxVisited) setMaxVisited(i);
-          setStepError("");
-        }
-        function fail(i, message) {
-          markInvalid(i, true);
-          goTo(i);
-          setStepError(message);
-          focusBody();
-        }
-        function next() {
-          if (busy) return;
-          var message = runValidate(steps[index]);
-          if (message) {
-            fail(index, message);
-            return;
-          }
-          markInvalid(index, false);
-          goTo(Math.min(index + 1, count - 1));
-        }
-        function back() {
-          if (busy || index === 0) return;
-          goTo(index - 1);
-        }
-        function jump(i) {
-          if (busy || i > maxVisited) return;
-          goTo(i);
-        }
-        function submit() {
-          if (busy) return;
-          var bad = firstFailing(steps);
-          if (bad) {
-            fail(bad.index, bad.message);
-            return;
-          }
-          for (var i = 0; i < count; i++) markInvalid(i, false);
-          setStepError("");
-          if (typeof props.onSubmit === "function") props.onSubmit();
-        }
-        function cancel() {
-          if (busy) return;
-          if (typeof props.onClose === "function") props.onClose();
-        }
-        var current = steps[index];
-        var isLast = index >= count - 1;
-        var saveText = props.submitText || "\u4FDD\u5B58";
-        var shownError = stepError || props.error || "";
-        return h2(
-          Overlay,
-          props,
-          count > 1 ? h2(stepper.Steps, {
-            h: h2,
-            steps: steps.map(function(step) {
-              return { key: step.key, label: step.label, hint: step.hint, optional: step.optional };
-            }),
-            current: index,
-            maxVisited,
-            onJump: jump,
-            invalid,
-            disabled: busy,
-            label: props.stepsLabel || "\u521B\u5EFA\u6B65\u9AA4"
-          }) : null,
-          h2(
-            "div",
-            {
-              className: "wbctl-dialog-body" + (props.bodyClassName ? " " + props.bodyClassName : ""),
-              ref: bodyRef,
-              tabIndex: -1
-            },
-            current ? current.render(h2, props) : null
-          ),
-          props.footerExtra || null,
-          shownError ? h2("div", { className: "wbctl-dialog-err", role: "alert" }, shownError) : null,
-          h2(
-            "div",
-            { className: "wbctl-dialog-foot" },
-            count > 1 ? h2("span", { className: "wbctl-dialog-progress" }, index + 1 + " / " + count) : null,
-            props.footerNote ? h2("span", { className: "wbctl-dialog-note" }, props.footerNote) : null,
-            h2("span", { className: "wbctl-dialog-spacer" }),
-            index > 0 ? h2(
-              "button",
-              { type: "button", className: "wbctl-btn", onClick: back, disabled: busy },
-              props.backText || "\u4E0A\u4E00\u6B65"
-            ) : null,
-            h2("button", { type: "button", className: "wbctl-btn", onClick: cancel, disabled: busy }, props.cancelText || "\u53D6\u6D88"),
-            h2(
-              "button",
-              {
-                type: "button",
-                className: "wbctl-btn wbctl-btn-p",
-                onClick: isLast ? submit : next,
-                // submitDisabled 只作用于末步的保存：插件据此把「结构性不合法」（JSON 语法、无可选 action）
-                // 提前反映成禁用态，避免用户点到保存才被弹回第一步。
-                disabled: busy || isLast && !!props.submitDisabled
-              },
-              busy ? saveText + "\u4E2D\u2026" : isLast ? saveText : props.nextText || "\u4E0B\u4E00\u6B65"
-            )
-          )
-        );
-      }
-      StagedDialog.displayName = opts.displayName || "StagedDialog";
-      return StagedDialog;
-    }
-    var STYLES = [
-      // 宽表单：内容多时给足横向空间，窄屏留 16px 边距后铺满。
-      ".wbctl-dialog{width:min(880px,calc(100vw - 32px));max-height:min(92vh,760px);display:flex;flex-direction:column;overflow:hidden}",
-      ".wbctl-dialog-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 2px 10px;outline:none}",
-      ".wbctl-dialog-body:focus-visible{outline:none}",
-      ".wbctl-dialog-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;margin-top:10px;border-top:1px solid var(--wb-line,var(--wb-border))}",
-      ".wbctl-dialog-progress{font-size:11.5px;color:var(--wb-muted,#666);font-variant-numeric:tabular-nums}",
-      ".wbctl-dialog-note{font-size:11.5px;color:var(--wb-muted,#666);min-width:0}",
-      ".wbctl-dialog-spacer{flex:1 1 auto}",
-      ".wbctl-dialog-err{margin-top:8px;padding:7px 10px;border-radius:8px;border:1px solid color-mix(in oklab,var(--wb-danger,#d33) 45%,transparent);background:color-mix(in oklab,var(--wb-danger,#d33) 8%,transparent);color:var(--wb-danger,#d33);font-size:12px}",
-      ".wbctl-btn{padding:6px 14px;border:1px solid var(--wb-border,#d0d5dd);border-radius:8px;background:var(--wb-card,#fff);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}",
-      ".wbctl-btn:hover:not(:disabled){background:color-mix(in oklab,currentColor 7%,transparent)}",
-      ".wbctl-btn:focus-visible{outline:2px solid var(--wb-accent,#2563eb);outline-offset:2px}",
-      ".wbctl-btn:disabled{opacity:.55;cursor:default}",
-      ".wbctl-btn.wbctl-btn-p{background:var(--wb-accent,#2563eb);border-color:transparent;color:var(--wb-on-accent,#fff)}",
-      ".wbctl-btn.wbctl-btn-p:hover:not(:disabled){background:color-mix(in oklab,var(--wb-accent,#2563eb) 86%,#000)}",
-      // 确认步：键值对清单，各插件共用，避免再各写一套只读摘要。\n  ".wbctl-review{display:flex;flex-direction:column;border:1px solid var(--wb-line,var(--wb-border));border-radius:10px;overflow:hidden}",\n  ".wbctl-review-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 12px;font-size:12.5px;background:var(--wb-surface,transparent)}",\n  ".wbctl-review-row+.wbctl-review-row{border-top:1px solid var(--wb-line,var(--wb-border))}",\n  ".wbctl-review-k{color:var(--wb-muted,inherit);font-size:11.5px;line-height:1.6}",\n  ".wbctl-review-v{min-width:0;word-break:break-word;line-height:1.6}",\n  ".wbctl-note{margin:10px 0 0;font-size:11.5px;color:var(--wb-muted,inherit)}",\n  // 两列字段布局：内容多的弹窗不再单列拉长，窄屏回落单列。
-      ".wbctl-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}",
-      ".wbctl-form>.full{grid-column:1/-1}",
-      "@media (max-width:760px){.wbctl-dialog{width:calc(100vw - 16px);max-height:94vh}.wbctl-form{grid-template-columns:1fr}.wbctl-form>.full{grid-column:auto}}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-btn{transition:none}}"
-    ];
-    module2.exports = {
-      createStagedDialog,
-      validateStep,
-      firstFailing,
-      styles: STYLES
-    };
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["staged-dialog"];
   }
 });
 
-// packages/addons/lib/date-picker.cjs
-var require_date_picker = __commonJS({
-  "packages/addons/lib/date-picker.cjs"(exports2, module2) {
+// packages/addons/lib/icon-label.cjs
+var require_icon_label = __commonJS({
+  "packages/addons/lib/icon-label.cjs"(exports2, module2) {
     "use strict";
-    var ReactDefault = require("react");
-    var MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    function pad(n) {
-      return String(n).padStart(2, "0");
-    }
-    function todayISO() {
-      var d = /* @__PURE__ */ new Date();
-      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-    }
-    function validDate(value) {
-      if (!value) return false;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-      var d = /* @__PURE__ */ new Date(value + "T00:00:00Z");
-      return isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value && value.slice(0, 4) !== "0000";
-    }
-    function toUTC(iso) {
-      return /* @__PURE__ */ new Date(iso + "T00:00:00Z");
-    }
-    function shiftDate(iso, days) {
-      var d = toUTC(iso);
-      d.setUTCDate(d.getUTCDate() + days);
-      return d.toISOString().slice(0, 10);
-    }
-    function shiftMonth(month, delta) {
-      var d = toUTC(month + "-01");
-      d.setUTCMonth(d.getUTCMonth() + delta);
-      return d.toISOString().slice(0, 7);
-    }
-    function monthKey(iso) {
-      return (iso || todayISO()).slice(0, 7);
-    }
-    function monthLabel(month, en) {
-      return en ? month.slice(0, 4) + "-" + month.slice(5) : month.slice(0, 4) + "\u5E74" + Number(month.slice(5)) + "\u6708";
-    }
-    function daysInMonth(month) {
-      return new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).getUTCDate();
-    }
-    function normalizeRange(value) {
-      var from = value && validDate(value.from) ? value.from : "";
-      var to = value && validDate(value.to) ? value.to : "";
-      if (from && to && from > to) return { from: to, to: from, swapped: true };
-      return { from, to, swapped: false };
-    }
-    function clampDay(iso, min, max) {
-      if (min && iso < min) return false;
-      if (max && iso > max) return false;
-      return true;
-    }
-    function ctx(props) {
-      var R = props && props.React || ReactDefault;
-      return { R, h: props && props.h || R.createElement };
-    }
-    function usePopover(R, open, setOpen, root) {
-      R.useEffect(function() {
-        if (!open) return void 0;
-        function onDoc(ev) {
-          if (root.current && !root.current.contains(ev.target)) setOpen(false);
-        }
-        function onKey(ev) {
-          if (ev.key === "Escape") setOpen(false);
-        }
-        if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
-          document.addEventListener("mousedown", onDoc);
-          document.addEventListener("keydown", onKey);
-          return function() {
-            document.removeEventListener("mousedown", onDoc);
-            document.removeEventListener("keydown", onKey);
-          };
-        }
-        return void 0;
-      }, [open]);
-    }
-    function Calendar(props) {
-      var h2 = props.h, p = props.prefix, en = props.lang === "en";
-      var month = props.month, cells = [];
-      var offset = toUTC(month + "-01").getUTCDay();
-      var count = daysInMonth(month);
-      var i;
-      for (i = 0; i < offset; i++) cells.push(h2("span", { key: "e" + i, "aria-hidden": "true" }));
-      for (i = 1; i <= count; i++) {
-        var day = month + "-" + pad(i);
-        var disabled = !clampDay(day, props.min, props.max);
-        var selected = props.isSelected ? props.isSelected(day) : false;
-        var between = props.isBetween ? props.isBetween(day) : false;
-        cells.push(h2("button", {
-          key: day,
-          type: "button",
-          disabled,
-          "data-day": day,
-          "aria-label": day,
-          "aria-pressed": selected,
-          "aria-current": day === todayISO() ? "date" : void 0,
-          className: p + "-dp-day" + (selected ? " is-on" : "") + (between ? " is-between" : "") + (day === todayISO() ? " is-today" : ""),
-          onClick: props.onPick.bind(null, day),
-          onKeyDown: function(ev) {
-            var delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key];
-            if (!delta) return;
-            ev.preventDefault();
-            var next = shiftDate(ev.currentTarget.getAttribute("data-day"), delta);
-            if (clampDay(next, props.min, props.max)) props.onMove(monthKey(next), next);
-          }
-        }, i));
-      }
-      return h2(
-        "div",
-        { className: p + "-dp-cal", role: "group", "aria-label": en ? "Calendar" : "\u65E5\u5386" },
-        h2(
-          "div",
-          { className: p + "-dp-head" },
-          h2("button", { type: "button", className: p + "-dp-nav", "aria-label": en ? "Previous month" : "\u4E0A\u4E2A\u6708", onClick: function() {
-            props.onMove(shiftMonth(month, -1), "");
-          } }, "\u2039"),
-          h2("strong", { className: p + "-dp-title", "aria-live": "polite" }, monthLabel(month, en)),
-          h2("button", { type: "button", className: p + "-dp-nav", "aria-label": en ? "Next month" : "\u4E0B\u4E2A\u6708", onClick: function() {
-            props.onMove(shiftMonth(month, 1), "");
-          } }, "\u203A")
-        ),
-        h2(
-          "div",
-          { className: p + "-dp-weekdays", "aria-hidden": "true" },
-          (en ? ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] : ["\u65E5", "\u4E00", "\u4E8C", "\u4E09", "\u56DB", "\u4E94", "\u516D"]).map(function(w) {
-            return h2("span", { key: w }, w);
-          })
-        ),
-        h2("div", { className: p + "-dp-grid" }, cells)
-      );
-    }
-    function DatePicker(props) {
-      var c = ctx(props), R = c.R, h2 = c.h;
-      var p = props.prefix, en = props.lang === "en";
-      var value = validDate(props.value) ? props.value : "";
-      var openS = R.useState(!!props.defaultOpen), open = openS[0], setOpen = openS[1];
-      var monthS = R.useState(monthKey(value || props.max || todayISO())), month = monthS[0], setMonth = monthS[1];
-      var root = R.useRef(null);
-      usePopover(R, open, setOpen, root);
-      function pick(day) {
-        if (props.onChange) props.onChange(day);
-        setOpen(false);
-      }
-      function toggle() {
-        setMonth(monthKey(validDate(props.value) ? props.value : props.max || todayISO()));
-        setOpen(!open);
-      }
-      return h2(
-        "div",
-        { className: p + "-dp" + (props.className ? " " + props.className : ""), ref: root },
-        h2(
-          "div",
-          { className: p + "-dp-field" },
-          h2(
-            "button",
-            {
-              type: "button",
-              className: p + "-dp-trigger",
-              disabled: !!props.disabled,
-              "aria-haspopup": "dialog",
-              "aria-expanded": open,
-              "aria-label": (props.label ? props.label + ": " : "") + (value || props.placeholder || (en ? "Pick a date" : "\u9009\u62E9\u65E5\u671F")),
-              onClick: toggle
-            },
-            h2("span", { className: p + "-dp-glyph", "aria-hidden": "true" }),
-            h2("span", { className: p + "-dp-value" + (value ? "" : " is-empty") }, value || props.placeholder || (en ? "Pick a date" : "\u9009\u62E9\u65E5\u671F"))
-          ),
-          value && !props.disabled && props.clearable !== false ? h2("button", { type: "button", className: p + "-dp-clear", "aria-label": en ? "Clear date" : "\u6E05\u9664\u65E5\u671F", onClick: function() {
-            if (props.onChange) props.onChange("");
-          } }, "\xD7") : null
-        ),
-        open ? h2(
-          "div",
-          { className: p + "-dp-pop", role: "dialog", "aria-modal": "false", "aria-label": props.label || (en ? "Pick a date" : "\u9009\u62E9\u65E5\u671F") },
-          h2(Calendar, { h: h2, prefix: p, lang: props.lang, month, min: props.min, max: props.max, onMove: function(m) {
-            setMonth(m);
-          }, isSelected: function(d) {
-            return d === value;
-          }, onPick: pick }),
-          h2(
-            "div",
-            { className: p + "-dp-foot" },
-            h2("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              pick(todayISO());
-            } }, en ? "Today" : "\u4ECA\u5929"),
-            props.min || props.max ? h2("span", { className: p + "-dp-hint" }, [props.min, props.max].filter(Boolean).join(" \u2014 ")) : null
-          )
-        ) : null
-      );
-    }
-    function RangePicker(props) {
-      var c = ctx(props), R = c.R, h2 = c.h;
-      var p = props.prefix, en = props.lang === "en";
-      var range = normalizeRange(props.value);
-      var from = range.from, to = range.to;
-      var openS = R.useState(!!props.defaultOpen), open = openS[0], setOpen = openS[1];
-      var startS = R.useState(""), start = startS[0], setStart = startS[1];
-      var monthS = R.useState(monthKey(from || to || props.max || todayISO())), month = monthS[0], setMonth = monthS[1];
-      var root = R.useRef(null);
-      usePopover(R, open, setOpen, root);
-      function apply(next) {
-        if (typeof props.onChange === "function") props.onChange(normalizeRange(next));
-        setStart("");
-        setOpen(false);
-      }
-      function pick(day) {
-        if (!start) {
-          setStart(day);
-          return;
-        }
-        apply({ from: start, to: day });
-      }
-      function toggle() {
-        setStart("");
-        setMonth(monthKey(from || to || props.max || todayISO()));
-        setOpen(!open);
-      }
-      var summary = from && to ? from + " \u2014 " + to : from ? from + (en ? " onward" : " \u8D77") : to ? (en ? "Until " : "\u622A\u81F3 ") + to : props.placeholder || (en ? "Choose date range" : "\u9009\u62E9\u65E5\u671F\u8303\u56F4");
-      return h2(
-        "div",
-        { className: p + "-dr" + (props.className ? " " + props.className : ""), ref: root },
-        h2(
-          "div",
-          { className: p + "-dp-field" },
-          h2(
-            "button",
-            {
-              type: "button",
-              className: p + "-dp-trigger",
-              "aria-haspopup": "dialog",
-              "aria-expanded": open,
-              "aria-label": (props.label || (en ? "Date range" : "\u65E5\u671F\u8303\u56F4")) + ": " + summary,
-              onClick: toggle
-            },
-            h2("span", { className: p + "-dp-glyph", "aria-hidden": "true" }),
-            h2("span", { className: p + "-dp-value" + (from || to ? "" : " is-empty") }, summary)
-          ),
-          (from || to) && props.clearable !== false ? h2("button", { type: "button", className: p + "-dp-clear", "aria-label": en ? "Clear range" : "\u6E05\u9664\u8303\u56F4", onClick: function() {
-            apply({ from: "", to: "" });
-          } }, "\xD7") : null
-        ),
-        open ? h2(
-          "div",
-          { className: p + "-dp-pop", role: "dialog", "aria-modal": "false", "aria-label": props.label || (en ? "Date range" : "\u65E5\u671F\u8303\u56F4") },
-          h2(Calendar, {
-            h: h2,
-            prefix: p,
-            lang: props.lang,
-            month,
-            min: props.min,
-            max: props.max,
-            onMove: function(m) {
-              setMonth(m);
-            },
-            isSelected: function(d) {
-              return start ? d === start : d === from || d === to;
-            },
-            isBetween: function(d) {
-              return start ? start < d && d < (to || "") : !!(from && to && d > from && d < to);
-            },
-            onPick: pick
-          }),
-          h2(
-            "p",
-            { className: p + "-dp-hint", role: "status" },
-            start ? en ? "Start " + start + " \xB7 pick the end date" : "\u8D77\u59CB " + start + " \xB7 \u8BF7\u9009\u62E9\u7ED3\u675F\u65E5\u671F" : en ? "Pick start, then end date" : "\u5148\u9009\u5F00\u59CB\u65E5\u671F\uFF0C\u518D\u9009\u7ED3\u675F\u65E5\u671F"
-          ),
-          start ? h2(
-            "div",
-            { className: p + "-dp-acts" },
-            h2("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              apply({ from: start, to: "" });
-            } }, en ? "Only start" : "\u4EC5\u8D77\u59CB\u65E5\u671F"),
-            h2("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              apply({ from: "", to: start });
-            } }, en ? "Only end" : "\u4EC5\u622A\u6B62\u65E5\u671F")
-          ) : null,
-          h2(
-            "div",
-            { className: p + "-dp-foot" },
-            h2("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              setOpen(false);
-              setStart("");
-            } }, en ? "Cancel" : "\u53D6\u6D88")
-          )
-        ) : null
-      );
-    }
-    function MonthPicker(props) {
-      var c = ctx(props), R = c.R, h2 = c.h;
-      var p = props.prefix, en = props.lang === "en";
-      var value = /^\d{4}-\d{2}$/.test(props.value || "") ? props.value : "";
-      var base = value || monthKey(props.max || todayISO());
-      var openS = R.useState(!!props.defaultOpen), open = openS[0], setOpen = openS[1];
-      var yearS = R.useState(Number(base.slice(0, 4))), year = yearS[0], setYear = yearS[1];
-      var root = R.useRef(null);
-      usePopover(R, open, setOpen, root);
-      function pick(month) {
-        if (props.onChange) props.onChange(month);
-        setOpen(false);
-      }
-      var months = [];
-      for (var m = 1; m <= 12; m++) {
-        var key = year + "-" + pad(m);
-        months.push(h2("button", {
-          key,
-          type: "button",
-          "data-month": key,
-          "aria-pressed": key === value,
-          className: p + "-dp-day" + (key === value ? " is-on" : "") + (key === monthKey(todayISO()) ? " is-today" : ""),
-          onClick: pick.bind(null, key)
-        }, en ? MONTH_EN[m - 1] : m + "\u6708"));
-      }
-      return h2(
-        "div",
-        { className: p + "-dp" + (props.className ? " " + props.className : ""), ref: root },
-        h2(
-          "div",
-          { className: p + "-dp-field" },
-          h2(
-            "button",
-            {
-              type: "button",
-              className: p + "-dp-trigger",
-              "aria-haspopup": "dialog",
-              "aria-expanded": open,
-              "aria-label": (props.label || (en ? "Pick a month" : "\u9009\u62E9\u6708\u4EFD")) + ": " + (value ? monthLabel(value, en) : ""),
-              onClick: function() {
-                setYear(Number((value || base).slice(0, 4)));
-                setOpen(!open);
-              }
-            },
-            h2("span", { className: p + "-dp-glyph", "aria-hidden": "true" }),
-            h2("span", { className: p + "-dp-value" + (value ? "" : " is-empty") }, value ? monthLabel(value, en) : props.placeholder || (en ? "Pick a month" : "\u9009\u62E9\u6708\u4EFD"))
-          ),
-          value && props.clearable !== false ? h2("button", { type: "button", className: p + "-dp-clear", "aria-label": en ? "Clear month" : "\u6E05\u9664\u6708\u4EFD", onClick: function() {
-            if (props.onChange) props.onChange("");
-          } }, "\xD7") : null
-        ),
-        open ? h2(
-          "div",
-          { className: p + "-dp-pop is-months", role: "dialog", "aria-modal": "false", "aria-label": props.label || (en ? "Pick a month" : "\u9009\u62E9\u6708\u4EFD") },
-          h2(
-            "div",
-            { className: p + "-dp-head" },
-            h2("button", { type: "button", className: p + "-dp-nav", "aria-label": en ? "Previous year" : "\u4E0A\u4E00\u5E74", onClick: function() {
-              setYear(year - 1);
-            } }, "\u2039"),
-            h2("strong", { className: p + "-dp-title", "aria-live": "polite" }, en ? String(year) : year + "\u5E74"),
-            h2("button", { type: "button", className: p + "-dp-nav", "aria-label": en ? "Next year" : "\u4E0B\u4E00\u5E74", onClick: function() {
-              setYear(year + 1);
-            } }, "\u203A")
-          ),
-          h2("div", { className: p + "-dp-months" }, months),
-          h2(
-            "div",
-            { className: p + "-dp-foot" },
-            h2("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              pick(monthKey(todayISO()));
-            } }, en ? "This month" : "\u672C\u6708"),
-            h2("button", { type: "button", className: p + "-dp-link", onClick: function() {
-              setOpen(false);
-            } }, en ? "Cancel" : "\u53D6\u6D88")
-          )
-        ) : null
-      );
-    }
-    function InlineCalendar(props) {
-      var c = ctx(props), R = c.R, h2 = c.h;
-      var p = props.prefix;
-      var value = validDate(props.value) ? props.value : "";
-      var monthS = R.useState(monthKey(props.month || value || props.max || todayISO())), month = monthS[0], setMonth = monthS[1];
-      return h2(
-        "div",
-        { className: p + "-dp is-inline" },
-        h2(Calendar, {
-          h: h2,
-          prefix: p,
-          lang: props.lang,
-          month,
-          min: props.min,
-          max: props.max,
-          onMove: function(m) {
-            setMonth(m);
-            if (props.onMonthChange) props.onMonthChange(m);
-          },
-          isSelected: function(d) {
-            return d === value;
-          },
-          isBetween: props.isBetween,
-          onPick: function(d) {
-            if (props.onChange) props.onChange(d);
-          }
-        }),
-        props.footer ? h2("div", { className: p + "-dp-foot" }, props.footer) : null
-      );
-    }
-    module2.exports = {
-      DatePicker,
-      RangePicker,
-      MonthPicker,
-      InlineCalendar,
-      todayISO,
-      validDate,
-      shiftDate,
-      shiftMonth,
-      normalizeRange,
-      monthLabel,
-      daysInMonth
-    };
-  }
-});
-
-// packages/addons/lib/date-picker-styles.cjs
-var require_date_picker_styles = __commonJS({
-  "packages/addons/lib/date-picker-styles.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function datePickerStyles(prefix) {
-      var p = String(prefix || "wb");
-      return [
-        ".{p}-dp,.{p}-dr{position:relative;min-width:0}",
-        ".{p}-dp-field{display:flex;align-items:center;gap:6px;min-width:0}",
-        ".{p}-dp-trigger{display:flex;align-items:center;gap:8px;min-width:0;width:100%;padding:8px 10px;border:1px solid var(--wb-border);border-radius:8px;background:var(--wb-surface);color:var(--wb-text,inherit);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}",
-        ".{p}-dp-trigger:hover{border-color:var(--wb-accent)}",
-        ".{p}-dp-trigger:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
-        ".{p}-dp-trigger[disabled]{opacity:.55;cursor:not-allowed}",
-        ".{p}-dp-glyph{width:13px;height:13px;flex:none;border:1.5px solid currentColor;border-radius:3px;position:relative;opacity:.72}",
-        '.{p}-dp-glyph::before{content:"";position:absolute;left:-1.5px;right:-1.5px;top:3px;border-top:1.5px solid currentColor}',
-        '.{p}-dp-glyph::after{content:"";position:absolute;left:3px;top:-3px;width:1.5px;height:3px;background:currentColor;box-shadow:4px 0 currentColor}',
-        ".{p}-dp-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}",
-        ".{p}-dp-value.is-empty{color:var(--wb-muted)}",
-        ".{p}-dp-clear{flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--wb-muted) 14%,transparent);color:var(--wb-muted);font:inherit;line-height:1;cursor:pointer}",
-        ".{p}-dp-clear:hover{color:var(--wb-danger);background:color-mix(in srgb,var(--wb-danger) 16%,transparent)}",
-        ".{p}-dp-pop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:272px;padding:10px;border:1px solid var(--wb-border);border-radius:12px;background:var(--wb-card);box-shadow:0 16px 40px color-mix(in srgb,var(--wb-text,var(--wb-border)) 18%,transparent);animation:{p}-dp-in .14s ease-out}",
-        ".{p}-dp-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}",
-        ".{p}-dp-title{flex:1;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}",
-        ".{p}-dp-nav{width:26px;height:26px;padding:0;border:1px solid var(--wb-border);border-radius:7px;background:transparent;color:inherit;font:inherit;line-height:1;cursor:pointer}",
-        ".{p}-dp-nav:hover{border-color:var(--wb-accent);color:var(--wb-accent)}",
-        ".{p}-dp-weekdays,.{p}-dp-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}",
-        ".{p}-dp-weekdays{margin-bottom:4px;font-size:11px;color:var(--wb-muted);text-align:center}",
-        ".{p}-dp-day{min-width:0;height:30px;padding:0;border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}",
-        ".{p}-dp-day:hover{background:color-mix(in srgb,var(--wb-accent) 12%,transparent)}",
-        ".{p}-dp-day.is-between{background:color-mix(in srgb,var(--wb-accent) 16%,transparent);border-radius:0}",
-        ".{p}-dp-day.is-today{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wb-accent) 55%,transparent)}",
-        ".{p}-dp-day.is-on{background:var(--wb-accent);color:var(--wb-on-accent,inherit);font-weight:600}",
-        ".{p}-dp-day:disabled{opacity:.35;cursor:not-allowed}",
-        ".{p}-dp-day:focus-visible{outline:2px solid var(--wb-accent);outline-offset:-2px}",
-        ".{p}-dp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--wb-line)}",
-        ".{p}-dp-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}",
-        ".{p}-dp-link{padding:4px 8px;border:0;border-radius:6px;background:color-mix(in srgb,var(--wb-muted) 12%,transparent);color:inherit;font:inherit;font-size:12px;cursor:pointer}",
-        ".{p}-dp-link:hover{background:color-mix(in srgb,var(--wb-accent) 16%,transparent);color:var(--wb-accent)}",
-        ".{p}-dp-hint{margin:6px 0 0;font-size:11px;color:var(--wb-muted)}",
-        ".{p}-dp-pop.is-months{width:248px}",
-        ".{p}-dp-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:6px}",
-        ".{p}-dp-months .{p}-dp-day{height:34px}",
-        "@keyframes {p}-dp-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}"
-      ].join("\n").replace(/\{p\}/g, p);
-    };
-  }
-});
-
-// packages/addons/lib/stats-charts.cjs
-var require_stats_charts = __commonJS({
-  "packages/addons/lib/stats-charts.cjs"(exports2, module2) {
-    "use strict";
-    var React2 = require("react");
-    var h2 = React2.createElement;
-    var DP = require_date_picker();
-    var COLORS = [
-      "var(--dsw-alias-state-business-primary, #4f6ef7)",
-      "var(--dsw-alias-state-success-primary, #2f9e6e)",
-      "var(--dsw-alias-state-warn-primary, #d99100)",
-      "var(--dsw-alias-state-error-primary, #d9534f)",
-      "var(--dsw-alias-state-done-primary, #7c5cff)",
-      "var(--dsw-alias-state-idle-primary, #8f959e)"
-    ];
-    function css(prefix, extra) {
-      return [
-        ".@-stats{display:flex;flex-direction:column;gap:14px;padding:4px 2px 24px;color:var(--dsw-alias-label-primary,#1f2329)}",
-        ".@-stoolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        ".@-seg{display:inline-flex;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:9px;overflow:hidden;background:var(--dsw-alias-bg-layer-1,#fff)}",
-        ".@-seg button{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#646a73);font-size:12px;padding:6px 10px;cursor:pointer;white-space:nowrap}",
-        ".@-seg button.@-on{background:var(--dsw-alias-brand-primary,#4f6ef7);color:var(--dsw-alias-label-primary-inverted,#fff)}",
-        ".@-range{display:inline-flex;align-items:center;gap:4px}",
-        ".@-date{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#646a73);font-family:inherit;font-size:12px;padding:4px 2px;width:116px;outline:none}",
-        ".@-date::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}",
-        ".@-dash{color:var(--dsw-alias-label-tertiary,#8f959e);font-size:12px}",
-        ".@-clear{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-tertiary,#8f959e);font-size:14px;line-height:1;padding:2px 4px;cursor:pointer;border-radius:4px}",
-        ".@-clear:hover{color:var(--dsw-alias-state-error-primary,#d9534f);background:var(--dsw-alias-bg-skeleton,#f2f3f5)}",
-        ".@-hint{font-size:11px;color:var(--dsw-alias-state-error-primary,#d9534f);white-space:nowrap}",
-        ".@-ghost{appearance:none;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-secondary,#646a73);border-radius:8px;font-size:12px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit}",
-        ".@-ghost:disabled{opacity:.6;cursor:progress}",
-        ".@-ico{display:block;flex:none}",
-        ".@-kpi-l .@-ico{opacity:.7}",
-        ".@-ghost:hover{border-color:var(--dsw-alias-brand-primary,#4f6ef7);color:var(--dsw-alias-brand-primary,#4f6ef7)}",
-        ".@-muted{color:var(--dsw-alias-label-tertiary,#8f959e);font-size:12px}",
-        ".@-sgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}",
-        ".@-scard{grid-column:span 6;min-width:0;background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:12px;padding:14px 16px}",
-        ".@-span-3{grid-column:span 3}.@-span-4{grid-column:span 4}.@-span-6{grid-column:span 6}.@-span-8{grid-column:span 8}.@-span-12{grid-column:span 12}",
-        ".@-chead{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}",
-        ".@-ctitle{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary,#1f2329)}",
-        ".@-cnote{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e)}",
-        ".@-kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}",
-        ".@-kpi{background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:12px;padding:12px 14px;min-width:0}",
-        ".@-kpi-l{font-size:12px;color:var(--dsw-alias-label-tertiary,#8f959e);display:flex;align-items:center;gap:6px}",
-        ".@-kpi-v{font-size:26px;line-height:1.25;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}",
-        ".@-kpi-u{font-size:12px;font-weight:400;color:var(--dsw-alias-label-tertiary,#8f959e);margin-left:3px}",
-        ".@-kpi-h{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e);margin-top:3px}",
-        ".@-kpi.@-danger .@-kpi-v{color:var(--dsw-alias-state-error-primary,#d9534f)}",
-        ".@-kpi.@-warn .@-kpi-v{color:var(--dsw-alias-state-warn-primary,#d99100)}",
-        ".@-kpi.@-ok .@-kpi-v{color:var(--dsw-alias-state-success-primary,#2f9e6e)}",
-        ".@-donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap}",
-        ".@-donut svg{flex:0 0 auto}",
-        ".@-legend{display:flex;flex-direction:column;gap:7px;min-width:120px;flex:1}",
-        ".@-leg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dsw-alias-label-secondary,#646a73)}",
-        ".@-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}",
-        ".@-leg b{margin-left:auto;font-weight:600;color:var(--dsw-alias-label-primary,#1f2329);font-variant-numeric:tabular-nums}",
-        ".@-bars{display:flex;flex-direction:column;gap:9px}",
-        ".@-bar{display:grid;grid-template-columns:minmax(72px,1.2fr) 3fr auto;gap:8px;align-items:center;font-size:12px}",
-        ".@-bar-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary,#646a73)}",
-        ".@-bar-t{display:block;height:8px;border-radius:6px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);overflow:hidden}",
-        ".@-bar-f{display:block;height:100%;border-radius:6px;background:var(--dsw-alias-state-business-primary,#4f6ef7);min-width:2px}",
-        ".@-bar-v{font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary,#1f2329);font-weight:600;min-width:34px;text-align:right}",
-        ".@-stack{display:flex;flex-direction:column;gap:10px}",
-        ".@-srow-l{font-size:12px;color:var(--dsw-alias-label-secondary,#646a73);margin-bottom:4px;display:flex}",
-        ".@-srow-l b{margin-left:auto;color:var(--dsw-alias-label-primary,#1f2329);font-variant-numeric:tabular-nums}",
-        ".@-strack{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--dsw-alias-bg-skeleton,#f2f3f5)}",
-        ".@-seg-f{height:100%}",
-        ".@-hist{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:16px}",
-        ".@-hbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0;height:100%}",
-        ".@-hbar-v{font-size:11px;color:var(--dsw-alias-label-secondary,#646a73);font-variant-numeric:tabular-nums}",
-        ".@-hbar-f{width:100%;max-width:44px;border-radius:5px 5px 0 0;background:var(--dsw-alias-state-business-primary,#4f6ef7);min-height:2px}",
-        ".@-hbar-l{font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}",
-        ".@-trend{width:100%;height:auto;display:block}",
-        ".@-tlegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e)}",
-        ".@-trend-wrap{position:relative}",
-        ".@-trend-hit{fill:transparent}",
-        ".@-trend-slot{fill:transparent;cursor:crosshair}",
-        ".@-trend-cross{stroke:var(--dsw-alias-border-l2,#e5e6eb);stroke-width:1;stroke-dasharray:3 3}",
-        ".@-tlegend{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8f959e)}",
-        ".@-tleg-item{appearance:none;border:0;background:transparent;color:inherit;font:inherit;display:inline-flex;align-items:center;gap:5px;padding:2px 4px;border-radius:5px;cursor:pointer}",
-        ".@-tleg-item.off{opacity:.45;text-decoration:line-through}",
-        ".@-tleg-item:hover{background:var(--dsw-alias-bg-skeleton,#f2f3f5)}",
-        ".@-table-scroll{max-width:100%;overflow-x:auto}.@-table{width:100%;border-collapse:collapse;font-size:12px}",
-        ".@-table th{text-align:left;font-weight:500;color:var(--dsw-alias-label-tertiary,#8f959e);padding:6px 8px;border-bottom:1px solid var(--dsw-alias-border-l2,#e5e6eb);white-space:nowrap}",
-        ".@-table td{padding:7px 8px;border-bottom:1px solid var(--dsw-alias-border-l1,#f2f3f5);color:var(--dsw-alias-label-secondary,#646a73);vertical-align:top}",
-        ".@-table tr:last-child td{border-bottom:0}",
-        ".@-table th.@-num,.@-table td.@-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}",
-        ".@-empty{padding:26px 8px;text-align:center;color:var(--dsw-alias-label-tertiary,#8f959e);font-size:12px}",
-        ".@-err{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d9534f) 8%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#d9534f) 30%,transparent);color:var(--dsw-alias-state-error-primary,#d9534f);border-radius:10px;padding:10px 12px;font-size:12px}",
-        ".@-warn{grid-column:span 12;border:1px dashed var(--dsw-alias-state-warn-primary,#d99100);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--dsw-alias-state-warn-primary,#d99100);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d99100) 6%,transparent)}",
-        ".@-sk{height:14px;border-radius:6px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);margin:7px 0;animation:@-pulse 1.2s ease-in-out infinite}",
-        "@keyframes @-pulse{0%,100%{opacity:.55}50%{opacity:1}}",
-        "@media (max-width:900px){.@-scard{grid-column:span 12}.@-span-3,.@-span-4,.@-span-6,.@-span-8{grid-column:span 12}.@-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}",
-        "@media (max-width:600px){.@-stats{padding-bottom:16px}.@-hist{height:130px}.@-kpi-v{font-size:22px}}",
-        "@media (prefers-reduced-motion:reduce){.@-sk{animation:none}}"
-      ].concat(extra || []).concat([require_date_picker_styles()(prefix)]).join("\n").replace(/@-/g, prefix + "-");
-    }
-    function primitives(prefix, options) {
+    var VISUALLY_HIDDEN = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+    module2.exports = function iconLabel(h2, Icon2, text, options) {
       var opts = options || {};
-      var ICONS = opts.icons || {};
-      var showNote = !!opts.showNote;
-      function ico(name, size) {
-        var C = ICONS[name];
-        if (!C) return null;
-        return h2(C, { size: size || 13, strokeWidth: 2, "aria-hidden": "true", className: prefix + "-ico" });
-      }
-      function num(lang, n) {
-        var v = Number(n);
-        if (!isFinite(v)) return "\u2014";
-        try {
-          return new Intl.NumberFormat(lang === "en" ? "en-US" : "zh-CN").format(v);
-        } catch (e) {
-          return String(v);
-        }
-      }
-      function pct(v, digits) {
-        if (v === null || v === void 0 || !isFinite(Number(v))) return "\u2014";
-        return (Number(v) * 100).toFixed(digits === void 0 ? 1 : digits) + "%";
-      }
-      function timeText(ms) {
-        if (!ms) return "";
-        var d = new Date(Number(ms));
-        function p(n) {
-          return String(n).padStart(2, "0");
-        }
-        return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
-      }
-      function dateText(ms) {
-        if (!ms) return "\u2014";
-        var d = new Date(Number(ms));
-        function p(n) {
-          return String(n).padStart(2, "0");
-        }
-        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-      }
-      function Card(props) {
-        var cls = prefix + "-scard" + (props.span ? " " + prefix + "-span-" + props.span : "");
-        return h2(
-          "section",
-          { className: cls },
-          props.title || props.right ? h2(
-            "div",
-            { className: prefix + "-chead" },
-            h2("span", { className: prefix + "-ctitle" }, props.title),
-            props.note ? h2("span", { className: prefix + "-cnote" }, props.note) : null,
-            props.right ? h2("span", { style: { marginLeft: "auto" } }, props.right) : null
-          ) : null,
-          props.children
-        );
-      }
-      function Kpi(props) {
-        var tone = props.tone ? " " + prefix + "-" + props.tone : "";
-        return h2(
-          "div",
-          { className: prefix + "-kpi" + tone },
-          h2("div", { className: prefix + "-kpi-l" }, ico(props.icon, 13), props.label),
-          h2(
-            "div",
-            { className: prefix + "-kpi-v" },
-            props.value === null || props.value === void 0 ? "\u2014" : typeof props.value === "number" ? num(props.lang, props.value) : props.value,
-            props.unit ? h2("span", { className: prefix + "-kpi-u" }, props.unit) : null
-          ),
-          props.hint ? h2("div", { className: prefix + "-kpi-h" }, props.hint) : null
-        );
-      }
-      function Donut(props) {
-        var data = (props.data || []).filter(function(d) {
-          return Number(d.count) > 0;
-        });
-        var total = Number(props.total || 0);
-        var size = props.size || 168;
-        var r = size / 2 - 16;
-        var c = 2 * Math.PI * r;
-        var offset = 0;
-        var aria = props.aria || data.map(function(d) {
-          return d.label + " " + d.count;
-        }).join("\uFF0C");
-        return h2(
-          "div",
-          { className: prefix + "-donut" },
-          h2(
-            "svg",
-            { width: size, height: size, viewBox: "0 0 " + size + " " + size, role: "img", "aria-label": aria },
-            h2("circle", { cx: size / 2, cy: size / 2, r, fill: "none", stroke: "var(--dsw-alias-bg-skeleton,#f2f3f5)", strokeWidth: 18 }),
-            total > 0 ? data.map(function(d, i) {
-              var len = Number(d.count) / total * c;
-              var seg = h2("circle", {
-                key: d.key || d.label || i,
-                cx: size / 2,
-                cy: size / 2,
-                r,
-                fill: "none",
-                stroke: d.color || COLORS[i % COLORS.length],
-                strokeWidth: 18,
-                strokeDasharray: len + " " + (c - len),
-                strokeDashoffset: -offset,
-                transform: "rotate(-90 " + size / 2 + " " + size / 2 + ")",
-                strokeLinecap: "butt"
-              }, h2("title", null, d.label + "\uFF1A" + d.count + (showNote && d.note ? "\uFF08" + d.note + "\uFF09" : "")));
-              offset += len;
-              return seg;
-            }) : null,
-            h2("text", { x: size / 2, y: size / 2 - 2, textAnchor: "middle", fill: "var(--dsw-alias-label-primary,#1f2329)", fontSize: 24, fontWeight: 650 }, num(props.lang, total)),
-            h2("text", { x: size / 2, y: size / 2 + 18, textAnchor: "middle", fill: "var(--dsw-alias-label-tertiary,#8f959e)", fontSize: 11 }, props.centerLabel || "")
-          ),
-          h2("div", { className: prefix + "-legend" }, (props.data || []).map(function(d, i) {
-            return h2(
-              "div",
-              { key: d.key || d.label || i, className: prefix + "-leg" },
-              h2("span", { className: prefix + "-dot", style: { background: d.color || COLORS[i % COLORS.length] } }),
-              h2("span", null, d.label, showNote && d.note ? h2("i", { className: prefix + "-leg-note" }, "\xB7 " + d.note) : null),
-              h2("b", null, num(props.lang, d.count))
-            );
-          }))
-        );
-      }
-      function BarList(props) {
-        var data = props.data || [];
-        var max = Number(props.max || 0) || data.reduce(function(m, d) {
-          return Math.max(m, Number(d.value || 0));
-        }, 0) || 1;
-        return h2("div", { className: prefix + "-bars" }, data.map(function(d, i) {
-          var v = Number(d.value || 0);
-          return h2(
-            "div",
-            { key: d.key || d.label || i, className: prefix + "-bar" },
-            h2("span", { className: prefix + "-bar-l", title: d.title || d.label }, d.label),
-            h2("span", { className: prefix + "-bar-t" }, h2("span", { className: prefix + "-bar-f", style: { width: Math.max(2, v / max * 100) + "%", background: d.color || props.color || COLORS[0] } })),
-            h2("span", { className: prefix + "-bar-v" }, props.format ? props.format(v) : num(props.lang, v))
-          );
-        }));
-      }
-      function StackedRows(props) {
-        var rows = props.rows || [];
-        var keys = props.keys || [];
-        return h2("div", { className: prefix + "-stack" }, rows.map(function(row, ri) {
-          var total = Number(row.total || 0) || 1;
-          return h2(
-            "div",
-            { key: row.key || ri },
-            h2("div", { className: prefix + "-srow-l" }, h2("span", null, row.label), h2("b", null, num(props.lang, row.total))),
-            h2("div", { className: prefix + "-strack" }, keys.map(function(k, i) {
-              var v = Number(row.parts && row.parts[k.key] || 0);
-              if (v <= 0) return null;
-              return h2("span", {
-                key: k.key,
-                className: prefix + "-seg-f",
-                title: k.label + " " + v,
-                style: { width: v / total * 100 + "%", background: k.color || COLORS[i % COLORS.length] }
-              });
-            }))
-          );
-        }));
-      }
-      function useWidth() {
-        if (typeof React2.useRef !== "function" || typeof React2.useEffect !== "function") return [null, 0];
-        var state = React2.useState(0);
-        var ref = React2.useRef(null);
-        var setWidth = state[1];
-        var useIso = React2.useLayoutEffect || React2.useEffect;
-        useIso(function() {
-          var node = ref.current;
-          if (!node) return void 0;
-          function read() {
-            var w = node.clientWidth || 0;
-            if (w > 0) setWidth(w);
-          }
-          read();
-          if (typeof ResizeObserver === "undefined") return void 0;
-          var ro = new ResizeObserver(read);
-          ro.observe(node);
-          return function() {
-            ro.disconnect();
-          };
-        }, []);
-        return [ref, state[0]];
-      }
-      function Trend(props) {
-        var data = props.data || [];
-        var series = props.series || [];
-        var lang = props.lang;
-        var fmt = typeof props.format === "function" ? props.format : function(v) {
-          return num(lang, v);
-        };
-        var visible = props.visible || null;
-        var shown = series.filter(function(s) {
-          return !visible || visible[s.key] !== false;
-        });
-        if (!data.length) return h2("div", { className: prefix + "-empty" }, props.emptyText || "\u6682\u65E0\u6570\u636E");
-        var size = useWidth();
-        var width = Math.max(260, size[1] || props.width || 640);
-        var height = props.height || 200;
-        var left = props.left || 60, right = 12, top = 14, bottom = 26;
-        var pw = width - left - right, ph = height - top - bottom;
-        var max = 0;
-        data.forEach(function(d) {
-          shown.forEach(function(s) {
-            max = Math.max(max, Math.abs(Number(d[s.key] || 0)));
-          });
-        });
-        var raw = Math.max(max, 1) / 4;
-        var exp = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
-        var norm = raw / exp;
-        var mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
-        var step = mult * exp;
-        var axisMax = step * 4;
-        function x(i2) {
-          return left + (data.length <= 1 ? pw / 2 : i2 / (data.length - 1) * pw);
-        }
-        function y(v) {
-          return top + ph - Math.max(0, Number(v) || 0) / axisMax * ph;
-        }
-        var active = typeof props.active === "number" ? props.active : null;
-        var band = data.length > 1 ? pw / (data.length - 1) : pw;
-        var labelIdx = [];
-        var labelStep = Math.max(1, Math.ceil(data.length / 8));
-        for (var i = 0; i < data.length; i += labelStep) labelIdx.push(i);
-        if (labelIdx[labelIdx.length - 1] !== data.length - 1) labelIdx.push(data.length - 1);
-        var aria = props.aria || shown.map(function(s) {
-          return s.label + " " + data.reduce(function(n, d) {
-            return n + Number(d[s.key] || 0);
-          }, 0);
-        }).join("\uFF0C");
-        var ticks = [];
-        for (var t = 0; t <= 4; t++) ticks.push(step * t);
-        var children = [];
-        if (typeof props.onHover === "function") {
-          children.push(h2("rect", {
-            key: "hit-area",
-            x: left,
-            y: top,
-            width: pw,
-            height: ph,
-            className: prefix + "-trend-hit",
-            onMouseLeave: function() {
-              props.onHover(null);
-            }
-          }));
-          data.forEach(function(d, di) {
-            children.push(h2("rect", {
-              key: "hit" + di,
-              x: x(di) - band / 2,
-              y: top,
-              width: band,
-              height: ph,
-              className: prefix + "-trend-slot",
-              onMouseEnter: function() {
-                props.onHover(di);
-              }
-            }));
-          });
-        }
-        ticks.forEach(function(v, ti) {
-          children.push(h2(
-            "g",
-            { key: "t" + ti },
-            h2("line", { x1: left, x2: width - right, y1: y(v), y2: y(v), stroke: "var(--dsw-alias-border-l1,#f2f3f5)", strokeWidth: 1 }),
-            h2("text", { x: left - 8, y: y(v) + 3, textAnchor: "end", fontSize: 11, fill: "var(--dsw-alias-label-tertiary,#8f959e)" }, fmt(v))
-          ));
-        });
-        if (active !== null && data[active]) {
-          children.push(h2("line", {
-            key: "cross",
-            x1: x(active),
-            y1: top,
-            x2: x(active),
-            y2: top + ph,
-            className: prefix + "-trend-cross"
-          }));
-        }
-        shown.forEach(function(s, si) {
-          var color = s.color || COLORS[series.indexOf(s) % COLORS.length];
-          var pts = data.map(function(d, di) {
-            return x(di) + "," + y(d[s.key]);
-          }).join(" ");
-          if (data.length > 1) {
-            children.push(h2("polyline", {
-              key: "line" + s.key,
-              points: pts,
-              fill: "none",
-              stroke: color,
-              strokeWidth: 2,
-              strokeLinejoin: "round",
-              strokeLinecap: "round",
-              // className 供插件用自有色调样式挂靠，也方便测试按系列归类
-              className: prefix + "-trend-line" + (s.className ? " " + s.className : "")
-            }));
-          }
-          data.forEach(function(d, di) {
-            children.push(h2("circle", {
-              key: "dot" + s.key + di,
-              cx: x(di),
-              cy: y(d[s.key]),
-              fill: color,
-              r: di === active ? 5 : 3,
-              className: prefix + "-trend-dot" + (di === active ? " is-hot" : "")
-            }, h2("title", null, labelOf(d, di) + " \xB7 " + s.label + " " + fmt(d[s.key]) + (props.note ? " \xB7 " + props.note(d) : ""))));
-          });
-        });
-        function labelOf(d, di) {
-          if (typeof props.label === "function") return props.label(d, di);
-          return String(d.bucket === void 0 ? di + 1 : d.bucket).slice(5);
-        }
-        labelIdx.forEach(function(di) {
-          children.push(h2("text", { key: "x" + di, x: x(di), y: height - 8, textAnchor: "middle", fontSize: 11, fill: "var(--dsw-alias-label-tertiary,#8f959e)" }, labelOf(data[di], di)));
-        });
-        var legend = props.showLegend === false ? null : h2("div", { className: prefix + "-tlegend" }, series.map(function(s, si) {
-          var off = !!(visible && visible[s.key] === false);
-          var color = s.color || COLORS[si % COLORS.length];
-          var inner = [h2("span", { key: "d", className: prefix + "-dot", style: { background: color } }), s.label];
-          if (typeof props.onToggle !== "function") {
-            return h2("span", { key: s.key, className: prefix + "-tleg-item" + (off ? " off" : "") }, inner);
-          }
-          return h2("button", {
-            key: s.key,
-            type: "button",
-            className: prefix + "-tleg-item" + (off ? " off" : ""),
-            "aria-pressed": !off,
-            title: (off ? "\u663E\u793A" : "\u9690\u85CF") + s.label,
-            onClick: function() {
-              props.onToggle(s.key);
-            }
-          }, inner);
-        }));
-        return h2(
-          "div",
-          { className: prefix + "-trend-wrap", ref: size[0] },
-          h2("svg", { className: prefix + "-trend", viewBox: "0 0 " + width + " " + height, width, height, role: "img", "aria-label": aria }, children),
-          legend
-        );
-      }
-      function Histogram(props) {
-        var data = props.data || [];
-        var max = data.reduce(function(m, d) {
-          return Math.max(m, Number(d.count || 0));
-        }, 0) || 1;
-        return h2(
-          "div",
-          { className: prefix + "-hist", role: "img", "aria-label": props.aria || data.map(function(d) {
-            return d.label + " " + d.count;
-          }).join("\uFF0C") },
-          data.map(function(d, i) {
-            return h2(
-              "div",
-              { key: d.key || d.label || i, className: prefix + "-hbar", title: d.label + "\uFF1A" + d.count },
-              h2("span", { className: prefix + "-hbar-v" }, num(props.lang, d.count)),
-              h2("span", { className: prefix + "-hbar-f", style: { height: Math.max(2, Number(d.count || 0) / max * 100) + "%", background: d.color || props.color || COLORS[0] } }),
-              h2("span", { className: prefix + "-hbar-l" }, d.label)
-            );
-          })
-        );
-      }
-      function DataTable(props) {
-        var cols = props.columns || [];
-        var rows = props.rows || [];
-        if (!rows.length) return h2("div", { className: prefix + "-empty" }, props.empty || "\u6682\u65E0\u6570\u636E");
-        return h2("div", { className: prefix + "-table-scroll", tabIndex: 0, role: "region", "aria-label": props.lang === "en" ? "Data table" : "\u6570\u636E\u8868\u683C" }, h2(
-          "table",
-          { className: prefix + "-table" },
-          h2("thead", null, h2("tr", null, cols.map(function(c) {
-            return h2("th", { key: c.key, className: c.num ? prefix + "-num" : "" }, c.label);
-          }))),
-          h2("tbody", null, rows.map(function(row, ri) {
-            return h2("tr", { key: row.id || row.key || ri }, cols.map(function(c) {
-              return h2("td", { key: c.key, className: c.num ? prefix + "-num" : "" }, c.render ? c.render(row) : row[c.key]);
-            }));
-          }))
-        ));
-      }
-      function RangeSwitch(props) {
-        var custom = props.custom || null;
-        var from = custom && custom.from ? custom.from : "";
-        var to = custom && custom.to ? custom.to : "";
-        function setDate(key, value) {
-          if (typeof props.onCustomChange !== "function") return;
-          var next = { from, to };
-          next[key] = value;
-          props.onCustomChange(next);
-        }
-        return h2(
-          "div",
-          { className: prefix + "-stoolbar" },
-          h2("div", { className: prefix + "-seg", role: "group", "aria-label": props.aria || "\u65F6\u95F4\u8303\u56F4" }, (props.options || []).map(function(o) {
-            return h2("button", {
-              key: o.key,
-              type: "button",
-              className: o.key === props.value ? prefix + "-on" : "",
-              "aria-pressed": !!props.value && o.key === props.value,
-              onClick: function() {
-                props.onChange(o.key);
-              }
-            }, o.label);
-          })),
-          h2(
-            "div",
-            { className: prefix + "-range", role: "group", "aria-label": props.customAria || "\u81EA\u5B9A\u4E49\u65E5\u671F\u8303\u56F4" },
-            h2(DP.RangePicker, {
-              React: React2,
-              h: h2,
-              prefix,
-              lang: props.lang,
-              label: props.customAria || "\u81EA\u5B9A\u4E49\u65E5\u671F\u8303\u56F4",
-              value: { from, to },
-              max: props.today || void 0,
-              clearable: false,
-              onChange: function(next) {
-                if (typeof props.onCustomChange !== "function") return;
-                props.onCustomChange({ from: next.from, to: next.to });
-              }
-            }),
-            from || to ? h2("button", {
-              type: "button",
-              className: prefix + "-clear",
-              "aria-label": props.clearLabel || "\u6E05\u9664\u81EA\u5B9A\u4E49\u8303\u56F4",
-              title: props.clearLabel || "\u6E05\u9664\u81EA\u5B9A\u4E49\u8303\u56F4",
-              onClick: function() {
-                if (props.onCustomClear) props.onCustomClear();
-              }
-            }, "\xD7") : null
-          ),
-          props.customHint ? h2("span", { className: prefix + "-hint", role: "status" }, props.customHint) : null,
-          h2("button", { type: "button", className: prefix + "-ghost", disabled: !!props.loading, onClick: props.onRefresh }, ico("refresh", 13), props.refreshLabel || "\u5237\u65B0"),
-          h2("span", { className: prefix + "-muted" }, props.generatedAt ? (props.timeLabel || "\u622A\u81F3") + " " + timeText(props.generatedAt) : ""),
-          props.right ? h2("span", { style: { marginLeft: "auto" } }, props.right) : null
-        );
-      }
-      function Empty(props) {
-        return h2("div", { className: prefix + "-empty" }, props.text || "\u6682\u65E0\u6570\u636E");
-      }
-      function Skeleton() {
-        return h2(
-          "div",
-          { className: prefix + "-sgrid" },
-          h2("div", { className: prefix + "-kpis" }, [0, 1, 2, 3].map(function(i) {
-            return h2(
-              "div",
-              { key: i, className: prefix + "-kpi" },
-              h2("div", { className: prefix + "-sk", style: { width: "40%" } }),
-              h2("div", { className: prefix + "-sk", style: { width: "65%", height: 26 } })
-            );
-          })),
-          [0, 1].map(function(i) {
-            return h2(
-              "div",
-              { key: "c" + i, className: prefix + "-scard " + prefix + "-span-6" },
-              h2("div", { className: prefix + "-sk", style: { width: "30%" } }),
-              h2("div", { className: prefix + "-sk", style: { height: 120 } })
-            );
-          })
-        );
-      }
-      function ErrorBar(props) {
-        return h2(
-          "div",
-          { className: prefix + "-err", role: "alert" },
-          h2("span", null, props.message),
-          props.onRetry ? h2("button", { type: "button", className: prefix + "-ghost", onClick: props.onRetry }, props.retryLabel || "\u91CD\u8BD5") : null
-        );
-      }
-      function Warnings(props) {
-        var items = props.items || [];
-        if (!items.length) return null;
-        return h2("div", { className: prefix + "-warn", role: "status" }, items.map(function(w) {
-          return w.message;
-        }).join("\uFF1B"));
-      }
-      return {
-        Card,
-        Kpi,
-        Donut,
-        BarList,
-        StackedRows,
-        Trend,
-        Histogram,
-        DataTable,
-        RangeSwitch,
-        Empty,
-        Skeleton,
-        ErrorBar,
-        Warnings,
-        num,
-        pct,
-        timeText,
-        dateText,
-        colors: COLORS,
-        useWidth
-      };
-    }
-    function makeCharts(prefix, options) {
-      var opts = options || {};
-      if (typeof document !== "undefined" && !document.getElementById(prefix + "-charts-css")) {
-        var el = document.createElement("style");
-        el.id = prefix + "-charts-css";
-        el.textContent = css(prefix, opts.styles);
-        document.head.appendChild(el);
-      }
-      return primitives(prefix, opts);
-    }
-    module2.exports = { makeCharts, primitives, css, colors: COLORS };
+      var cls = "wb-icon-label" + (opts.short ? " wb-icon-label-short" : "") + (Icon2 ? "" : " wb-icon-label-fallback");
+      return h2(
+        "span",
+        { className: cls, title: typeof text === "string" ? text : void 0 },
+        Icon2 ? h2(Icon2, { size: 14, strokeWidth: 2, "aria-hidden": true, focusable: false }) : null,
+        h2("span", { className: "wb-icon-label-text" }, text)
+      );
+    };
+    module2.exports.styles = ".wb-icon-label{display:inline-flex;align-items:center;gap:5px;max-width:100%;vertical-align:middle;text-align:start}.wb-icon-label>svg{flex:none}.wb-icon-label>span{min-width:0;overflow-wrap:anywhere}button .wb-icon-label:not(.wb-icon-label-fallback) .wb-icon-label-text{" + VISUALLY_HIDDEN + "}button .wb-icon-label.wb-icon-label-short .wb-icon-label-text{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}";
   }
 });
 
@@ -2127,6 +237,11 @@ var require_icons = __commonJS({
         return h2(C, attrs);
       }
       var set = { ICONS, Icon: Icon2 };
+      set.label = function(name, text, options2) {
+        return require_icon_label()(h2, function NamedIcon(props) {
+          return h2(Icon2, Object.assign({ name }, props));
+        }, text, options2);
+      };
       if (opts.tabIcon) {
         set.tabIcon = function(name) {
           return function TabIcon() {
@@ -2140,15 +255,15 @@ var require_icons = __commonJS({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
 var toKebabCase;
 var init_toKebabCase = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs"() {
     toKebabCase = (string) => string?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
 function toLucideIconData(iconName, iconNode, aliases = []) {
   if (iconNode == null) {
     throw new Error("[lucide]: iconNode is required when icon name is used");
@@ -2161,15 +276,15 @@ function toLucideIconData(iconName, iconNode, aliases = []) {
   };
 }
 var init_toLucideIconData = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs"() {
     init_toKebabCase();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
 var toCamelCase;
 var init_toCamelCase = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs"() {
     toCamelCase = (string) => {
       let out = "";
       let upperNext = false;
@@ -2190,10 +305,10 @@ var init_toCamelCase = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
 var toPascalCase;
 var init_toPascalCase = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs"() {
     init_toCamelCase();
     toPascalCase = (string) => {
       const camelCase = toCamelCase(string);
@@ -2202,20 +317,20 @@ var init_toPascalCase = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
 var mergeClasses;
 var init_mergeClasses = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs"() {
     mergeClasses = (...classes) => classes.filter((className, index, array) => {
       return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
     }).join(" ").trim();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
 var defaultAttributes;
 var init_defaultAttributes = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs"() {
     defaultAttributes = {
       xmlns: "http://www.w3.org/2000/svg",
       width: 24,
@@ -2230,7 +345,7 @@ var init_defaultAttributes = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
 function isDefined(value) {
   return value !== null && value !== void 0;
 }
@@ -2283,13 +398,13 @@ function buildLucideIconNode(icon, params = {}) {
   ];
 }
 var init_buildLucideIconNode = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs"() {
     init_defaultAttributes();
     init_mergeClasses();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
 function buildLucideIconForReact(icon, params = {}) {
   return buildLucideIconNode(icon, {
     ...params,
@@ -2304,15 +419,15 @@ function buildLucideIconForReact(icon, params = {}) {
   });
 }
 var init_buildLucideIconForReact = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs"() {
     init_buildLucideIconNode();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
 var hasA11yProp;
 var init_hasA11yProp = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
     hasA11yProp = (props) => {
       for (const prop in props) {
         if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
@@ -2324,10 +439,10 @@ var init_hasA11yProp = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/context.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/context.mjs
 var import_react, LucideContext, useLucideContext;
 var init_context = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/context.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/context.mjs"() {
     "use strict";
     "use client";
     import_react = require("react");
@@ -2336,10 +451,10 @@ var init_context = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/Icon.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
 var import_react2, Icon;
 var init_Icon = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/Icon.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/Icon.mjs"() {
     "use strict";
     "use client";
     import_react2 = require("react");
@@ -2402,7 +517,7 @@ var init_Icon = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
 function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
   const iconData = typeof iconDataOrName === "string" ? toLucideIconData(iconDataOrName, iconNode, aliases) : iconDataOrName;
   const Component = (0, import_react3.forwardRef)(
@@ -2420,7 +535,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
 }
 var import_react3;
 var init_createLucideIcon = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/createLucideIcon.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs"() {
     import_react3 = require("react");
     init_toLucideIconData();
     init_toPascalCase();
@@ -2428,7 +543,7 @@ var init_createLucideIcon = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/x.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/x.mjs
 var x_exports = {};
 __export(x_exports, {
   __iconData: () => __iconData,
@@ -2436,7 +551,7 @@ __export(x_exports, {
 });
 var __iconData, X;
 var init_x = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/x.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/x.mjs"() {
     init_createLucideIcon();
     __iconData = {
       name: "x",
@@ -2451,7 +566,7 @@ var init_x = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/plus.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/plus.mjs
 var plus_exports = {};
 __export(plus_exports, {
   __iconData: () => __iconData2,
@@ -2459,7 +574,7 @@ __export(plus_exports, {
 });
 var __iconData2, Plus;
 var init_plus = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/plus.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/plus.mjs"() {
     init_createLucideIcon();
     __iconData2 = {
       name: "plus",
@@ -2474,7 +589,7 @@ var init_plus = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/check.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/check.mjs
 var check_exports = {};
 __export(check_exports, {
   __iconData: () => __iconData3,
@@ -2482,7 +597,7 @@ __export(check_exports, {
 });
 var __iconData3, Check;
 var init_check = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/check.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/check.mjs"() {
     init_createLucideIcon();
     __iconData3 = {
       name: "check",
@@ -2494,7 +609,7 @@ var init_check = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/pencil.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/pencil.mjs
 var pencil_exports = {};
 __export(pencil_exports, {
   __iconData: () => __iconData4,
@@ -2502,7 +617,7 @@ __export(pencil_exports, {
 });
 var __iconData4, Pencil;
 var init_pencil = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/pencil.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/pencil.mjs"() {
     init_createLucideIcon();
     __iconData4 = {
       name: "pencil",
@@ -2523,10 +638,10 @@ var init_pencil = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/trash.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/trash.mjs
 var __iconData5, Trash;
 var init_trash = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/trash.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/trash.mjs"() {
     init_createLucideIcon();
     __iconData5 = {
       name: "trash",
@@ -2545,18 +660,18 @@ var init_trash = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/trash-2.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/trash-2.mjs
 var trash_2_exports = {};
 __export(trash_2_exports, {
   default: () => Trash
 });
 var init_trash_2 = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/trash-2.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/trash-2.mjs"() {
     init_trash();
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder.mjs
 var folder_exports = {};
 __export(folder_exports, {
   __iconData: () => __iconData6,
@@ -2564,7 +679,7 @@ __export(folder_exports, {
 });
 var __iconData6, Folder;
 var init_folder = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder.mjs"() {
     init_createLucideIcon();
     __iconData6 = {
       name: "folder",
@@ -2584,7 +699,7 @@ var init_folder = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-open.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-open.mjs
 var folder_open_exports = {};
 __export(folder_open_exports, {
   __iconData: () => __iconData7,
@@ -2592,7 +707,7 @@ __export(folder_open_exports, {
 });
 var __iconData7, FolderOpen;
 var init_folder_open = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-open.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-open.mjs"() {
     init_createLucideIcon();
     __iconData7 = {
       name: "folder-open",
@@ -2612,7 +727,7 @@ var init_folder_open = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-plus.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-plus.mjs
 var folder_plus_exports = {};
 __export(folder_plus_exports, {
   __iconData: () => __iconData8,
@@ -2620,7 +735,7 @@ __export(folder_plus_exports, {
 });
 var __iconData8, FolderPlus;
 var init_folder_plus = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-plus.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-plus.mjs"() {
     init_createLucideIcon();
     __iconData8 = {
       name: "folder-plus",
@@ -2642,7 +757,7 @@ var init_folder_plus = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-tree.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-tree.mjs
 var folder_tree_exports = {};
 __export(folder_tree_exports, {
   __iconData: () => __iconData9,
@@ -2650,7 +765,7 @@ __export(folder_tree_exports, {
 });
 var __iconData9, FolderTree;
 var init_folder_tree = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/folder-tree.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/folder-tree.mjs"() {
     init_createLucideIcon();
     __iconData9 = {
       name: "folder-tree",
@@ -2679,7 +794,7 @@ var init_folder_tree = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/house.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/house.mjs
 var house_exports = {};
 __export(house_exports, {
   __iconData: () => __iconData10,
@@ -2687,7 +802,7 @@ __export(house_exports, {
 });
 var __iconData10, House;
 var init_house = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/house.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/house.mjs"() {
     init_createLucideIcon();
     __iconData10 = {
       name: "house",
@@ -2709,7 +824,7 @@ var init_house = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/link-2.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/link-2.mjs
 var link_2_exports = {};
 __export(link_2_exports, {
   __iconData: () => __iconData11,
@@ -2717,7 +832,7 @@ __export(link_2_exports, {
 });
 var __iconData11, Link2;
 var init_link_2 = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/link-2.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/link-2.mjs"() {
     init_createLucideIcon();
     __iconData11 = {
       name: "link-2",
@@ -2733,7 +848,7 @@ var init_link_2 = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/tag.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/tag.mjs
 var tag_exports = {};
 __export(tag_exports, {
   __iconData: () => __iconData12,
@@ -2741,7 +856,7 @@ __export(tag_exports, {
 });
 var __iconData12, Tag;
 var init_tag = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/tag.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/tag.mjs"() {
     init_createLucideIcon();
     __iconData12 = {
       name: "tag",
@@ -2762,7 +877,7 @@ var init_tag = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/star.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/star.mjs
 var star_exports = {};
 __export(star_exports, {
   __iconData: () => __iconData13,
@@ -2770,7 +885,7 @@ __export(star_exports, {
 });
 var __iconData13, Star;
 var init_star = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/star.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/star.mjs"() {
     init_createLucideIcon();
     __iconData13 = {
       name: "star",
@@ -2790,7 +905,7 @@ var init_star = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/search.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/search.mjs
 var search_exports = {};
 __export(search_exports, {
   __iconData: () => __iconData14,
@@ -2798,7 +913,7 @@ __export(search_exports, {
 });
 var __iconData14, Search;
 var init_search = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/search.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/search.mjs"() {
     init_createLucideIcon();
     __iconData14 = {
       name: "search",
@@ -2813,7 +928,7 @@ var init_search = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
 var refresh_cw_exports = {};
 __export(refresh_cw_exports, {
   __iconData: () => __iconData15,
@@ -2821,7 +936,7 @@ __export(refresh_cw_exports, {
 });
 var __iconData15, RefreshCw;
 var init_refresh_cw = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs"() {
     init_createLucideIcon();
     __iconData15 = {
       name: "refresh-cw",
@@ -2838,7 +953,7 @@ var init_refresh_cw = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
 var chevron_left_exports = {};
 __export(chevron_left_exports, {
   __iconData: () => __iconData16,
@@ -2846,7 +961,7 @@ __export(chevron_left_exports, {
 });
 var __iconData16, ChevronLeft;
 var init_chevron_left = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-left.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-left.mjs"() {
     init_createLucideIcon();
     __iconData16 = {
       name: "chevron-left",
@@ -2858,7 +973,7 @@ var init_chevron_left = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
 var chevron_right_exports = {};
 __export(chevron_right_exports, {
   __iconData: () => __iconData17,
@@ -2866,7 +981,7 @@ __export(chevron_right_exports, {
 });
 var __iconData17, ChevronRight;
 var init_chevron_right = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-right.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-right.mjs"() {
     init_createLucideIcon();
     __iconData17 = {
       name: "chevron-right",
@@ -2878,7 +993,7 @@ var init_chevron_right = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
 var chevron_down_exports = {};
 __export(chevron_down_exports, {
   __iconData: () => __iconData18,
@@ -2886,7 +1001,7 @@ __export(chevron_down_exports, {
 });
 var __iconData18, ChevronDown;
 var init_chevron_down = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chevron-down.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chevron-down.mjs"() {
     init_createLucideIcon();
     __iconData18 = {
       name: "chevron-down",
@@ -2898,7 +1013,7 @@ var init_chevron_down = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/arrow-up.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/arrow-up.mjs
 var arrow_up_exports = {};
 __export(arrow_up_exports, {
   __iconData: () => __iconData19,
@@ -2906,7 +1021,7 @@ __export(arrow_up_exports, {
 });
 var __iconData19, ArrowUp;
 var init_arrow_up = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/arrow-up.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/arrow-up.mjs"() {
     init_createLucideIcon();
     __iconData19 = {
       name: "arrow-up",
@@ -2921,7 +1036,7 @@ var init_arrow_up = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/arrow-down.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/arrow-down.mjs
 var arrow_down_exports = {};
 __export(arrow_down_exports, {
   __iconData: () => __iconData20,
@@ -2929,7 +1044,7 @@ __export(arrow_down_exports, {
 });
 var __iconData20, ArrowDown;
 var init_arrow_down = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/arrow-down.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/arrow-down.mjs"() {
     init_createLucideIcon();
     __iconData20 = {
       name: "arrow-down",
@@ -2944,7 +1059,7 @@ var init_arrow_down = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/arrow-up-down.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/arrow-up-down.mjs
 var arrow_up_down_exports = {};
 __export(arrow_up_down_exports, {
   __iconData: () => __iconData21,
@@ -2952,7 +1067,7 @@ __export(arrow_up_down_exports, {
 });
 var __iconData21, ArrowUpDown;
 var init_arrow_up_down = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/arrow-up-down.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/arrow-up-down.mjs"() {
     init_createLucideIcon();
     __iconData21 = {
       name: "arrow-up-down",
@@ -2969,7 +1084,7 @@ var init_arrow_up_down = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/key-round.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/key-round.mjs
 var key_round_exports = {};
 __export(key_round_exports, {
   __iconData: () => __iconData22,
@@ -2977,7 +1092,7 @@ __export(key_round_exports, {
 });
 var __iconData22, KeyRound;
 var init_key_round = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/key-round.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/key-round.mjs"() {
     init_createLucideIcon();
     __iconData22 = {
       name: "key-round",
@@ -2998,7 +1113,7 @@ var init_key_round = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/lock.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/lock.mjs
 var lock_exports = {};
 __export(lock_exports, {
   __iconData: () => __iconData23,
@@ -3006,7 +1121,7 @@ __export(lock_exports, {
 });
 var __iconData23, Lock;
 var init_lock = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/lock.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/lock.mjs"() {
     init_createLucideIcon();
     __iconData23 = {
       name: "lock",
@@ -3021,7 +1136,7 @@ var init_lock = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/eye.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/eye.mjs
 var eye_exports = {};
 __export(eye_exports, {
   __iconData: () => __iconData24,
@@ -3029,7 +1144,7 @@ __export(eye_exports, {
 });
 var __iconData24, Eye;
 var init_eye = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/eye.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/eye.mjs"() {
     init_createLucideIcon();
     __iconData24 = {
       name: "eye",
@@ -3050,7 +1165,7 @@ var init_eye = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/eye-off.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/eye-off.mjs
 var eye_off_exports = {};
 __export(eye_off_exports, {
   __iconData: () => __iconData25,
@@ -3058,7 +1173,7 @@ __export(eye_off_exports, {
 });
 var __iconData25, EyeOff;
 var init_eye_off = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/eye-off.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/eye-off.mjs"() {
     init_createLucideIcon();
     __iconData25 = {
       name: "eye-off",
@@ -3087,7 +1202,7 @@ var init_eye_off = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chart-column.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chart-column.mjs
 var chart_column_exports = {};
 __export(chart_column_exports, {
   __iconData: () => __iconData26,
@@ -3095,7 +1210,7 @@ __export(chart_column_exports, {
 });
 var __iconData26, ChartColumn;
 var init_chart_column = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/chart-column.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/chart-column.mjs"() {
     init_createLucideIcon();
     __iconData26 = {
       name: "chart-column",
@@ -3113,7 +1228,7 @@ var init_chart_column = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/settings.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/settings.mjs
 var settings_exports = {};
 __export(settings_exports, {
   __iconData: () => __iconData27,
@@ -3121,7 +1236,7 @@ __export(settings_exports, {
 });
 var __iconData27, Settings;
 var init_settings = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/settings.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/settings.mjs"() {
     init_createLucideIcon();
     __iconData27 = {
       name: "settings",
@@ -3142,7 +1257,7 @@ var init_settings = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/database.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/database.mjs
 var database_exports = {};
 __export(database_exports, {
   __iconData: () => __iconData28,
@@ -3150,7 +1265,7 @@ __export(database_exports, {
 });
 var __iconData28, Database;
 var init_database = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/database.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/database.mjs"() {
     init_createLucideIcon();
     __iconData28 = {
       name: "database",
@@ -3166,7 +1281,7 @@ var init_database = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/code-xml.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/code-xml.mjs
 var code_xml_exports = {};
 __export(code_xml_exports, {
   __iconData: () => __iconData29,
@@ -3174,7 +1289,7 @@ __export(code_xml_exports, {
 });
 var __iconData29, CodeXml;
 var init_code_xml = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/code-xml.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/code-xml.mjs"() {
     init_createLucideIcon();
     __iconData29 = {
       name: "code-xml",
@@ -3191,7 +1306,7 @@ var init_code_xml = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/globe.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/globe.mjs
 var globe_exports = {};
 __export(globe_exports, {
   __iconData: () => __iconData30,
@@ -3199,7 +1314,7 @@ __export(globe_exports, {
 });
 var __iconData30, Globe;
 var init_globe = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/globe.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/globe.mjs"() {
     init_createLucideIcon();
     __iconData30 = {
       name: "globe",
@@ -3215,7 +1330,7 @@ var init_globe = __esm({
   }
 });
 
-// node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/copy.mjs
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/copy.mjs
 var copy_exports = {};
 __export(copy_exports, {
   __iconData: () => __iconData31,
@@ -3223,7 +1338,7 @@ __export(copy_exports, {
 });
 var __iconData31, Copy;
 var init_copy = __esm({
-  "node_modules/.pnpm/lucide-react@1.70.0_react@19.2.0/node_modules/lucide-react/dist/esm/icons/copy.mjs"() {
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/copy.mjs"() {
     init_createLucideIcon();
     __iconData31 = {
       name: "copy",
@@ -3235,6 +1350,136 @@ var init_copy = __esm({
     };
     __iconData31.node;
     Copy = createLucideIcon(__iconData31);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/move.mjs
+var move_exports = {};
+__export(move_exports, {
+  __iconData: () => __iconData32,
+  default: () => Move
+});
+var __iconData32, Move;
+var init_move = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/move.mjs"() {
+    init_createLucideIcon();
+    __iconData32 = {
+      name: "move",
+      size: 24,
+      node: [
+        ["path", { d: "M12 2v20", key: "t6zp3m" }],
+        ["path", { d: "m15 19-3 3-3-3", key: "11eu04" }],
+        ["path", { d: "m19 9 3 3-3 3", key: "1mg7y2" }],
+        ["path", { d: "M2 12h20", key: "9i4pu4" }],
+        ["path", { d: "m5 9-3 3 3 3", key: "j64kie" }],
+        ["path", { d: "m9 5 3-3 3 3", key: "l8vdw6" }]
+      ]
+    };
+    __iconData32.node;
+    Move = createLucideIcon(__iconData32);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list-filter.mjs
+var list_filter_exports = {};
+__export(list_filter_exports, {
+  __iconData: () => __iconData33,
+  default: () => ListFilter
+});
+var __iconData33, ListFilter;
+var init_list_filter = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/list-filter.mjs"() {
+    init_createLucideIcon();
+    __iconData33 = {
+      name: "list-filter",
+      size: 24,
+      node: [
+        ["path", { d: "M2 5h20", key: "1fs1ex" }],
+        ["path", { d: "M6 12h12", key: "8npq4p" }],
+        ["path", { d: "M9 19h6", key: "456am0" }]
+      ]
+    };
+    __iconData33.node;
+    ListFilter = createLucideIcon(__iconData33);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/ellipsis.mjs
+var __iconData34, Ellipsis;
+var init_ellipsis = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/ellipsis.mjs"() {
+    init_createLucideIcon();
+    __iconData34 = {
+      name: "ellipsis",
+      size: 24,
+      node: [
+        ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
+        ["circle", { cx: "19", cy: "12", r: "1", key: "1wjl8i" }],
+        ["circle", { cx: "5", cy: "12", r: "1", key: "1pcz8c" }]
+      ],
+      aliases: ["more-horizontal"]
+    };
+    __iconData34.node;
+    Ellipsis = createLucideIcon(__iconData34);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/more-horizontal.mjs
+var more_horizontal_exports = {};
+__export(more_horizontal_exports, {
+  default: () => Ellipsis
+});
+var init_more_horizontal = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/more-horizontal.mjs"() {
+    init_ellipsis();
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/square-check.mjs
+var square_check_exports = {};
+__export(square_check_exports, {
+  __iconData: () => __iconData35,
+  default: () => SquareCheck
+});
+var __iconData35, SquareCheck;
+var init_square_check = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/square-check.mjs"() {
+    init_createLucideIcon();
+    __iconData35 = {
+      name: "square-check",
+      size: 24,
+      node: [
+        ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
+        ["path", { d: "m16 9-5.5 5.5L8 12", key: "xofnsj" }]
+      ],
+      aliases: ["check-square-2"]
+    };
+    __iconData35.node;
+    SquareCheck = createLucideIcon(__iconData35);
+  }
+});
+
+// node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/external-link.mjs
+var external_link_exports = {};
+__export(external_link_exports, {
+  __iconData: () => __iconData36,
+  default: () => ExternalLink
+});
+var __iconData36, ExternalLink;
+var init_external_link = __esm({
+  "node_modules/.pnpm/lucide-react@1.70.0_react@18.3.1/node_modules/lucide-react/dist/esm/icons/external-link.mjs"() {
+    init_createLucideIcon();
+    __iconData36 = {
+      name: "external-link",
+      size: 24,
+      node: [
+        ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+        ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+        ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
+      ]
+    };
+    __iconData36.node;
+    ExternalLink = createLucideIcon(__iconData36);
   }
 });
 
@@ -3274,2230 +1519,14 @@ var require_icons2 = __commonJS({
       database: (init_database(), __toCommonJS(database_exports)).default,
       "code-2": (init_code_xml(), __toCommonJS(code_xml_exports)).default,
       globe: (init_globe(), __toCommonJS(globe_exports)).default,
-      copy: (init_copy(), __toCommonJS(copy_exports)).default
+      copy: (init_copy(), __toCommonJS(copy_exports)).default,
+      move: (init_move(), __toCommonJS(move_exports)).default,
+      filter: (init_list_filter(), __toCommonJS(list_filter_exports)).default,
+      "more-horizontal": (init_more_horizontal(), __toCommonJS(more_horizontal_exports)).default,
+      "check-square": (init_square_check(), __toCommonJS(square_check_exports)).default,
+      external: (init_external_link(), __toCommonJS(external_link_exports)).default
     }, { classNameAppend: true, tabIcon: true });
-    module2.exports = { ICONS: set.ICONS, Icon: set.Icon, tabIcon: set.tabIcon };
-  }
-});
-
-// packages/addons/sites/client/stats/charts.cjs
-var require_charts = __commonJS({
-  "packages/addons/sites/client/stats/charts.cjs"(exports2, module2) {
-    "use strict";
-    var lib = require_stats_charts();
-    var G = require_icons2().ICONS;
-    var ICONS = {
-      "refresh": G["refresh"],
-      "globe": G["globe"],
-      "link": G["link"],
-      "tag": G["tag"],
-      "pie": G["pie-chart"],
-      "folder": G["folder-tree"],
-      "unlink": G["unlink"],
-      "layers": G["layers"],
-      "plus": G["plus"]
-    };
-    module2.exports = {
-      colors: lib.colors,
-      makeCharts: function(prefix) {
-        return lib.makeCharts(prefix, { icons: ICONS });
-      }
-    };
-  }
-});
-
-// packages/addons/lib/switch.cjs
-var require_switch = __commonJS({
-  "packages/addons/lib/switch.cjs"(exports2, module2) {
-    "use strict";
-    var SWITCH_STYLES = [
-      ".wbctl-switch{display:inline-flex;align-items:center;gap:7px;min-height:24px;padding:2px;border:0;background:transparent;font:inherit;font-size:12px;color:var(--wb-muted,#6b7280);cursor:pointer;user-select:none;border-radius:999px}",
-      ".wbctl-switch-track{position:relative;display:inline-flex;align-items:center;box-sizing:border-box;width:34px;height:20px;padding:2px;border-radius:999px;background:color-mix(in oklab,currentColor 22%,transparent);transition:background .16s ease;flex:none}",
-      ".wbctl-switch-knob{display:block;width:16px;height:16px;border-radius:50%;background:var(--wb-card,#fff);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .16s ease}",
-      ".wbctl-switch[aria-checked=true]{color:var(--wb-accent,#2563eb)}",
-      ".wbctl-switch[aria-checked=true] .wbctl-switch-track{background:var(--wb-accent,#2563eb)}",
-      ".wbctl-switch[aria-checked=true] .wbctl-switch-knob{transform:translateX(14px)}",
-      ".wbctl-switch:hover:not(:disabled) .wbctl-switch-track{outline:1px solid var(--wb-accent,#2563eb)}",
-      ".wbctl-switch:focus-visible{outline:2px solid var(--wb-accent,#2563eb);outline-offset:2px}",
-      ".wbctl-switch:disabled{opacity:.45;cursor:not-allowed}",
-      ".wbctl-switch-text{white-space:nowrap}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-switch-track,.wbctl-switch-knob{transition:none}}"
-    ];
-    function Switch(props) {
-      var h2 = props.h;
-      var on = props.checked === true || props.checked === "true";
-      var disabled = !!props.disabled;
-      var text = props.label;
-      if (props.showState) text = on ? props.onText || "\u5F00" : props.offText || "\u5173";
-      return h2(
-        "button",
-        {
-          type: "button",
-          role: "switch",
-          "aria-checked": on ? "true" : "false",
-          className: "wbctl-switch" + (props.className ? " " + props.className : ""),
-          disabled,
-          title: props.title,
-          "aria-label": text ? void 0 : props.ariaLabel,
-          onClick: function(e) {
-            e.preventDefault();
-            if (disabled) return;
-            if (typeof props.onChange === "function") props.onChange(!on);
-          }
-        },
-        h2(
-          "span",
-          { className: "wbctl-switch-track", "aria-hidden": "true" },
-          h2("span", { className: "wbctl-switch-knob" })
-        ),
-        text ? h2("span", { className: "wbctl-switch-text" }, text) : null
-      );
-    }
-    module2.exports = { Switch, styles: SWITCH_STYLES };
-  }
-});
-
-// packages/addons/lib/number-field.cjs
-var require_number_field = __commonJS({
-  "packages/addons/lib/number-field.cjs"(exports2, module2) {
-    "use strict";
-    var React2 = require("react");
-    var NUM = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
-    var TEXT = {
-      zh: {
-        required: "\u8BF7\u586B\u5199\u6570\u5B57",
-        invalid: "\u8BF7\u8F93\u5165\u6570\u5B57",
-        integer: "\u9700\u8981\u662F\u6574\u6570",
-        min: "\u4E0D\u80FD\u5C0F\u4E8E {min}",
-        max: "\u4E0D\u80FD\u5927\u4E8E {max}",
-        range: "\u9700\u8981\u5728 {min}\u2013{max} \u4E4B\u95F4",
-        step: "\u9700\u8981\u662F {step} \u7684\u500D\u6570",
-        unit: "\u5355\u4F4D"
-      },
-      en: {
-        required: "Please enter a number",
-        invalid: "Please enter a number",
-        integer: "Must be a whole number",
-        min: "Must be at least {min}",
-        max: "Must be at most {max}",
-        range: "Must be between {min} and {max}",
-        step: "Must be a multiple of {step}",
-        unit: "unit"
-      }
-    };
-    function messages(lang) {
-      return lang === "en" ? TEXT.en : TEXT.zh;
-    }
-    function fill(text, vars) {
-      return String(text).replace(/\{(\w+)\}/g, function(m, key) {
-        return vars && vars[key] !== void 0 ? String(vars[key]) : m;
-      });
-    }
-    function validateNumber(raw, opts) {
-      var o = opts || {};
-      var M = messages(o.lang);
-      var text = raw === null || raw === void 0 ? "" : String(raw).trim();
-      if (text === "") {
-        return o.allowEmpty ? { ok: true, value: null, error: "" } : { ok: false, value: null, error: M.required };
-      }
-      if (!NUM.test(text)) return { ok: false, value: null, error: M.invalid };
-      var n = Number(text);
-      if (!isFinite(n)) return { ok: false, value: null, error: M.invalid };
-      if (o.integer && Math.round(n) !== n) return { ok: false, value: null, error: M.integer };
-      var hasMin = o.min !== void 0 && o.min !== null && o.min !== "";
-      var hasMax = o.max !== void 0 && o.max !== null && o.max !== "";
-      if (hasMin && hasMax && n >= o.min && n <= o.max) {
-      } else if (hasMin && hasMax) {
-        return { ok: false, value: null, error: fill(M.range, { min: o.min, max: o.max }) };
-      } else if (hasMin && n < o.min) {
-        return { ok: false, value: null, error: fill(M.min, { min: o.min }) };
-      } else if (hasMax && n > o.max) {
-        return { ok: false, value: null, error: fill(M.max, { max: o.max }) };
-      }
-      if (o.step && Number(o.step) > 0) {
-        var q = n / Number(o.step);
-        if (Math.abs(q - Math.round(q)) > 1e-9) {
-          return { ok: false, value: null, error: fill(M.step, { step: o.step }) };
-        }
-      }
-      return { ok: true, value: n, error: "" };
-    }
-    function rangeHint(opts, lang) {
-      var o = opts || {};
-      var M = messages(lang);
-      var en = lang === "en";
-      var hasMin = o.min !== void 0 && o.min !== null && o.min !== "";
-      var hasMax = o.max !== void 0 && o.max !== null && o.max !== "";
-      var parts = [];
-      if (hasMin && hasMax) parts.push(String(o.min) + "\u2013" + String(o.max));
-      else if (hasMin) parts.push((en ? "\u2265 " : "\u2265 ") + String(o.min));
-      else if (hasMax) parts.push((en ? "\u2264 " : "\u2264 ") + String(o.max));
-      if (o.integer) parts.push(en ? "whole numbers" : "\u6574\u6570");
-      else if (o.step && Number(o.step) > 0) parts.push((en ? "step " : "\u6B65\u957F ") + String(o.step));
-      return parts.join(en ? ", " : "\uFF0C");
-    }
-    function NumberField(props) {
-      var h2 = props.h || React2.createElement;
-      var lang = props.lang;
-      var M = messages(lang);
-      var text = props.value === null || props.value === void 0 ? "" : String(props.value);
-      var draftS = React2.useState(text);
-      var draft = draftS[0];
-      var setDraft = draftS[1];
-      var focusS = React2.useState(false);
-      var focused = focusS[0];
-      var setFocused = focusS[1];
-      var errS = React2.useState("");
-      var err = errS[0];
-      var setErr = errS[1];
-      var lastRef = React2.useRef(text);
-      var skipBlurRef = React2.useRef(false);
-      React2.useEffect(
-        function() {
-          if (focused) return;
-          if (lastRef.current === text) return;
-          lastRef.current = text;
-          setDraft(text);
-          setErr("");
-        },
-        [text, focused]
-      );
-      function commit(raw) {
-        var r = validateNumber(raw, props);
-        if (!r.ok) {
-          setErr(r.error);
-          if (typeof props.onValidChange === "function") props.onValidChange(false, r.error);
-          return false;
-        }
-        setErr("");
-        if (typeof props.onValidChange === "function") props.onValidChange(true, "");
-        var cur = props.value === null || props.value === void 0 ? null : Number(props.value);
-        if (r.value !== cur) {
-          lastRef.current = r.value === null ? "" : String(r.value);
-          if (typeof props.onCommit === "function") props.onCommit(r.value);
-        }
-        return true;
-      }
-      var hint = props.hint !== void 0 ? props.hint : rangeHint(props, lang);
-      var shown = props.hint === false ? "" : hint;
-      return h2(
-        "span",
-        { className: "wbctl-num" + (props.wide ? " is-wide" : "") + (props.className ? " " + props.className : "") },
-        h2(
-          "span",
-          { className: "wbctl-num-box" },
-          h2("input", {
-            className: "wbctl-num-input" + (err ? " is-invalid" : ""),
-            type: "text",
-            inputMode: props.integer || Number(props.step) === 1 ? "numeric" : "decimal",
-            value: draft,
-            disabled: !!props.disabled,
-            placeholder: props.placeholder,
-            title: props.title,
-            "aria-label": props.ariaLabel,
-            "aria-invalid": err ? "true" : void 0,
-            onFocus: function() {
-              setFocused(true);
-            },
-            onChange: function(e) {
-              setDraft(e.target.value);
-              if (err) setErr("");
-              if (typeof props.onDraft === "function") props.onDraft(e.target.value);
-            },
-            onBlur: function() {
-              setFocused(false);
-              if (skipBlurRef.current) {
-                skipBlurRef.current = false;
-                return;
-              }
-              commit(draft);
-            },
-            onKeyDown: function(e) {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                if (e.target && e.target.blur) e.target.blur();
-              } else if (e.key === "Escape") {
-                e.preventDefault();
-                skipBlurRef.current = true;
-                setDraft(text);
-                setErr("");
-                if (e.target && e.target.blur) e.target.blur();
-              }
-            }
-          }),
-          props.unit ? h2("span", { className: "wbctl-num-unit" }, props.unit) : null
-        ),
-        err ? h2("span", { className: "wbctl-num-err", role: "alert" }, err) : shown ? h2("span", { className: "wbctl-num-hint" }, shown) : null
-      );
-    }
-    var NUMBER_STYLES = [
-      ".wbctl-num{display:inline-flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}",
-      ".wbctl-num.is-wide{display:flex;width:100%}",
-      ".wbctl-num-box{display:inline-flex;align-items:center;gap:6px;min-width:0}",
-      ".wbctl-num-input{box-sizing:border-box;width:96px;min-width:0;padding:6px 9px;border:1px solid var(--wb-line,rgba(127,127,127,.35));border-radius:6px;background:var(--wb-surface,var(--wb-card,transparent));color:inherit;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;transition:border-color .14s ease,outline-color .14s ease}",
-      ".wbctl-num-input:hover:not(:disabled){border-color:var(--wb-border,var(--wb-line))}",
-      ".wbctl-num-input:focus{outline:2px solid color-mix(in oklab,var(--wb-accent,#2563eb) 55%,transparent);outline-offset:1px;border-color:var(--wb-accent,#2563eb)}",
-      ".wbctl-num-input.is-invalid{border-color:var(--wb-danger,#dc2626)}",
-      ".wbctl-num-input.is-invalid:focus{outline-color:color-mix(in oklab,var(--wb-danger,#dc2626) 55%,transparent)}",
-      ".wbctl-num-input:disabled{opacity:.5;cursor:not-allowed}",
-      ".wbctl-num-unit{color:var(--wb-muted,inherit);font-size:12px;white-space:nowrap}",
-      ".wbctl-num-hint{color:var(--wb-muted,inherit);font-size:11px;line-height:1.4}",
-      ".wbctl-num-err{color:var(--wb-danger,#dc2626);font-size:11px;line-height:1.4}",
-      "@media (prefers-reduced-motion:reduce){.wbctl-num-input{transition:none}}"
-    ];
-    module2.exports = {
-      NumberField,
-      validateNumber,
-      rangeHint,
-      messages,
-      styles: NUMBER_STYLES
-    };
-  }
-});
-
-// packages/addons/sites/client/views/config.cjs
-var require_config = __commonJS({
-  "packages/addons/sites/client/views/config.cjs"(exports2, module2) {
-    var React2 = require("react");
-    var h2 = React2.createElement;
-    var SW = require_switch();
-    var NF = require_number_field();
-    var DOMAIN = "sites";
-    var PREFIX = "wbs";
-    var COPY = {
-      zh: {
-        title: "\u914D\u7F6E",
-        note: "\u8FD9\u4E9B\u504F\u597D\u53EA\u4FDD\u5B58\u5728\u672C\u673A\uFF0C\u4E0D\u53C2\u4E0E\u4E91\u7AEF\u540C\u6B65",
-        loading: "\u8BFB\u53D6\u914D\u7F6E\u4E2D\u2026",
-        loadFail: "\u914D\u7F6E\u670D\u52A1\u672A\u5C31\u7EEA\uFF08\u63D2\u4EF6\u7248\u672C\u8FC7\u65E7\uFF1F\uFF09",
-        retry: "\u91CD\u8BD5",
-        saveFail: "\u4FDD\u5B58\u5931\u8D25\uFF1A",
-        saved: "\u5DF2\u4FDD\u5B58",
-        saving: "\u4FDD\u5B58\u4E2D\u2026",
-        reset: "\u6062\u590D\u9ED8\u8BA4",
-        resetAll: "\u5168\u90E8\u6062\u590D\u9ED8\u8BA4",
-        resetting: "\u6062\u590D\u4E2D\u2026",
-        modified: "\u5DF2\u4FEE\u6539",
-        defaultValue: "\u9ED8\u8BA4",
-        allDefault: "\u5168\u90E8\u4F7F\u7528\u9ED8\u8BA4\u503C",
-        on: "\u5F00",
-        off: "\u5173",
-        empty: "\u6CA1\u6709\u53EF\u914D\u7F6E\u9879",
-        confirmResetAll: "\u786E\u5B9A\u628A\u5168\u90E8\u914D\u7F6E\u6062\u590D\u9ED8\u8BA4\u503C\uFF1F",
-        min: "\u6700\u5C0F",
-        max: "\u6700\u5927"
-      },
-      en: {
-        title: "Config",
-        note: "Preferences stay on this machine; they are not synced to the cloud",
-        loading: "Loading config\u2026",
-        loadFail: "Config service not ready (plugin too old?)",
-        retry: "Retry",
-        saveFail: "Save failed: ",
-        saved: "Saved",
-        saving: "Saving\u2026",
-        reset: "Reset",
-        resetAll: "Reset all",
-        resetting: "Resetting\u2026",
-        modified: "Modified",
-        defaultValue: "Default",
-        allDefault: "All defaults",
-        on: "On",
-        off: "Off",
-        empty: "Nothing to configure",
-        confirmResetAll: "Reset every setting to its default?",
-        min: "Min",
-        max: "Max"
-      }
-    };
-    var CSS = [
-      ".__P__-cfg{--cfg-line:var(--wb-line,var(--dsw-alias-border-l2,color-mix(in oklab,currentColor 16%,transparent)));--cfg-surface:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));--cfg-muted:var(--dsw-alias-label-secondary,color-mix(in oklab,currentColor 62%,transparent));--cfg-faint:var(--dsw-alias-label-tertiary,color-mix(in oklab,currentColor 42%,transparent));--cfg-hover:var(--dsw-alias-interactive-bg-hover,color-mix(in oklab,currentColor 5%,transparent));display:flex;flex-direction:column;gap:16px;width:100%;min-width:0;padding-bottom:6px;color:inherit;font-size:13.5px}",
-      ".__P__-cfg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}",
-      ".__P__-cfg-headmain{min-width:0}",
-      ".__P__-cfg-head h2{margin:0;font-size:17px;font-weight:660;letter-spacing:.1px}",
-      ".__P__-cfg-note{font-size:12px;color:var(--cfg-muted);margin-top:5px;line-height:1.6}",
-      ".__P__-cfg-status{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--cfg-line);border-radius:999px;background:var(--cfg-surface);font-size:11.5px;color:var(--cfg-muted);max-width:100%;line-height:1.4}",
-      ".__P__-cfg-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-success-primary,currentColor);flex:none}",
-      ".__P__-cfg-status.err{color:var(--dsw-alias-state-error-primary,inherit);border-color:color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 35%,var(--cfg-line))}",
-      ".__P__-cfg-status.err::before{background:var(--dsw-alias-state-error-primary,currentColor)}",
-      ".__P__-cfg-group{border:1px solid var(--cfg-line);border-radius:14px;background:var(--cfg-surface);overflow:hidden;box-shadow:0 1px 2px color-mix(in oklab,currentColor 3%,transparent)}",
-      ".__P__-cfg-gtitle{display:flex;align-items:center;gap:8px;padding:12px 18px;background:color-mix(in oklab,currentColor 3%,transparent);border-bottom:1px solid var(--cfg-line);font-size:12.5px;font-weight:660;letter-spacing:.1px}",
-      ".__P__-cfg-gcount{margin-left:auto;font-size:11px;font-weight:500;color:var(--cfg-muted);font-variant-numeric:tabular-nums}",
-      ".__P__-cfg-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);gap:28px;align-items:center;padding:15px 18px;border-top:1px solid color-mix(in oklab,currentColor 7%,transparent);transition:background .12s ease}",
-      ".__P__-cfg-gtitle+.__P__-cfg-row{border-top:none}",
-      ".__P__-cfg-row:hover{background:var(--cfg-hover)}",
-      ".__P__-cfg-label{min-width:0}",
-      ".__P__-cfg-name{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;line-height:1.4;flex-wrap:wrap}",
-      ".__P__-cfg-hint{font-size:12px;color:var(--cfg-muted);line-height:1.55;margin-top:4px}",
-      ".__P__-cfg-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--cfg-muted);margin-top:5px;letter-spacing:.2px;word-break:break-all}",
-      ".__P__-cfg-control{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex-wrap:wrap}",
-      ".__P__-cfg-select,.__P__-cfg-input{border:1px solid var(--cfg-line);background:var(--dsw-alias-bg-base,transparent);color:inherit;border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;line-height:1.4;outline:none;min-width:132px;max-width:100%;transition:border-color .15s ease,box-shadow .15s ease}",
-      ".__P__-cfg-select:hover,.__P__-cfg-input:hover{border-color:color-mix(in oklab,currentColor 28%,var(--cfg-line))}",
-      ".__P__-cfg-select:focus,.__P__-cfg-input:focus{border-color:var(--dsw-alias-brand-primary,currentColor);box-shadow:0 0 0 3px color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 14%,transparent)}",
-      ".__P__-cfg-select{min-width:152px;padding-right:10px}",
-      ".__P__-cfg-input{width:132px}",
-      ".__P__-cfg-multi{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:100%}",
-      ".__P__-cfg-multi label{position:relative;display:inline-flex;align-items:center;padding:5px 11px;border:1px solid var(--cfg-line);border-radius:999px;font-size:12px;color:var(--cfg-muted);cursor:pointer;line-height:1.4;transition:color .12s ease,border-color .12s ease,background .12s ease}",
-      ".__P__-cfg-multi label:hover{background:var(--cfg-hover);color:var(--dsw-alias-label-primary,inherit)}",
-      ".__P__-cfg-multi input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}",
-      ".__P__-cfg-multi label:has(input:checked){color:var(--dsw-alias-label-primary,inherit);border-color:color-mix(in oklab,currentColor 40%,var(--cfg-line));background:color-mix(in oklab,currentColor 7%,transparent);font-weight:600}",
-      ".__P__-cfg-multi input:focus-visible+span{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px;border-radius:4px}",
-      ".__P__-cfg-chip{font-size:10.5px;line-height:1.5;padding:1px 7px;border-radius:999px;background:color-mix(in oklab,currentColor 8%,transparent);color:var(--cfg-muted);font-weight:600;white-space:nowrap}",
-      ".__P__-cfg-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;background:transparent;color:var(--cfg-muted);border-radius:8px;padding:5px 9px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease,border-color .12s ease}",
-      ".__P__-cfg-btn:hover{background:var(--cfg-hover);color:var(--dsw-alias-label-primary,inherit)}",
-      ".__P__-cfg-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px}",
-      ".__P__-cfg-btn:disabled{opacity:.45;cursor:not-allowed}",
-      ".__P__-cfg-btn-outline{border-color:var(--cfg-line);color:var(--dsw-alias-label-primary,inherit)}",
-      ".__P__-cfg-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:2px 2px 0;min-height:32px}",
-      ".__P__-cfg-changed{font-size:12px;color:var(--cfg-muted)}",
-      ".__P__-cfg-grow{flex:1}",
-      ".__P__-cfg-loading{display:flex;flex-direction:column;gap:10px;padding:6px 2px}",
-      ".__P__-cfg-sk{height:14px;border-radius:7px;background:var(--dsw-alias-bg-skeleton,color-mix(in oklab,currentColor 6%,transparent));animation:__P__-cfg-pulse 1.4s ease-in-out infinite}",
-      ".__P__-cfg-sk:nth-child(3){width:72%}",
-      ".__P__-cfg-sk:nth-child(4){width:48%}",
-      "@keyframes __P__-cfg-pulse{0%,100%{opacity:.65}50%{opacity:1}}",
-      ".__P__-cfg-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
-      ".__P__-cfg-empty{border:1px dashed var(--cfg-line);border-radius:14px;padding:40px 16px;text-align:center;font-size:12.5px;color:var(--cfg-muted)}",
-      ".__P__-cfg-error{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 32%,var(--cfg-line));border-radius:10px;padding:10px 13px;color:var(--dsw-alias-state-error-primary,inherit);font-size:12.5px;line-height:1.5}",
-      "@media (max-width:820px){.__P__-cfg-row{grid-template-columns:1fr;gap:10px;padding:13px 16px}.__P__-cfg-control{justify-content:flex-start}.__P__-cfg-multi{justify-content:flex-start}.__P__-cfg-gtitle{padding:11px 16px}}",
-      "@media (prefers-reduced-motion:reduce){.__P__-cfg-sk{animation:none;transition:none}}"
-    ].concat(SW.styles).concat(NF.styles).join("\n").split("__P__").join(PREFIX);
-    function injectCss() {
-      if (typeof document === "undefined") return;
-      var old = document.getElementById("wb-addon-" + DOMAIN + "-config-css");
-      if (old) {
-        old.textContent = CSS;
-        return;
-      }
-      var s = document.createElement("style");
-      s.id = "wb-addon-" + DOMAIN + "-config-css";
-      s.setAttribute("data-wb-addon", "wb-addon-" + DOMAIN);
-      s.textContent = CSS;
-      document.head.appendChild(s);
-    }
-    function unwrap(r) {
-      return r && r.result !== void 0 ? r.result : r;
-    }
-    function optionLabel(opt, lang) {
-      return lang === "en" ? String(opt.en || opt.zh || opt.value) : String(opt.zh || opt.en || opt.value);
-    }
-    function sameValue(a, b) {
-      return JSON.stringify(a) === JSON.stringify(b);
-    }
-    function useConfig(api, fallback) {
-      var fb = fallback || {};
-      var stateS = React2.useState({
-        ready: false,
-        values: Object.assign({}, fb),
-        items: [],
-        groups: [],
-        overrides: {},
-        error: "",
-        state: null
-      });
-      var state = stateS[0], setState = stateS[1];
-      React2.useEffect(function() {
-        var alive = true;
-        Promise.resolve(api.call(DOMAIN + ".configGet")).then(function(r) {
-          if (!alive) return;
-          var body = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "load failed");
-          if (!body || !body.values) throw new Error("empty config");
-          setState({
-            ready: true,
-            values: Object.assign({}, fb, body.values),
-            items: body.items || [],
-            groups: body.groups || [],
-            overrides: body.overrides || {},
-            error: "",
-            state: body
-          });
-        }).catch(function(e) {
-          if (!alive) return;
-          setState({
-            ready: true,
-            values: Object.assign({}, fb),
-            items: [],
-            groups: [],
-            overrides: {},
-            error: String(e && e.message || e),
-            state: null
-          });
-        });
-        return function() {
-          alive = false;
-        };
-      }, [api]);
-      return state;
-    }
-    function ConfigView(props) {
-      var api = props.api;
-      var lang = props.lang === "en" ? "en" : "zh";
-      var t = COPY[lang];
-      var loadS = React2.useState(true);
-      var loading = loadS[0], setLoading = loadS[1];
-      var stateS = React2.useState(null);
-      var state = stateS[0], setState = stateS[1];
-      var errS = React2.useState("");
-      var err = errS[0], setErr = errS[1];
-      var noticeS = React2.useState({ id: "", text: "", error: false });
-      var notice = noticeS[0], setNotice = noticeS[1];
-      var savingS = React2.useState("");
-      var savingId = savingS[0], setSavingId = savingS[1];
-      var busyS = React2.useState(false);
-      var busy = busyS[0], setBusy = busyS[1];
-      React2.useEffect(function() {
-        injectCss();
-      }, []);
-      var load = React2.useCallback(function() {
-        setLoading(true);
-        return Promise.resolve(api.call(DOMAIN + ".configGet")).then(function(r) {
-          var body2 = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "load failed");
-          setState(body2 || null);
-          setErr("");
-          setLoading(false);
-        }).catch(function(e) {
-          setErr(String(e && e.message || e));
-          setLoading(false);
-        });
-      }, [api]);
-      React2.useEffect(function() {
-        load();
-      }, [load]);
-      function setValueLocal(id, value) {
-        setState(function(prev) {
-          if (!prev) return prev;
-          var values = Object.assign({}, prev.values);
-          values[id] = value;
-          var overrides = Object.assign({}, prev.overrides);
-          overrides[id] = value;
-          return Object.assign({}, prev, { values, overrides });
-        });
-      }
-      function save(id, value) {
-        var prevState = state;
-        setSavingId(id);
-        setNotice({ id, text: t.saving, error: false });
-        setValueLocal(id, value);
-        return Promise.resolve(api.call(DOMAIN + ".configSet", { values: (function() {
-          var o = {};
-          o[id] = value;
-          return o;
-        })() })).then(function(r) {
-          var body2 = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "save failed");
-          setSavingId("");
-          if (body2 && body2.state) setState(body2.state);
-          setNotice({ id, text: t.saved, error: false });
-        }).catch(function(e) {
-          setSavingId("");
-          if (prevState) setState(prevState);
-          setNotice({ id, text: t.saveFail + String(e && e.message || e), error: true });
-        });
-      }
-      function resetItem(id) {
-        var prevState = state;
-        setBusy(true);
-        setNotice({ id, text: t.resetting, error: false });
-        return Promise.resolve(api.call(DOMAIN + ".configReset", { ids: [id] })).then(function(r) {
-          var body2 = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "reset failed");
-          setBusy(false);
-          if (body2 && body2.state) setState(body2.state);
-          setNotice({ id, text: t.defaultValue, error: false });
-        }).catch(function(e) {
-          setBusy(false);
-          if (prevState) setState(prevState);
-          setNotice({ id, text: String(e && e.message || e), error: true });
-        });
-      }
-      function resetAll() {
-        if (typeof window !== "undefined" && window.confirm && !window.confirm(t.confirmResetAll)) return;
-        var prevState = state;
-        setBusy(true);
-        setNotice({ id: "", text: t.resetting, error: false });
-        Promise.resolve(api.call(DOMAIN + ".configReset", {})).then(function(r) {
-          var body2 = unwrap(r);
-          if (r && r.ok === false) throw new Error(r && r.error || "reset failed");
-          setBusy(false);
-          if (body2 && body2.state) setState(body2.state);
-          setNotice({ id: "", text: t.allDefault, error: false });
-        }).catch(function(e) {
-          setBusy(false);
-          if (prevState) setState(prevState);
-          setNotice({ id: "", text: String(e && e.message || e), error: true });
-        });
-      }
-      function renderControl(item) {
-        var value = state.values[item.id];
-        var label = lang === "en" ? item.en : item.zh;
-        if (item.type === "bool") {
-          return h2(SW.Switch, {
-            h: h2,
-            checked: value === true,
-            showState: true,
-            onText: t.on,
-            offText: t.off,
-            onChange: function(next) {
-              save(item.id, next);
-            }
-          });
-        }
-        if (item.type === "enum") {
-          return h2("select", {
-            className: PREFIX + "-cfg-select",
-            value: String(value),
-            onChange: function(e) {
-              var hit = (item.options || []).filter(function(o) {
-                return String(o.value) === e.target.value;
-              })[0];
-              if (hit) save(item.id, hit.value);
-            }
-          }, (item.options || []).map(function(o) {
-            return h2("option", { key: String(o.value), value: String(o.value) }, optionLabel(o, lang));
-          }));
-        }
-        if (item.type === "int") {
-          return h2(NF.NumberField, {
-            h: h2,
-            lang,
-            value: value === void 0 ? "" : value,
-            min: item.min,
-            max: item.max,
-            integer: true,
-            ariaLabel: label,
-            onCommit: function(next) {
-              save(item.id, next);
-            }
-          });
-        }
-        if (item.type === "multi") {
-          var picked = Array.isArray(value) ? value : [];
-          return h2("div", { className: PREFIX + "-cfg-multi" }, (item.options || []).map(function(o) {
-            var on = picked.indexOf(o.value) >= 0;
-            return h2(
-              "label",
-              { key: String(o.value) },
-              h2("input", {
-                type: "checkbox",
-                checked: on,
-                onChange: function() {
-                  var next = picked.slice();
-                  if (on) {
-                    if (next.length <= 1) return;
-                    next = next.filter(function(x) {
-                      return x !== o.value;
-                    });
-                  } else next.push(o.value);
-                  save(item.id, next);
-                }
-              }),
-              h2("span", null, optionLabel(o, lang))
-            );
-          }));
-        }
-        return h2("input", {
-          className: PREFIX + "-cfg-input",
-          type: "text",
-          defaultValue: value === void 0 ? "" : String(value),
-          onBlur: function(e) {
-            if (!sameValue(e.target.value, value)) save(item.id, e.target.value);
-          }
-        });
-      }
-      var body = [];
-      if (loading && !state) body.push(h2(
-        "div",
-        { key: "loading", className: PREFIX + "-cfg-loading", "aria-busy": "true" },
-        h2("span", { className: PREFIX + "-cfg-sr" }, t.loading),
-        h2("div", { className: PREFIX + "-cfg-sk" }),
-        h2("div", { className: PREFIX + "-cfg-sk" }),
-        h2("div", { className: PREFIX + "-cfg-sk" })
-      ));
-      if (!loading && err && !state) {
-        body.push(h2(
-          "div",
-          { key: "err", className: PREFIX + "-cfg-error" },
-          h2("span", null, t.loadFail + " " + err),
-          h2("button", { type: "button", className: PREFIX + "-cfg-btn", onClick: load }, t.retry)
-        ));
-      }
-      if (state) {
-        var items = state.items || [];
-        var groups = state.groups || [];
-        var byGroup = {};
-        items.forEach(function(item) {
-          (byGroup[item.group] = byGroup[item.group] || []).push(item);
-        });
-        var order = groups.length ? groups : Object.keys(byGroup).map(function(id) {
-          return { id, zh: id, en: id };
-        });
-        order.forEach(function(g) {
-          var list = byGroup[g.id] || [];
-          if (!list.length) return;
-          body.push(h2(
-            "section",
-            { key: "g-" + g.id, className: PREFIX + "-cfg-group" },
-            h2(
-              "div",
-              { className: PREFIX + "-cfg-gtitle" },
-              h2("span", null, lang === "en" ? g.en : g.zh),
-              h2("span", { className: PREFIX + "-cfg-gcount" }, list.length + (lang === "en" ? " items" : " \u9879"))
-            ),
-            list.map(function(item) {
-              var overridden = state.overrides && state.overrides[item.id] !== void 0;
-              var isSaving = savingId === item.id;
-              return h2(
-                "div",
-                { key: item.id, className: PREFIX + "-cfg-row" },
-                h2(
-                  "div",
-                  { className: PREFIX + "-cfg-label" },
-                  h2(
-                    "div",
-                    { className: PREFIX + "-cfg-name" },
-                    h2("span", null, lang === "en" ? item.en : item.zh),
-                    overridden ? h2("span", { className: PREFIX + "-cfg-chip" }, t.modified) : null,
-                    isSaving ? h2("span", { className: PREFIX + "-cfg-chip" }, t.saving) : null
-                  ),
-                  (lang === "en" ? item.hintEn : item.hintZh) ? h2("div", { className: PREFIX + "-cfg-hint" }, lang === "en" ? item.hintEn : item.hintZh) : null,
-                  h2("div", { className: PREFIX + "-cfg-id" }, item.id)
-                ),
-                h2(
-                  "div",
-                  { className: PREFIX + "-cfg-control" },
-                  renderControl(item),
-                  overridden ? h2("button", {
-                    type: "button",
-                    className: PREFIX + "-cfg-btn",
-                    disabled: busy,
-                    onClick: function() {
-                      resetItem(item.id);
-                    },
-                    title: t.reset
-                  }, t.reset) : null
-                )
-              );
-            })
-          ));
-        });
-        if (!items.length && !loading) body.push(h2("div", { key: "empty", className: PREFIX + "-cfg-empty" }, t.empty));
-        var anyOverride = Object.keys(state.overrides || {}).length > 0;
-        body.push(h2(
-          "div",
-          { key: "foot", className: PREFIX + "-cfg-foot" },
-          h2(
-            "span",
-            { className: PREFIX + "-cfg-changed" },
-            anyOverride ? Object.keys(state.overrides || {}).length + (lang === "en" ? " changed" : " \u9879\u5DF2\u4FEE\u6539") : lang === "en" ? "All preferences are at their defaults" : "\u5168\u90E8\u914D\u7F6E\u5747\u4E3A\u9ED8\u8BA4\u503C"
-          ),
-          h2("span", { className: PREFIX + "-cfg-grow" }),
-          anyOverride ? h2("button", { type: "button", className: PREFIX + "-cfg-btn " + PREFIX + "-cfg-btn-outline", disabled: busy, onClick: resetAll }, busy ? t.resetting : t.resetAll) : null
-        ));
-        var warn = (state.warnings || []).filter(function(w) {
-          return w && w.message;
-        });
-        if (warn.length) {
-          body.push(h2(
-            "div",
-            { key: "warn", className: PREFIX + "-cfg-error" },
-            h2("span", null, warn.map(function(w) {
-              return w.message;
-            }).join("\uFF1B"))
-          ));
-        }
-      }
-      return h2(
-        "div",
-        { className: PREFIX + "-cfg" },
-        h2(
-          "div",
-          { className: PREFIX + "-cfg-head" },
-          h2(
-            "div",
-            { className: PREFIX + "-cfg-headmain" },
-            h2("h2", null, t.title),
-            h2("div", { className: PREFIX + "-cfg-note" }, t.note)
-          ),
-          notice.text ? h2("div", { key: "notice", className: PREFIX + "-cfg-status" + (notice.error ? " err" : ""), role: "status" }, notice.text) : null
-        ),
-        body
-      );
-    }
-    module2.exports = { ConfigView, useConfig, DOMAIN };
-  }
-});
-
-// packages/addons/sites/client/views/stats.cjs
-var require_stats = __commonJS({
-  "packages/addons/sites/client/views/stats.cjs"(exports2, module2) {
-    var React2 = require("react");
-    var h2 = React2.createElement;
-    var charts = require_charts();
-    var configView = require_config();
-    var COPY = {
-      zh: {
-        range7: "\u8FD1 7 \u5929",
-        range30: "\u8FD1 30 \u5929",
-        range90: "\u8FD1 90 \u5929",
-        range365: "\u8FD1 1 \u5E74",
-        rangeAll: "\u5168\u90E8",
-        refresh: "\u5237\u65B0",
-        asOf: "\u622A\u81F3",
-        retry: "\u91CD\u8BD5",
-        loadFail: "\u7EDF\u8BA1\u670D\u52A1\u672A\u5C31\u7EEA\uFF0C\u8BF7\u5347\u7EA7\u63D2\u4EF6\u540E\u91CD\u8BD5",
-        rangeFrom: "\u8D77\u59CB\u65E5\u671F",
-        rangeTo: "\u7EC8\u6B62\u65E5\u671F",
-        rangeClear: "\u6E05\u9664\u81EA\u5B9A\u4E49\u8303\u56F4",
-        rangeCustom: "\u81EA\u5B9A\u4E49\u65E5\u671F\u8303\u56F4",
-        rangeIncomplete: "\u8BF7\u9009\u62E9\u5B8C\u6574\u7684\u8D77\u59CB\u4E0E\u7EC8\u6B62\u65E5\u671F",
-        rangeInvalid: "\u8D77\u59CB\u65E5\u671F\u4E0D\u80FD\u665A\u4E8E\u7EC8\u6B62\u65E5\u671F",
-        sites: "\u7AD9\u70B9\u603B\u6570",
-        bindable: "\u53EF\u7ED1\u5B9A",
-        tagged: "\u6709\u6807\u7B7E",
-        coverage: "\u6807\u7B7E\u8986\u76D6\u7387",
-        nodes: "\u76EE\u5F55\u6570",
-        noLink: "\u65E0\u94FE\u63A5",
-        multiLink: "\u591A\u94FE\u63A5",
-        newSites: "\u8303\u56F4\u5185\u65B0\u589E\u7AD9\u70B9",
-        current: "\u5F53\u524D",
-        inRange: "\u8303\u56F4\u5185",
-        ofTotal: "\u5360\u603B\u91CF",
-        links: "\u94FE\u63A5\u5065\u5EB7",
-        linksNote: "\u6309\u7AD9\u70B9\u94FE\u63A5\u6570\u5206\u6876",
-        freshness: "\u66F4\u65B0\u65B0\u9C9C\u5EA6",
-        freshnessNote: "\u8DDD\u6700\u8FD1\u4E00\u6B21\u66F4\u65B0",
-        nodeDist: "\u76EE\u5F55\u5206\u5E03",
-        nodeNote: "\u542B\u5B50\u6811\u7AD9\u70B9\u6570",
-        topTags: "\u6807\u7B7E Top",
-        topTagsNote: "\u6309\u5173\u8054\u7AD9\u70B9\u6570\u6392\u5E8F",
-        trend: "\u65B0\u589E\u7AD9\u70B9 / \u76EE\u5F55\u8D8B\u52BF",
-        trendNote: "\u6309\u81EA\u7136\u65E5 / \u5468 / \u6708\u5206\u6876",
-        siteSeries: "\u65B0\u589E\u7AD9\u70B9",
-        nodeSeries: "\u65B0\u589E\u76EE\u5F55",
-        stale: "\u6700\u4E45\u672A\u66F4\u65B0",
-        staleNote: "\u6309\u672A\u66F4\u65B0\u5929\u6570\u964D\u5E8F",
-        duplicates: "\u91CD\u590D URL",
-        duplicatesNote: "\u5F52\u4E00\u5316\u540E\u8BA1\u6570 > 1",
-        orphans: "\u65E0\u76EE\u5F55\u7AD9\u70B9",
-        orphansNote: "\u7F3A\u5C11\u76EE\u5F55\u6620\u5C04",
-        emptyNodes: "\u7A7A\u76EE\u5F55",
-        emptyNodesNote: "\u542B\u5B50\u6811 0 \u4E2A\u7AD9\u70B9",
-        colName: "\u540D\u79F0",
-        colSubtree: "\u5B50\u6811\u7AD9\u70B9",
-        colShare: "\u5360\u6BD4",
-        colDirect: "\u76F4\u63A5",
-        colDepth: "\u5C42\u7EA7",
-        colUpdated: "\u6700\u8FD1\u66F4\u65B0",
-        colAge: "\u672A\u66F4\u65B0\u5929\u6570",
-        colUrl: "URL",
-        colSites: "\u7AD9\u70B9",
-        noStale: "\u6CA1\u6709\u9648\u65E7\u7AD9\u70B9",
-        noDup: "\u6CA1\u6709\u91CD\u590D URL",
-        noOrphan: "\u6240\u6709\u7AD9\u70B9\u90FD\u5DF2\u5F52\u6863",
-        noEmpty: "\u6CA1\u6709\u7A7A\u76EE\u5F55",
-        noData: "\u8FD8\u6CA1\u6709\u7AD9\u70B9\u3002\u5728\u300C\u7AD9\u70B9\u300D\u9875\u6536\u85CF\u540E\uFF0C\u8FD9\u91CC\u4F1A\u81EA\u52A8\u6C47\u603B",
-        noTagDomain: "\u6807\u7B7E\u63D2\u4EF6\u672A\u542F\u7528\uFF0C\u6807\u7B7E\u76F8\u5173\u533A\u5757\u5DF2\u9690\u85CF"
-      },
-      en: {
-        range7: "7 days",
-        range30: "30 days",
-        range90: "90 days",
-        range365: "1 year",
-        rangeAll: "All",
-        refresh: "Refresh",
-        asOf: "As of",
-        retry: "Retry",
-        loadFail: "Stats service not ready. Upgrade the plugin and retry.",
-        rangeFrom: "Start date",
-        rangeTo: "End date",
-        rangeClear: "Clear custom range",
-        rangeCustom: "Custom date range",
-        rangeIncomplete: "Pick both start and end dates",
-        rangeInvalid: "Start date must not be after end date",
-        sites: "Sites",
-        bindable: "Bindable",
-        tagged: "Tagged",
-        coverage: "Tag coverage",
-        nodes: "Folders",
-        noLink: "No link",
-        multiLink: "Multi-link",
-        newSites: "New sites",
-        current: "Current",
-        inRange: "In range",
-        ofTotal: "of total",
-        links: "Link health",
-        linksNote: "Sites by link count",
-        freshness: "Freshness",
-        freshnessNote: "Since last update",
-        nodeDist: "Folder distribution",
-        nodeNote: "Sites in subtree",
-        topTags: "Top tags",
-        topTagsNote: "By linked sites",
-        trend: "New sites / folders",
-        trendNote: "Bucketed by day / week / month",
-        siteSeries: "Sites",
-        nodeSeries: "Folders",
-        stale: "Stalest sites",
-        staleNote: "Oldest update first",
-        duplicates: "Duplicate URLs",
-        duplicatesNote: "Normalized count > 1",
-        orphans: "Sites without folder",
-        orphansNote: "Missing folder mapping",
-        emptyNodes: "Empty folders",
-        emptyNodesNote: "0 sites in subtree",
-        colName: "Name",
-        colSubtree: "Sites",
-        colShare: "Share",
-        colDirect: "Direct",
-        colDepth: "Depth",
-        colUpdated: "Updated",
-        colAge: "Days idle",
-        colUrl: "URL",
-        colSites: "Sites",
-        noStale: "No stale sites",
-        noDup: "No duplicate URLs",
-        noOrphan: "All sites are filed",
-        noEmpty: "No empty folders",
-        noData: "No sites yet. Save one on the Sites page and the summary appears here.",
-        noTagDomain: "Tag plugin is not enabled; tag blocks are hidden."
-      }
-    };
-    var RANGES = ["7d", "30d", "90d", "365d", "all"];
-    var CFG_FALLBACK = { "stats.range": "30d", "stats.top": 10, "stats.showKpi": true };
-    function SitesStatsView(props) {
-      var lang = props.lang === "en" ? "en" : "zh";
-      var cfg = configView.useConfig(props.api, CFG_FALLBACK);
-      if (!cfg.ready) {
-        return h2("div", { style: { padding: "48px", textAlign: "center", fontSize: "12.5px", opacity: 0.6 } }, lang === "en" ? "Loading\u2026" : "\u8F7D\u5165\u4E2D\u2026");
-      }
-      return h2(SitesStatsBody, Object.assign({}, props, { cfg: cfg.values }));
-    }
-    function SitesStatsBody(props) {
-      var lang = props.lang === "en" ? "en" : "zh";
-      var t = COPY[lang];
-      var api = props.api;
-      var cfg = props.cfg || {};
-      var cfgRange = RANGES.indexOf(cfg["stats.range"]) >= 0 ? cfg["stats.range"] : "30d";
-      var cfgTop = Math.floor(Number(cfg["stats.top"]));
-      if (!(cfgTop >= 5)) cfgTop = 10;
-      if (cfgTop > 20) cfgTop = 20;
-      var cfgSections = Array.isArray(cfg["stats.sections"]) ? cfg["stats.sections"] : null;
-      function sectionOn(key) {
-        return !cfgSections || cfgSections.indexOf(key) >= 0;
-      }
-      var ch = React2.useMemo(function() {
-        return charts.makeCharts("wbs");
-      }, []);
-      var rangePair = React2.useState(cfgRange);
-      var range = rangePair[0], setRange = rangePair[1];
-      var dataPair = React2.useState(null);
-      var data = dataPair[0], setData = dataPair[1];
-      var errPair = React2.useState("");
-      var err = errPair[0], setErr = errPair[1];
-      var loadPair = React2.useState(true);
-      var loading = loadPair[0], setLoading = loadPair[1];
-      var req = React2.useRef(0);
-      var customPair = React2.useState(null);
-      var custom = customPair[0], setCustom = customPair[1];
-      var todayDay = React2.useMemo(function() {
-        var d = /* @__PURE__ */ new Date();
-        function p(n) {
-          return String(n).padStart(2, "0");
-        }
-        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-      }, []);
-      var customFrom = custom && custom.from ? custom.from : "";
-      var customTo = custom && custom.to ? custom.to : "";
-      var customOk = !!(customFrom && customTo && customFrom <= customTo);
-      var customHint = "";
-      if (!customOk && (customFrom || customTo)) {
-        customHint = customFrom && customTo ? t.rangeInvalid : t.rangeIncomplete;
-      }
-      var load = React2.useCallback(function(silent) {
-        if ((customFrom || customTo) && !customOk) return Promise.resolve();
-        var id = ++req.current;
-        if (!silent) setLoading(true);
-        var args = { top: cfgTop };
-        if (customOk) {
-          args.from = customFrom;
-          args.to = customTo;
-        } else {
-          args.range = range;
-        }
-        return Promise.resolve(api.call("sites.statsReport", args)).then(function(r) {
-          return r && r.result !== void 0 ? r.result : r;
-        }).then(function(d) {
-          if (id === req.current) {
-            setData(d);
-            setErr("");
-          }
-        }).catch(function(e) {
-          if (id === req.current) setErr(String(e && e.message || e || "load failed"));
-        }).then(function() {
-          if (id === req.current) setLoading(false);
-        });
-      }, [api, range, customOk, customFrom, customTo]);
-      React2.useEffect(function() {
-        load(false);
-      }, [load]);
-      React2.useEffect(function() {
-        if (!api || typeof api.subscribe !== "function") return void 0;
-        var timer = null;
-        var pending = false;
-        var off = api.subscribe(function(payload) {
-          var ev = payload && payload.event;
-          if (ev !== "sites-changed" && ev !== "site-nodes-changed" && ev !== "tags-changed") return;
-          if (typeof document !== "undefined" && document.visibilityState && document.visibilityState !== "visible") {
-            pending = true;
-            return;
-          }
-          if (timer) clearTimeout(timer);
-          timer = setTimeout(function() {
-            load(true);
-          }, 800);
-        });
-        function onVisible() {
-          if (typeof document !== "undefined" && document.visibilityState === "visible" && pending) {
-            pending = false;
-            load(true);
-          }
-        }
-        if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
-        return function() {
-          if (timer) clearTimeout(timer);
-          if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
-          if (typeof off === "function") off();
-        };
-      }, [api, load]);
-      var options = RANGES.map(function(key) {
-        return { key, label: t["range" + (key === "all" ? "All" : key.replace("d", ""))] };
-      });
-      var children = [];
-      if (!data && loading) children.push(h2(ch.Skeleton, { key: "sk" }));
-      if (!data && !loading && err) children.push(h2(ch.Card, { key: "err", span: 12 }, h2(ch.Empty, { text: t.loadFail })));
-      if (data && data.totals) {
-        var totals = data.totals;
-        var rates = data.rates || {};
-        var b = data.breakdowns || {};
-        var tagMissing = rates.tagCoverage === null || rates.tagCoverage === void 0;
-        children.push(h2(
-          "div",
-          { key: "kpi", className: "wbs-kpis" },
-          h2(ch.Kpi, { label: t.sites, icon: "globe", value: totals.sites, hint: t.current, lang }),
-          h2(ch.Kpi, { label: t.bindable, icon: "link", value: totals.bindable, hint: ch.pct(rates.bindableRatio) + " " + t.ofTotal, lang }),
-          h2(ch.Kpi, { label: t.tagged, icon: "tag", value: tagMissing ? "\u2014" : totals.tagged, hint: tagMissing ? t.noTagDomain : ch.pct(rates.tagCoverage) + " " + t.ofTotal, lang }),
-          h2(ch.Kpi, { label: t.coverage, icon: "pie", value: tagMissing ? "\u2014" : ch.pct(rates.tagCoverage), hint: t.current, tone: tagMissing ? "" : "ok", lang }),
-          h2(ch.Kpi, { label: t.nodes, icon: "folder", value: totals.nodes, hint: t.current, lang }),
-          h2(ch.Kpi, { label: t.noLink, icon: "unlink", value: totals.noLink, hint: ch.pct(rates.linkCoverage) + " " + t.ofTotal, tone: totals.noLink > 0 ? "warn" : "", lang }),
-          h2(ch.Kpi, { label: t.multiLink, icon: "layers", value: totals.multiLink, hint: t.current, lang }),
-          h2(ch.Kpi, { label: t.newSites, icon: "plus", value: totals.newSites, hint: t.inRange, lang })
-        ));
-        if (totals.sites === 0 && totals.nodes === 0) {
-          children.push(h2(ch.Card, { key: "empty", span: 12 }, h2(ch.Empty, { text: t.noData })));
-        } else {
-          children.push(h2(
-            ch.Card,
-            { key: "links", span: 4, title: t.links, note: t.linksNote },
-            h2(ch.Donut, {
-              data: (b.links || []).map(function(x, i) {
-                return { key: x.key, label: x.label, count: x.count, color: ch.colors[i] };
-              }),
-              total: totals.sites,
-              lang,
-              centerLabel: t.sites,
-              aria: (b.links || []).map(function(x) {
-                return x.label + " " + x.count;
-              }).join("\uFF0C")
-            })
-          ));
-          children.push(h2(
-            ch.Card,
-            { key: "fresh", span: 4, title: t.freshness, note: t.freshnessNote },
-            h2(ch.Histogram, { data: b.freshness || [], lang, color: ch.colors[2] })
-          ));
-          children.push(h2(
-            ch.Card,
-            { key: "nodes", span: 4, title: t.nodeDist, note: t.nodeNote },
-            h2(ch.BarList, {
-              data: (data.rankings && data.rankings.topNodes || []).map(function(x) {
-                return { key: x.id, label: x.name, value: x.subtree, title: x.name };
-              }),
-              lang,
-              color: ch.colors[0]
-            })
-          ));
-          children.push(h2(
-            ch.Card,
-            { key: "trend", span: 8, title: t.trend, note: t.trendNote },
-            h2(ch.Trend, {
-              data: data.trend || [],
-              lang,
-              series: [
-                { key: "sites", label: t.siteSeries, color: ch.colors[0] },
-                { key: "nodes", label: t.nodeSeries, color: ch.colors[1] }
-              ]
-            })
-          ));
-          children.push(h2(
-            ch.Card,
-            { key: "topTags", span: 4, title: t.topTags, note: t.topTagsNote },
-            tagMissing ? h2(ch.Empty, { text: t.noTagDomain }) : h2(ch.BarList, {
-              data: (data.rankings && data.rankings.topTags || []).map(function(x) {
-                return { key: x.id, label: x.name, value: x.count, title: x.name };
-              }),
-              lang,
-              color: ch.colors[4]
-            })
-          ));
-          children.push(h2(
-            ch.Card,
-            { key: "stale", span: 6, title: t.stale, note: t.staleNote },
-            h2(ch.DataTable, {
-              rows: data.lists && data.lists.stale || [],
-              lang,
-              empty: t.noStale,
-              columns: [
-                { key: "name", label: t.colName },
-                { key: "ageDays", label: t.colAge, num: true },
-                { key: "updatedAt", label: t.colUpdated, render: function(r) {
-                  return ch.dateText(r.updatedAt);
-                } }
-              ]
-            })
-          ));
-          children.push(h2(
-            ch.Card,
-            { key: "dup", span: 6, title: t.duplicates, note: t.duplicatesNote },
-            h2(ch.DataTable, {
-              rows: data.lists && data.lists.duplicates || [],
-              lang,
-              empty: t.noDup,
-              columns: [
-                { key: "url", label: t.colUrl, render: function(r) {
-                  return h2("span", { title: r.url }, String(r.url).slice(0, 46) + (String(r.url).length > 46 ? "\u2026" : ""));
-                } },
-                { key: "sites", label: t.colSites, render: function(r) {
-                  return (r.sites || []).map(function(s) {
-                    return s.name;
-                  }).join("\u3001");
-                } }
-              ]
-            })
-          ));
-          children.push(h2(
-            ch.Card,
-            { key: "orphan", span: 6, title: t.orphans, note: t.orphansNote },
-            h2(ch.DataTable, {
-              rows: data.lists && data.lists.orphanSites || [],
-              lang,
-              empty: t.noOrphan,
-              columns: [{ key: "name", label: t.colName }]
-            })
-          ));
-          children.push(h2(
-            ch.Card,
-            { key: "emptyNodes", span: 6, title: t.emptyNodes, note: t.emptyNodesNote },
-            h2(ch.DataTable, {
-              rows: data.lists && data.lists.emptyNodes || [],
-              lang,
-              empty: t.noEmpty,
-              columns: [
-                { key: "name", label: t.colName },
-                { key: "depth", label: t.colDepth, num: true }
-              ]
-            })
-          ));
-        }
-        children.push(h2(ch.Warnings, { key: "warn", items: data.warnings || [] }));
-      }
-      children = children.filter(function(node) {
-        var k = node && node.key;
-        if (!k || k === "sk" || k === "err" || k === "warn" || k === "empty") return true;
-        if (k === "kpi") return cfg["stats.showKpi"] !== false;
-        return sectionOn(k);
-      });
-      return h2(
-        "div",
-        { className: "wbs-stats" },
-        h2(ch.RangeSwitch, {
-          options,
-          value: customFrom || customTo ? null : range,
-          onChange: function(key) {
-            setCustom(null);
-            setRange(key);
-          },
-          custom: { from: customFrom, to: customTo },
-          onCustomChange: function(next) {
-            setCustom({ from: next.from || "", to: next.to || "" });
-          },
-          onCustomClear: function() {
-            setCustom(null);
-          },
-          customHint,
-          today: todayDay,
-          fromLabel: t.rangeFrom,
-          toLabel: t.rangeTo,
-          clearLabel: t.rangeClear,
-          customAria: t.rangeCustom,
-          onRefresh: function() {
-            load(false);
-          },
-          loading,
-          generatedAt: data && data.generatedAt,
-          refreshLabel: t.refresh,
-          timeLabel: t.asOf
-        }),
-        err && data ? h2(ch.ErrorBar, { message: err, onRetry: function() {
-          load(false);
-        }, retryLabel: t.retry }) : null,
-        h2("div", { className: "wbs-sgrid" }, children)
-      );
-    }
-    module2.exports = { SitesStatsView };
-  }
-});
-
-// packages/addons/lib/data-copy.cjs
-var require_data_copy = __commonJS({
-  "packages/addons/lib/data-copy.cjs"(exports2, module2) {
-    "use strict";
-    var COPY = {
-      zh: {
-        title: "\u6570\u636E",
-        subtitle: "\u53EA\u8BFB\u6D4F\u89C8\u672C\u63D2\u4EF6\u8D1F\u8D23\u7684\u8868\uFF1B\u7CFB\u7EDF\u5217\u4E0E\u5DF2\u5220\u9664\u884C\u9ED8\u8BA4\u9690\u85CF",
-        tables: "\u8868",
-        rows: "\u884C",
-        deleted: "\u5DF2\u5220\u9664",
-        rowCount: "\u5171 {n} \u884C",
-        deletedCount: "\u5176\u4E2D {n} \u884C\u5DF2\u5220\u9664",
-        search: "\u641C\u7D22\u6240\u6709\u6587\u672C\u5217\u2026",
-        pageSize: "\u6BCF\u9875",
-        includeDeleted: "\u542B\u5DF2\u5220\u9664",
-        showSystem: "\u7CFB\u7EDF\u5217",
-        refresh: "\u5237\u65B0",
-        loading: "\u8F7D\u5165\u4E2D\u2026",
-        empty: "\u8FD9\u5F20\u8868\u8FD8\u6CA1\u6709\u6570\u636E",
-        emptyTable: "\u6CA1\u6709\u53EF\u5C55\u793A\u7684\u8868",
-        loadFail: "\u6570\u636E\u670D\u52A1\u4E0D\u53EF\u7528\uFF08\u63D2\u4EF6\u7248\u672C\u8FC7\u65E7\uFF1F\uFF09",
-        retry: "\u91CD\u8BD5",
-        queryFail: "\u67E5\u8BE2\u5931\u8D25\uFF1A",
-        noRows: "\u6CA1\u6709\u5339\u914D\u7684\u884C",
-        prev: "\u4E0A\u4E00\u9875",
-        next: "\u4E0B\u4E00\u9875",
-        pageInfo: "\u7B2C {page} / {pages} \u9875",
-        jump: "\u8DF3\u8F6C",
-        total: "\u5171 {n} \u884C",
-        copied: "\u5DF2\u590D\u5236",
-        copy: "\u590D\u5236",
-        close: "\u5173\u95ED",
-        drawerTitle: "{column} \xB7 \u7B2C {row} \u884C",
-        nullText: "NULL",
-        emptyText: "\u7A7A",
-        yes: "\u662F",
-        no: "\u5426",
-        json: "JSON",
-        queryTime: "{n} ms",
-        sortAsc: "\u5347\u5E8F",
-        sortDesc: "\u964D\u5E8F",
-        filterCol: "\u7B5B\u9009\u2026",
-        filterClear: "\u6E05\u9664\u7B5B\u9009",
-        index: "\u8868\u7D22\u5F15",
-        indexSub: "\u5F53\u524D\u9009\u4E2D\u8868\u7684\u7D22\u5F15\uFF08\u53EA\u8BFB\uFF09\uFF1B\u884C\u6570\u4E3A\u6240\u5C5E\u8868\u603B\u884C\u6570\uFF0C\u4E0D\u662F\u7D22\u5F15\u6761\u76EE\u6570",
-        idxName: "\u7D22\u5F15\u540D",
-        idxColumns: "\u5217",
-        idxType: "\u7C7B\u578B",
-        idxSource: "\u6765\u6E90",
-        idxUnique: "\u552F\u4E00",
-        idxNormal: "\u666E\u901A",
-        idxAuto: "\u81EA\u52A8",
-        idxCreated: "\u663E\u5F0F\u521B\u5EFA",
-        idxCount: "\u5171 {n} \u4E2A\u7D22\u5F15",
-        idxNoExtra: "\u8BE5\u8868\u9664\u4E3B\u952E\u5916\u6CA1\u6709\u989D\u5916\u7D22\u5F15",
-        idxRowsHelp: "\u6240\u5C5E\u8868\u603B\u884C\u6570\uFF08\u542B\u5DF2\u5220\u9664\u884C\uFF09\uFF0C\u4E0D\u662F\u7D22\u5F15\u6761\u76EE\u6570",
-        idxTable: "\u8868",
-        idxRows: "\u884C\u6570",
-        idxCols: "\u5217\u6570",
-        idxKey: "\u4E3B\u952E",
-        idxIndexes: "\u7D22\u5F15",
-        idxLastWrite: "\u6700\u8FD1\u5199\u5165",
-        idxNone: "\u65E0",
-        idxEmpty: "\u5F53\u524D\u8868\u6CA1\u6709\u53EF\u7528\u7684\u7D22\u5F15\u7EDF\u8BA1",
-        idxTables: "\u8868",
-        idxAt: "\u7EDF\u8BA1\u65F6\u95F4"
-      },
-      en: {
-        title: "Data",
-        subtitle: "Read-only view of this plugin's tables; system and deleted rows are hidden by default",
-        tables: "Tables",
-        rows: "rows",
-        deleted: "deleted",
-        rowCount: "{n} rows",
-        deletedCount: "{n} deleted",
-        search: "Search all text columns\u2026",
-        pageSize: "Rows",
-        includeDeleted: "Deleted",
-        showSystem: "System",
-        refresh: "Refresh",
-        loading: "Loading\u2026",
-        empty: "This table has no rows yet",
-        emptyTable: "No tables to show",
-        loadFail: "Data service unavailable (plugin too old?)",
-        retry: "Retry",
-        queryFail: "Query failed: ",
-        noRows: "No matching rows",
-        prev: "Previous",
-        next: "Next",
-        pageInfo: "Page {page} / {pages}",
-        jump: "Jump",
-        total: "{n} rows",
-        copied: "Copied",
-        copy: "Copy",
-        close: "Close",
-        drawerTitle: "{column} \xB7 row {row}",
-        nullText: "NULL",
-        emptyText: "empty",
-        yes: "Yes",
-        no: "No",
-        json: "JSON",
-        queryTime: "{n} ms",
-        sortAsc: "ascending",
-        sortDesc: "descending",
-        filterCol: "Filter\u2026",
-        filterClear: "Clear filter",
-        index: "Table index",
-        indexSub: "Indexes of the selected table (read-only); rows are the table total, not index entries",
-        idxName: "Index name",
-        idxColumns: "Columns",
-        idxType: "Type",
-        idxSource: "Source",
-        idxUnique: "Unique",
-        idxNormal: "Normal",
-        idxAuto: "Automatic",
-        idxCreated: "Explicit",
-        idxCount: "{n} indexes",
-        idxNoExtra: "This table has no indexes other than its primary key",
-        idxRowsHelp: "Total table rows (including deleted rows), not index entries",
-        idxTable: "Table",
-        idxRows: "Rows",
-        idxCols: "Cols",
-        idxKey: "Primary key",
-        idxIndexes: "Indexes",
-        idxLastWrite: "Last write",
-        idxNone: "\u2014",
-        idxEmpty: "No index statistics available for this table",
-        idxTables: "Tables",
-        idxAt: "Generated"
-      }
-    };
-    module2.exports = COPY;
-  }
-});
-
-// packages/addons/lib/visual-tokens.cjs
-var require_visual_tokens = __commonJS({
-  "packages/addons/lib/visual-tokens.cjs"(exports2, module2) {
-    module2.exports = `
-:where(.wbt-root,.wbi-root,.wbi-cfg,.wbt-data,.wbs-data,.wbg-data,.wbi-data,.wb-desc){--wb-radius-sm:8px;--wb-radius-card:12px;--wb-space-sm:8px;--wb-space-md:14px;--wb-border:var(--dsw-alias-border-l2,color-mix(in oklab,currentColor 16%,transparent));--wb-description-bg:color-mix(in oklab,var(--dsw-alias-brand-primary,#5b7fd6) 7%,transparent);--wb-description-line:color-mix(in oklab,var(--dsw-alias-brand-primary,#5b7fd6) 34%,transparent);--wb-motion:140ms;--wb-btn-bg:transparent;--wb-btn-hover-bg:color-mix(in oklab,currentColor 6%,transparent);--wb-btn-active-bg:color-mix(in oklab,currentColor 11%,transparent);--wb-btn-primary-bg:var(--dsw-alias-brand-primary,#2563eb);--wb-btn-primary-fg:var(--dsw-alias-label-primary-inverted,#fff);--wb-btn-danger-fg:var(--dsw-alias-state-error-primary,#b91c1c);--wb-btn-size-sm:32px;--wb-btn-focus:2px solid var(--dsw-alias-brand-primary,#2563eb);--wb-btn-focus-offset:2px}
-.wb-desc{background:var(--wb-description-bg);border-left-color:var(--wb-description-line);border-radius:0 var(--wb-radius-sm) var(--wb-radius-sm) 0}
-`;
-  }
-});
-
-// packages/addons/lib/data-style.cjs
-var require_data_style = __commonJS({
-  "packages/addons/lib/data-style.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(DOMAIN, PREFIX) {
-      var P = PREFIX + "-data";
-      var CSS = [
-        require_visual_tokens(),
-        "." + P + "-search:has(.wbi-svg) input{padding-left:30px}." + P + "-search>.wbi-svg{position:absolute;left:10px;top:50%;transform:translateY(-50%)}",
-        "." + P + "-btn{transition:background var(--wb-motion),border-color var(--wb-motion)}",
-        "@media(max-width:480px){." + P + "-head>." + P + "-btn:has(.wbi-svg){width:32px;height:32px;padding:0;justify-content:center}." + P + "-head>." + P + "-btn:has(.wbi-svg) ." + P + "-btnlabel{display:none}}",
-        "." + P + "{--cfg-line:var(--wb-border);--cfg-surface:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));--cfg-muted:var(--dsw-alias-label-secondary,color-mix(in oklab,currentColor 62%,transparent));--cfg-faint:var(--dsw-alias-label-tertiary,color-mix(in oklab,currentColor 42%,transparent));--cfg-hover:var(--dsw-alias-interactive-bg-hover,color-mix(in oklab,currentColor 5%,transparent));display:grid;grid-template-columns:216px minmax(0,1fr);gap:16px;width:100%;min-width:0;color:inherit;font-size:13px;align-items:start}",
-        "." + P + "-side{position:sticky;top:12px;display:flex;flex-direction:column;gap:3px;border:1px solid var(--cfg-line);border-radius:var(--wb-radius-card);background:var(--cfg-surface);padding:8px;box-shadow:0 1px 2px color-mix(in oklab,currentColor 3%,transparent)}",
-        "." + P + "-sidetitle{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 8px;font-size:11px;font-weight:660;letter-spacing:.6px;text-transform:uppercase;color:var(--cfg-faint)}",
-        "." + P + "-stab{display:flex;flex-direction:column;gap:3px;align-items:stretch;border:1px solid transparent;background:transparent;border-radius:9px;padding:8px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;transition:background .12s ease,border-color .12s ease}",
-        "." + P + "-stab:hover{background:var(--cfg-hover)}",
-        "." + P + "-stab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px}",
-        "." + P + "-stab.on{background:color-mix(in oklab,currentColor 6%,transparent);border-color:var(--cfg-line)}",
-        "." + P + "-stab.on::before{content:'';position:absolute;left:-1px;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--dsw-alias-brand-primary,currentColor)}",
-        "." + P + "-stabname{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;line-height:1.4;min-width:0}",
-        "." + P + "-stabname span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-        "." + P + "-sidetable{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--cfg-muted);margin-top:3px;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-        "." + P + "-sidecount{margin-left:auto;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--cfg-muted);background:color-mix(in oklab,currentColor 8%,transparent);border-radius:999px;padding:1px 7px;flex:none}",
-        "." + P + "-main{display:flex;flex-direction:column;gap:10px;min-width:0;border:1px solid var(--cfg-line);border-radius:var(--wb-radius-card);background:var(--cfg-surface);padding:14px 16px 12px;box-shadow:0 1px 2px color-mix(in oklab,currentColor 3%,transparent)}",
-        "." + P + "-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}",
-        "." + P + "-headmain{min-width:0;flex:1}",
-        "." + P + "-head h2{margin:0;font-size:16px;font-weight:660;letter-spacing:.1px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:500;color:var(--cfg-muted);background:color-mix(in oklab,currentColor 6%,transparent);border-radius:6px;padding:2px 6px}",
-        "." + P + "-sub{font-size:11.5px;color:var(--cfg-muted);line-height:1.55;margin-top:4px}",
-        "." + P + "-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0 4px}",
-        "." + P + "-search{position:relative;flex:1;min-width:180px;max-width:340px}",
-        "." + P + "-search input{width:100%;border:1px solid var(--cfg-line);background:var(--dsw-alias-bg-base,transparent);color:inherit;border-radius:9px;padding:8px 11px;font:inherit;font-size:12.5px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}",
-        "." + P + "-search input:hover{border-color:color-mix(in oklab,currentColor 28%,var(--cfg-line))}",
-        "." + P + "-search input:focus{border-color:var(--dsw-alias-brand-primary,currentColor);box-shadow:0 0 0 3px color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 14%,transparent)}",
-        "." + P + "-select{border:1px solid var(--cfg-line);background:var(--dsw-alias-bg-base,transparent);color:inherit;border-radius:9px;padding:7px 10px;font:inherit;font-size:12px;outline:none}",
-        "." + P + "-select:focus{border-color:var(--dsw-alias-brand-primary,currentColor);box-shadow:0 0 0 3px color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 14%,transparent)}",
-        "." + P + "-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--cfg-line);background:transparent;color:var(--cfg-muted);border-radius:8px;padding:6px 10px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease}",
-        "." + P + "-btn:hover{background:var(--cfg-hover);color:var(--dsw-alias-label-primary,inherit)}",
-        "." + P + "-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:2px}",
-        "." + P + "-btn:disabled{opacity:.45;cursor:not-allowed}",
-        "." + P + "-btn[aria-busy='true']{opacity:.6}",
-        "." + P + "-tablewrap{overflow:auto;max-height:calc(100vh - 300px);border:1px solid var(--cfg-line);border-radius:11px;background:var(--dsw-alias-bg-base,transparent)}",
-        "." + P + "-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12.5px}",
-        "." + P + "-table th{position:sticky;top:0;z-index:2;background:var(--cfg-surface);border-bottom:1px solid var(--cfg-line);padding:0;text-align:left;font-weight:600;white-space:nowrap}",
-        "." + P + "-thbtn{display:flex;align-items:baseline;gap:6px;width:100%;border:0;background:transparent;color:inherit;font:inherit;font-size:11.5px;font-weight:660;letter-spacing:.2px;padding:9px 12px;cursor:pointer;text-align:left;white-space:nowrap}",
-        "." + P + "-thbtn:hover{background:var(--cfg-hover)}",
-        "." + P + "-thbtn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,currentColor);outline-offset:-2px}",
-        "." + P + "-coltype{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;font-weight:500;color:var(--cfg-faint);letter-spacing:.3px}",
-        "." + P + "-sortmark{color:var(--dsw-alias-brand-primary,currentColor);font-size:10px}",
-        "." + P + "-rownum{position:sticky;left:0;z-index:1;background:var(--cfg-surface);color:var(--cfg-faint);text-align:right;font-variant-numeric:tabular-nums;font-size:10.5px;padding:0 8px;width:1%;white-space:nowrap;border-right:1px solid color-mix(in oklab,currentColor 7%,transparent)}",
-        "." + P + "-table thead ." + P + "-rownum{z-index:3}",
-        "." + P + "-cell{padding:7px 12px;border-bottom:1px solid color-mix(in oklab,currentColor 6%,transparent);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default;vertical-align:top}",
-        "." + P + "-table tbody tr:hover ." + P + "-cell{background:var(--cfg-hover)}",
-        "." + P + "-table tbody tr:nth-child(even) ." + P + "-cell,." + P + "-table tbody tr:nth-child(even) ." + P + "-rownum{background:color-mix(in oklab,currentColor 2.5%,transparent)}",
-        "." + P + "-cell.num{text-align:right;font-variant-numeric:tabular-nums}",
-        "." + P + "-cell.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}",
-        "." + P + "-cell.null{color:var(--cfg-faint);font-style:italic}",
-        "." + P + "-cell.json .v{color:var(--dsw-alias-brand-primary,inherit)}",
-        "." + P + "-tr.deleted ." + P + "-cell,." + P + "-tr.deleted ." + P + "-rownum{opacity:.55}",
-        "." + P + "-tr.deleted ." + P + "-cell .v{text-decoration:line-through;text-decoration-color:color-mix(in oklab,currentColor 35%,transparent)}",
-        "." + P + "-delbadge{display:inline-block;margin-left:6px;font-size:9.5px;line-height:1.5;padding:0 5px;border-radius:999px;background:color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 14%,transparent);color:var(--dsw-alias-state-error-primary,inherit);vertical-align:middle}",
-        "." + P + "-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px;font-size:11.5px;color:var(--cfg-muted)}",
-        "." + P + "-grow{flex:1}",
-        "." + P + "-pageinfo{font-variant-numeric:tabular-nums}",
-        "." + P + "-jump .wbctl-num-input{width:56px;padding:4px 7px;font-size:11.5px;text-align:right}",
-        "." + P + "-jump .wbctl-num-hint{display:none}",
-        "." + P + "-empty{border:1px dashed var(--cfg-line);border-radius:11px;padding:44px 16px;text-align:center;font-size:12.5px;color:var(--cfg-muted)}",
-        "." + P + "-err{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary,currentColor) 32%,var(--cfg-line));border-radius:10px;padding:9px 12px;color:var(--dsw-alias-state-error-primary,inherit);font-size:12px;line-height:1.5}",
-        "." + P + "-skwrap{display:flex;flex-direction:column;gap:1px;padding:2px}",
-        "." + P + "-sk{height:26px;border-radius:4px;background:var(--dsw-alias-bg-skeleton,color-mix(in oklab,currentColor 6%,transparent));animation:" + PREFIX + "-data-pulse 1.4s ease-in-out infinite}",
-        "@keyframes " + PREFIX + "-data-pulse{0%,100%{opacity:.6}50%{opacity:1}}",
-        "." + P + "-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:40;background:var(--dsw-alias-bg-layer-1,var(--cfg-surface));border:1px solid var(--cfg-line);border-radius:999px;padding:7px 14px;font-size:12px;color:var(--dsw-alias-label-primary,inherit);box-shadow:0 6px 24px color-mix(in oklab,currentColor 18%,transparent)}",
-        "." + P + "-mask{position:fixed;inset:0;z-index:30;background:color-mix(in oklab,currentColor 26%,transparent)}",
-        "." + P + "-drawer{position:fixed;top:0;right:0;bottom:0;z-index:31;width:min(520px,92vw);display:flex;flex-direction:column;gap:12px;background:var(--dsw-alias-bg-layer-1,var(--cfg-surface));border-left:1px solid var(--cfg-line);box-shadow:-8px 0 28px color-mix(in oklab,currentColor 16%,transparent);padding:18px 20px}",
-        "." + P + "-drawer h3{margin:0;font-size:14px;font-weight:660;display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-drawer pre{margin:0;flex:1;overflow:auto;border:1px solid var(--cfg-line);border-radius:10px;background:var(--dsw-alias-bg-base,transparent);padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word}",
-        "." + P + "-drawerfoot{display:flex;gap:8px;justify-content:flex-end}",
-        "." + P + "-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
-        "@media (max-width:900px){." + P + "{grid-template-columns:minmax(0,1fr)}." + P + "-side{position:static;flex-direction:row;flex-wrap:wrap;gap:6px;padding:6px}." + P + "-sidetitle{display:none}." + P + "-stab{padding:6px 10px;flex:none}." + P + "-sidecount{display:none}." + P + "-tablewrap{max-height:calc(100vh - 260px)}}",
-        "@media (prefers-reduced-motion:reduce){." + P + " *,." + P + "-track,." + P + "-track::after,." + P + "-sk,." + P + "-drawer{transition:none;animation:none}}",
-        "." + P + "-idxsub{font-size:11.5px;color:var(--cfg-muted);line-height:1.55}",
-        "." + P + "-idxsum{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--cfg-muted)}",
-        "." + P + "-idxsum b{font-weight:660;color:var(--dsw-alias-label-primary,inherit);font-variant-numeric:tabular-nums}",
-        "." + P + "-idxtable{width:100%;table-layout:fixed}." + P + "-idxtable ." + P + "-cell{white-space:normal;overflow-wrap:anywhere;max-width:none}." + P + "-idxtable th:first-child{width:30%}." + P + "-idxtable th:nth-child(2){width:28%}",
-        "." + P + "-idxtags{display:flex;flex-wrap:wrap;gap:4px;max-width:280px}",
-        "." + P + "-idxchip{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1.6;border-radius:999px;padding:0 7px;background:color-mix(in oklab,currentColor 7%,transparent);color:var(--cfg-muted);white-space:nowrap}",
-        "." + P + "-idxchip.u{background:color-mix(in oklab,var(--dsw-alias-brand-primary,currentColor) 15%,transparent);color:var(--dsw-alias-brand-primary,inherit)}",
-        "." + P + "-idxnone{color:var(--cfg-faint)}",
-        "." + P + "-frow th{padding:0 8px 6px;border-bottom:1px solid var(--cfg-line)}",
-        "." + P + "-fcell{position:relative;display:block;min-width:96px}",
-        "." + P + "-finput{width:100%;box-sizing:border-box;border:1px solid transparent;border-radius:6px;background:color-mix(in oklab,currentColor 4%,transparent);color:inherit;font:inherit;font-size:11.5px;padding:3px 18px 3px 6px;min-width:0}",
-        "." + P + "-finput:hover{background:color-mix(in oklab,currentColor 7%,transparent)}",
-        "." + P + "-finput:focus{outline:none;border-color:var(--dsw-alias-brand-primary,currentColor);background:var(--cfg-surface)}",
-        "." + P + "-fclear{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--cfg-muted);cursor:pointer;font-size:13px;line-height:1;padding:2px 4px;border-radius:4px}",
-        "." + P + "-fclear:hover{color:inherit;background:var(--cfg-hover)}",
-        "." + P + "-emptycell{padding:22px 12px;text-align:center;color:var(--cfg-muted)}",
-        "." + P + " *{box-sizing:border-box}",
-        "." + P + "-tabs{display:flex;gap:6px;border-bottom:1px solid var(--cfg-line);padding-bottom:9px}",
-        "." + P + "-tabs [aria-selected=true]{background:var(--cfg-hover);color:inherit;font-weight:660}",
-        "." + P + "-images{display:flex;gap:5px;align-items:center}",
-        "." + P + "-images img{width:36px;height:36px;object-fit:cover;border-radius:5px}",
-        "." + P + "-gallery{display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1}",
-        "." + P + "-gallery img{width:100%;height:auto;object-fit:contain;border-radius:8px}"
-      ].concat(require_switch().styles).concat(require_number_field().styles).join("\n");
-      if (DOMAIN === "storage") {
-        var buttons = "." + P + " :is(button)";
-        CSS += buttons + "{border:none;background:var(--wb-btn-bg);min-height:var(--wb-btn-size-sm);min-width:var(--wb-btn-size-sm)}" + buttons + ":enabled:hover{background:var(--wb-btn-hover-bg)}" + buttons + ":enabled:active{background:var(--wb-btn-active-bg)}" + buttons + ":disabled{background:var(--wb-btn-bg);color:var(--cfg-muted)}" + buttons + ":focus-visible{outline:var(--wb-btn-focus);outline-offset:var(--wb-btn-focus-offset)}." + P + "-fcell:has(button) input{padding-right:34px}";
-      }
-      function injectCss() {
-        if (typeof document === "undefined") return;
-        var old = document.getElementById("wb-addon-" + DOMAIN + "-data-css");
-        if (old) {
-          old.textContent = CSS;
-          return;
-        }
-        var style = document.createElement("style");
-        style.id = "wb-addon-" + DOMAIN + "-data-css";
-        style.setAttribute("data-wb-addon", "wb-addon-" + DOMAIN);
-        style.textContent = CSS;
-        document.head.appendChild(style);
-      }
-      return injectCss;
-    };
-  }
-});
-
-// packages/addons/lib/data-view.cjs
-var require_data_view = __commonJS({
-  "packages/addons/lib/data-view.cjs"(exports2, module2) {
-    "use strict";
-    var React2 = require("react");
-    var NF = require_number_field();
-    var h2 = React2.createElement;
-    var COPY = require_data_copy();
-    var SW = require_switch();
-    module2.exports = function createDataView(options) {
-      var DOMAIN = options.domain;
-      function icon(name) {
-        return options.Icon ? h2(options.Icon, { name }) : null;
-      }
-      var P = options.prefix + "-data";
-      var configView = { useConfig: options.useConfig };
-      var columnHooks = options.columns || {};
-      var injectCss = require_data_style()(DOMAIN, options.prefix);
-      var CFG_FALLBACK = {
-        "data.pageSize": 50,
-        "data.showSystemColumns": false,
-        "data.includeDeleted": false
-      };
-      var PAGE_SIZES = [10, 25, 50, 100, 200];
-      function unwrap(r) {
-        return r && r.result !== void 0 ? r.result : r;
-      }
-      function fmt(template, vars) {
-        return String(template).replace(/\{(\w+)\}/g, function(m, key) {
-          return vars[key] === void 0 ? m : String(vars[key]);
-        });
-      }
-      function pad2(n) {
-        return n < 10 ? "0" + n : String(n);
-      }
-      function timeText(ms) {
-        var d = new Date(Number(ms));
-        if (!Number.isFinite(d.getTime())) return String(ms);
-        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-      }
-      function looksJson(value) {
-        var text = String(value).trim();
-        if (!text || text[0] !== "{" && text[0] !== "[") return false;
-        try {
-          JSON.parse(text);
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
-      function rawText(value, col) {
-        if (value === null || value === void 0) return "";
-        return String(value);
-      }
-      function DataView(props) {
-        var api = props.api;
-        var lang = props.lang === "en" ? "en" : "zh";
-        var t = Object.assign({}, COPY[lang], { indexSub: fmt(COPY[lang].indexSub, { tables: options.tables.join(" / "), domain: DOMAIN }) });
-        var cfgWrap = configView.useConfig(api, CFG_FALLBACK);
-        var cfg = cfgWrap.values;
-        var tablesS = React2.useState(null);
-        var tables = tablesS[0], setTables = tablesS[1];
-        var activeS = React2.useState("");
-        var active = activeS[0], setActive = activeS[1];
-        var dataS = React2.useState(null);
-        var data = dataS[0], setData = dataS[1];
-        var loadingS = React2.useState(false);
-        var loadingRows = loadingS[0], setLoadingRows = loadingS[1];
-        var loadingTablesS = React2.useState(true);
-        var loadingTables = loadingTablesS[0], setLoadingTables = loadingTablesS[1];
-        var errorS = React2.useState("");
-        var error = errorS[0], setError = errorS[1];
-        var pageS = React2.useState(1);
-        var page = pageS[0], setPage = pageS[1];
-        var sizeS = React2.useState(0);
-        var pageSize = sizeS[0], setPageSize = sizeS[1];
-        var sortS = React2.useState("");
-        var sort = sortS[0], setSort = sortS[1];
-        var orderS = React2.useState("desc");
-        var order = orderS[0], setOrder = orderS[1];
-        var searchDraftS = React2.useState("");
-        var searchDraft = searchDraftS[0], setSearchDraft = searchDraftS[1];
-        var searchS = React2.useState("");
-        var search = searchS[0], setSearch = searchS[1];
-        var filterDraftS = React2.useState({});
-        var filterDraft = filterDraftS[0], setFilterDraft = filterDraftS[1];
-        var filtersS = React2.useState({});
-        var filters = filtersS[0], setFilters = filtersS[1];
-        var includeDeletedS = React2.useState(null);
-        var includeDeletedRaw = includeDeletedS[0], setIncludeDeleted = includeDeletedS[1];
-        var showSystemS = React2.useState(null);
-        var showSystemRaw = showSystemS[0], setShowSystem = showSystemS[1];
-        var drawerS = React2.useState(null);
-        var drawer = drawerS[0], setDrawer = drawerS[1];
-        var toastS = React2.useState("");
-        var toast = toastS[0], setToast = toastS[1];
-        var filtersKey = JSON.stringify(filters);
-        var reqRef = React2.useRef(0);
-        var toastTimer = React2.useRef(null);
-        var refreshS = React2.useState(0);
-        function refresh() {
-          loadTables();
-          refreshS[1](function(n) {
-            return n + 1;
-          });
-        }
-        var indexReqRef = React2.useRef(0);
-        var indexS = React2.useState(null);
-        var index = indexS[0], setIndex = indexS[1];
-        var indexBusyS = React2.useState(false);
-        var indexBusy = indexBusyS[0], setIndexBusy = indexBusyS[1];
-        var cfgSize = Number(cfg["data.pageSize"]) || 50;
-        var size = pageSize || (PAGE_SIZES.indexOf(cfgSize) >= 0 ? cfgSize : 50);
-        var includeDeleted = includeDeletedRaw === null ? cfg["data.includeDeleted"] === true : includeDeletedRaw;
-        var showSystem = showSystemRaw === null ? cfg["data.showSystemColumns"] === true : showSystemRaw;
-        function say(text) {
-          setToast(text);
-          if (toastTimer.current) clearTimeout(toastTimer.current);
-          toastTimer.current = setTimeout(function() {
-            setToast("");
-          }, 1600);
-        }
-        function loadTables() {
-          setLoadingTables(true);
-          Promise.resolve((options.tablesLoader || function(a) {
-            return a.call(DOMAIN + ".dataTables");
-          })(api)).then(function(r) {
-            if (r && r.ok === false) throw new Error(r && r.error || t.loadFail);
-            var body = unwrap(r);
-            if (!body || !Array.isArray(body.tables)) throw new Error(t.loadFail);
-            setTables(body.tables);
-            setError("");
-            if (!active && body.tables.length) setActive(body.tables[0].name);
-          }).catch(function(e) {
-            setError(String(e && e.message || e) || t.loadFail);
-          }).then(function() {
-            setLoadingTables(false);
-          });
-        }
-        React2.useEffect(function() {
-          injectCss();
-          loadTables();
-          return function() {
-            indexReqRef.current++;
-            if (toastTimer.current) clearTimeout(toastTimer.current);
-          };
-        }, []);
-        function selectTable(name) {
-          if (name === active) return;
-          reqRef.current++;
-          setActive(name);
-          setData(null);
-          setDrawer(null);
-          setError("");
-          setLoadingRows(true);
-          setPage(1);
-          setSort("");
-          setOrder("desc");
-          setSearch("");
-          setSearchDraft("");
-          setFilterDraft({});
-          setFilters({});
-        }
-        React2.useEffect(function() {
-          if (searchDraft === search) return void 0;
-          var timer = setTimeout(function() {
-            setSearch(searchDraft);
-            setPage(1);
-          }, 280);
-          return function() {
-            clearTimeout(timer);
-          };
-        }, [searchDraft]);
-        React2.useEffect(function() {
-          if (JSON.stringify(filterDraft) === JSON.stringify(filters)) return void 0;
-          var timer = setTimeout(function() {
-            setFilters(filterDraft);
-            setPage(1);
-          }, 280);
-          return function() {
-            clearTimeout(timer);
-          };
-        }, [filterDraft]);
-        React2.useEffect(function() {
-          if (!active || !cfgWrap.ready || index) return void 0;
-          var req = ++reqRef.current;
-          setLoadingRows(true);
-          var args = { table: active, page, pageSize: size, order, includeDeleted };
-          if (sort) args.sort = sort;
-          if (search) args.search = search;
-          if (Object.keys(filters).length) args.filters = filters;
-          Promise.resolve((options.query || function(a, q) {
-            return a.call(DOMAIN + ".dataQuery", q);
-          })(api, args)).then(function(r) {
-            if (req !== reqRef.current) return;
-            if (r && r.ok === false) throw new Error(r && r.error || t.queryFail);
-            var body = unwrap(r);
-            if (!body) throw new Error(t.queryFail);
-            setData(body);
-            setError("");
-            if (body.page !== page) setPage(body.page);
-          }).catch(function(e) {
-            if (req !== reqRef.current) return;
-            setError(String(e && e.message || e) || t.queryFail);
-          }).then(function() {
-            if (req === reqRef.current) setLoadingRows(false);
-          });
-          return function() {
-            reqRef.current++;
-          };
-        }, [active, page, size, sort, order, search, includeDeleted, cfgWrap.ready, filtersKey, refreshS[0], !!index]);
-        React2.useEffect(function() {
-          if (!drawer) return void 0;
-          function onKey(e) {
-            if (e.key === "Escape") setDrawer(null);
-          }
-          document.addEventListener("keydown", onKey);
-          return function() {
-            document.removeEventListener("keydown", onKey);
-          };
-        }, [drawer]);
-        var current = null;
-        if (tables) {
-          for (var i = 0; i < tables.length; i++) if (tables[i].name === active) current = tables[i];
-        }
-        function leaveIndex() {
-          indexReqRef.current++;
-          setIndex(null);
-          setIndexBusy(false);
-          setError("");
-        }
-        function loadIndex() {
-          reqRef.current++;
-          setError("");
-          var req = ++indexReqRef.current;
-          setIndex([]);
-          setIndexBusy(true);
-          Promise.resolve(api.call(DOMAIN + ".dataTables", { stats: true })).then(function(r) {
-            if (req !== indexReqRef.current) return;
-            if (r && r.ok === false) throw new Error(r.error || t.loadFail);
-            var payload = unwrap(r) || {};
-            var rows = (payload.tables || []).map(function(tb) {
-              return { table: tb, stats: tb.stats || null };
-            });
-            setIndex(rows);
-            setError("");
-            setIndexBusy(false);
-          }).catch(function(e) {
-            if (req !== indexReqRef.current) return;
-            setError(String(e.message || e));
-            setIndex([]);
-            setIndexBusy(false);
-          });
-        }
-        function renderIndex() {
-          var row = (index || []).filter(function(r) {
-            return r.table.name === active;
-          })[0];
-          var tb = row ? row.table : current;
-          var st = row && row.stats;
-          var indexes = st ? st.indexes || [] : [];
-          var hasExtra = indexes.some(function(ix) {
-            return ix.origin !== "pk";
-          });
-          var count = st && st.rows !== void 0 ? st.rows : tb && tb.count;
-          return h2(
-            "div",
-            { className: P + "-idx" },
-            h2(
-              "div",
-              { className: P + "-head" },
-              h2(
-                "div",
-                { className: P + "-headmain" },
-                h2("h2", null, icon("database"), tableLabel(tb), h2("span", { className: P + "-code" }, active)),
-                h2("div", { className: P + "-idxsub" }, t.indexSub)
-              ),
-              h2("button", {
-                type: "button",
-                className: P + "-btn",
-                "aria-label": t.refresh,
-                title: t.refresh,
-                "aria-busy": indexBusy ? "true" : "false",
-                onClick: function() {
-                  loadIndex();
-                }
-              }, icon("refresh"), h2("span", { className: P + "-btnlabel" }, t.refresh))
-            ),
-            st ? h2(
-              "div",
-              { className: P + "-idxsum" },
-              h2("span", null, t.idxRows, " ", h2("b", null, String(count))),
-              h2("span", null, t.idxCols, " ", h2("b", null, String(st.columnCount === void 0 ? (tb.columns || []).length : st.columnCount))),
-              h2("span", null, fmt(t.idxCount, { n: indexes.length }))
-            ) : null,
-            indexBusy ? options.Skeleton ? h2(options.Skeleton, { lang, label: t.loading }) : h2("div", { className: P + "-empty", role: "status", "aria-busy": "true" }, t.loading) : !st ? h2("div", { className: P + "-empty" }, t.idxEmpty) : !hasExtra ? h2("div", { className: P + "-empty" }, t.idxNoExtra) : h2(
-              "div",
-              { className: P + "-tablewrap" },
-              h2(
-                "table",
-                { className: P + "-table " + P + "-idxtable" },
-                h2("thead", null, h2(
-                  "tr",
-                  null,
-                  [t.idxName, t.idxColumns, t.idxType, t.idxSource, t.idxRows].map(function(label) {
-                    return h2("th", { scope: "col", key: label }, h2("span", { className: P + "-thbtn" }, label));
-                  })
-                )),
-                h2("tbody", null, indexes.map(function(ix) {
-                  return h2(
-                    "tr",
-                    { className: P + "-tr", key: ix.name },
-                    h2("td", { className: P + "-cell mono" }, ix.name),
-                    h2("td", { className: P + "-cell mono" }, (ix.columns || []).join(", ") || t.idxNone),
-                    h2("td", { className: P + "-cell" }, ix.origin === "pk" ? t.idxKey : ix.unique ? t.idxUnique : t.idxNormal),
-                    h2("td", { className: P + "-cell" }, /^sqlite_autoindex_/.test(ix.name) ? t.idxAuto : t.idxCreated),
-                    h2("td", { className: P + "-cell num", title: t.idxRowsHelp }, String(count))
-                  );
-                }))
-              )
-            )
-          );
-        }
-        function tableLabel(tb) {
-          if (!tb || !tb.label) return "";
-          return lang === "en" ? tb.label.en || tb.label.zh : tb.label.zh || tb.label.en;
-        }
-        function colLabel(col) {
-          if (!col.label) return col.name;
-          return lang === "en" ? col.label.en || col.label.zh : col.label.zh || col.label.en;
-        }
-        function visibleColumns() {
-          var cols = data && data.columns ? data.columns.map(function(col) {
-            var hook = columnHooks[col.name];
-            return hook && hook.kind ? Object.assign({}, col, { kind: hook.kind, type: hook.type || col.type }) : col;
-          }) : [];
-          return cols.filter(function(c) {
-            return showSystem || !c.system;
-          });
-        }
-        function toggleSort(name) {
-          if (sort !== name) {
-            setSort(name);
-            setOrder("desc");
-            return;
-          }
-          if (order === "desc") {
-            setOrder("asc");
-            return;
-          }
-          setSort("");
-          setOrder("desc");
-        }
-        function ariaSort(name) {
-          if (sort !== name) return "none";
-          return order === "asc" ? "ascending" : "descending";
-        }
-        function copyCell(value) {
-          var text = value === null || value === void 0 ? "" : String(value);
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
-            else {
-              var ta = document.createElement("textarea");
-              ta.value = text;
-              ta.style.position = "fixed";
-              ta.style.opacity = "0";
-              document.body.appendChild(ta);
-              ta.select();
-              document.execCommand("copy");
-              document.body.removeChild(ta);
-            }
-            say(t.copied);
-          } catch (e) {
-          }
-        }
-        function cellText(col, value) {
-          if (value === null || value === void 0) return null;
-          if (col.kind === "bool") return value ? t.yes : t.no;
-          if (col.kind === "timestamp") return timeText(value);
-          return String(value);
-        }
-        function cellClass(col, value) {
-          var cls = P + "-cell";
-          if (value === null || value === void 0) return cls + " null";
-          if (col.kind === "number") return cls + " num";
-          if (col.kind === "id" || col.kind === "path") return cls + " mono";
-          if (col.kind === "text" && looksJson(value)) return cls + " json";
-          return cls;
-        }
-        function cellTitle(col, value) {
-          if (value === null || value === void 0) return t.nullText;
-          if (col.kind === "timestamp") return String(value);
-          if (col.kind === "bool") return value ? "1" : "0";
-          return String(value);
-        }
-        function renderCell(row, col) {
-          var value = row[col.name];
-          var hook = columnHooks[col.name];
-          function openDetail() {
-            setDrawer({ column: colLabel(col), name: col.name, row: (data.page - 1) * data.pageSize + row.__i + 1, value });
-          }
-          var text = cellText(col, value);
-          var content;
-          if (text === null) content = h2("span", { className: "v" }, t.nullText);
-          else if (text === "") content = h2("span", { className: "v" }, '""');
-          else content = h2("span", { className: "v" }, text);
-          if (hook && hook.render) content = hook.render({ value, row, col, lang, prefix: P, openDetail });
-          return h2("td", {
-            key: col.name,
-            className: cellClass(col, value),
-            title: cellTitle(col, value),
-            onClick: function() {
-              copyCell(value);
-            },
-            onDoubleClick: openDetail
-          }, content);
-        }
-        function activeFilterCount() {
-          var n = 0;
-          for (var k in filters) if (Object.prototype.hasOwnProperty.call(filters, k)) n++;
-          return n;
-        }
-        function filterCell(col) {
-          var val = filterDraft[col.name] === void 0 ? "" : filterDraft[col.name];
-          return h2(
-            "th",
-            { key: col.name, scope: "col", className: P + "-fth" },
-            h2(
-              "span",
-              { className: P + "-fcell" },
-              h2("input", {
-                className: P + "-finput",
-                type: "search",
-                value: val,
-                placeholder: t.filterCol,
-                "aria-label": t.filterCol + " " + colLabel(col),
-                title: colLabel(col) + " \xB7 " + t.filterCol,
-                onChange: function(e) {
-                  var v = e.target.value;
-                  setFilterDraft(function(prev) {
-                    var next = Object.assign({}, prev);
-                    if (v) next[col.name] = v;
-                    else delete next[col.name];
-                    return next;
-                  });
-                }
-              }),
-              val ? h2("button", {
-                type: "button",
-                className: P + "-fclear",
-                title: t.filterClear,
-                "aria-label": t.filterClear + " " + colLabel(col),
-                onClick: function() {
-                  setFilterDraft(function(prev) {
-                    var next = Object.assign({}, prev);
-                    delete next[col.name];
-                    return next;
-                  });
-                }
-              }, "\xD7") : null
-            )
-          );
-        }
-        function renderRows() {
-          if (loadingRows && !data && options.Skeleton) return h2(options.Skeleton, { lang, label: t.loading });
-          if (loadingRows && !data) {
-            return h2(
-              "div",
-              { className: P + "-skwrap", "aria-busy": "true" },
-              h2("span", { className: P + "-sr" }, t.loading),
-              [0, 1, 2, 3, 4, 5, 6, 7].map(function(i2) {
-                return h2("div", { key: i2, className: P + "-sk" });
-              })
-            );
-          }
-          if (error) {
-            return h2(
-              "div",
-              { className: P + "-err", role: "alert" },
-              h2("span", null, t.queryFail + error),
-              h2("button", { type: "button", className: P + "-btn", onClick: refresh }, t.retry)
-            );
-          }
-          if (!data) return h2("div", { className: P + "-empty" }, t.empty);
-          var cols = visibleColumns();
-          var rows = data.rows || [];
-          var narrowing = !!search || activeFilterCount() > 0;
-          return h2(
-            "div",
-            { className: P + "-tablewrap" },
-            h2(
-              "table",
-              { className: P + "-table" },
-              h2(
-                "thead",
-                null,
-                h2(
-                  "tr",
-                  null,
-                  h2("th", { className: P + "-rownum", scope: "col" }, "#"),
-                  cols.map(function(col) {
-                    return h2(
-                      "th",
-                      { key: col.name, scope: "col", "aria-sort": ariaSort(col.name) },
-                      h2(
-                        "button",
-                        {
-                          type: "button",
-                          className: P + "-thbtn",
-                          title: colLabel(col) + " \xB7 " + col.type,
-                          onClick: function() {
-                            toggleSort(col.name);
-                          }
-                        },
-                        h2("span", null, colLabel(col)),
-                        h2("span", { className: P + "-coltype" }, String(col.type || "").toLowerCase()),
-                        sort === col.name ? h2("span", { className: P + "-sortmark", "aria-hidden": "true" }, order === "asc" ? "\u25B2" : "\u25BC") : null
-                      )
-                    );
-                  })
-                ),
-                h2(
-                  "tr",
-                  { className: P + "-frow" },
-                  h2("th", { className: P + "-rownum", scope: "col" }, ""),
-                  cols.map(filterCell)
-                )
-              ),
-              h2("tbody", null, rows.length ? rows.map(function(row, idx) {
-                row.__i = idx;
-                var deleted = row.deleted_at !== null && row.deleted_at !== void 0;
-                return h2(
-                  "tr",
-                  { key: row.id || idx, className: P + "-tr" + (deleted ? " deleted" : "") },
-                  h2("td", { className: P + "-rownum" }, (data.page - 1) * data.pageSize + idx + 1),
-                  cols.map(function(col) {
-                    var cell = renderCell(row, col);
-                    if (deleted && col.name === "id") {
-                      return React2.cloneElement(cell, { key: col.name }, cell.props.children, h2("span", { className: P + "-delbadge" }, t.deleted));
-                    }
-                    return cell;
-                  })
-                );
-              }) : h2("tr", null, h2("td", { className: P + "-emptycell", colSpan: cols.length + 1 }, narrowing ? t.noRows : t.empty)))
-            )
-          );
-        }
-        function renderFoot() {
-          var pages = data ? data.pages : 1;
-          var total = data ? data.total : 0;
-          return h2(
-            "div",
-            { className: P + "-foot" },
-            h2("span", null, fmt(t.total, { n: total })),
-            h2("span", { className: P + "-grow" }),
-            h2("button", { type: "button", className: P + "-btn", disabled: !data || page <= 1, onClick: function() {
-              setPage(Math.max(1, page - 1));
-            } }, "\u2039 " + t.prev),
-            h2("span", { className: P + "-pageinfo" }, fmt(t.pageInfo, { page: data ? data.page : 1, pages })),
-            h2("button", { type: "button", className: P + "-btn", disabled: !data || page >= pages, onClick: function() {
-              setPage(Math.min(pages, page + 1));
-            } }, t.next + " \u203A"),
-            h2(NF.NumberField, {
-              h: h2,
-              lang,
-              className: P + "-jump",
-              value: page,
-              min: 1,
-              max: pages,
-              integer: true,
-              ariaLabel: t.jump,
-              hint: false,
-              onCommit: function(next) {
-                if (next !== null) setPage(next);
-              }
-            }),
-            data && data.queryMs !== void 0 ? h2("span", null, fmt(t.queryTime, { n: data.queryMs })) : null
-          );
-        }
-        if (!tables && loadingTables && options.Skeleton) return h2(options.Skeleton, { lang, label: t.loading });
-        if (!tables && loadingTables) {
-          return h2("div", { className: P + "-skwrap", "aria-busy": "true" }, h2("span", { className: P + "-sr" }, t.loading), [0, 1, 2, 3].map(function(i2) {
-            return h2("div", { key: i2, className: P + "-sk" });
-          }));
-        }
-        if (!tables) {
-          return h2("div", { className: P + "-err", role: "alert" }, h2("span", null, t.loadFail), h2("button", { type: "button", className: P + "-btn", onClick: loadTables }, t.retry));
-        }
-        if (!tables.length) return h2("div", { className: P + "-empty" }, t.emptyTable);
-        return h2(
-          "div",
-          { className: P },
-          h2(
-            "div",
-            { className: P + "-side" },
-            h2("div", { className: P + "-sidetitle" }, h2("span", null, icon("table"), t.tables), h2("span", null, String(tables.length))),
-            tables.map(function(tb) {
-              return h2(
-                "button",
-                {
-                  key: tb.name,
-                  type: "button",
-                  className: P + "-stab" + (tb.name === active ? " on" : ""),
-                  "aria-pressed": tb.name === active,
-                  onClick: function() {
-                    selectTable(tb.name);
-                  }
-                },
-                h2(
-                  "span",
-                  { className: P + "-stabname" },
-                  h2("span", null, tableLabel(tb)),
-                  h2("span", { className: P + "-sidecount" }, tb.count === void 0 || tb.count === null ? "" : String(tb.count))
-                ),
-                h2("span", { className: P + "-sidetable" }, tb.name)
-              );
-            })
-          ),
-          h2(
-            "div",
-            { className: P + "-main" },
-            h2(
-              "div",
-              { className: P + "-tabs", role: "tablist", "aria-label": t.title },
-              h2("button", { type: "button", role: "tab", className: P + "-btn", "aria-selected": !index, onClick: leaveIndex }, icon("list"), lang === "en" ? "Row data" : "\u884C\u6570\u636E"),
-              h2("button", { type: "button", role: "tab", className: P + "-btn", "aria-selected": !!index, onClick: loadIndex }, icon("database"), t.index)
-            ),
-            index && error ? h2("div", { className: P + "-err", role: "alert" }, error) : null,
-            index ? renderIndex() : [
-              h2(
-                "div",
-                { className: P + "-head" },
-                h2(
-                  "div",
-                  { className: P + "-headmain" },
-                  h2("h2", null, icon("database"), tableLabel(current), h2("span", { className: P + "-code" }, active)),
-                  h2(
-                    "div",
-                    { className: P + "-sub" },
-                    current && data && data.total !== void 0 ? fmt(t.rowCount, { n: data.total }) : "",
-                    current && current.deletedCount ? " \xB7 " + fmt(t.deletedCount, { n: current.deletedCount }) : "",
-                    " \xB7 " + t.subtitle
-                  )
-                ),
-                h2("button", {
-                  type: "button",
-                  className: P + "-btn",
-                  "aria-label": t.refresh,
-                  title: t.refresh,
-                  "aria-busy": loadingRows ? "true" : "false",
-                  onClick: refresh
-                }, icon("refresh"), h2("span", { className: P + "-btnlabel" }, t.refresh))
-              ),
-              h2(
-                "div",
-                { className: P + "-toolbar" },
-                h2(
-                  "div",
-                  { className: P + "-search" },
-                  icon("search"),
-                  h2("input", {
-                    type: "search",
-                    value: searchDraft,
-                    placeholder: t.search,
-                    "aria-label": t.search,
-                    onChange: function(e) {
-                      setSearchDraft(e.target.value);
-                    }
-                  })
-                ),
-                h2(SW.Switch, {
-                  h: h2,
-                  checked: includeDeleted,
-                  label: t.includeDeleted,
-                  onChange: function(next) {
-                    setIncludeDeleted(next);
-                    setPage(1);
-                  }
-                }),
-                h2(SW.Switch, {
-                  h: h2,
-                  checked: showSystem,
-                  label: t.showSystem,
-                  onChange: function(next) {
-                    setShowSystem(next);
-                  }
-                }),
-                h2("span", { className: P + "-grow" }),
-                h2(
-                  "label",
-                  { style: { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11.5px", color: "var(--cfg-muted)" } },
-                  h2("span", null, t.pageSize),
-                  h2("select", {
-                    className: P + "-select",
-                    value: size,
-                    onChange: function(e) {
-                      setPageSize(Number(e.target.value));
-                      setPage(1);
-                    }
-                  }, PAGE_SIZES.map(function(n) {
-                    return h2("option", { key: n, value: n }, String(n));
-                  }))
-                )
-              ),
-              renderRows(),
-              renderFoot()
-            ]
-          ),
-          drawer ? h2(
-            "div",
-            null,
-            h2("div", { className: P + "-mask", onClick: function() {
-              setDrawer(null);
-            } }),
-            h2(
-              "aside",
-              { className: P + "-drawer", role: "dialog", "aria-modal": "true", "aria-label": drawer.column },
-              h2("h3", null, fmt(t.drawerTitle, { column: drawer.column, row: drawer.row }), h2("span", { className: P + "-code" }, drawer.name)),
-              columnHooks[drawer.name] && columnHooks[drawer.name].detail ? columnHooks[drawer.name].detail({ value: drawer.value, lang, prefix: P }) : h2("pre", null, drawerText(drawer.value)),
-              h2(
-                "div",
-                { className: P + "-drawerfoot" },
-                h2("button", { type: "button", className: P + "-btn", onClick: function() {
-                  copyCell(drawer.value);
-                } }, t.copy),
-                h2("button", { type: "button", className: P + "-btn", onClick: function() {
-                  setDrawer(null);
-                } }, t.close)
-              )
-            )
-          ) : null,
-          toast ? h2("div", { className: P + "-toast", role: "status" }, toast) : null
-        );
-      }
-      function drawerText(value) {
-        if (value === null || value === void 0) return "NULL";
-        if (typeof value === "string" && looksJson(value)) {
-          try {
-            return JSON.stringify(JSON.parse(value), null, 2);
-          } catch (e) {
-            return value;
-          }
-        }
-        if (typeof value === "object") {
-          try {
-            return JSON.stringify(value, null, 2);
-          } catch (e) {
-            return String(value);
-          }
-        }
-        return String(value);
-      }
-      return { DataView, DOMAIN };
-    };
-  }
-});
-
-// packages/addons/sites/client/views/data.cjs
-var require_data = __commonJS({
-  "packages/addons/sites/client/views/data.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = require_data_view()({
-      domain: "sites",
-      prefix: "wbs",
-      tables: ["site", "site_node", "site_node_mapping", "site_account", "site_account_external"],
-      useConfig: require_config().useConfig
-    });
+    module2.exports = { ICONS: set.ICONS, Icon: set.Icon, label: set.label, tabIcon: set.tabIcon };
   }
 });
 
@@ -5586,23 +1615,15 @@ var require_copy = __commonJS({
         saved: "\u5DF2\u4FDD\u5B58",
         deleted: "\u5DF2\u5220\u9664",
         moved: "\u5DF2\u79FB\u52A8",
-        accounts: "\u8D26\u53F7",
-        accountsTitle: "\u7AD9\u70B9\u8D26\u53F7 \xB7 {name}",
-        accountsSub: "\u654F\u611F\u5B57\u6BB5\u53EA\u4FDD\u5B58\u5728\u672C\u673A\uFF0C\u5E76\u5728\u5199\u5E93\u524D\u52A0\u5BC6\uFF1B\u4E91\u7AEF\u540C\u6B65\u7684\u662F\u5BC6\u6587\u3002",
-        accountKey: "\u6807\u8BC6",
-        loginName: "\u767B\u5F55\u540D",
-        password: "\u5BC6\u7801",
-        phone: "\u624B\u673A\u53F7",
-        identity: "\u8EAB\u4EFD\u8BC1",
-        remark: "\u5907\u6CE8",
-        reveal: "\u663E\u5F62",
-        copied: "\u5DF2\u590D\u5236",
-        addAccount: "\u65B0\u589E\u8D26\u53F7",
-        editAccount: "\u7F16\u8F91\u8D26\u53F7",
-        externalPick: "\u9009\u62E9\u8981\u5916\u8054\u7684\u8D26\u53F7",
-        externalAdd: "\u6DFB\u52A0\u5916\u8054",
-        unlink: "\u89E3\u9664\u5916\u8054",
-        accountEmpty: "\u8FD9\u4E2A\u7AD9\u70B9\u8FD8\u6CA1\u6709\u8D26\u53F7",
+        moveMode: "\u79FB\u52A8\u6A21\u5F0F",
+        splitTip: "\u62D6\u52A8\u8C03\u6574\u76EE\u5F55\u5BBD\u5EA6",
+        collapseTree: "\u6536\u8D77\u76EE\u5F55",
+        showTree: "\u5C55\u5F00\u76EE\u5F55",
+        moveModeTip: "\u5F00\u542F\u540E\u62D6\u62FD\u76EE\u5F55\uFF1A\u62D6\u5230\u6298\u53E0\u76EE\u5F55\u4E0A\u6210\u4E3A\u5176\u5B50\u76EE\u5F55\uFF0C\u62D6\u5230\u5C55\u5F00\u76EE\u5F55\u4E0A\u6392\u5230\u5176\u540E\uFF1B\u62D6\u5230\u4E0B\u65B9\u7A7A\u767D\u5904\u79FB\u56DE\u6839\u7EA7",
+        rootDrop: "\u62D6\u5230\u8FD9\u91CC\u79FB\u56DE\u6839\u7EA7",
+        rootDropEmpty: "\u6839\u7EA7\u6CA1\u6709\u53EF\u4F5C\u4E3A\u53C2\u7167\u7684\u76EE\u5F55\uFF0C\u65E0\u6CD5\u79FB\u56DE\u6839\u7EA7",
+        groupName: "\u5206\u7EC4",
+        groupSecrets: "\u51ED\u636E\u6570",
         close: "\u5173\u95ED",
         sensitiveHint: "\u5BC6\u7801/\u624B\u673A\u53F7/\u8EAB\u4EFD\u8BC1\u5199\u5E93\u524D\u52A0\u5BC6\uFF0C\u4EC5\u5728\u754C\u9762\u89E3\u9501\u4FDD\u9669\u7BB1\u540E\u53EF\u67E5\u770B\u4E0E\u590D\u5236\u3002",
         vaultInvalid: "\u51ED\u636E\u96C6\u5408\u5DF2\u5931\u6548\uFF08\u96C6\u5408\u88AB\u5220\u9664\uFF09\uFF0C\u4FDD\u5B58\u4EFB\u4E00\u654F\u611F\u5B57\u6BB5\u5373\u53EF\u91CD\u5EFA\u3002",
@@ -5617,7 +1638,57 @@ var require_copy = __commonJS({
         passTooShort: "\u53E3\u4EE4\u81F3\u5C11 8 \u4F4D",
         passMismatch: "\u4E24\u6B21\u53E3\u4EE4\u4E0D\u4E00\u81F4",
         showPlain: "\u663E\u793A\u660E\u6587",
-        hidePlain: "\u9690\u85CF\u660E\u6587"
+        hidePlain: "\u9690\u85CF\u660E\u6587",
+        // 窄屏二期：卡片操作收敛、筛选面板、多选、整屏表单与链接明细。
+        more: "\u66F4\u591A",
+        loadMore: "\u52A0\u8F7D\u66F4\u591A",
+        shownItems: "\u5DF2\u663E\u793A {n} / {m}",
+        openLink: "\u6253\u5F00\u9ED8\u8BA4\u94FE\u63A5",
+        pick: "\u9009\u62E9",
+        selectTitle: "\u5DF2\u9009 {n} \u6761",
+        selectAll: "\u5168\u9009",
+        exitSelect: "\u53D6\u6D88\u9009\u62E9",
+        moveTo: "\u79FB\u52A8\u5230\u2026",
+        movePickTitle: "\u79FB\u52A8\u5230\u2026",
+        movePickHint: "\u9009\u4E00\u4E2A\u76EE\u6807\u76EE\u5F55\uFF0C\u786E\u8BA4\u540E\u9010\u6761\u79FB\u52A8\uFF1B\u5F53\u524D\u76EE\u5F55\u4E0E\u81EA\u8EAB\u5B50\u76EE\u5F55\u4E0D\u53EF\u9009\u3002",
+        movePicked: "\u5DF2\u79FB\u52A8 {n} \u6761",
+        filter: "\u7B5B\u9009",
+        filterTitle: "\u7B5B\u9009\u4E0E\u6392\u5E8F",
+        searchFilter: "\u641C\u7D22\u4E0E\u7B5B\u9009",
+        searchTitle: "\u641C\u7D22",
+        sortAsc: "\u5347\u5E8F",
+        sortDesc: "\u964D\u5E8F",
+        sortLabel: "\u6392\u5E8F",
+        perPage: "\u6BCF\u9875",
+        reset: "\u91CD\u7F6E",
+        apply: "\u5E94\u7528",
+        applyN: "\u5E94\u7528\uFF08{n}\uFF09",
+        sortUpdate: "\u6700\u8FD1\u66F4\u65B0",
+        sortCreate: "\u521B\u5EFA\u65F6\u95F4",
+        sortName: "\u540D\u79F0",
+        viewAllLinks: "\u67E5\u770B\u5168\u90E8 {n} \u6761",
+        linkListTitle: "\u5168\u90E8\u94FE\u63A5",
+        dirsTitle: "\u6240\u5C5E\u76EE\u5F55",
+        filteredEmpty: "\u6CA1\u6709\u5339\u914D\u7684\u7AD9\u70B9",
+        clearFilter: "\u6E05\u9664\u7B5B\u9009",
+        unsavedTitle: "\u653E\u5F03\u4FEE\u6539\uFF1F",
+        unsavedText: "\u8868\u5355\u8FD8\u6709\u672A\u4FDD\u5B58\u7684\u4FEE\u6539\uFF0C\u5173\u95ED\u540E\u4F1A\u4E22\u5931\u3002",
+        discard: "\u653E\u5F03\u4FEE\u6539",
+        keepEditing: "\u7EE7\u7EED\u7F16\u8F91",
+        noLinkYet: "\u8BE5\u7AD9\u70B9\u8FD8\u6CA1\u6709\u94FE\u63A5",
+        copyLink: "\u590D\u5236\u7F51\u5740",
+        copied: "\u5DF2\u590D\u5236",
+        moreDirs: "\u8FD8\u6709 {n} \u4E2A\u76EE\u5F55",
+        linkCount: "{n} \u4E2A\u94FE\u63A5",
+        dirCount: "{n} \u4E2A\u76EE\u5F55",
+        // 窄屏 v2：目录整屏、搜索整屏、站点卡三层。
+        curDir: "\u5F53\u524D\u76EE\u5F55",
+        useThisDir: "\u5728\u6B64\u76EE\u5F55\u67E5\u770B",
+        noSubDirs: "\u6CA1\u6709\u5B50\u76EE\u5F55",
+        noSubDirsHint: "\u65B0\u5EFA\u4E00\u4E2A\u5B50\u76EE\u5F55\uFF0C\u6216\u8FD4\u56DE\u4E0A\u4E00\u5C42\u6362\u4E2A\u76EE\u5F55\u3002",
+        searchHint: "\u8F93\u5165\u7AD9\u70B9\u540D\u79F0\u6216\u63CF\u8FF0\u91CC\u7684\u5173\u952E\u8BCD\uFF0C\u56DE\u8F66\u5F00\u59CB\u641C\u7D22\u3002",
+        openSite: "\u6253\u5F00\u7AD9\u70B9",
+        noFolder: "\u672A\u5F52\u7C7B"
       },
       en: {
         title: "Sites",
@@ -5699,23 +1770,15 @@ var require_copy = __commonJS({
         saved: "Saved",
         deleted: "Deleted",
         moved: "Moved",
-        accounts: "Accounts",
-        accountsTitle: "Site accounts \xB7 {name}",
-        accountsSub: "Sensitive fields stay on this machine and are encrypted before writing; the cloud only receives ciphertext.",
-        accountKey: "Key",
-        loginName: "Login",
-        password: "Password",
-        phone: "Phone",
-        identity: "ID card",
-        remark: "Remark",
-        reveal: "Reveal",
-        copied: "Copied",
-        addAccount: "New account",
-        editAccount: "Edit account",
-        externalPick: "Pick an account to link",
-        externalAdd: "Add link",
-        unlink: "Unlink",
-        accountEmpty: "No accounts yet",
+        moveMode: "Move mode",
+        splitTip: "Drag to resize the folder pane",
+        collapseTree: "Collapse folders",
+        showTree: "Show folders",
+        moveModeTip: "While on, drag a folder onto a collapsed folder to nest it, onto an expanded folder to place it after; drop on the blank area to move it back to root.",
+        rootDrop: "Drop here to move back to root",
+        rootDropEmpty: "No root folder to anchor on; cannot move back to root",
+        groupName: "Group",
+        groupSecrets: "Secrets",
         close: "Close",
         sensitiveHint: "Password / phone / ID card are encrypted before writing and can only be read after unlocking the vault.",
         vaultInvalid: "The credential set is gone (deleted); saving any sensitive field rebuilds it.",
@@ -5730,90 +1793,5131 @@ var require_copy = __commonJS({
         passTooShort: "Passphrase must be at least 8 characters",
         passMismatch: "Passphrases do not match",
         showPlain: "Show plain text",
-        hidePlain: "Hide plain text"
+        hidePlain: "Hide plain text",
+        more: "More",
+        loadMore: "Load more",
+        shownItems: "Showing {n} of {m}",
+        openLink: "Open default link",
+        pick: "Select",
+        selectTitle: "{n} selected",
+        selectAll: "Select all",
+        exitSelect: "Exit selection",
+        moveTo: "Move to\u2026",
+        movePickTitle: "Move to\u2026",
+        movePickHint: "Pick a target folder; items move one by one. The current folder and its subtree are unavailable.",
+        movePicked: "Moved {n}",
+        filter: "Filter",
+        filterTitle: "Filter and sort",
+        searchFilter: "Search and filter",
+        searchTitle: "Search",
+        sortAsc: "Ascending",
+        sortDesc: "Descending",
+        sortLabel: "Sort",
+        perPage: "Per page",
+        reset: "Reset",
+        apply: "Apply",
+        applyN: "Apply ({n})",
+        sortUpdate: "Recently updated",
+        sortCreate: "Created",
+        sortName: "Name",
+        viewAllLinks: "View all {n}",
+        linkListTitle: "All links",
+        dirsTitle: "Folders",
+        filteredEmpty: "No matching sites",
+        clearFilter: "Clear filter",
+        unsavedTitle: "Discard changes?",
+        unsavedText: "The form has unsaved changes that will be lost if you close it.",
+        discard: "Discard",
+        keepEditing: "Keep editing",
+        noLinkYet: "No links yet",
+        copyLink: "Copy URL",
+        copied: "Copied",
+        moreDirs: "{n} more folders",
+        linkCount: "{n} links",
+        dirCount: "{n} folders",
+        curDir: "Current",
+        useThisDir: "View this folder",
+        noSubDirs: "No subfolders",
+        noSubDirsHint: "Create a subfolder, or go back one level and pick another.",
+        searchHint: "Type part of a site name or description, then press Enter.",
+        openSite: "Open site",
+        noFolder: "Unfiled"
       }
     };
   }
 });
 
-// packages/addons/lib/filter-checklist-styles.cjs
-var require_filter_checklist_styles = __commonJS({
-  "packages/addons/lib/filter-checklist-styles.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = [
-      ".wbck{display:flex;flex-direction:column;min-width:0}",
-      ".wbck-search{padding:0 0 6px}",
-      ".wbck-input{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid var(--wb-border);border-radius:8px;background:var(--wb-surface);color:inherit}",
-      ".wbck-input:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
-      ".wbck-input:disabled{opacity:.6;cursor:not-allowed}",
-      ".wbck-head{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--wb-muted);padding:2px 4px 7px}",
-      ".wbck-grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-      ".wbck-sel{flex:none;color:var(--wb-accent)}",
-      ".wbck-clear{appearance:none;flex:none;border:0;background:transparent;color:inherit;border-radius:4px;margin:0;padding:3px 5px;font:inherit;font-size:11.5px;line-height:1;cursor:pointer;opacity:.75}",
-      ".wbck-clear:hover:enabled{opacity:1;background:color-mix(in srgb, currentColor 8%, transparent)}",
-      ".wbck-clear:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
-      ".wbck-clear:disabled{opacity:.4;cursor:not-allowed}",
-      ".wbck-list{max-height:220px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--wb-border);border-radius:10px;padding:2px}",
-      ".wbck-opt{display:flex;align-items:center;gap:7px;padding:6px;border-radius:6px;font-size:12.5px;cursor:pointer}",
-      ".wbck-opt:hover{background:color-mix(in srgb, currentColor 7%, transparent)}",
-      ".wbck-opt.is-on{background:color-mix(in srgb, var(--wb-accent) 10%, transparent)}",
-      ".wbck-opt input{margin:0;flex:none;accent-color:var(--wb-accent)}",
-      // 单选变体用 button 渲染（role="radio"），这里把浏览器默认按钮样式清掉，视觉与多选行一致。
-      '.wbck-opt[role="radio"]{appearance:none;width:100%;box-sizing:border-box;border:0;background:transparent;color:inherit;font:inherit;text-align:left}',
-      '.wbck-opt[role="radio"]:disabled{opacity:.55;cursor:not-allowed}',
-      '.wbck-opt[role="radio"]:focus-visible{outline:2px solid var(--wb-accent);outline-offset:-2px}',
-      ".wbck-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-      ".wbck-meta{margin-left:auto;flex:none;font-size:11.5px;color:var(--wb-muted)}",
-      ".wbck-note{font-size:12px;color:var(--wb-muted);padding:8px 6px}",
-      ".wbck-more{font-size:11px;color:var(--wb-muted);text-align:center;padding:6px 0 2px;opacity:.8}",
-      "@media (max-width:760px){.wbck-list{max-height:200px}}"
-    ];
+// wb-shared:config-client
+var require_config_client = __commonJS({
+  "wb-shared:config-client"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aconfig-client \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "config-client")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 config-client\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["config-client"];
   }
 });
 
-// packages/addons/lib/client-base-styles.cjs
-var require_client_base_styles = __commonJS({
-  "packages/addons/lib/client-base-styles.cjs"(exports2, module2) {
-    "use strict";
-    var SECRET_FIELD = [
-      ".wb-secret-field{position:relative;display:flex;align-items:center;min-width:0}",
-      ".wb-secret-field input{flex:1 1 auto;min-width:0;padding-right:34px}",
-      ".wb-eye{position:absolute;right:4px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;padding:4px;color:var(--wb-muted,#6b7280);cursor:pointer}",
-      ".wb-eye:hover:not(:disabled){color:var(--wb-accent,#2563eb);background:color-mix(in srgb, var(--wb-accent,#2563eb) 12%, transparent)}",
-      ".wb-eye:focus-visible{outline:2px solid var(--wb-accent,#2563eb);outline-offset:1px}",
-      ".wb-eye:disabled{opacity:.45;cursor:not-allowed}"
-    ];
-    module2.exports = function baseStyles(prefix) {
-      var p = String(prefix || "wb");
-      var s = "." + p;
-      return SECRET_FIELD.concat([
-        s + "-wrap{display:flex;flex-direction:column;gap:12px;padding:16px;overflow:auto;height:100%;box-sizing:border-box}",
-        s + "-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}",
-        s + "-title{font-size:16px;font-weight:650;margin:0}",
-        s + "-sub{font-size:12px;color:var(--wb-muted,#6b7280);margin:2px 0 0}",
-        s + "-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}",
-        s + "-card{border:1px solid var(--wb-border,#e5e7eb);border-radius:10px;background:var(--wb-surface,#fff);padding:12px}",
-        s + "-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}",
-        s + "-kpi{font-size:22px;font-weight:700;line-height:1.2}" + s + "-kpi-label{font-size:12px;color:var(--wb-muted,#6b7280)}",
-        s + "-table{width:100%;border-collapse:collapse;font-size:12px}" + s + "-table th," + s + "-table td{padding:7px 8px;border-bottom:1px solid var(--wb-border,#eef0f3);text-align:left;vertical-align:top}",
-        s + "-table th{font-weight:600;color:var(--wb-muted,#6b7280);white-space:nowrap}",
-        s + "-btn{border:1px solid var(--wb-border,#d1d5db);background:var(--wb-surface,#fff);color:inherit;border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer}",
-        s + "-btn:hover:not(:disabled){border-color:var(--wb-accent,#2563eb)}" + s + "-btn:disabled{opacity:.5;cursor:default}",
-        s + "-btn.primary{background:var(--wb-accent,#2563eb);border-color:var(--wb-accent,#2563eb);color:#fff}",
-        s + "-btn.danger{color:#b91c1c;border-color:#fecaca}",
-        s + "-field{display:flex;flex-direction:column;gap:4px;font-size:12px}" + s + "-label{font-weight:600}",
-        s + "-field input," + s + "-field select," + s + "-field textarea{border:1px solid var(--wb-border,#d1d5db);border-radius:7px;padding:6px 8px;font:inherit;background:var(--wb-surface,#fff);color:inherit;min-width:0}",
-        s + "-hint{color:var(--wb-muted,#6b7280);font-size:11px}" + s + "-notice{padding:8px 10px;border-radius:8px;font-size:12px;background:#eff6ff;color:#1e40af}",
-        s + "-notice.error{background:#fef2f2;color:#b91c1c}" + s + "-notice.ok{background:#ecfdf5;color:#047857}",
-        s + "-empty{padding:18px;text-align:center;color:var(--wb-muted,#6b7280);font-size:12px;border:1px dashed var(--wb-border,#e5e7eb);border-radius:8px}",
-        s + "-pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;background:#f3f4f6;color:#374151}",
-        s + "-pill.ok{background:#ecfdf5;color:#047857}" + s + "-pill.error{background:#fef2f2;color:#b91c1c}" + s + "-pill.warn{background:#fffbeb;color:#b45309}",
-        s + "-json{margin:0;padding:8px;background:#f8fafc;border-radius:8px;font-size:11px;max-height:240px;overflow:auto}",
-        s + "-muted{color:var(--wb-muted,#6b7280)}" + s + "-link{color:var(--wb-accent,#2563eb);cursor:pointer;text-decoration:none}",
-        s + "-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}"
-      ]);
+// packages/addons/sites/client/shared/kit.cjs
+var require_kit = __commonJS({
+  "packages/addons/sites/client/shared/kit.cjs"(exports2, module2) {
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var icons = require_icons2();
+    var createOverlay2 = require_overlay();
+    var staged2 = require_staged_dialog();
+    var COPY = require_copy();
+    var Icon2 = icons.Icon;
+    var tabIcon = icons.tabIcon;
+    function text(lang, key, vars) {
+      var dict = COPY[lang] || COPY.zh;
+      var value = dict[key] !== void 0 ? dict[key] : COPY.zh[key] || key;
+      if (vars) {
+        Object.keys(vars).forEach(function(k) {
+          value = value.split("{" + k + "}").join(String(vars[k]));
+        });
+      }
+      return value;
+    }
+    function hostHasAddon(id) {
+      var host = typeof window !== "undefined" ? window.__WB_HOST__ : null;
+      var list = host && host.addons;
+      if (!Array.isArray(list)) return true;
+      return list.some(function(a) {
+        return a && a.id === id && a.enabled !== false;
+      });
+    }
+    function hostNow() {
+      return typeof window !== "undefined" ? window.__WB_HOST__ || null : null;
+    }
+    function Slot(props) {
+      var host = hostNow();
+      if (!host || typeof host.Slot !== "function") return null;
+      return h2(host.Slot, props);
+    }
+    function errText(e) {
+      if (!e) return "\u672A\u77E5\u9519\u8BEF";
+      return String(e.message || e);
+    }
+    function callApi(api, name, args) {
+      return api.call(name, args || {}).then(function(r) {
+        if (!r || r.ok !== true) throw new Error(r && r.error || "\u8BF7\u6C42\u5931\u8D25");
+        return r.result;
+      });
+    }
+    function pathLabel(path) {
+      return (path || []).map(function(p) {
+        return p.name;
+      }).join(" / ");
+    }
+    function flattenTree(nodes, depth, out) {
+      out = out || [];
+      (nodes || []).forEach(function(node) {
+        out.push({ node, depth: depth || 0 });
+        if (node.children && node.children.length) flattenTree(node.children, (depth || 0) + 1, out);
+      });
+      return out;
+    }
+    function pickFirstError(steps) {
+      var list = steps || [];
+      for (var i = 0; i < list.length; i += 1) {
+        var step = list[i];
+        if (!step || typeof step.validate !== "function") continue;
+        var message = String(step.validate() || "");
+        if (!message) continue;
+        var raw = typeof step.field === "function" ? step.field() : step.field;
+        return {
+          index: i,
+          key: step.key || "",
+          message,
+          field: raw ? String(raw) : ""
+        };
+      }
+      return null;
+    }
+    var CARD_LINK_LIMIT = 5;
+    function cardVisibleLinks(site) {
+      var all = site && site.siteLinks || [];
+      var shown = all.slice(0, CARD_LINK_LIMIT);
+      return { links: shown, total: all.length, more: Math.max(0, all.length - shown.length) };
+    }
+    function canMoveTarget(source, target) {
+      if (!source || !target) return false;
+      var sid = String(source.id || "");
+      var tid = String(target.id || "");
+      if (!sid || !tid || sid === tid) return false;
+      var ancestors = (source.path || []).map(String);
+      if (ancestors.indexOf(tid) >= 0) return false;
+      var descendants = (source.descendants || []).map(String);
+      if (descendants.indexOf(tid) >= 0) return false;
+      return true;
+    }
+    function withConfig(shell, fallback) {
+      var configClient = require_config_client();
+      function ConfigShell(props) {
+        var lang = props.lang === "en" ? "en" : "zh";
+        var cfg = configClient.useConfig(props.api, "sites", fallback);
+        if (!cfg.ready) {
+          return h2("div", { style: { padding: "48px", textAlign: "center", fontSize: "12.5px", opacity: 0.6 } }, lang === "en" ? "Loading\u2026" : "\u8F7D\u5165\u4E2D\u2026");
+        }
+        return h2(shell, Object.assign({}, props, { cfg: cfg.values }));
+      }
+      ConfigShell.displayName = "withConfig(" + (shell.displayName || shell.name || "shell") + ")";
+      return ConfigShell;
+    }
+    var Modal = createOverlay2({
+      tag: "div",
+      maskClass: "wbs-mask",
+      dialogClass: "wbs-modal",
+      dialogClassOf: function(props) {
+        return props.small ? " small" : "";
+      }
+    });
+    var SiteFormDialog = staged2.createStagedDialog({
+      React: React2,
+      tag: "div",
+      displayName: "SiteFormDialog",
+      maskClass: "wbs-mask",
+      dialogClass: "wbs-modal",
+      header: function(p) {
+        return h2(
+          "div",
+          { className: "wbs-modal-title" },
+          h2(Icon2, { name: p.mode === "edit" ? "edit" : "plus", size: 15 }),
+          p.title,
+          h2("button", { type: "button", className: "wbs-mini wbs-modal-x", title: p.cancelLabel, disabled: !!p.submitting, onClick: p.onClose }, h2(Icon2, { name: "x", size: 15 }))
+        );
+      },
+      closeOnEscape: function(p) {
+        return !p.submitting;
+      },
+      closeOnMask: function(p) {
+        return !p.submitting;
+      }
+    });
+    module2.exports = {
+      React: React2,
+      h: h2,
+      Icon: Icon2,
+      tabIcon,
+      icons,
+      COPY,
+      text,
+      hostNow,
+      Slot,
+      hostHasAddon,
+      errText,
+      callApi,
+      pathLabel,
+      flattenTree,
+      pickFirstError,
+      CARD_LINK_LIMIT,
+      cardVisibleLinks,
+      canMoveTarget,
+      withConfig,
+      Modal,
+      SiteFormDialog
     };
-    module2.exports.secretFieldStyles = SECRET_FIELD;
+  }
+});
+
+// wb-shared:stats-charts
+var require_stats_charts = __commonJS({
+  "wb-shared:stats-charts"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Astats-charts \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "stats-charts")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 stats-charts\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["stats-charts"];
+  }
+});
+
+// packages/addons/sites/client/stats/charts.cjs
+var require_charts = __commonJS({
+  "packages/addons/sites/client/stats/charts.cjs"(exports2, module2) {
+    "use strict";
+    var lib = require_stats_charts();
+    var G = require_icons2().ICONS;
+    var ICONS = {
+      "refresh": G["refresh"],
+      "globe": G["globe"],
+      "link": G["link"],
+      "tag": G["tag"],
+      "pie": G["pie-chart"],
+      "folder": G["folder-tree"],
+      "unlink": G["unlink"],
+      "layers": G["layers"],
+      "plus": G["plus"]
+    };
+    module2.exports = {
+      colors: lib.colors,
+      makeCharts: function(prefix) {
+        return lib.makeCharts(prefix, { icons: ICONS });
+      }
+    };
+  }
+});
+
+// wb-shared:scroll-strip
+var require_scroll_strip = __commonJS({
+  "wb-shared:scroll-strip"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Ascroll-strip \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "scroll-strip")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 scroll-strip\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["scroll-strip"];
+  }
+});
+
+// wb-shared:panel-host
+var require_panel_host = __commonJS({
+  "wb-shared:panel-host"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Apanel-host \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "panel-host")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 panel-host\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["panel-host"];
+  }
+});
+
+// wb-shared:disclosure
+var require_disclosure = __commonJS({
+  "wb-shared:disclosure"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adisclosure \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "disclosure")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 disclosure\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["disclosure"];
+  }
+});
+
+// packages/addons/sites/client/views/stats-parts.cjs
+var require_stats_parts = __commonJS({
+  "packages/addons/sites/client/views/stats-parts.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var charts = require_charts();
+    var ScrollStrip = require_scroll_strip().ScrollStrip;
+    var PanelHost = require_panel_host().PanelHost;
+    var Icon2 = require_icons2().Icon;
+    var disclosureCache = null;
+    function Disclosure() {
+      if (!disclosureCache) disclosureCache = require_disclosure().createDisclosure(React2);
+      return disclosureCache.Disclosure;
+    }
+    var COPY = {
+      zh: {
+        range7: "\u8FD1 7 \u5929",
+        range30: "\u8FD1 30 \u5929",
+        range90: "\u8FD1 90 \u5929",
+        range365: "\u8FD1 1 \u5E74",
+        rangeAll: "\u5168\u90E8",
+        range7Short: "7 \u5929",
+        range30Short: "30 \u5929",
+        range90Short: "90 \u5929",
+        range365Short: "1 \u5E74",
+        rangeAllShort: "\u5168\u90E8",
+        refresh: "\u5237\u65B0",
+        asOf: "\u622A\u81F3",
+        retry: "\u91CD\u8BD5",
+        loadFail: "\u7EDF\u8BA1\u670D\u52A1\u672A\u5C31\u7EEA\uFF0C\u8BF7\u5347\u7EA7\u63D2\u4EF6\u540E\u91CD\u8BD5",
+        rangeFrom: "\u8D77\u59CB\u65E5\u671F",
+        rangeTo: "\u7EC8\u6B62\u65E5\u671F",
+        rangeClear: "\u6E05\u9664\u81EA\u5B9A\u4E49\u8303\u56F4",
+        rangeCustom: "\u81EA\u5B9A\u4E49\u65E5\u671F\u8303\u56F4",
+        rangeIncomplete: "\u8BF7\u9009\u62E9\u5B8C\u6574\u7684\u8D77\u59CB\u4E0E\u7EC8\u6B62\u65E5\u671F",
+        rangeInvalid: "\u8D77\u59CB\u65E5\u671F\u4E0D\u80FD\u665A\u4E8E\u7EC8\u6B62\u65E5\u671F",
+        sites: "\u7AD9\u70B9\u603B\u6570",
+        bindable: "\u53EF\u7ED1\u5B9A",
+        tagged: "\u6709\u6807\u7B7E",
+        coverage: "\u6807\u7B7E\u8986\u76D6\u7387",
+        nodes: "\u76EE\u5F55\u6570",
+        noLink: "\u65E0\u94FE\u63A5",
+        multiLink: "\u591A\u94FE\u63A5",
+        newSites: "\u8303\u56F4\u5185\u65B0\u589E\u7AD9\u70B9",
+        current: "\u5F53\u524D",
+        inRange: "\u8303\u56F4\u5185",
+        ofTotal: "\u5360\u603B\u91CF",
+        links: "\u94FE\u63A5\u5065\u5EB7",
+        linksNote: "\u6309\u7AD9\u70B9\u94FE\u63A5\u6570\u5206\u6876",
+        freshness: "\u66F4\u65B0\u65B0\u9C9C\u5EA6",
+        freshnessNote: "\u8DDD\u6700\u8FD1\u4E00\u6B21\u66F4\u65B0",
+        nodeDist: "\u76EE\u5F55\u5206\u5E03",
+        nodeNote: "\u542B\u5B50\u6811\u7AD9\u70B9\u6570",
+        topTags: "\u6807\u7B7E Top",
+        topTagsNote: "\u6309\u5173\u8054\u7AD9\u70B9\u6570\u6392\u5E8F",
+        trend: "\u65B0\u589E\u7AD9\u70B9 / \u76EE\u5F55\u8D8B\u52BF",
+        trendNote: "\u6309\u81EA\u7136\u65E5 / \u5468 / \u6708\u5206\u6876",
+        siteSeries: "\u65B0\u589E\u7AD9\u70B9",
+        nodeSeries: "\u65B0\u589E\u76EE\u5F55",
+        stale: "\u6700\u4E45\u672A\u66F4\u65B0",
+        staleNote: "\u6309\u672A\u66F4\u65B0\u5929\u6570\u964D\u5E8F",
+        duplicates: "\u91CD\u590D URL",
+        duplicatesNote: "\u5F52\u4E00\u5316\u540E\u8BA1\u6570 > 1",
+        orphans: "\u65E0\u76EE\u5F55\u7AD9\u70B9",
+        orphansNote: "\u7F3A\u5C11\u76EE\u5F55\u6620\u5C04",
+        emptyNodes: "\u7A7A\u76EE\u5F55",
+        emptyNodesNote: "\u542B\u5B50\u6811 0 \u4E2A\u7AD9\u70B9",
+        colName: "\u540D\u79F0",
+        colSubtree: "\u5B50\u6811\u7AD9\u70B9",
+        colShare: "\u5360\u6BD4",
+        colDirect: "\u76F4\u63A5",
+        colDepth: "\u5C42\u7EA7",
+        colUpdated: "\u6700\u8FD1\u66F4\u65B0",
+        colAge: "\u672A\u66F4\u65B0\u5929\u6570",
+        colUrl: "URL",
+        colSites: "\u7AD9\u70B9",
+        noStale: "\u6CA1\u6709\u9648\u65E7\u7AD9\u70B9",
+        noDup: "\u6CA1\u6709\u91CD\u590D URL",
+        noOrphan: "\u6240\u6709\u7AD9\u70B9\u90FD\u5DF2\u5F52\u6863",
+        noEmpty: "\u6CA1\u6709\u7A7A\u76EE\u5F55",
+        noData: "\u8FD8\u6CA1\u6709\u7AD9\u70B9\u3002\u5728\u300C\u7AD9\u70B9\u300D\u9875\u6536\u85CF\u540E\uFF0C\u8FD9\u91CC\u4F1A\u81EA\u52A8\u6C47\u603B",
+        noTagDomain: "\u6807\u7B7E\u63D2\u4EF6\u672A\u542F\u7528\uFF0C\u6807\u7B7E\u76F8\u5173\u533A\u5757\u5DF2\u9690\u85CF"
+      },
+      en: {
+        range7: "7 days",
+        range30: "30 days",
+        range90: "90 days",
+        range365: "1 year",
+        rangeAll: "All",
+        range7Short: "7d",
+        range30Short: "30d",
+        range90Short: "90d",
+        range365Short: "1y",
+        rangeAllShort: "All",
+        refresh: "Refresh",
+        asOf: "As of",
+        retry: "Retry",
+        loadFail: "Stats service not ready. Upgrade the plugin and retry.",
+        rangeFrom: "Start date",
+        rangeTo: "End date",
+        rangeClear: "Clear custom range",
+        rangeCustom: "Custom date range",
+        rangeIncomplete: "Pick both start and end dates",
+        rangeInvalid: "Start date must not be after end date",
+        sites: "Sites",
+        bindable: "Bindable",
+        tagged: "Tagged",
+        coverage: "Tag coverage",
+        nodes: "Folders",
+        noLink: "No link",
+        multiLink: "Multi-link",
+        newSites: "New sites",
+        current: "Current",
+        inRange: "In range",
+        ofTotal: "of total",
+        links: "Link health",
+        linksNote: "Sites by link count",
+        freshness: "Freshness",
+        freshnessNote: "Since last update",
+        nodeDist: "Folder distribution",
+        nodeNote: "Sites in subtree",
+        topTags: "Top tags",
+        topTagsNote: "By linked sites",
+        trend: "New sites / folders",
+        trendNote: "Bucketed by day / week / month",
+        siteSeries: "Sites",
+        nodeSeries: "Folders",
+        stale: "Stalest sites",
+        staleNote: "Oldest update first",
+        duplicates: "Duplicate URLs",
+        duplicatesNote: "Normalized count > 1",
+        orphans: "Sites without folder",
+        orphansNote: "Missing folder mapping",
+        emptyNodes: "Empty folders",
+        emptyNodesNote: "0 sites in subtree",
+        colName: "Name",
+        colSubtree: "Sites",
+        colShare: "Share",
+        colDirect: "Direct",
+        colDepth: "Depth",
+        colUpdated: "Updated",
+        colAge: "Days idle",
+        colUrl: "URL",
+        colSites: "Sites",
+        noStale: "No stale sites",
+        noDup: "No duplicate URLs",
+        noOrphan: "All sites are filed",
+        noEmpty: "No empty folders",
+        noData: "No sites yet. Save one on the Sites page and the summary appears here.",
+        noTagDomain: "Tag plugin is not enabled; tag blocks are hidden."
+      }
+    };
+    var RANGES = ["7d", "30d", "90d", "365d", "all"];
+    var CFG_FALLBACK = { "stats.range": "30d", "stats.top": 10, "stats.showKpi": true };
+    function useStats(props) {
+      var stackRef = React2.useRef(null);
+      if (!stackRef.current) stackRef.current = require_panel_host().createStore();
+      var lang = props.lang === "en" ? "en" : "zh";
+      var t = COPY[lang];
+      var api = props.api;
+      var cfg = props.cfg || {};
+      var cfgRange = RANGES.indexOf(cfg["stats.range"]) >= 0 ? cfg["stats.range"] : "30d";
+      var cfgTop = Math.floor(Number(cfg["stats.top"]));
+      if (!(cfgTop >= 5)) cfgTop = 10;
+      if (cfgTop > 20) cfgTop = 20;
+      var cfgSections = Array.isArray(cfg["stats.sections"]) ? cfg["stats.sections"] : null;
+      var sectionOn = function(key) {
+        return !cfgSections || cfgSections.indexOf(key) >= 0;
+      };
+      var ch = React2.useMemo(function() {
+        return charts.makeCharts("wbs");
+      }, []);
+      var rangePair = React2.useState(cfgRange);
+      var range = rangePair[0], setRange = rangePair[1];
+      var dataPair = React2.useState(null);
+      var data = dataPair[0], setData = dataPair[1];
+      var errPair = React2.useState("");
+      var err = errPair[0], setErr = errPair[1];
+      var loadPair = React2.useState(true);
+      var loading = loadPair[0], setLoading = loadPair[1];
+      var req = React2.useRef(0);
+      var customPair = React2.useState(null);
+      var custom = customPair[0], setCustom = customPair[1];
+      var todayDay = React2.useMemo(function() {
+        var d = /* @__PURE__ */ new Date();
+        function p(n) {
+          return String(n).padStart(2, "0");
+        }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+      }, []);
+      var customFrom = custom && custom.from ? custom.from : "";
+      var customTo = custom && custom.to ? custom.to : "";
+      var customOk = !!(customFrom && customTo && customFrom <= customTo);
+      var customHint = "";
+      if (!customOk && (customFrom || customTo)) {
+        customHint = customFrom && customTo ? t.rangeInvalid : t.rangeIncomplete;
+      }
+      var load = React2.useCallback(function(silent) {
+        if ((customFrom || customTo) && !customOk) return Promise.resolve();
+        var id = ++req.current;
+        if (!silent) setLoading(true);
+        var args = { top: cfgTop };
+        if (customOk) {
+          args.from = customFrom;
+          args.to = customTo;
+        } else {
+          args.range = range;
+        }
+        return Promise.resolve(api.call("sites.statsReport", args)).then(function(r) {
+          return r && r.result !== void 0 ? r.result : r;
+        }).then(function(d) {
+          if (id === req.current) {
+            setData(d);
+            setErr("");
+          }
+        }).catch(function(e) {
+          if (id === req.current) setErr(String(e && e.message || e || "load failed"));
+        }).then(function() {
+          if (id === req.current) setLoading(false);
+        });
+      }, [api, range, customOk, customFrom, customTo]);
+      React2.useEffect(function() {
+        load(false);
+      }, [load]);
+      React2.useEffect(function() {
+        if (!api || typeof api.subscribe !== "function") return void 0;
+        var timer = null;
+        var pending = false;
+        var off = api.subscribe(function(payload) {
+          var ev = payload && payload.event;
+          if (ev !== "sites-changed" && ev !== "site-nodes-changed" && ev !== "tags-changed") return;
+          if (typeof document !== "undefined" && document.visibilityState && document.visibilityState !== "visible") {
+            pending = true;
+            return;
+          }
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(function() {
+            load(true);
+          }, 800);
+        });
+        function onVisible() {
+          if (typeof document !== "undefined" && document.visibilityState === "visible" && pending) {
+            pending = false;
+            load(true);
+          }
+        }
+        if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
+        return function() {
+          if (timer) clearTimeout(timer);
+          if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
+          if (typeof off === "function") off();
+        };
+      }, [api, load]);
+      var options = RANGES.map(function(key) {
+        return { key, label: t["range" + (key === "all" ? "All" : key.replace("d", ""))] };
+      });
+      var optionsShort = RANGES.map(function(key) {
+        return { key, label: t["range" + (key === "all" ? "All" : key.replace("d", "")) + "Short"] };
+      });
+      return {
+        lang,
+        t,
+        ch,
+        cfg,
+        sectionOn,
+        data,
+        err,
+        loading,
+        range,
+        setRange,
+        customFrom,
+        customTo,
+        setCustom,
+        customOk,
+        customHint,
+        todayDay,
+        options,
+        optionsShort,
+        stack: stackRef.current,
+        reload: load
+      };
+    }
+    function StatsStrip(m, spec) {
+      var t = m.t;
+      var ch = m.ch;
+      var picked = spec && spec.rangesShort && m.optionsShort ? m.optionsShort : m.options;
+      if (spec && spec.toolbarMode === "panel") {
+        let openRange = function() {
+          m.stack.push({
+            id: "stats-range",
+            kind: "bottom",
+            title: t.rangeLabel || t.rangeCustom,
+            render: function() {
+              return h2("div", { className: "wbs-statspick" }, h2(ch.RangeSwitch, {
+                options: picked,
+                value: m.customFrom || m.customTo ? null : m.range,
+                onChange: function(key) {
+                  m.setCustom(null);
+                  m.setRange(key);
+                },
+                custom: { from: m.customFrom, to: m.customTo },
+                onCustomChange: function(next) {
+                  m.setCustom({ from: next.from || "", to: next.to || "" });
+                },
+                onCustomClear: function() {
+                  m.setCustom(null);
+                },
+                customHint: m.customHint,
+                today: m.todayDay,
+                fromLabel: t.rangeFrom,
+                toLabel: t.rangeTo,
+                clearLabel: t.rangeClear,
+                customAria: t.rangeCustom,
+                onRefresh: function() {
+                  m.reload(false);
+                },
+                loading: m.loading,
+                generatedAt: m.data && m.data.generatedAt,
+                refreshLabel: t.refresh,
+                timeLabel: t.asOf
+              }));
+            }
+          });
+        };
+        var current = m.customFrom || m.customTo ? t.rangeCustom : (picked.filter(function(o) {
+          return o.key === m.range;
+        })[0] || {}).label || t.range30;
+        return h2(
+          "div",
+          { className: "wbs-strip wbs-strip-compact" },
+          h2(
+            "button",
+            { type: "button", className: "wbs-btn sm", onClick: openRange, "aria-label": t.rangeLabel || t.rangeCustom },
+            h2(Icon2, { name: "filter", size: 14 }),
+            h2("span", null, current)
+          ),
+          h2("button", {
+            type: "button",
+            className: "wbs-btn icononly wbs-iconbtn",
+            title: t.refresh,
+            "aria-label": t.refresh,
+            onClick: function() {
+              m.reload(false);
+            }
+          }, h2(Icon2, { name: "refresh", size: 15 })),
+          m.data && m.data.generatedAt ? h2("span", { className: "wbs-muted" }, t.asOf + " " + m.ch.timeText(m.data.generatedAt)) : null,
+          m.customHint ? h2("span", { className: "wbs-muted" }, m.customHint) : null
+        );
+      }
+      return h2("div", { className: "wbs-strip" }, h2(ScrollStrip, { h: h2, React: React2, label: t.rangeCustom }, h2(ch.RangeSwitch, {
+        options: picked,
+        value: m.customFrom || m.customTo ? null : m.range,
+        onChange: function(key) {
+          m.setCustom(null);
+          m.setRange(key);
+        },
+        custom: { from: m.customFrom, to: m.customTo },
+        onCustomChange: function(next) {
+          m.setCustom({ from: next.from || "", to: next.to || "" });
+        },
+        onCustomClear: function() {
+          m.setCustom(null);
+        },
+        customHint: m.customHint,
+        today: m.todayDay,
+        fromLabel: t.rangeFrom,
+        toLabel: t.rangeTo,
+        clearLabel: t.rangeClear,
+        customAria: t.rangeCustom,
+        onRefresh: function() {
+          m.reload(false);
+        },
+        loading: m.loading,
+        generatedAt: m.data && m.data.generatedAt,
+        refreshLabel: t.refresh,
+        timeLabel: t.asOf
+      })));
+    }
+    function NarrowLists(m, spec) {
+      var t = m.t;
+      var lists = m.data && m.data.lists || {};
+      var Disc = Disclosure();
+      var defs = [
+        { key: "stale", title: t.stale, rows: (lists.stale || []).map(function(r) {
+          return { key: String(r.id), main: r.name, meta: r.ageDays + " " + t.colAge };
+        }), empty: t.noStale },
+        { key: "dup", title: t.duplicates, rows: (lists.duplicates || []).map(function(r) {
+          return { key: String(r.url), main: r.url, meta: String((r.sites || []).length || "") };
+        }), empty: t.noDup },
+        { key: "orphan", title: t.orphans, rows: (lists.orphanSites || []).map(function(r) {
+          return { key: String(r.id), main: r.name, meta: "" };
+        }), empty: t.noOrphan },
+        { key: "emptyNodes", title: t.emptyNodes, rows: (lists.emptyNodes || []).map(function(r) {
+          return { key: String(r.id), main: r.name, meta: r.depth !== void 0 ? t.colDepth + " " + r.depth : "" };
+        }), empty: t.noEmpty }
+      ];
+      return defs.filter(function(d) {
+        return spec[d.key] !== false;
+      }).map(function(d) {
+        return h2(
+          "div",
+          { className: "wbs-nsec", key: d.key },
+          h2(
+            Disc,
+            { title: d.title, meta: d.rows.length ? String(d.rows.length) : "" },
+            d.rows.length ? h2("div", { className: "wbs-nlist" }, d.rows.map(function(r) {
+              return h2(
+                "div",
+                { className: "wbs-nrow", key: r.key },
+                h2("span", { className: "wbs-nrow-main", title: r.main }, r.main),
+                r.meta ? h2("span", { className: "wbs-nrow-meta" }, r.meta) : null
+              );
+            })) : h2("div", { className: "wbs-nempty" }, d.empty)
+          )
+        );
+      });
+    }
+    function colsOf(all, keep) {
+      if (!keep) return all;
+      return all.filter(function(c) {
+        return keep.indexOf(c.key) >= 0;
+      });
+    }
+    function Kpis(m, extraCls) {
+      var t = m.t;
+      var ch = m.ch;
+      var totals = m.data.totals;
+      var rates = m.data.rates || {};
+      var tagMissing = rates.tagCoverage === null || rates.tagCoverage === void 0;
+      return h2(
+        "div",
+        { key: "kpi", className: "wbs-kpis" + (extraCls ? " " + extraCls : "") },
+        h2(ch.Kpi, { label: t.sites, icon: "globe", value: totals.sites, hint: t.current, lang: m.lang }),
+        h2(ch.Kpi, { label: t.bindable, icon: "link", value: totals.bindable, hint: ch.pct(rates.bindableRatio) + " " + t.ofTotal, lang: m.lang }),
+        h2(ch.Kpi, { label: t.tagged, icon: "tag", value: tagMissing ? "\u2014" : totals.tagged, hint: tagMissing ? t.noTagDomain : ch.pct(rates.tagCoverage) + " " + t.ofTotal, lang: m.lang }),
+        h2(ch.Kpi, { label: t.coverage, icon: "pie", value: tagMissing ? "\u2014" : ch.pct(rates.tagCoverage), hint: t.current, tone: tagMissing ? "" : "ok", lang: m.lang }),
+        h2(ch.Kpi, { label: t.nodes, icon: "folder", value: totals.nodes, hint: t.current, lang: m.lang }),
+        h2(ch.Kpi, { label: t.noLink, icon: "unlink", value: totals.noLink, hint: ch.pct(rates.linkCoverage) + " " + t.ofTotal, tone: totals.noLink > 0 ? "warn" : "", lang: m.lang }),
+        h2(ch.Kpi, { label: t.multiLink, icon: "layers", value: totals.multiLink, hint: t.current, lang: m.lang }),
+        h2(ch.Kpi, { label: t.newSites, icon: "plus", value: totals.newSites, hint: t.inRange, lang: m.lang })
+      );
+    }
+    function ChartCards(m, spec) {
+      var t = m.t;
+      var ch = m.ch;
+      var data = m.data;
+      var b = data.breakdowns || {};
+      var rates = data.rates || {};
+      var tagMissing = rates.tagCoverage === null || rates.tagCoverage === void 0;
+      var out = [];
+      if (spec.links !== false) out.push(h2(
+        ch.Card,
+        { key: "links", span: spec.links, title: t.links, note: t.linksNote },
+        h2(ch.Donut, {
+          data: (b.links || []).map(function(x, i) {
+            return { key: x.key, label: x.label, count: x.count, color: ch.colors[i] };
+          }),
+          total: data.totals.sites,
+          lang: m.lang,
+          centerLabel: t.sites,
+          aria: (b.links || []).map(function(x) {
+            return x.label + " " + x.count;
+          }).join("\uFF0C")
+        })
+      ));
+      if (spec.fresh !== false) out.push(h2(
+        ch.Card,
+        { key: "fresh", span: spec.fresh, title: t.freshness, note: t.freshnessNote },
+        h2(ch.Histogram, { data: b.freshness || [], lang: m.lang, color: ch.colors[2] })
+      ));
+      if (spec.nodes !== false) out.push(h2(
+        ch.Card,
+        { key: "nodes", span: spec.nodes, title: t.nodeDist, note: t.nodeNote },
+        h2(ch.BarList, {
+          data: (data.rankings && data.rankings.topNodes || []).map(function(x) {
+            return { key: x.id, label: x.name, value: x.subtree, title: x.name };
+          }),
+          lang: m.lang,
+          color: ch.colors[0]
+        })
+      ));
+      if (spec.trend !== false) out.push(h2(
+        ch.Card,
+        { key: "trend", span: spec.trend, title: t.trend, note: t.trendNote },
+        h2(ch.Trend, {
+          data: data.trend || [],
+          lang: m.lang,
+          series: [
+            { key: "sites", label: t.siteSeries, color: ch.colors[0] },
+            { key: "nodes", label: t.nodeSeries, color: ch.colors[1] }
+          ]
+        })
+      ));
+      if (spec.topTags !== false) out.push(h2(
+        ch.Card,
+        { key: "topTags", span: spec.topTags, title: t.topTags, note: t.topTagsNote },
+        tagMissing ? h2(ch.Empty, { text: t.noTagDomain }) : h2(ch.BarList, {
+          data: (data.rankings && data.rankings.topTags || []).map(function(x) {
+            return { key: x.id, label: x.name, value: x.count, title: x.name };
+          }),
+          lang: m.lang,
+          color: ch.colors[4]
+        })
+      ));
+      return out;
+    }
+    function TableCards(m, spec) {
+      var t = m.t;
+      var ch = m.ch;
+      var data = m.data;
+      var lists = data.lists || {};
+      var out = [];
+      if (spec.stale !== false) out.push(h2(
+        ch.Card,
+        { key: "stale", span: spec.stale, title: t.stale, note: t.staleNote },
+        h2(ch.DataTable, {
+          rows: lists.stale || [],
+          lang: m.lang,
+          empty: t.noStale,
+          columns: colsOf([
+            { key: "name", label: t.colName },
+            { key: "ageDays", label: t.colAge, num: true },
+            { key: "updatedAt", label: t.colUpdated, render: function(r) {
+              return ch.dateText(r.updatedAt);
+            } }
+          ], spec.cols && spec.cols.stale)
+        })
+      ));
+      if (spec.dup !== false) out.push(h2(
+        ch.Card,
+        { key: "dup", span: spec.dup, title: t.duplicates, note: t.duplicatesNote },
+        h2(ch.DataTable, {
+          rows: lists.duplicates || [],
+          lang: m.lang,
+          empty: t.noDup,
+          columns: colsOf([
+            { key: "url", label: t.colUrl, render: function(r) {
+              return h2("span", { title: r.url }, String(r.url).slice(0, 46) + (String(r.url).length > 46 ? "\u2026" : ""));
+            } },
+            { key: "sites", label: t.colSites, render: function(r) {
+              return (r.sites || []).map(function(s) {
+                return s.name;
+              }).join("\u3001");
+            } }
+          ], spec.cols && spec.cols.dup)
+        })
+      ));
+      if (spec.orphan !== false) out.push(h2(
+        ch.Card,
+        { key: "orphan", span: spec.orphan, title: t.orphans, note: t.orphansNote },
+        h2(ch.DataTable, {
+          rows: lists.orphanSites || [],
+          lang: m.lang,
+          empty: t.noOrphan,
+          columns: [{ key: "name", label: t.colName }]
+        })
+      ));
+      if (spec.emptyNodes !== false) out.push(h2(
+        ch.Card,
+        { key: "emptyNodes", span: spec.emptyNodes, title: t.emptyNodes, note: t.emptyNodesNote },
+        h2(ch.DataTable, {
+          rows: lists.emptyNodes || [],
+          lang: m.lang,
+          empty: t.noEmpty,
+          columns: colsOf([
+            { key: "name", label: t.colName },
+            { key: "depth", label: t.colDepth, num: true }
+          ], spec.cols && spec.cols.emptyNodes)
+        })
+      ));
+      return out;
+    }
+    function StatsFrame(m, spec) {
+      var ch = m.ch;
+      var t = m.t;
+      var children = [];
+      if (!m.data && m.loading) children.push(h2(ch.Skeleton, { key: "sk" }));
+      if (!m.data && !m.loading && m.err) children.push(h2(ch.Card, { key: "err", span: 12 }, h2(ch.Empty, { text: t.loadFail })));
+      if (m.data && m.data.totals) {
+        if (spec.kpis !== false && m.cfg["stats.showKpi"] !== false) children.push(Kpis(m, spec.kpisCls));
+        if (m.data.totals.sites === 0 && m.data.totals.nodes === 0) {
+          children.push(h2(ch.Card, { key: "empty", span: 12 }, h2(ch.Empty, { text: t.noData })));
+        } else {
+          children = children.concat(ChartCards(m, spec).filter(function(node) {
+            return m.sectionOn(node.key);
+          }));
+          var detail = spec.lists ? NarrowLists(m, spec) : TableCards(m, spec);
+          children = children.concat(detail.filter(function(node) {
+            return m.sectionOn(node.key);
+          }));
+        }
+        children.push(h2(ch.Warnings, { key: "warn", items: m.data.warnings || [] }));
+      }
+      var frame = h2(
+        "div",
+        { className: "wbs-stats" + (spec.frameCls ? " " + spec.frameCls : "") },
+        StatsStrip(m, spec),
+        m.err && m.data ? h2(ch.ErrorBar, { message: m.err, onRetry: function() {
+          m.reload(false);
+        }, retryLabel: t.retry }) : null,
+        h2("div", { className: "wbs-sgrid" + (spec.gridCls ? " " + spec.gridCls : "") }, children)
+      );
+      return spec.toolbarMode === "panel" ? h2(PanelHost, { h: h2, React: React2, store: m.stack }, frame) : frame;
+    }
+    module2.exports = {
+      COPY,
+      RANGES,
+      CFG_FALLBACK,
+      useStats,
+      StatsFrame
+    };
+  }
+});
+
+// packages/addons/sites/client/views/stats.cjs
+var require_stats = __commonJS({
+  "packages/addons/sites/client/views/stats.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var parts = require_stats_parts();
+    var useStats = parts.useStats;
+    var StatsFrame = parts.StatsFrame;
+    var CFG_FALLBACK = parts.CFG_FALLBACK;
+    var WIDE = {
+      kpis: true,
+      links: 4,
+      fresh: 4,
+      nodes: 4,
+      trend: 8,
+      topTags: 4,
+      stale: 6,
+      dup: 6,
+      orphan: 6,
+      emptyNodes: 6
+    };
+    var MID = {
+      kpis: true,
+      kpisCls: "wbs-kpis-2",
+      links: 12,
+      fresh: 12,
+      nodes: 12,
+      trend: 12,
+      topTags: 12,
+      stale: 12,
+      dup: 12,
+      orphan: 12,
+      emptyNodes: 12,
+      cols: { stale: ["name", "ageDays"], dup: ["url"], emptyNodes: ["name"] }
+    };
+    var NARROW = {
+      kpis: true,
+      kpisCls: "wbs-kpis-2",
+      links: 1,
+      fresh: 1,
+      nodes: 1,
+      trend: 1,
+      topTags: 1,
+      lists: true,
+      stale: true,
+      dup: true,
+      orphan: true,
+      emptyNodes: true,
+      rangesShort: true,
+      toolbarMode: "panel",
+      frameCls: "wbs-stats-narrow",
+      gridCls: "wbs-sgrid-1"
+    };
+    var SHORT = {
+      kpis: true,
+      kpisCls: "wbs-kpis-2",
+      links: 1,
+      fresh: 1,
+      nodes: 1,
+      trend: false,
+      topTags: 1,
+      lists: true,
+      stale: true,
+      dup: true,
+      orphan: true,
+      emptyNodes: true,
+      rangesShort: true,
+      toolbarMode: "panel",
+      frameCls: "wbs-stats-short",
+      gridCls: "wbs-sgrid-2"
+    };
+    function StatsWide(props) {
+      var m = useStats(props);
+      return StatsFrame(m, WIDE);
+    }
+    function StatsMid(props) {
+      var m = useStats(props);
+      return StatsFrame(m, MID);
+    }
+    function StatsNarrow(props) {
+      var m = useStats(props);
+      return StatsFrame(m, NARROW);
+    }
+    function StatsShort(props) {
+      var m = useStats(props);
+      return StatsFrame(m, SHORT);
+    }
+    module2.exports = {
+      SitesStatsView: kit.withConfig(StatsWide, CFG_FALLBACK),
+      SitesStatsMid: kit.withConfig(StatsMid, CFG_FALLBACK),
+      SitesStatsNarrow: kit.withConfig(StatsNarrow, CFG_FALLBACK),
+      SitesStatsShort: kit.withConfig(StatsShort, CFG_FALLBACK)
+    };
+  }
+});
+
+// packages/addons/sites/client/views/parts/topbar.cjs
+var require_topbar = __commonJS({
+  "packages/addons/sites/client/views/parts/topbar.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    function Crumbs(p) {
+      var lang = p.lang;
+      var current = p.current || { id: "0", path: [] };
+      var path = current.path || [];
+      return h2(
+        "div",
+        {
+          className: "wbs-crumbs",
+          ref: p.crumbsRef,
+          onWheel: function(e) {
+            var box = e.currentTarget;
+            if (box.scrollWidth > box.clientWidth) {
+              box.scrollLeft += e.deltaY;
+              e.stopPropagation();
+            }
+          }
+        },
+        h2("button", {
+          className: "wbs-crumb home" + (current.id === "0" ? " cur" : ""),
+          title: text(lang, "all"),
+          "aria-label": text(lang, "all"),
+          onClick: function() {
+            p.onHome();
+          }
+        }, h2(Icon2, { name: "house", size: 13 })),
+        path.map(function(node, i) {
+          var last = i === path.length - 1;
+          return h2(
+            React2.Fragment,
+            { key: String(node.id) },
+            h2("span", { className: "wbs-sep", "aria-hidden": "true" }, h2(Icon2, { name: "chevron-right", size: 11 })),
+            h2("button", {
+              className: "wbs-crumb" + (last ? " cur" : ""),
+              title: node.name,
+              onClick: function() {
+                p.onCrumb(node, i);
+              }
+            }, h2(Icon2, { name: last ? "folder-open" : "folder", size: 12 }), h2("span", null, node.name))
+          );
+        })
+      );
+    }
+    function SearchBox(p) {
+      var lang = p.lang;
+      return h2(
+        "div",
+        { className: "wbs-search" },
+        h2("input", {
+          value: p.value,
+          placeholder: text(lang, "search"),
+          "aria-label": text(lang, "search"),
+          onChange: function(e) {
+            p.onInput(e.target.value);
+          },
+          onKeyDown: function(e) {
+            if (e.key === "Enter") p.onSubmit();
+          }
+        }),
+        h2("button", { type: "button", title: text(lang, "search"), "aria-label": text(lang, "search"), onClick: p.onSubmit }, h2(Icon2, { name: "search", size: 14 })),
+        p.value ? h2("button", { type: "button", title: text(lang, "close"), "aria-label": text(lang, "close"), onClick: p.onClear }, h2(Icon2, { name: "x", size: 14 })) : null
+      );
+    }
+    function IconAction(p) {
+      var pressed = p.pressed === void 0 ? p.on : p.pressed;
+      return h2(
+        "button",
+        {
+          type: "button",
+          className: "wbs-btn icononly wbs-iconbtn" + (p.on ? " on" : "") + (p.primary ? " primary" : ""),
+          title: p.label,
+          "aria-label": p.label,
+          "aria-pressed": pressed === void 0 ? void 0 : pressed ? "true" : "false",
+          ref: p.btnRef,
+          onClick: p.onClick
+        },
+        h2(Icon2, { name: p.icon, size: 16 }),
+        h2("span", { className: "wbs-sr" }, p.label),
+        p.badge ? h2("span", { className: "wbs-badge", "aria-hidden": "true" }, p.badge) : null
+      );
+    }
+    function SelectBar(p) {
+      var lang = p.lang;
+      return h2(
+        "div",
+        { className: "wbs-topbar wbs-selbar" },
+        h2(
+          "button",
+          { type: "button", className: "wbs-btn icononly wbs-iconbtn", title: text(lang, "exitSelect"), "aria-label": text(lang, "exitSelect"), onClick: p.onExit },
+          h2(Icon2, { name: "x", size: 16 }),
+          h2("span", { className: "wbs-sr" }, text(lang, "exitSelect"))
+        ),
+        h2("span", { className: "wbs-selcount", "aria-live": "polite" }, text(lang, "selectTitle", { n: p.count })),
+        h2("div", { className: "wbs-grow" }),
+        h2(
+          "button",
+          { type: "button", className: "wbs-btn sm", onClick: p.onToggleAll },
+          h2(Icon2, { name: p.allSelected ? "check" : "check-square", size: 13 }),
+          text(lang, "selectAll")
+        )
+      );
+    }
+    module2.exports = { Crumbs, SearchBox, IconAction, SelectBar };
+  }
+});
+
+// packages/addons/sites/client/views/parts/tree-pane.cjs
+var require_tree_pane = __commonJS({
+  "packages/addons/sites/client/views/parts/tree-pane.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var IT2 = require_icon_toggle();
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    function nodeOf(m, node, depth, pick) {
+      var lang = m.lang;
+      var open = !!m.tree.expanded[node.id];
+      var choose = pick || function(id) {
+        m.selectDir(id);
+      };
+      var list = m.tree.kids[node.id] || [];
+      var drag = m.move.nodeProps(node);
+      return h2(
+        "div",
+        { key: node.id },
+        h2(
+          "div",
+          Object.assign({
+            className: "wbs-node" + (m.current.id === String(node.id) ? " active" : ""),
+            style: { paddingLeft: 4 + depth * 14 }
+          }, drag),
+          h2("span", { className: "wbs-caret" + (open ? " open" : ""), onClick: function(e) {
+            e.stopPropagation();
+            m.tree.toggleNode(node);
+          } }, h2(Icon2, { name: "chevron-right", size: 13 })),
+          h2("span", { className: "wbs-node-ico" }, h2(Icon2, { name: open ? "folder-open" : "folder", size: 13 })),
+          h2("span", { className: "wbs-node-name", onClick: function() {
+            choose(String(node.id));
+          }, title: node.name }, node.name),
+          h2(
+            "span",
+            { className: "wbs-node-actions" },
+            h2("button", { className: "wbs-mini", title: text(lang, "addChild"), "aria-label": text(lang, "addChild"), onClick: function(e) {
+              e.stopPropagation();
+              m.openDirDlg({ mode: "create", parentId: String(node.id), name: "" });
+            } }, h2(Icon2, { name: "plus", size: 13 })),
+            h2("button", { className: "wbs-mini", title: text(lang, "rename"), "aria-label": text(lang, "rename"), onClick: function(e) {
+              e.stopPropagation();
+              m.openDirDlg({ mode: "rename", id: String(node.id), name: node.name });
+            } }, h2(Icon2, { name: "edit", size: 13 })),
+            h2("button", { className: "wbs-mini", title: text(lang, "remove"), "aria-label": text(lang, "remove"), onClick: function(e) {
+              e.stopPropagation();
+              m.openDirDlg({ mode: "delete", id: String(node.id), name: node.name });
+            } }, h2(Icon2, { name: "trash", size: 13 }))
+          )
+        ),
+        open ? list.map(function(child) {
+          return nodeOf(m, child, depth + 1, pick);
+        }) : null
+      );
+    }
+    function TreePane(p) {
+      var m = p.m;
+      var lang = m.lang;
+      return h2(
+        "aside",
+        { className: "wbs-tree" },
+        h2(
+          "div",
+          { className: "wbs-tree-top" },
+          h2("span", { className: "wbs-tree-title" }, h2(Icon2, { name: "folder-tree", size: 13 }), text(lang, "directory")),
+          h2("span", { className: "wbs-grow" }),
+          h2(IT2.IconToggle, {
+            h: h2,
+            on: m.move.moveMode,
+            icon: h2(Icon2, { name: "move", size: 14 }),
+            label: text(lang, "moveMode"),
+            title: text(lang, "moveModeTip"),
+            onClick: function(next) {
+              m.move.setMoveMode(next);
+            }
+          }),
+          h2("button", { className: "wbs-mini", title: text(lang, "addDir"), "aria-label": text(lang, "addDir"), onClick: function() {
+            m.openDirDlg({ mode: "create", parentId: "0", name: "" });
+          } }, h2(Icon2, { name: "folder-plus", size: 13 })),
+          h2("button", { className: "wbs-mini", title: text(lang, "refresh"), "aria-label": text(lang, "refresh"), onClick: m.tree.refreshTree }, h2(Icon2, { name: "refresh", size: 13 })),
+          p.showCollapse ? h2("button", { className: "wbs-mini", title: text(lang, "collapseTree"), "aria-label": text(lang, "collapseTree"), onClick: function() {
+            m.collapseTree(true);
+          } }, h2(Icon2, { name: "chevron-left", size: 13 })) : null
+        ),
+        h2(
+          "div",
+          { className: "wbs-tree-scroll" },
+          (m.tree.kids["0"] || []).map(function(node) {
+            return nodeOf(m, node, 1, p.pick);
+          }),
+          m.move.moveMode ? h2("div", {
+            className: "wbs-rootdrop" + (m.move.rootOver ? " over" : ""),
+            onDragOver: function(e) {
+              e.preventDefault();
+              m.move.setRootOver(true);
+            },
+            onDragLeave: function() {
+              m.move.setRootOver(false);
+            },
+            onDrop: m.move.onDropRoot
+          }, text(lang, "rootDrop")) : null
+        )
+      );
+    }
+    function TreeSheet(p) {
+      var m = p.m;
+      var lang = m.lang;
+      function pick(id) {
+        m.selectDir(id);
+        m.closePanel("sites-tree");
+      }
+      return h2(
+        "div",
+        { className: "wbs-tree-sheet" },
+        h2(
+          "div",
+          {
+            className: "wbs-node wbs-node-root" + (m.current.id === "0" ? " active" : ""),
+            onClick: function() {
+              pick("0");
+            }
+          },
+          h2("span", { className: "wbs-node-ico" }, h2(Icon2, { name: "house", size: 13 })),
+          h2("span", { className: "wbs-node-name" }, text(lang, "all"))
+        ),
+        TreePane({ m, pick })
+      );
+    }
+    module2.exports = { TreePane, TreeSheet };
+  }
+});
+
+// wb-shared:dropdown-select
+var require_dropdown_select = __commonJS({
+  "wb-shared:dropdown-select"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adropdown-select \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "dropdown-select")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 dropdown-select\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["dropdown-select"];
+  }
+});
+
+// packages/addons/sites/client/views/parts/list-view.cjs
+var require_list_view = __commonJS({
+  "packages/addons/sites/client/views/parts/list-view.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var DS = require_dropdown_select();
+    function TableView(p) {
+      var lang = p.lang;
+      var sites = p.sites || [];
+      var tagsVisible = !!p.tagsVisible;
+      var full = p.columns !== "mid";
+      var colCount = (tagsVisible ? 1 : 0) + (full ? 5 : 4) + 1;
+      return h2(
+        "div",
+        { className: "wbs-tablewrap" },
+        h2(
+          "table",
+          { className: "wbs-table" + (full ? "" : " wbs-table-mid") },
+          h2(
+            "colgroup",
+            null,
+            h2("col", { style: { width: 34 } }),
+            h2("col", null),
+            tagsVisible ? h2("col", { style: { width: 200 } }) : null,
+            full ? h2("col", { style: { width: 96 } }) : null,
+            h2("col", { style: { width: 96 } }),
+            h2("col", { style: { width: full ? 252 : 148 } })
+          ),
+          h2(
+            "thead",
+            null,
+            h2(
+              "tr",
+              null,
+              h2("th", null, h2("input", { type: "checkbox", checked: p.allSelected, onChange: p.onToggleAll, "aria-label": text(lang, "selectAll") })),
+              h2("th", null, text(lang, "siteCol")),
+              tagsVisible ? h2("th", { className: "wbs-c-tags" }, text(lang, "tagCol")) : null,
+              full ? h2(
+                "th",
+                { className: "wbs-th-sort wbs-c-create" + (p.sortCol === "create_time" ? " on" : ""), onClick: function() {
+                  p.onSort("create_time");
+                } },
+                h2("span", { className: "wbs-th-label" }, text(lang, "createTime"), p.sortIcon("create_time"))
+              ) : null,
+              h2(
+                "th",
+                { className: "wbs-th-sort wbs-c-update" + (p.sortCol === "update_time" ? " on" : ""), onClick: function() {
+                  p.onSort("update_time");
+                } },
+                h2("span", { className: "wbs-th-label" }, text(lang, "updateTime"), p.sortIcon("update_time"))
+              ),
+              h2("th", null, text(lang, "actions"))
+            )
+          ),
+          h2(
+            "tbody",
+            null,
+            p.loading ? h2("tr", null, h2("td", { colSpan: colCount }, h2("div", { className: "wbs-loading" }, text(lang, "loading")))) : null,
+            !p.loading && !sites.length ? h2("tr", null, h2(
+              "td",
+              { colSpan: colCount },
+              h2(
+                "div",
+                { className: "wbs-empty" },
+                h2("span", { className: "wbs-empty-ico" }, h2(Icon2, { name: p.filtered ? "filter" : "folder-open", size: 24 })),
+                h2("b", null, p.filtered ? text(lang, "filteredEmpty") : text(lang, "empty")),
+                p.filtered ? h2("button", { type: "button", className: "wbs-btn sm", onClick: p.onClearFilter }, text(lang, "clearFilter")) : h2("span", null, text(lang, "emptyHint"))
+              )
+            )) : null,
+            !p.loading ? sites.map(function(s) {
+              var row = h2(
+                "tr",
+                { key: s.id },
+                h2("td", null, h2("input", { type: "checkbox", checked: !!p.selected[s.id], onChange: function() {
+                  p.onToggleSelect(s);
+                }, "aria-label": text(lang, "pick") })),
+                // 站名左侧的行锚图标：有默认链接用 globe、没有用 link（语义同站点本身，不取远端 favicon）。
+                // 图标与名称放在同一行容器里，名称仍占满剩余宽度并保留省略号，三档表格一致。
+                h2(
+                  "td",
+                  null,
+                  h2(
+                    "div",
+                    { className: "wbs-site-line" },
+                    h2("span", { className: "wbs-site-ico" }, h2(Icon2, { name: s.defaultLink ? "globe" : "link", size: 13 })),
+                    p.onOpenName ? h2("button", { type: "button", className: "wbs-site-name as-link", title: s.siteName, onClick: function() {
+                      p.onOpenName(s);
+                    } }, s.siteName) : s.defaultLink ? h2("a", { className: "wbs-site-name", href: s.defaultLink, target: "_blank", rel: "noreferrer noopener", title: s.defaultLink }, s.siteName) : h2("div", { className: "wbs-site-name", title: s.siteName }, s.siteName)
+                  ),
+                  s.description ? h2("div", { className: "wbs-site-desc", title: s.description }, s.description) : null
+                ),
+                tagsVisible ? h2("td", { className: "wbs-c-tags" }, s.tags && s.tags.length ? h2("div", {
+                  className: "wbs-tagstrip",
+                  onWheel: function(e) {
+                    if (e.currentTarget.scrollWidth > e.currentTarget.clientWidth) {
+                      e.currentTarget.scrollLeft += e.deltaY;
+                      e.stopPropagation();
+                    }
+                  }
+                }, s.tags.map(function(t) {
+                  return h2("span", { className: "wbs-chip", key: t.id, title: t.name }, t.name);
+                })) : h2("span", { className: "wbs-muted" }, "\u2014")) : null,
+                full ? h2("td", { className: "wbs-muted wbs-c-create" }, s.createTime || "\u2014") : null,
+                h2("td", { className: "wbs-muted wbs-c-update" }, s.updateTime || "\u2014"),
+                h2("td", null, p.renderActions(s))
+              );
+              if (!p.expandable || p.expandedId !== s.id) return row;
+              return h2(
+                React2.Fragment,
+                { key: s.id + ":detail" },
+                row,
+                h2("tr", { className: "wbs-expand" }, h2("td", { colSpan: colCount }, p.renderDetail(s)))
+              );
+            }) : null
+          )
+        )
+      );
+    }
+    function Pager(p) {
+      var lang = p.lang;
+      return h2(
+        "div",
+        { className: "wbs-pager" },
+        h2("span", null, text(lang, "total", { n: p.total })),
+        h2("button", {
+          type: "button",
+          className: "wbs-btn sm icononly",
+          title: text(lang, "prev"),
+          "aria-label": text(lang, "prev"),
+          disabled: p.page <= 1,
+          onClick: function() {
+            p.onPage(Math.max(1, p.page - 1));
+          }
+        }, h2(Icon2, { name: "chevron-left", size: 14 })),
+        h2("span", { className: "wbs-pager-pos" }, p.page + " / " + p.pages),
+        h2("button", {
+          type: "button",
+          className: "wbs-btn sm icononly",
+          title: text(lang, "next"),
+          "aria-label": text(lang, "next"),
+          disabled: p.page >= p.pages,
+          onClick: function() {
+            p.onPage(Math.min(p.pages, p.page + 1));
+          }
+        }, h2(Icon2, { name: "chevron-right", size: 14 })),
+        p.showPageSize === false ? null : h2(DS.Select, {
+          value: p.pageSize,
+          "aria-label": text(lang, "perPage"),
+          onChange: function(e) {
+            p.onPageSize(Number(e.target.value));
+          }
+        }, [16, 30, 50].map(function(n) {
+          return h2("option", { key: n, value: n }, n + " / \u9875");
+        }))
+      );
+    }
+    function LoadMore(p) {
+      var lang = p.lang;
+      return h2(
+        "div",
+        { className: "wbs-loadmore" },
+        h2("span", { className: "wbs-muted" }, text(lang, "shownItems", { n: (p.sites || []).length, m: p.total })),
+        p.hasMore ? h2(
+          "button",
+          { type: "button", className: "wbs-btn sm", disabled: !!p.loading, onClick: p.onLoadMore },
+          h2(Icon2, { name: p.loading ? "loader" : "chevron-down", size: 13 }),
+          text(lang, "loadMore")
+        ) : null
+      );
+    }
+    module2.exports = { TableView, Pager, LoadMore };
+  }
+});
+
+// wb-shared:sticky-bar
+var require_sticky_bar = __commonJS({
+  "wb-shared:sticky-bar"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Asticky-bar \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "sticky-bar")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 sticky-bar\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["sticky-bar"];
+  }
+});
+
+// wb-shared:filter-checklist
+var require_filter_checklist = __commonJS({
+  "wb-shared:filter-checklist"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Afilter-checklist \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "filter-checklist")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 filter-checklist\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["filter-checklist"];
+  }
+});
+
+// wb-shared:clipboard
+var require_clipboard = __commonJS({
+  "wb-shared:clipboard"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aclipboard \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "clipboard")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 clipboard\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["clipboard"];
+  }
+});
+
+// packages/addons/sites/client/views/panels/more-panel.cjs
+var require_more_panel = __commonJS({
+  "packages/addons/sites/client/views/panels/more-panel.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var Slot = kit.Slot;
+    var cardVisibleLinks = kit.cardVisibleLinks;
+    var clipboard = require_clipboard();
+    function Row(p) {
+      return h2(
+        "button",
+        {
+          type: "button",
+          className: "wbs-panelrow" + (p.danger ? " danger" : "") + (p.disabled ? " is-disabled" : ""),
+          disabled: !!p.disabled,
+          onClick: p.onClick
+        },
+        h2("span", { className: "wbs-panelrow-ico" }, h2(Icon2, { name: p.icon, size: 16 })),
+        h2("span", { className: "wbs-panelrow-label" }, p.label),
+        p.meta ? h2("span", { className: "wbs-panelrow-meta" }, p.meta) : null
+      );
+    }
+    function LinkRow(p) {
+      return h2(
+        "a",
+        {
+          className: "wbs-panelrow",
+          href: p.href,
+          target: "_blank",
+          rel: "noreferrer noopener",
+          title: p.href,
+          onClick: function() {
+            if (p.onAfter) p.onAfter();
+          }
+        },
+        h2("span", { className: "wbs-panelrow-ico" }, h2(Icon2, { name: "external", size: 16 })),
+        h2("span", { className: "wbs-panelrow-label" }, p.label),
+        h2("span", { className: "wbs-panelrow-meta" }, p.meta || "")
+      );
+    }
+    function openSiteDetail(p) {
+      var lang = p.lang || "zh";
+      var s = p.site;
+      var links = s.siteLinks || [];
+      var dirs = s.dirs || [];
+      function run(fn) {
+        return function() {
+          p.store.pop("sites-detail");
+          fn(s);
+        };
+      }
+      p.store.push({
+        id: "sites-detail",
+        kind: "full",
+        title: s.siteName,
+        render: function() {
+          return h2(
+            "div",
+            { className: "wbs-sheet wbs-linklist" },
+            s.defaultLink ? LinkRow({
+              href: s.defaultLink,
+              label: text(lang, "openLink"),
+              meta: s.defaultLink,
+              onAfter: function() {
+                p.store.pop("sites-detail");
+              }
+            }) : Row({ icon: "external", label: text(lang, "noLinkYet"), disabled: true }),
+            s.description ? h2(
+              "div",
+              { className: "wbs-detail-sec" },
+              h2("div", { className: "wbs-filter-title" }, text(lang, "desc")),
+              h2("div", { className: "wbs-detail-desc" }, s.description)
+            ) : null,
+            s.tags && s.tags.length ? h2(
+              "div",
+              { className: "wbs-detail-sec" },
+              h2("div", { className: "wbs-filter-title" }, text(lang, "tagCol")),
+              h2("div", { className: "wbs-tagstrip" }, s.tags.map(function(t) {
+                return h2("span", { className: "wbs-chip", key: t.id, title: t.name }, t.name);
+              }))
+            ) : null,
+            h2(
+              "div",
+              { className: "wbs-detail-sec" },
+              h2("div", { className: "wbs-filter-title" }, text(lang, "links"), " (", String(links.length), ")"),
+              links.length ? h2("div", { className: "wbs-linklist-body" }, links.map(function(l, i) {
+                return h2(
+                  "div",
+                  { className: "wbs-linkrow-line" + (l.isDefault ? " def" : ""), key: i },
+                  h2(
+                    "div",
+                    { className: "wbs-linkrow-desc" },
+                    l.isDefault ? h2(Icon2, { name: "star", size: 12 }) : null,
+                    h2("span", null, l.description || "\u2014")
+                  ),
+                  h2(
+                    "div",
+                    { className: "wbs-linkrow-url" },
+                    l.link ? h2("a", { href: l.link, target: "_blank", rel: "noreferrer noopener" }, l.link) : h2("span", { className: "wbs-muted" }, "\u2014"),
+                    l.link ? h2("button", {
+                      type: "button",
+                      className: "wbs-btn sm",
+                      title: text(lang, "copyLink"),
+                      "aria-label": text(lang, "copyLink"),
+                      onClick: function() {
+                        clipboard.copyText(l.link).then(function(ok) {
+                          if (p.showToast) p.showToast(ok ? text(lang, "copied") : text(lang, "opFail", { msg: "" }));
+                        }).catch(function() {
+                        });
+                      }
+                    }, h2(Icon2, { name: "copy", size: 13 })) : null
+                  )
+                );
+              })) : h2("div", { className: "wbs-muted" }, text(lang, "noLinkYet"))
+            ),
+            h2(
+              "div",
+              { className: "wbs-detail-sec" },
+              h2("div", { className: "wbs-filter-title" }, text(lang, "dirs")),
+              dirs.length ? h2("div", { className: "wbs-dirpath" }, dirs.map(function(d) {
+                var label = (d.path || []).map(function(x) {
+                  return x.name;
+                }).join(" / ");
+                return h2("div", { key: d.id }, h2(Icon2, { name: "folder", size: 12 }), h2("span", null, label || d.name || "\u2014"));
+              })) : h2("div", { className: "wbs-muted" }, text(lang, "noDirs"))
+            ),
+            h2(Slot, {
+              slot: "item.actions",
+              item: { kind: "site", id: s.id, title: s.siteName },
+              lang,
+              ownerId: "wb-addon-sites"
+            })
+          );
+        },
+        footer: function(rr) {
+          return h2(
+            "div",
+            { className: "wbs-form-foot" },
+            h2("button", { type: "button", className: "wbs-btn", onClick: function() {
+              rr.close();
+            } }, text(lang, "close")),
+            h2("div", { className: "wbs-grow" }),
+            h2(
+              "button",
+              { type: "button", className: "wbs-btn", onClick: run(p.onSelect) },
+              h2(Icon2, { name: "check-square", size: 13 }),
+              text(lang, "pick")
+            ),
+            h2(
+              "button",
+              { type: "button", className: "wbs-btn", onClick: run(p.onEdit) },
+              h2(Icon2, { name: "edit", size: 13 }),
+              text(lang, "edit")
+            ),
+            h2(
+              "button",
+              { type: "button", className: "wbs-btn danger", onClick: run(p.onDelete) },
+              h2(Icon2, { name: "trash", size: 13 }),
+              text(lang, "del")
+            )
+          );
+        }
+      });
+    }
+    function openMenu(p) {
+      var lang = p.lang || "zh";
+      function run(fn) {
+        return function() {
+          p.store.pop("sites-menu");
+          fn();
+        };
+      }
+      p.store.push({
+        id: "sites-menu",
+        kind: "bottom",
+        title: text(lang, "more"),
+        render: function() {
+          return h2(
+            "div",
+            { className: "wbs-sheet" },
+            Row({ icon: "plus", label: text(lang, "newSite"), onClick: run(p.onCreate) }),
+            Row({ icon: "folder-tree", label: text(lang, "directory"), meta: p.currentLabel || "", onClick: run(p.onTree) }),
+            Row({ icon: "search", label: text(lang, "searchTitle"), onClick: run(p.onSearch) }),
+            Row({
+              icon: "filter",
+              label: text(lang, "filterTitle"),
+              meta: p.filterLabel || "",
+              onClick: run(p.onFilter)
+            }),
+            Row({ icon: "check-square", label: text(lang, "pick"), onClick: run(p.onSelect) }),
+            p.selectedCount ? Row({ icon: "trash", label: text(lang, "deleteSelected") + " (" + p.selectedCount + ")", danger: true, onClick: run(p.onDeleteSelected) }) : null
+          );
+        }
+      });
+    }
+    function openAllLinks(p) {
+      var lang = p.lang || "zh";
+      var s = p.site;
+      var info = cardVisibleLinks(s);
+      p.store.push({
+        id: "sites-links",
+        kind: "full",
+        title: text(lang, "linkListTitle"),
+        render: function(rr) {
+          return h2(
+            "div",
+            { className: "wbs-sheet wbs-linklist" },
+            h2(
+              "div",
+              { className: "wbs-linklist-head" },
+              h2("div", { className: "wbs-linklist-name", title: s.siteName }, s.siteName),
+              h2("div", { className: "wbs-muted" }, text(lang, "linkCount", { n: info.total }))
+            ),
+            (s.siteLinks || []).map(function(l, i) {
+              return h2(
+                "div",
+                { className: "wbs-linkrow-line" + (l.isDefault ? " def" : ""), key: i },
+                h2(
+                  "div",
+                  { className: "wbs-linkrow-desc" },
+                  l.isDefault ? h2(Icon2, { name: "star", size: 12 }) : null,
+                  h2("span", null, l.description || "\u2014")
+                ),
+                h2(
+                  "div",
+                  { className: "wbs-linkrow-url" },
+                  l.link ? h2("a", { href: l.link, target: "_blank", rel: "noreferrer noopener" }, l.link) : h2("span", { className: "wbs-muted" }, "\u2014"),
+                  l.link ? h2("button", {
+                    type: "button",
+                    className: "wbs-btn sm",
+                    title: text(lang, "copyLink"),
+                    "aria-label": text(lang, "copyLink"),
+                    onClick: function() {
+                      clipboard.copyText(l.link).then(function(ok) {
+                        if (p.showToast) p.showToast(ok ? text(lang, "copied") : text(lang, "opFail", { msg: "" }));
+                      }).catch(function() {
+                      });
+                    }
+                  }, h2(Icon2, { name: "copy", size: 13 })) : null
+                )
+              );
+            }),
+            null
+          );
+        },
+        footer: function(rr) {
+          return h2(
+            "div",
+            { className: "wbs-form-foot" },
+            h2("div", { className: "wbs-grow" }),
+            h2("button", { type: "button", className: "wbs-btn", onClick: function() {
+              rr.close();
+            } }, text(lang, "close"))
+          );
+        }
+      });
+    }
+    function openAllDirs(p) {
+      var lang = p.lang || "zh";
+      var s = p.site;
+      var dirs = s.dirs || [];
+      p.store.push({
+        id: "sites-dirs",
+        kind: "full",
+        title: text(lang, "dirsTitle"),
+        render: function() {
+          return h2(
+            "div",
+            { className: "wbs-sheet wbs-dirlist" },
+            h2(
+              "div",
+              { className: "wbs-linklist-head" },
+              h2("div", { className: "wbs-linklist-name", title: s.siteName }, s.siteName),
+              h2("div", { className: "wbs-muted" }, text(lang, "dirCount", { n: dirs.length }))
+            ),
+            dirs.map(function(d) {
+              var label = (d.path || []).map(function(x) {
+                return x.name;
+              }).join(" / ");
+              return h2(
+                "div",
+                { className: "wbs-linkrow-line", key: d.id },
+                h2("div", { className: "wbs-linkrow-desc" }, h2(Icon2, { name: "folder", size: 12 }), h2("span", null, label || d.name || "\u2014"))
+              );
+            })
+          );
+        },
+        footer: function(rr) {
+          return h2(
+            "div",
+            { className: "wbs-form-foot" },
+            h2("div", { className: "wbs-grow" }),
+            h2("button", { type: "button", className: "wbs-btn", onClick: function() {
+              rr.close();
+            } }, text(lang, "close"))
+          );
+        }
+      });
+    }
+    module2.exports = { openSiteDetail, openMenu, openAllLinks, openAllDirs, Row };
+  }
+});
+
+// packages/addons/sites/client/views/parts/main-parts.cjs
+var require_main_parts = __commonJS({
+  "packages/addons/sites/client/views/parts/main-parts.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var Slot = kit.Slot;
+    var flattenTree = kit.flattenTree;
+    var cardVisibleLinks = kit.cardVisibleLinks;
+    var errText = kit.errText;
+    var callApi = kit.callApi;
+    var SB = require_sticky_bar();
+    var FC = require_filter_checklist();
+    var morePanel = require_more_panel();
+    function Actions(p) {
+      var lang = p.lang;
+      var s = p.site;
+      var row = p.expandedRow || null;
+      function toggle(type) {
+        if (p.dense) {
+          p.onOpenDetail(s);
+          return;
+        }
+        p.onToggle(row && row.id === s.id && row.type === type ? null : { id: s.id, type });
+      }
+      return h2(
+        "div",
+        { className: "wbs-actions" },
+        h2("button", {
+          className: "wbs-btn sm",
+          title: text(lang, "links") + " \xB7 " + String((s.siteLinks || []).length),
+          "aria-label": text(lang, "links"),
+          onClick: function() {
+            toggle("links");
+          }
+        }, h2(Icon2, { name: "link", size: 12 })),
+        h2("button", {
+          className: "wbs-btn sm",
+          title: text(lang, "dirs") + " \xB7 " + String((s.dirs || []).length),
+          "aria-label": text(lang, "dirs"),
+          onClick: function() {
+            toggle("dirs");
+          }
+        }, h2(Icon2, { name: "folder", size: 12 })),
+        h2(Slot, {
+          slot: "item.actions",
+          item: { kind: "site", id: s.id, title: s.siteName },
+          lang,
+          ownerId: "wb-addon-sites"
+        }),
+        h2("button", {
+          className: "wbs-btn sm icononly",
+          title: text(lang, "edit"),
+          "aria-label": text(lang, "edit"),
+          onClick: function() {
+            p.onEdit(s);
+          }
+        }, h2(Icon2, { name: "edit", size: 13 })),
+        h2("button", {
+          className: "wbs-btn sm danger icononly",
+          title: text(lang, "del"),
+          "aria-label": text(lang, "del"),
+          onClick: function() {
+            p.onDelete(s);
+          }
+        }, h2(Icon2, { name: "trash", size: 13 }))
+      );
+    }
+    function Detail(p) {
+      var lang = p.lang;
+      var s = p.site;
+      var type = p.expandedRow ? p.expandedRow.type : "links";
+      if (type === "links") {
+        var info = cardVisibleLinks(s);
+        var rows = p.compact ? info.links : s.siteLinks || [];
+        if (!rows.length) return h2("div", { className: "wbs-muted" }, text(lang, "noLink"));
+        return h2(
+          "div",
+          null,
+          h2(
+            "table",
+            { className: "wbs-subtable" },
+            h2("thead", null, h2(
+              "tr",
+              null,
+              h2("th", null, text(lang, "linkDesc")),
+              h2("th", null, text(lang, "linkUrl"))
+            )),
+            h2("tbody", null, rows.map(function(l, i) {
+              return h2(
+                "tr",
+                { key: i },
+                h2(
+                  "td",
+                  null,
+                  l.isDefault ? h2("span", { className: "wbs-def", title: text(lang, "default") }, h2(Icon2, { name: "star", size: 11 })) : null,
+                  l.description || "\u2014"
+                ),
+                h2("td", null, l.link ? h2("a", { href: l.link, target: "_blank", rel: "noreferrer noopener" }, l.link) : "\u2014")
+              );
+            }))
+          ),
+          p.compact && info.more ? h2("button", {
+            type: "button",
+            className: "wbs-btn sm",
+            style: { marginTop: 6 },
+            onClick: function() {
+              morePanel.openAllLinks({ store: p.store, lang, site: s, showToast: p.showToast });
+            }
+          }, text(lang, "viewAllLinks", { n: info.total })) : null
+        );
+      }
+      var dirs = s.dirs || [];
+      if (!dirs.length) return h2("div", { className: "wbs-muted" }, text(lang, "noDirs"));
+      var shown = p.compact ? dirs.slice(0, 3) : dirs;
+      return h2(
+        "div",
+        null,
+        h2("div", { className: "wbs-dirpath" }, shown.map(function(d) {
+          var label = (d.path || []).map(function(x) {
+            return x.name;
+          }).join(" / ");
+          return h2("div", { key: d.id }, h2(Icon2, { name: "folder", size: 12 }), label || d.name);
+        })),
+        p.compact && dirs.length > shown.length ? h2("button", {
+          type: "button",
+          className: "wbs-btn sm",
+          style: { marginTop: 6 },
+          onClick: function() {
+            morePanel.openAllDirs({ store: p.store, lang, site: s });
+          }
+        }, text(lang, "moreDirs", { n: dirs.length - shown.length })) : null
+      );
+    }
+    function BatchBar(p) {
+      var lang = p.lang;
+      var off = !p.count;
+      return h2(SB.StickyBar, { h: h2, flow: "inline", tone: "accent", label: text(lang, "selectTitle", { n: p.count }) }, [
+        h2("button", {
+          key: "move",
+          type: "button",
+          className: "wbs-btn",
+          disabled: off,
+          onClick: p.onMove
+        }, h2(Icon2, { name: "move", size: 14 }), text(lang, "moveTo")),
+        h2("div", { key: "grow", className: "wbs-grow" }),
+        h2("button", {
+          key: "del",
+          type: "button",
+          className: "wbs-btn danger",
+          disabled: off,
+          onClick: p.onDelete
+        }, h2(Icon2, { name: "trash", size: 14 }), text(lang, "deleteSelected"))
+      ]);
+    }
+    function openMoveTo(d, ids) {
+      callApi(d.api, "siteNodes.tree").then(function(rows) {
+        var items = flattenTree(rows || [], 0).map(function(it) {
+          return { id: String(it.node.id), name: it.node.name };
+        });
+        d.store.push({
+          id: "sites-move",
+          kind: "bottom",
+          title: text(d.lang, "movePickTitle"),
+          render: function(rr) {
+            return h2(
+              "div",
+              { className: "wbs-sheet" },
+              h2("div", { className: "wbs-note" }, text(d.lang, "movePickHint")),
+              h2(FC, {
+                items,
+                selected: [],
+                mode: "single",
+                hideClear: true,
+                disabledIds: [String(d.current.id)],
+                searchPlaceholder: text(d.lang, "search"),
+                emptyText: text(d.lang, "noDirs"),
+                noMatchText: text(d.lang, "tagNoMatch"),
+                title: text(d.lang, "directory"),
+                groupLabel: text(d.lang, "movePickTitle"),
+                onPick: function(id) {
+                  rr.close();
+                  moveInto(d, ids, String(id));
+                }
+              })
+            );
+          }
+        });
+      }).catch(function(e) {
+        d.showToast(text(d.lang, "opFail", { msg: errText(e) }), "err");
+      });
+    }
+    function moveInto(d, ids, targetId) {
+      var chain = Promise.resolve();
+      var done = 0;
+      ids.forEach(function(id) {
+        chain = chain.then(function() {
+          var site = null;
+          for (var i = 0; i < d.sites.length; i += 1) if (d.sites[i].id === id) site = d.sites[i];
+          var dirs = site && site.dirs ? site.dirs.map(function(x) {
+            return String(x.id);
+          }) : [];
+          if (dirs.indexOf(targetId) < 0) dirs = dirs.concat([targetId]);
+          return callApi(d.api, "sites.update", { id, dirIds: dirs }).then(function() {
+            done += 1;
+          });
+        });
+      });
+      chain.then(function() {
+        d.showToast(text(d.lang, "movePicked", { n: done }));
+        d.onDone();
+      }).catch(function(e) {
+        d.showToast(text(d.lang, "opFail", { msg: errText(e) }), "err");
+      });
+    }
+    module2.exports = {
+      Actions,
+      Detail,
+      BatchBar,
+      openMoveTo,
+      moveInto
+    };
+  }
+});
+
+// packages/addons/sites/client/views/layouts/shell-parts.cjs
+var require_shell_parts = __commonJS({
+  "packages/addons/sites/client/views/layouts/shell-parts.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var text = kit.text;
+    var Icon2 = kit.Icon;
+    var MP = require_main_parts();
+    var TB = require_topbar();
+    function Root(p) {
+      var m = p.m;
+      return h2(
+        "div",
+        { className: "wbs-root wb-fill wbs-" + p.layout + (p.cls ? " " + p.cls : ""), "data-wb-tier": p.layout },
+        p.children,
+        m.overlays()
+      );
+    }
+    function ErrorStrip(p) {
+      return p.m.error ? h2("div", { className: "wbs-error", role: "alert" }, p.m.error) : null;
+    }
+    function SelectTopbar(p) {
+      var m = p.m;
+      return TB.SelectBar({
+        lang: m.lang,
+        count: m.selectedIds.length,
+        allSelected: m.allSelected,
+        onToggleAll: m.toggleAll,
+        onExit: m.exitSelect
+      });
+    }
+    function BatchBar(p) {
+      var m = p.m;
+      if (!m.selectOn) return null;
+      return MP.BatchBar({
+        lang: m.lang,
+        count: m.selectedIds.length,
+        onMove: m.batchMove,
+        onDelete: m.deleteSelected
+      });
+    }
+    function FilterNote(p) {
+      var m = p.m;
+      if (!m.filtered) return null;
+      var lang = m.lang;
+      var bits = [];
+      if (m.textQuery) bits.push(text(lang, "search") + "\uFF1A" + m.textQuery);
+      if (m.tagFilter.length) bits.push(text(lang, "tagFilter") + " \xB7 " + m.tagFilter.length);
+      return h2(
+        "div",
+        { className: "wbs-filtersum" },
+        h2(Icon2, { name: "filter", size: 12 }),
+        h2("span", { className: "wbs-filtersum-text" }, bits.join(" \xB7 ")),
+        h2("button", { type: "button", className: "wbs-mini", onClick: m.clearFilter }, text(lang, "clearFilter"))
+      );
+    }
+    function Crumbs(p) {
+      var m = p.m;
+      return TB.Crumbs({
+        lang: m.lang,
+        current: m.current,
+        crumbsRef: p.crumbsRef,
+        onHome: function() {
+          m.selectDir("0");
+        },
+        onCrumb: m.selectCrumb
+      });
+    }
+    function useListScroll(m) {
+      var ref = React2.useRef(null);
+      React2.useEffect(function() {
+        var box = ref.current;
+        if (box) box.scrollTop = m.listScroll || 0;
+      }, []);
+      return {
+        ref,
+        onScroll: function(e) {
+          m.setListScroll(e.currentTarget.scrollTop);
+        }
+      };
+    }
+    function NewSiteButton(p) {
+      var m = p.m;
+      return h2(
+        "button",
+        { type: "button", className: "wbs-btn primary", onClick: m.openCreate },
+        h2(kit.Icon, { name: "plus", size: 14 }),
+        text(m.lang, "newSite")
+      );
+    }
+    module2.exports = {
+      Root,
+      ErrorStrip,
+      SelectTopbar,
+      BatchBar,
+      FilterNote,
+      Crumbs,
+      useListScroll,
+      NewSiteButton
+    };
+  }
+});
+
+// packages/addons/sites/client/views/parts/tree-data.cjs
+var require_tree_data = __commonJS({
+  "packages/addons/sites/client/views/parts/tree-data.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var useState = React2.useState;
+    var useRef = React2.useRef;
+    var kit = require_kit();
+    var text = kit.text;
+    var errText = kit.errText;
+    var callApi = kit.callApi;
+    function useTree(d) {
+      var api = d.api;
+      var lang = d.lang;
+      var [kids, setKids] = useState({});
+      var kidsRef = useRef({});
+      var [expanded, setExpanded] = useState({});
+      function refreshTree() {
+        return callApi(api, "siteNodes.children", { id: 0 }).then(function(root) {
+          var map = { "0": root || [] };
+          var ids = Object.keys(kidsRef.current).filter(function(id) {
+            return id !== "0";
+          });
+          return Promise.all(ids.map(function(id) {
+            return callApi(api, "siteNodes.children", { id }).then(function(rows) {
+              map[id] = rows || [];
+            }).catch(function() {
+            });
+          })).then(function() {
+            kidsRef.current = map;
+            setKids(map);
+          });
+        }).catch(function(e) {
+          d.showToast(text(lang, "loadFail", { msg: errText(e) }), "err");
+        });
+      }
+      function loadChildren(id) {
+        return callApi(api, "siteNodes.children", { id }).then(function(rows) {
+          var map = Object.assign({}, kidsRef.current);
+          map[id] = rows || [];
+          kidsRef.current = map;
+          setKids(map);
+        });
+      }
+      function toggleNode(node) {
+        var open = !!expanded[node.id];
+        if (!open && !Object.prototype.hasOwnProperty.call(kidsRef.current, node.id)) {
+          loadChildren(node.id).catch(function(e) {
+            d.showToast(errText(e), "err");
+          });
+        }
+        setExpanded(function(prev) {
+          var next = Object.assign({}, prev);
+          if (open) delete next[node.id];
+          else next[node.id] = true;
+          return next;
+        });
+      }
+      function expandNode(id) {
+        setExpanded(function(prev) {
+          var next = Object.assign({}, prev);
+          next[String(id)] = true;
+          return next;
+        });
+      }
+      return {
+        kids,
+        kidsRef,
+        expanded,
+        setExpanded,
+        refreshTree,
+        loadChildren,
+        toggleNode,
+        expandNode
+      };
+    }
+    module2.exports = { useTree };
+  }
+});
+
+// packages/addons/sites/client/views/panels/filter-panel.cjs
+var require_filter_panel = __commonJS({
+  "packages/addons/sites/client/views/panels/filter-panel.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var callApi = kit.callApi;
+    var FilterChecklist = require_filter_checklist();
+    var SORTS = [
+      { key: "update_time", label: "sortUpdate" },
+      { key: "create_time", label: "sortCreate" },
+      { key: "site_name", label: "sortName" }
+    ];
+    var SIZES = [16, 30, 50];
+    function makeDraft(init) {
+      var listeners = [];
+      var d = {
+        text: init.text || "",
+        tags: (init.tags || []).slice(),
+        sortCol: init.sortCol,
+        sortOrder: init.sortOrder,
+        pageSize: init.pageSize,
+        items: [],
+        query: "",
+        loading: true
+      };
+      d.subscribe = function(fn) {
+        listeners.push(fn);
+        return function() {
+          listeners = listeners.filter(function(x) {
+            return x !== fn;
+          });
+        };
+      };
+      d.emit = function() {
+        listeners.slice().forEach(function(fn) {
+          fn();
+        });
+      };
+      return d;
+    }
+    function useWatch(draft) {
+      var st = React2.useState(0);
+      var bump = st[1];
+      React2.useEffect(function() {
+        return draft.subscribe(function() {
+          bump(function(n) {
+            return n + 1;
+          });
+        });
+      }, []);
+      return draft;
+    }
+    function FilterBody(p) {
+      var draft = useWatch(p.draft);
+      var lang = p.lang;
+      return h2(
+        "div",
+        { className: "wbs-filter" },
+        h2(
+          "div",
+          { className: "wbs-filter-sec" },
+          h2("div", { className: "wbs-filter-title" }, h2(Icon2, { name: "arrow-up-down", size: 13 }), text(lang, "sortLabel")),
+          h2(
+            "div",
+            { className: "wbs-seg", role: "group", "aria-label": text(lang, "sortLabel") },
+            SORTS.map(function(o) {
+              var on = draft.sortCol === o.key;
+              return h2("button", {
+                key: o.key,
+                type: "button",
+                className: "wbs-segbtn" + (on ? " on" : ""),
+                "aria-pressed": on ? "true" : "false",
+                onClick: function() {
+                  p.setSort(o.key);
+                }
+              }, text(lang, o.label), on ? h2(Icon2, { name: draft.sortOrder === "asc" ? "arrow-up" : "arrow-down", size: 11 }) : null);
+            })
+          ),
+          h2(
+            "button",
+            {
+              type: "button",
+              className: "wbs-btn sm",
+              style: { marginTop: 8 },
+              onClick: function() {
+                p.setOrder(draft.sortOrder === "asc" ? "desc" : "asc");
+              }
+            },
+            h2(Icon2, { name: draft.sortOrder === "asc" ? "arrow-up" : "arrow-down", size: 12 }),
+            draft.sortOrder === "asc" ? text(lang, "sortAsc") : text(lang, "sortDesc")
+          )
+        ),
+        h2(
+          "div",
+          { className: "wbs-filter-sec" },
+          h2("div", { className: "wbs-filter-title" }, h2(Icon2, { name: "arrow-up-down", size: 13 }), text(lang, "perPage")),
+          h2(
+            "div",
+            { className: "wbs-seg", role: "group", "aria-label": text(lang, "perPage") },
+            SIZES.map(function(n) {
+              var on = Number(draft.pageSize) === n;
+              return h2("button", {
+                key: n,
+                type: "button",
+                className: "wbs-segbtn" + (on ? " on" : ""),
+                "aria-pressed": on ? "true" : "false",
+                onClick: function() {
+                  p.setPageSize(n);
+                }
+              }, String(n));
+            })
+          )
+        ),
+        h2(
+          "div",
+          { className: "wbs-filter-sec" },
+          h2("div", { className: "wbs-filter-title" }, h2(Icon2, { name: "tag", size: 13 }), text(lang, "tagFilter")),
+          h2(FilterChecklist, {
+            items: draft.items,
+            selected: draft.tags,
+            loading: draft.loading,
+            query: draft.query,
+            onQuery: p.onQuery,
+            onToggle: p.onToggleTag,
+            onClear: p.onClearTags,
+            searchPlaceholder: text(lang, "tagSearchPlaceholder"),
+            emptyText: text(lang, "noTags"),
+            noMatchText: text(lang, "tagNoMatch"),
+            title: text(lang, "allTags"),
+            selectedText: text(lang, "tagSelected"),
+            clearText: text(lang, "clear"),
+            loadingText: text(lang, "loading")
+          })
+        )
+      );
+    }
+    function FilterFoot(p) {
+      var draft = useWatch(p.draft);
+      return h2(
+        "div",
+        { className: "wbs-form-foot" },
+        h2("button", { type: "button", className: "wbs-btn", onClick: p.onReset }, text(p.lang, "reset")),
+        h2("div", { className: "wbs-grow" }),
+        h2("button", { type: "button", className: "wbs-btn primary", onClick: p.onApply }, text(p.lang, "applyN", { n: draft.tags.length }))
+      );
+    }
+    function openFilterPanel(p) {
+      var lang = p.lang || "zh";
+      var draft = makeDraft(p.value || {});
+      var queryTimer = null;
+      function loadTags(query) {
+        draft.loading = true;
+        draft.emit();
+        callApi(p.api, "siteTags.search", { text: query || "", pageSize: 200 }).then(function(r) {
+          draft.items = (r && r.records || []).map(function(t) {
+            return { id: String(t.id), name: t.name, meta: t.refCount };
+          });
+          draft.loading = false;
+          draft.emit();
+        }).catch(function() {
+          draft.items = [];
+          draft.loading = false;
+          draft.emit();
+        });
+      }
+      loadTags("");
+      p.store.push({
+        id: "sites-filter",
+        kind: "bottom",
+        title: text(lang, "filterTitle"),
+        render: function() {
+          return h2(FilterBody, {
+            draft,
+            lang,
+            setText: function(t) {
+              draft.text = t;
+              draft.emit();
+            },
+            onQuery: function(q) {
+              draft.query = q;
+              draft.emit();
+              if (queryTimer) clearTimeout(queryTimer);
+              queryTimer = setTimeout(function() {
+                loadTags(q);
+              }, 220);
+            },
+            onToggleTag: function(id) {
+              var key = String(id);
+              if (draft.tags.indexOf(key) >= 0) draft.tags = draft.tags.filter(function(x) {
+                return x !== key;
+              });
+              else draft.tags = draft.tags.concat([key]);
+              draft.emit();
+            },
+            onClearTags: function() {
+              draft.tags = [];
+              draft.emit();
+            },
+            setSort: function(col) {
+              draft.sortCol = col;
+              draft.emit();
+            },
+            setOrder: function(o) {
+              draft.sortOrder = o;
+              draft.emit();
+            },
+            setPageSize: function(n) {
+              draft.pageSize = n;
+              draft.emit();
+            }
+          });
+        },
+        footer: function(rr) {
+          return h2(FilterFoot, {
+            draft,
+            lang,
+            onReset: function() {
+              p.store.pop("sites-filter");
+              if (p.onReset) p.onReset();
+            },
+            onApply: function() {
+              p.store.pop("sites-filter");
+              if (p.onApply) p.onApply({
+                text: draft.text,
+                tags: draft.tags.slice(),
+                sortCol: draft.sortCol,
+                sortOrder: draft.sortOrder,
+                pageSize: draft.pageSize
+              });
+            }
+          });
+        }
+      });
+    }
+    module2.exports = { openFilterPanel };
+  }
+});
+
+// wb-shared:stepper
+var require_stepper = __commonJS({
+  "wb-shared:stepper"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Astepper \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "stepper")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 stepper\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["stepper"];
+  }
+});
+
+// packages/addons/sites/client/views/panels/form-steps.cjs
+var require_form_steps = __commonJS({
+  "packages/addons/sites/client/views/panels/form-steps.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var errText = kit.errText;
+    var callApi = kit.callApi;
+    var flattenTree = kit.flattenTree;
+    var pickFirstError = kit.pickFirstError;
+    function str(v) {
+      return String(v === void 0 || v === null ? "" : v);
+    }
+    function createFormModel(props) {
+      var api = props.api;
+      var lang = props.lang || "zh";
+      var mode = props.mode === "edit" ? "edit" : "create";
+      var site = props.site || null;
+      var current = props.current || { id: "0", path: [] };
+      var tagOn = !!props.tagOn;
+      var listeners = [];
+      var timer = null;
+      var m = {
+        api,
+        lang,
+        mode,
+        site,
+        tagOn,
+        title: mode === "edit" ? text(lang, "editTitle") : text(lang, "createTitle"),
+        name: site ? str(site.siteName) : "",
+        desc: site ? str(site.description) : "",
+        links: site && site.siteLinks && site.siteLinks.length ? site.siteLinks.map(function(l) {
+          return { description: str(l.description), link: str(l.link) };
+        }) : [{ description: "", link: "" }],
+        defaultIdx: (function() {
+          if (site && site.siteLinks) {
+            var i = site.siteLinks.findIndex(function(l) {
+              return l.isDefault;
+            });
+            if (i >= 0) return i;
+          }
+          return 0;
+        })(),
+        dirTree: [],
+        dirIds: site && site.dirs && site.dirs.length ? site.dirs.map(function(d) {
+          return str(d.id);
+        }) : current.id !== "0" ? [str(current.id)] : [],
+        tags: site && site.tags ? site.tags.slice() : [],
+        tagQuery: "",
+        tagResults: [],
+        error: "",
+        saving: false,
+        idx: 0,
+        maxVisited: 0
+      };
+      m.flatDirs = [];
+      m.subscribe = function(fn) {
+        listeners.push(fn);
+        return function() {
+          listeners = listeners.filter(function(x) {
+            return x !== fn;
+          });
+        };
+      };
+      m.emit = function() {
+        listeners.slice().forEach(function(fn) {
+          try {
+            fn();
+          } catch (e) {
+          }
+        });
+      };
+      m.steps = [
+        {
+          key: "basic",
+          label: text(lang, "step1"),
+          field: "site-name",
+          render: function(hh) {
+            return hh(
+              "div",
+              { className: "wbctl-form" },
+              hh(
+                "div",
+                { className: "wbs-field" },
+                hh("label", { className: "wbs-label" }, text(lang, "siteName")),
+                hh("input", {
+                  className: "wbs-input",
+                  "data-field": "site-name",
+                  value: m.name,
+                  placeholder: text(lang, "siteNamePh"),
+                  onChange: function(e) {
+                    m.name = e.target.value;
+                    m.emit();
+                  }
+                })
+              ),
+              hh(
+                "div",
+                { className: "wbs-field" },
+                hh("label", { className: "wbs-label" }, text(lang, "desc")),
+                hh("textarea", {
+                  className: "wbs-textarea",
+                  rows: 2,
+                  value: m.desc,
+                  placeholder: text(lang, "descPh"),
+                  onChange: function(e) {
+                    m.desc = e.target.value;
+                    m.emit();
+                  }
+                })
+              ),
+              hh(
+                "div",
+                { className: "wbs-field full" },
+                hh("label", { className: "wbs-label" }, text(lang, "linkList")),
+                m.links.map(function(l, i) {
+                  return hh(
+                    "div",
+                    { className: "wbs-linkrow", key: i },
+                    hh("input", {
+                      className: "wbs-input",
+                      "data-field": "link-desc-" + i,
+                      value: l.description,
+                      placeholder: text(lang, "linkDesc"),
+                      onChange: function(e) {
+                        m.links[i].description = e.target.value;
+                        m.emit();
+                      }
+                    }),
+                    hh("input", {
+                      className: "wbs-input",
+                      "data-field": "link-url-" + i,
+                      value: l.link,
+                      placeholder: text(lang, "linkUrl"),
+                      onChange: function(e) {
+                        m.links[i].link = e.target.value;
+                        m.emit();
+                      }
+                    }),
+                    hh(
+                      "label",
+                      { className: "wbs-radio", title: text(lang, "setDefault") },
+                      hh("input", {
+                        type: "radio",
+                        name: "wbs-default-link",
+                        checked: m.defaultIdx === i,
+                        onChange: function() {
+                          m.defaultIdx = i;
+                          m.emit();
+                        }
+                      }),
+                      text(lang, "default")
+                    ),
+                    hh("button", { type: "button", className: "wbs-mini", title: text(lang, "removeLink"), onClick: function() {
+                      m.removeLink(i);
+                    } }, hh(Icon2, { name: "x", size: 13 }))
+                  );
+                }),
+                hh("button", { type: "button", className: "wbs-btn sm", onClick: function() {
+                  m.addLink();
+                } }, hh(Icon2, { name: "plus", size: 13 }), text(lang, "addLink"))
+              )
+            );
+          },
+          validate: function() {
+            return str(m.name).trim() ? "" : text(lang, "requiredName");
+          }
+        },
+        {
+          key: "dirs",
+          label: text(lang, "step2"),
+          field: "dir-list",
+          render: function(hh) {
+            return hh(
+              "div",
+              { className: "wbs-field" },
+              hh("div", { className: "wbs-label" }, text(lang, "chooseDirs")),
+              !m.flatDirs.length ? hh("div", { className: "wbs-note" }, text(lang, "noDirs")) : hh(
+                "div",
+                { className: "wbs-dirlist", "data-field": "dir-list" },
+                m.flatDirs.map(function(item) {
+                  var id = str(item.node.id);
+                  return hh(
+                    "label",
+                    { key: id, className: "wbs-dircheck", style: { paddingLeft: 6 + item.depth * 16 } },
+                    hh("input", { type: "checkbox", checked: m.dirIds.indexOf(id) >= 0, onChange: function() {
+                      m.toggleDir(id);
+                    } }),
+                    hh("span", null, item.node.name)
+                  );
+                })
+              ),
+              hh("div", { className: "wbs-note", style: { marginTop: 8 } }, "\u7AD9\u70B9\u53EF\u540C\u65F6\u6302\u5728\u591A\u4E2A\u76EE\u5F55\u4E0B\uFF1B\u5217\u8868\u53EA\u663E\u793A\u76F4\u63A5\u6302\u5728\u8BE5\u76EE\u5F55\u7684\u7AD9\u70B9\uFF0C\u4E0D\u542B\u5B50\u76EE\u5F55\u3002")
+            );
+          },
+          validate: function() {
+            return m.dirIds.length ? "" : text(lang, "requiredDirs");
+          }
+        },
+        tagOn ? {
+          key: "tags",
+          label: text(lang, "step3"),
+          optional: true,
+          field: "tag-search",
+          render: function(hh) {
+            return hh(
+              "div",
+              { className: "wbs-field" },
+              hh("div", { className: "wbs-label" }, text(lang, "chooseTags")),
+              m.tags.length ? hh("div", { className: "wbs-chips" }, m.tags.map(function(t) {
+                return hh(
+                  "span",
+                  { className: "wbs-chip", key: t.id },
+                  t.name,
+                  hh("button", { type: "button", onClick: function() {
+                    m.toggleTag(t);
+                  }, title: text(lang, "remove") }, hh(Icon2, { name: "x", size: 12 }))
+                );
+              })) : hh("div", { className: "wbs-note" }, "\u6682\u672A\u9009\u62E9\u6807\u7B7E"),
+              hh(
+                "div",
+                { className: "wbs-tagsearch", style: { marginTop: 10 } },
+                hh("input", {
+                  className: "wbs-input",
+                  "data-field": "tag-search",
+                  value: m.tagQuery,
+                  placeholder: text(lang, "tagSearch"),
+                  onChange: function(e) {
+                    m.setTagQuery(e.target.value);
+                  }
+                })
+              ),
+              hh("div", { className: "wbs-tagresults" }, m.tagResults.length ? m.tagResults.map(function(t) {
+                var on = m.tags.some(function(x) {
+                  return x.id === t.id;
+                });
+                return hh(
+                  "button",
+                  { key: t.id, type: "button", className: "wbs-tagresult" + (on ? " on" : ""), onClick: function() {
+                    m.toggleTag(t);
+                  } },
+                  hh(Icon2, { name: on ? "check" : "plus", size: 12 }),
+                  hh("span", null, t.name)
+                );
+              }) : hh("div", { className: "wbs-note", style: { padding: 6 } }, text(lang, "noTags"))),
+              hh("div", { className: "wbs-note", style: { marginTop: 8 } }, "\u6807\u7B7E\u7531\u6807\u7B7E\u5B50\u63D2\u4EF6\u63D0\u4F9B\uFF0C\u53EF\u591A\u9009\u3002")
+            );
+          },
+          validate: function() {
+            return "";
+          }
+        } : null
+      ].filter(Boolean);
+      m.toggleDir = function(id) {
+        if (m.dirIds.indexOf(id) >= 0) m.dirIds = m.dirIds.filter(function(x) {
+          return x !== id;
+        });
+        else m.dirIds = m.dirIds.concat([id]);
+        m.emit();
+      };
+      m.toggleTag = function(tag) {
+        if (m.tags.some(function(x) {
+          return x.id === tag.id;
+        })) m.tags = m.tags.filter(function(x) {
+          return x.id !== tag.id;
+        });
+        else m.tags = m.tags.concat([tag]);
+        m.emit();
+      };
+      m.addLink = function() {
+        m.links = m.links.concat([{ description: "", link: "" }]);
+        m.emit();
+      };
+      m.removeLink = function(index) {
+        var next = m.links.filter(function(_, i) {
+          return i !== index;
+        });
+        m.links = next.length ? next : [{ description: "", link: "" }];
+        if (m.defaultIdx === index) m.defaultIdx = 0;
+        else if (m.defaultIdx > index) m.defaultIdx = m.defaultIdx - 1;
+        m.emit();
+      };
+      m.setTagQuery = function(v) {
+        m.tagQuery = v;
+        m.emit();
+        if (timer) clearTimeout(timer);
+        if (!tagOn) return;
+        timer = setTimeout(function() {
+          timer = null;
+          callApi(api, "siteTags.search", { text: m.tagQuery, pageSize: 50 }).then(function(r) {
+            m.tagResults = r && r.records || [];
+            m.emit();
+          }).catch(function() {
+            m.tagResults = [];
+            m.emit();
+          });
+        }, 220);
+      };
+      function snapshot() {
+        return JSON.stringify({
+          n: m.name,
+          d: m.desc,
+          l: m.links.map(function(l) {
+            return [str(l.description), str(l.link)];
+          }),
+          def: m.defaultIdx,
+          dirs: m.dirIds.slice().sort(),
+          tags: m.tags.map(function(t) {
+            return str(t.id);
+          }).sort()
+        });
+      }
+      var initial = snapshot();
+      m.dirty = function() {
+        return snapshot() !== initial;
+      };
+      m.payload = function() {
+        var siteLinks = m.links.filter(function(l) {
+          return str(l.link).trim() || str(l.description).trim();
+        }).map(function(l, i) {
+          return { description: str(l.description).trim(), link: str(l.link).trim(), isDefault: i === m.defaultIdx };
+        });
+        var body = {
+          siteName: str(m.name).trim(),
+          description: str(m.desc).trim(),
+          siteLinks,
+          dirIds: m.dirIds
+        };
+        if (tagOn) body.tagIds = m.tags.map(function(t) {
+          return t.id;
+        });
+        return body;
+      };
+      m.firstError = function() {
+        return pickFirstError(m.steps);
+      };
+      m.goTo = function(i) {
+        var max = Math.max(m.maxVisited, i);
+        m.idx = Math.max(0, Math.min(m.steps.length - 1, i));
+        m.maxVisited = Math.max(0, Math.min(m.steps.length - 1, max));
+        m.emit();
+      };
+      m.next = function() {
+        var step = m.steps[m.idx];
+        var bad = step && step.validate ? step.validate() : "";
+        if (bad) {
+          m.error = bad;
+          m.emit();
+          return;
+        }
+        m.error = "";
+        if (m.idx < m.steps.length - 1) {
+          m.goTo(m.idx + 1);
+          return;
+        }
+        m.save();
+      };
+      m.save = function() {
+        var bad = m.firstError();
+        if (bad) {
+          m.idx = bad.index;
+          m.maxVisited = Math.max(m.maxVisited, bad.index);
+          m.error = bad.message;
+          m.emit();
+          if (props.onLocate) props.onLocate(bad);
+          return Promise.resolve(false);
+        }
+        m.saving = true;
+        m.error = "";
+        m.emit();
+        var body = m.payload();
+        var p = mode === "edit" && site ? callApi(api, "sites.update", Object.assign({ id: site.id }, body)) : callApi(api, "sites.create", body);
+        return p.then(function() {
+          m.saving = false;
+          m.emit();
+          if (props.onSaved) props.onSaved();
+          return true;
+        }).catch(function(e) {
+          m.saving = false;
+          m.error = errText(e);
+          m.emit();
+          return false;
+        });
+      };
+      m.destroy = function() {
+        if (timer) clearTimeout(timer);
+        listeners = [];
+      };
+      callApi(api, "siteNodes.tree").then(function(rows) {
+        m.dirTree = rows || [];
+        m.flatDirs = flattenTree(m.dirTree, 0);
+        m.emit();
+      }).catch(function(e) {
+        m.error = errText(e);
+        m.emit();
+      });
+      if (tagOn) m.setTagQuery("");
+      return m;
+    }
+    function useWatch(model) {
+      var st = React2.useState(0);
+      var bump = st[1];
+      React2.useEffect(function() {
+        return model.subscribe(function() {
+          bump(function(n) {
+            return n + 1;
+          });
+        });
+      }, []);
+      return model;
+    }
+    module2.exports = { createFormModel, useWatch };
+  }
+});
+
+// packages/addons/sites/client/views/panels/form-panel.cjs
+var require_form_panel = __commonJS({
+  "packages/addons/sites/client/views/panels/form-panel.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var text = kit.text;
+    var Steps = require_stepper().Steps;
+    var formSteps = require_form_steps();
+    var createFormModel = formSteps.createFormModel;
+    var useWatch = formSteps.useWatch;
+    function FormBody(p) {
+      var m = useWatch(p.m);
+      var step = m.steps[m.idx];
+      return h2(
+        "div",
+        { className: "wbs-form-panel" },
+        m.steps.length > 1 ? h2("div", { className: "wbs-form-steps" }, h2(Steps, {
+          h: h2,
+          label: text(m.lang, "step1"),
+          steps: m.steps.map(function(s) {
+            return { key: s.key, label: s.label };
+          }),
+          current: m.idx,
+          maxVisited: Math.max(m.maxVisited, m.idx),
+          onJump: function(i) {
+            m.goTo(i);
+          }
+        })) : null,
+        h2("div", {
+          className: "wbs-form-body",
+          // 单行输入上按回车等于「下一步 / 保存」；多行文本框保持换行。
+          onKeyDown: function(e) {
+            if (e.key !== "Enter") return;
+            var tag = e.target && e.target.tagName;
+            if (tag !== "INPUT") return;
+            e.preventDefault();
+            if (m.idx < m.steps.length - 1) m.next();
+            else m.save();
+          }
+        }, step ? step.render(h2) : null)
+      );
+    }
+    function FormFoot(p) {
+      var m = useWatch(p.m);
+      var last = m.idx >= m.steps.length - 1;
+      return h2(
+        "div",
+        { className: "wbs-form-foot" },
+        h2("button", {
+          className: "wbs-btn",
+          type: "button",
+          disabled: m.saving,
+          onClick: function() {
+            if (m.idx > 0) m.goTo(m.idx - 1);
+            else p.onCancel();
+          }
+        }, m.idx > 0 ? text(m.lang, "back") : text(m.lang, "cancel")),
+        h2("div", { className: "wbs-form-err", role: "alert" }, m.error || ""),
+        h2("button", {
+          className: "wbs-btn primary",
+          type: "button",
+          disabled: m.saving,
+          "aria-busy": m.saving ? "true" : void 0,
+          onClick: function() {
+            if (last) m.save();
+            else m.next();
+          }
+        }, last ? m.saving ? text(m.lang, "saving") : text(m.lang, "save") : text(m.lang, "nextStep"))
+      );
+    }
+    function locateField(bad) {
+      if (typeof document === "undefined") return;
+      setTimeout(function() {
+        var node = document.querySelector('.wbs-form-body [data-field="' + bad.field + '"]');
+        if (!node) return;
+        if (node.scrollIntoView) node.scrollIntoView({ block: "center" });
+        var focusable = node.tagName === "INPUT" || node.tagName === "TEXTAREA" ? node : node.querySelector && node.querySelector("input");
+        if (focusable && focusable.focus) focusable.focus({ preventScroll: true });
+      }, 0);
+    }
+    function openSiteForm(p) {
+      var lang = p.lang || "zh";
+      var model;
+      var closed = false;
+      function close() {
+        if (closed) return;
+        closed = true;
+        model.destroy();
+        p.store.pop("sites-form");
+      }
+      model = createFormModel({
+        api: p.api,
+        lang,
+        mode: p.mode,
+        site: p.site,
+        current: p.current,
+        tagOn: p.tagOn,
+        onLocate: locateField,
+        onSaved: function() {
+          close();
+          if (p.onSaved) p.onSaved();
+        }
+      });
+      function requestClose() {
+        if (model.saving) return;
+        if (!model.dirty()) {
+          close();
+          return;
+        }
+        p.store.push({
+          id: "sites-form-confirm",
+          kind: "dialog",
+          title: text(lang, "unsavedTitle"),
+          render: function(rr) {
+            return h2(
+              "div",
+              { className: "wbs-sheet" },
+              h2("div", { className: "wbs-note", style: { padding: "2px 10px 10px" } }, text(lang, "unsavedText")),
+              h2(
+                "div",
+                { className: "wbs-form-foot" },
+                h2("button", { className: "wbs-btn", type: "button", onClick: function() {
+                  rr.close();
+                } }, text(lang, "keepEditing")),
+                h2("div", { className: "wbs-grow" }),
+                h2("button", {
+                  className: "wbs-btn danger",
+                  type: "button",
+                  onClick: function() {
+                    rr.close();
+                    close();
+                  }
+                }, text(lang, "discard"))
+              )
+            );
+          }
+        });
+      }
+      p.store.push({
+        id: "sites-form",
+        kind: "full",
+        title: model.title,
+        dismissible: false,
+        headExtra: h2("button", {
+          className: "wbs-mini",
+          type: "button",
+          title: text(lang, "cancel"),
+          "aria-label": text(lang, "cancel"),
+          onClick: requestClose
+        }, h2(kit.Icon, { name: "x", size: 16 })),
+        render: function() {
+          return h2(FormBody, { m: model });
+        },
+        footer: function() {
+          return h2(FormFoot, { m: model, onCancel: requestClose });
+        }
+      });
+      return model;
+    }
+    module2.exports = { openSiteForm, FormBody, FormFoot };
+  }
+});
+
+// wb-shared:quick-menu
+var require_quick_menu = __commonJS({
+  "wb-shared:quick-menu"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aquick-menu \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "quick-menu")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 quick-menu\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["quick-menu"];
+  }
+});
+
+// packages/addons/sites/client/views/parts/dir-browser.cjs
+var require_dir_browser = __commonJS({
+  "packages/addons/sites/client/views/parts/dir-browser.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var QM = require_quick_menu();
+    var ROOT = { id: "0", name: "" };
+    function crumbList(m) {
+      var path = m.current.path || [];
+      if (!path.length) return [ROOT];
+      return [ROOT].concat(path.map(function(n) {
+        return { id: String(n.id), name: n.name };
+      }));
+    }
+    function DirRow(p) {
+      var node = p.node;
+      var lang = p.lang;
+      return h2(
+        "div",
+        { className: "wbs-dirrow" + (p.active ? " cur" : ""), "data-dir-id": String(node.id) },
+        h2(
+          "button",
+          { type: "button", className: "wbs-dirrow-main", onClick: p.onEnter },
+          h2(Icon2, { name: "folder", size: 16 }),
+          h2("span", { className: "wbs-dirrow-name", title: node.name }, node.name),
+          p.active ? h2("span", { className: "wbs-dirrow-cur" }, text(lang, "curDir")) : null,
+          h2(Icon2, { name: "chevron-right", size: 14 })
+        ),
+        h2("button", {
+          type: "button",
+          className: "wbs-btn icononly wbs-iconbtn",
+          title: text(lang, "more"),
+          "aria-label": text(lang, "more"),
+          onClick: p.onMenu
+        }, h2(Icon2, { name: "more-horizontal", size: 16 }))
+      );
+    }
+    function DirBrowser(p) {
+      var m = p.m;
+      var lang = m.lang;
+      var drillPair = React2.useState(crumbList(m));
+      var drill = drillPair[0];
+      var setDrill = drillPair[1];
+      var menuPair = React2.useState(null);
+      var menu = menuPair[0];
+      var setMenu = menuPair[1];
+      var here = drill[drill.length - 1];
+      var kids = m.tree.kids[here.id] || [];
+      React2.useEffect(function() {
+        if (!Object.prototype.hasOwnProperty.call(m.tree.kids, here.id)) {
+          m.tree.loadChildren(here.id).catch(function() {
+          });
+        }
+      }, [here.id]);
+      function enter(node) {
+        setDrill(drill.concat([{ id: String(node.id), name: node.name }]));
+      }
+      function close() {
+        p.store.pop("sites-dirs");
+      }
+      function pickHere() {
+        m.selectDir(here.id);
+        close();
+      }
+      function openMenu(e, node) {
+        var rect = null;
+        if (e && e.currentTarget && e.currentTarget.getBoundingClientRect) {
+          var r = e.currentTarget.getBoundingClientRect();
+          rect = { left: r.left, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+        }
+        setMenu({ node, rect });
+      }
+      var rows = kids.map(function(node) {
+        return h2(DirRow, {
+          key: String(node.id),
+          node,
+          lang,
+          active: m.current.id === String(node.id),
+          onEnter: function() {
+            enter(node);
+          },
+          onMenu: function(e) {
+            e.stopPropagation();
+            openMenu(e, node);
+          }
+        });
+      });
+      return h2(
+        "div",
+        { className: "wbs-dirscreen" },
+        h2(
+          "div",
+          { className: "wbs-crumbs wbs-dirbar" },
+          drill.map(function(node, i) {
+            var last = i === drill.length - 1;
+            return h2(
+              React2.Fragment,
+              { key: node.id + "-" + i },
+              i > 0 ? h2("span", { className: "wbs-sep", "aria-hidden": "true" }, h2(Icon2, { name: "chevron-right", size: 11 })) : null,
+              h2(
+                "button",
+                {
+                  type: "button",
+                  className: "wbs-crumb" + (last ? " cur" : ""),
+                  title: node.name || text(lang, "all"),
+                  onClick: function() {
+                    setDrill(drill.slice(0, i + 1));
+                  }
+                },
+                h2(Icon2, { name: i === 0 ? "house" : last ? "folder-open" : "folder", size: 12 }),
+                h2("span", null, node.name || text(lang, "all"))
+              )
+            );
+          })
+        ),
+        rows.length ? h2("div", { className: "wbs-dirlayer" }, rows) : h2(
+          "div",
+          { className: "wbs-dirrow-empty" },
+          h2(Icon2, { name: "folder-open", size: 22 }),
+          h2("b", null, text(lang, "noSubDirs")),
+          h2("span", null, text(lang, "noSubDirsHint"))
+        ),
+        h2(
+          "div",
+          { className: "wbs-dirscreen-foot" },
+          h2("button", {
+            type: "button",
+            className: "wbs-btn",
+            onClick: function() {
+              m.openDirDlg({ mode: "create", parentId: here.id, name: "" });
+            }
+          }, h2(Icon2, { name: "folder-plus", size: 14 }), text(lang, "addChild")),
+          h2("div", { className: "wbs-grow" }),
+          h2(
+            "button",
+            { type: "button", className: "wbs-btn primary", onClick: pickHere },
+            h2(Icon2, { name: "check", size: 14 }),
+            text(lang, "useThisDir")
+          )
+        ),
+        menu ? h2(QM.QuickMenu, {
+          h: h2,
+          React: React2,
+          anchorRect: menu.rect,
+          x: menu.rect ? void 0 : 8,
+          y: menu.rect ? void 0 : 8,
+          items: [
+            {
+              key: "create",
+              label: text(lang, "addChild"),
+              onSelect: function() {
+                var node = menu.node;
+                setMenu(null);
+                m.openDirDlg({ mode: "create", parentId: String(node.id), name: "" });
+              }
+            },
+            {
+              key: "rename",
+              label: text(lang, "rename"),
+              onSelect: function() {
+                var node = menu.node;
+                setMenu(null);
+                m.openDirDlg({ mode: "rename", id: String(node.id), name: node.name });
+              }
+            },
+            {
+              key: "delete",
+              label: text(lang, "remove"),
+              tone: "danger",
+              confirm: { text: text(lang, "removeDirText", { name: menu.node.name }) },
+              onSelect: function() {
+                var node = menu.node;
+                setMenu(null);
+                m.openDirDlg({ mode: "delete", id: String(node.id), name: node.name });
+              }
+            }
+          ],
+          onClose: function() {
+            setMenu(null);
+          }
+        }) : null
+      );
+    }
+    function openDirScreen(p) {
+      p.store.push({
+        id: "sites-dirs",
+        kind: "full",
+        title: text(p.mRef.current.lang, "directory"),
+        // 渲染闭包从 ref 现取 model：面板挂上之后列表状态还会继续变化，不能捕获开屏那一刻的快照。
+        render: function() {
+          return h2(DirBrowser, { m: p.mRef.current, store: p.store });
+        }
+      });
+    }
+    module2.exports = { openDirScreen, DirBrowser };
+  }
+});
+
+// packages/addons/sites/client/views/parts/site-card.cjs
+var require_site_card = __commonJS({
+  "packages/addons/sites/client/views/parts/site-card.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    function hostOf(link) {
+      var raw = String(link || "").trim();
+      if (!raw) return "";
+      var s = raw.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "").replace(/^www\./, "");
+      var cut = s.search(/[/?#]/);
+      return cut >= 0 ? s.slice(0, cut) : s;
+    }
+    function pathOf(dirs) {
+      var first = dirs && dirs[0];
+      var names = (first && first.path ? first.path : []).map(function(n) {
+        return n.name;
+      });
+      if (!names.length) return { names: [], more: 0 };
+      var shown = names.length > 2 ? [names[0], names[names.length - 1]] : names;
+      return { names: shown, more: (dirs || []).length - 1 };
+    }
+    function tagBadges(s) {
+      var tags = s.tags || [];
+      var shown = tags.slice(0, 3);
+      var extra = tags.length - shown.length;
+      return {
+        badges: shown.map(function(t) {
+          return h2("span", { className: "wbs-sitecard-tag", key: String(t.id), title: t.name }, t.name);
+        }),
+        extra: extra > 0 ? h2("span", { className: "wbs-sitecard-tag more" }, "+" + extra) : null
+      };
+    }
+    function StateDot(p) {
+      var on = !!p.hasLink;
+      return h2("span", {
+        className: "wbs-sitecard-dot",
+        "data-state": on ? "ok" : "warn",
+        title: on ? text(p.lang, "openLink") : text(p.lang, "noLinkYet"),
+        "aria-hidden": "true"
+      });
+    }
+    function SiteCard(p) {
+      var s = p.site;
+      var lang = p.lang;
+      var host = hostOf(s.defaultLink);
+      var dirs = pathOf(s.dirs);
+      var tags = tagBadges(s);
+      var when = s.updateTime || s.createTime || "";
+      var linkCount = (s.siteLinks || []).length;
+      return h2(
+        "div",
+        {
+          className: "wbs-sitecard" + (p.selected ? " sel" : "") + (p.selectOn ? " selecting" : ""),
+          "data-site-id": String(s.id),
+          onPointerDown: p.press.onPointerDown,
+          onPointerMove: p.press.onPointerMove,
+          onPointerUp: p.press.onPointerUp,
+          onPointerCancel: p.press.onPointerCancel,
+          onPointerLeave: p.press.onPointerLeave,
+          onClick: function(e) {
+            if (p.press.consume()) {
+              if (e && e.preventDefault) e.preventDefault();
+              return;
+            }
+            if (p.selectOn) p.onToggleSelect(s);
+            else p.onOpen(s);
+          }
+        },
+        h2(
+          "div",
+          { className: "wbs-sitecard-top" },
+          p.selectOn ? h2("input", {
+            type: "checkbox",
+            className: "wbs-sitecard-pick",
+            checked: !!p.selected,
+            "aria-label": text(lang, "pick"),
+            onChange: function() {
+              p.onToggleSelect(s);
+            },
+            onClick: function(e) {
+              if (e && e.stopPropagation) e.stopPropagation();
+            }
+          }) : StateDot({ lang, hasLink: !!s.defaultLink }),
+          h2(
+            "div",
+            { className: "wbs-sitecard-id" },
+            // 卡片标题行与宽中档表格同口径：站名左侧一枚语义图标，名称单独一格才收得住省略号。
+            h2(
+              "div",
+              { className: "wbs-sitecard-name", title: s.siteName },
+              h2("span", { className: "wbs-sitecard-ico" }, h2(Icon2, { name: s.defaultLink ? "globe" : "link", size: 13 })),
+              h2("span", { className: "wbs-sitecard-name-text" }, s.siteName)
+            ),
+            h2("div", { className: "wbs-sitecard-host", title: s.defaultLink || "" }, host || text(lang, "noLink"))
+          ),
+          s.defaultLink ? h2("a", {
+            className: "wbs-sitecard-open",
+            href: s.defaultLink,
+            target: "_blank",
+            rel: "noreferrer noopener",
+            title: text(lang, "openLink"),
+            "aria-label": text(lang, "openLink") + "\uFF1A" + s.siteName,
+            onClick: function(e) {
+              if (e && e.stopPropagation) e.stopPropagation();
+            }
+          }, h2(Icon2, { name: "external", size: 15 })) : h2("span", { className: "wbs-sitecard-open is-disabled", "aria-hidden": "true" }, h2(Icon2, { name: "external", size: 15 }))
+        ),
+        h2(
+          "div",
+          { className: "wbs-sitecard-path" },
+          h2(Icon2, { name: "folder", size: 12 }),
+          dirs.names.length ? dirs.names.map(function(name, i) {
+            return h2(
+              React2.Fragment,
+              { key: i },
+              i > 0 ? h2("span", { className: "wbs-sitecard-sep", "aria-hidden": "true" }, "\u203A") : null,
+              h2("span", null, name)
+            );
+          }) : h2("span", { className: "wbs-sitecard-nofolder" }, text(lang, "noFolder")),
+          dirs.more > 0 ? h2("span", { className: "wbs-sitecard-more" }, "+" + dirs.more) : null
+        ),
+        h2(
+          "div",
+          { className: "wbs-sitecard-bot" },
+          h2(
+            "div",
+            { className: "wbs-sitecard-tags" },
+            tags.badges,
+            tags.extra,
+            !tags.badges.length && !tags.extra ? h2("span", { className: "wbs-sitecard-tag none" }, text(lang, "tagCol") + " \u2014") : null
+          ),
+          h2(
+            "span",
+            { className: "wbs-sitecard-time" },
+            when ? h2("span", null, when) : null,
+            linkCount > 1 ? h2("span", { className: "wbs-sitecard-links" }, text(lang, "linkCount", { n: linkCount })) : null
+          )
+        )
+      );
+    }
+    module2.exports = { SiteCard, hostOf };
+  }
+});
+
+// packages/addons/sites/client/views/parts/search-screen.cjs
+var require_search_screen = __commonJS({
+  "packages/addons/sites/client/views/parts/search-screen.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var hostOf = require_site_card().hostOf;
+    function SearchScreen(p) {
+      var m = p.m;
+      var lang = m.lang;
+      var inputPair = React2.useState(m.searchInput || "");
+      var input = inputPair[0];
+      var setInput = inputPair[1];
+      var ref = React2.useRef(null);
+      React2.useEffect(function() {
+        var box = ref.current;
+        if (box && typeof box.focus === "function") box.focus();
+      }, []);
+      function submit(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        m.searchNow(input);
+      }
+      var results = input.trim() && m.textQuery ? m.sites : [];
+      var showEmpty = !!(input.trim() && m.textQuery) && !m.loading && !results.length;
+      return h2(
+        "div",
+        { className: "wbs-searchscreen" },
+        h2(
+          "form",
+          { className: "wbs-searchform", onSubmit: submit },
+          h2(
+            "div",
+            { className: "wbs-searchbox" },
+            h2(Icon2, { name: "search", size: 16 }),
+            h2("input", {
+              ref,
+              type: "search",
+              className: "wbs-searchinput",
+              value: input,
+              placeholder: text(lang, "search"),
+              "aria-label": text(lang, "search"),
+              onChange: function(e) {
+                setInput(e.target.value);
+              }
+            }),
+            input ? h2("button", {
+              type: "button",
+              className: "wbs-mini",
+              title: text(lang, "clear"),
+              "aria-label": text(lang, "clear"),
+              onClick: function() {
+                setInput("");
+                m.clearSearch();
+              }
+            }, h2(Icon2, { name: "x", size: 14 })) : null
+          ),
+          h2("button", { type: "submit", className: "wbs-btn primary" }, text(lang, "search"))
+        ),
+        !input.trim() ? h2("div", { className: "wbs-searchhint" }, h2(Icon2, { name: "search", size: 18 }), h2("span", null, text(lang, "searchHint"))) : null,
+        m.loading && m.textQuery ? h2("div", { className: "wbs-loading" }, text(lang, "loading")) : null,
+        showEmpty ? h2(
+          "div",
+          { className: "wbs-empty" },
+          h2("span", { className: "wbs-empty-ico" }, h2(Icon2, { name: "search", size: 22 })),
+          h2("b", null, text(lang, "filteredEmpty"))
+        ) : null,
+        results.length ? h2(
+          "div",
+          { className: "wbs-searchlist" },
+          h2("div", { className: "wbs-searchcount" }, text(lang, "total", { n: m.total })),
+          results.map(function(s) {
+            return h2(
+              "div",
+              { className: "wbs-searchrow", key: s.id },
+              h2(
+                "button",
+                { type: "button", className: "wbs-searchrow-main", onClick: function() {
+                  m.openDetail(s);
+                } },
+                h2("span", { className: "wbs-searchrow-name", title: s.siteName }, s.siteName),
+                h2("span", { className: "wbs-searchrow-host" }, hostOf(s.defaultLink) || text(lang, "noLink"))
+              ),
+              s.defaultLink ? h2("a", {
+                className: "wbs-btn icononly wbs-iconbtn",
+                href: s.defaultLink,
+                target: "_blank",
+                rel: "noreferrer noopener",
+                title: text(lang, "openLink"),
+                "aria-label": text(lang, "openLink")
+              }, h2(Icon2, { name: "external", size: 15 })) : null
+            );
+          })
+        ) : null
+      );
+    }
+    function openSearchScreen(p) {
+      p.store.push({
+        id: "sites-search",
+        kind: "full",
+        title: text(p.mRef.current.lang, "searchTitle"),
+        // 渲染闭包从 ref 现取 model：提交后 m.sites 会变，快照闭包会永远停在开屏那一刻。
+        render: function() {
+          return h2(SearchScreen, { m: p.mRef.current, store: p.store });
+        }
+      });
+    }
+    module2.exports = { openSearchScreen, SearchScreen };
+  }
+});
+
+// packages/addons/sites/client/views/panels/modals.cjs
+var require_modals = __commonJS({
+  "packages/addons/sites/client/views/panels/modals.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var useState = React2.useState;
+    var useEffect = React2.useEffect;
+    var useMemo2 = React2.useMemo;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var errText = kit.errText;
+    var callApi = kit.callApi;
+    var Modal = kit.Modal;
+    var SiteFormDialog = kit.SiteFormDialog;
+    var createFormModel = require_form_steps().createFormModel;
+    function SiteFormModal(props) {
+      var model = useMemo2(function() {
+        return createFormModel(props);
+      }, []);
+      var st = useState(0);
+      var bump = st[1];
+      useEffect(function() {
+        return model.subscribe(function() {
+          bump(function(n) {
+            return n + 1;
+          });
+        });
+      }, []);
+      function close() {
+        model.destroy();
+        props.onClose();
+      }
+      return h2(SiteFormDialog, {
+        title: model.title,
+        mode: model.mode,
+        cancelLabel: text(model.lang, "cancel"),
+        steps: model.steps,
+        submitting: model.saving,
+        error: model.error,
+        onClose: close,
+        onSubmit: function() {
+          model.save();
+        },
+        submitText: text(model.lang, "save"),
+        cancelText: text(model.lang, "cancel"),
+        nextText: text(model.lang, "nextStep"),
+        backText: text(model.lang, "back"),
+        stepsLabel: model.title
+      });
+    }
+    function DirModal(props) {
+      var api = props.api;
+      var lang = props.lang || "zh";
+      var dlg = props.dlg;
+      var [name, setName] = useState(dlg.name || "");
+      var [error, setError] = useState("");
+      var [saving, setSaving] = useState(false);
+      var isDelete = dlg.mode === "delete";
+      var title = isDelete ? text(lang, "removeDirTitle") : dlg.mode === "rename" ? text(lang, "renameTitle") : text(lang, "addDir");
+      function submit() {
+        if (!isDelete && !String(name).trim()) {
+          setError(text(lang, "requiredName"));
+          return;
+        }
+        setSaving(true);
+        setError("");
+        var p;
+        if (isDelete) p = callApi(api, "siteNodes.delete", { id: dlg.id });
+        else if (dlg.mode === "rename") p = callApi(api, "siteNodes.rename", { id: dlg.id, name: String(name).trim() });
+        else p = callApi(api, "siteNodes.create", { parentId: dlg.parentId || "0", name: String(name).trim() });
+        p.then(function() {
+          setSaving(false);
+          props.onDone();
+        }).catch(function(e) {
+          setSaving(false);
+          setError(errText(e));
+        });
+      }
+      return h2(
+        Modal,
+        { small: true, "aria-label": title, onClose: saving ? null : props.onClose },
+        h2(
+          "div",
+          { className: "wbs-modal-title" },
+          h2(Icon2, { name: isDelete ? "trash" : dlg.mode === "rename" ? "edit" : "folder-plus", size: 15 }),
+          title,
+          h2("button", { type: "button", className: "wbs-mini wbs-modal-x", title: text(lang, "cancel"), onClick: props.onClose }, h2(Icon2, { name: "x", size: 15 }))
+        ),
+        isDelete ? h2("div", { className: "wbs-modal-sub" }, text(lang, "removeDirText", { name: dlg.name || "" })) : h2(
+          "div",
+          null,
+          h2("label", { className: "wbs-label" }, text(lang, "dirName")),
+          h2("input", {
+            className: "wbs-input",
+            value: name,
+            autoFocus: true,
+            placeholder: "\u672A\u547D\u540D",
+            onChange: function(e) {
+              setName(e.target.value);
+            },
+            onKeyDown: function(e) {
+              if (e.key === "Enter") submit();
+            }
+          })
+        ),
+        h2(
+          "div",
+          { className: "wbs-formfoot" },
+          h2("div", { className: "wbs-formerr" }, error || ""),
+          h2("button", { className: "wbs-btn", disabled: saving, onClick: props.onClose }, text(lang, "cancel")),
+          h2(
+            "button",
+            { className: "wbs-btn primary" + (isDelete ? " danger" : ""), disabled: saving, onClick: submit },
+            h2(Icon2, { name: isDelete ? "trash" : dlg.mode === "rename" ? "check" : "plus", size: 13 }),
+            saving ? "\u2026" : isDelete ? text(lang, "confirm") : dlg.mode === "rename" ? text(lang, "save") : text(lang, "create")
+          )
+        )
+      );
+    }
+    function DeleteSiteModal(props) {
+      var api = props.api;
+      var lang = props.lang || "zh";
+      var site = props.site;
+      var [saving, setSaving] = useState(false);
+      var [error, setError] = useState("");
+      function submit() {
+        setSaving(true);
+        setError("");
+        callApi(api, "sites.delete", { id: site.id }).then(function() {
+          setSaving(false);
+          props.onDone();
+        }).catch(function(e) {
+          setSaving(false);
+          setError(errText(e));
+        });
+      }
+      return h2(
+        Modal,
+        { small: true, "aria-label": text(lang, "deleteTitle"), onClose: saving ? null : props.onClose },
+        h2(
+          "div",
+          { className: "wbs-modal-title" },
+          h2(Icon2, { name: "trash", size: 15 }),
+          text(lang, "deleteTitle"),
+          h2("button", { type: "button", className: "wbs-mini wbs-modal-x", title: text(lang, "cancel"), onClick: props.onClose }, h2(Icon2, { name: "x", size: 15 }))
+        ),
+        h2("div", { className: "wbs-modal-sub" }, text(lang, "deleteText", { name: site.siteName })),
+        error ? h2("div", { className: "wbs-error" }, error) : null,
+        h2(
+          "div",
+          { className: "wbs-formfoot" },
+          h2("div", { className: "wbs-grow" }),
+          h2("button", { className: "wbs-btn", disabled: saving, onClick: props.onClose }, text(lang, "cancel")),
+          h2("button", { className: "wbs-btn danger", disabled: saving, onClick: submit }, h2(Icon2, { name: "trash", size: 13 }), saving ? "\u2026" : text(lang, "confirm"))
+        )
+      );
+    }
+    function Overlays(p) {
+      var api = p.api;
+      var lang = p.lang;
+      return h2(
+        React2.Fragment,
+        null,
+        p.editing ? h2(modals.SiteFormModal, {
+          api,
+          lang,
+          mode: p.editing.mode,
+          site: p.editing.site,
+          current: p.current,
+          tagOn: p.tagOn,
+          onClose: p.onCloseForm,
+          onSaved: p.onSaved
+        }) : null,
+        p.dirDlg ? h2(modals.DirModal, {
+          api,
+          lang,
+          dlg: p.dirDlg,
+          onClose: p.onCloseDir,
+          onDone: p.onDirDone
+        }) : null,
+        p.deleting ? h2(modals.DeleteSiteModal, {
+          api,
+          lang,
+          site: p.deleting,
+          onClose: p.onCloseDelete,
+          onDone: p.onSiteDeleted
+        }) : null,
+        p.toast ? h2("div", { className: "wbs-toast" + (p.toast.kind === "err" ? " err" : "") }, p.toast.msg) : null
+      );
+    }
+    module2.exports = {
+      SiteFormModal,
+      DirModal,
+      DeleteSiteModal,
+      Overlays
+    };
+  }
+});
+
+// packages/addons/sites/client/views/layouts/sites-state.cjs
+var require_sites_state = __commonJS({
+  "packages/addons/sites/client/views/layouts/sites-state.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var useState = React2.useState;
+    var useEffect = React2.useEffect;
+    var useRef = React2.useRef;
+    var useCallback = React2.useCallback;
+    var PS = require_panel_host();
+    var kit = require_kit();
+    var text = kit.text;
+    var hostHasAddon = kit.hostHasAddon;
+    var errText = kit.errText;
+    var callApi = kit.callApi;
+    var useTree = require_tree_data().useTree;
+    var morePanel = require_more_panel();
+    var filterPanel = require_filter_panel();
+    var formPanel = require_form_panel();
+    var openDirScreen = require_dir_browser().openDirScreen;
+    var openSearchScreen = require_search_screen().openSearchScreen;
+    var Overlays = require_modals().Overlays;
+    var MP = require_main_parts();
+    var CACHE = typeof WeakMap === "function" ? /* @__PURE__ */ new WeakMap() : null;
+    var FALLBACK = { request: {}, ui: {} };
+    function bucket(api) {
+      if (!CACHE || !api || typeof api !== "object") return FALLBACK;
+      var st = CACHE.get(api);
+      if (!st) {
+        st = { request: {}, ui: {} };
+        CACHE.set(api, st);
+      }
+      return st;
+    }
+    function cachedList(api, st, args, tick) {
+      var key = "sites.list " + JSON.stringify(args) + " #" + tick;
+      var hit = st.request[key];
+      if (hit) return hit;
+      var promise = callApi(api, "sites.list", args);
+      st.request[key] = promise;
+      promise.catch(function() {
+        if (st.request[key] === promise) delete st.request[key];
+      });
+      return promise;
+    }
+    function useCached(api, key, makeInit) {
+      var st = bucket(api);
+      var pair = useState(function() {
+        if (Object.prototype.hasOwnProperty.call(st.ui, key)) return st.ui[key];
+        return makeInit();
+      });
+      var set = useCallback(function(next) {
+        pair[1](function(prev) {
+          var value = typeof next === "function" ? next(prev) : next;
+          st.ui[key] = value;
+          return value;
+        });
+      }, [api, key]);
+      return [pair[0], set];
+    }
+    function useSitesState(d) {
+      var api = d.api;
+      var lang = d.lang || "zh";
+      var cfg = d.cfg || {};
+      var paging = d.paging === "append" ? "append" : "pages";
+      var formMode = d.form === "panel" ? "panel" : "dialog";
+      var st = bucket(api);
+      var cfgSize = Math.floor(Number(cfg["list.pageSize"]));
+      if (!(cfgSize > 0)) cfgSize = 16;
+      var cfgSortCol = ["update_time", "create_time", "site_name"].indexOf(cfg["list.sortColumn"]) >= 0 ? cfg["list.sortColumn"] : "update_time";
+      var cfgSortOrder = cfg["list.sortOrder"] === "asc" ? "asc" : "desc";
+      var cfgConfirm = cfg["ui.confirmDelete"] !== false;
+      var cfgToast = Math.floor(Number(cfg["ui.toastDuration"]));
+      if (!(cfgToast >= 800)) cfgToast = 2600;
+      var [toast, setToast] = useState(null);
+      var [editing, setEditingCached] = useCached(api, "editing", function() {
+        return null;
+      });
+      var [dirDlg, setDirDlg] = useCached(api, "dirDlg", function() {
+        return null;
+      });
+      var [deleting, setDeleting] = useCached(api, "deleting", function() {
+        return null;
+      });
+      var [current, setCurrentCached] = useCached(api, "current", function() {
+        return { id: "0", path: [] };
+      });
+      var [sites, setSites] = useCached(api, "sites", function() {
+        return null;
+      });
+      var [total, setTotal] = useState(0);
+      var [page, setPage] = useCached(api, "page", function() {
+        return 1;
+      });
+      var [pageSize, setPageSize] = useCached(api, "pageSize", function() {
+        return cfgSize;
+      });
+      var [textQuery, setTextQuery] = useCached(api, "textQuery", function() {
+        return "";
+      });
+      var [searchInput, setSearchInput] = useCached(api, "searchInput", function() {
+        return "";
+      });
+      var [tagFilter, setTagFilter] = useCached(api, "tagFilter", function() {
+        return [];
+      });
+      var [tagReload, setTagReload] = useState(0);
+      var [tagOn, setTagOn] = useState(false);
+      var [sortCol, setSortCol] = useCached(api, "sortCol", function() {
+        return cfgSortCol;
+      });
+      var [sortOrder, setSortOrder] = useCached(api, "sortOrder", function() {
+        return cfgSortOrder;
+      });
+      var [loading, setLoading] = useState(false);
+      var [error, setError] = useState("");
+      var [tick, setTick] = useState(0);
+      var [expandedRow, setExpandedRow] = useState(null);
+      var [selected, setSelected] = useCached(api, "selected", function() {
+        return {};
+      });
+      var [selectOn, setSelectOn] = useCached(api, "selectOn", function() {
+        return false;
+      });
+      var [moveMode, setMoveMode] = useState(false);
+      var [rootOver, setRootOver] = useState(false);
+      var [treeWidth, setTreeWidth] = useCached(api, "treeWidth", function() {
+        return 236;
+      });
+      var [treeCollapsed, setTreeCollapsed] = useCached(api, "treeCollapsed", function() {
+        return false;
+      });
+      var dragRef = useRef("");
+      var rowsRef = useRef(sites || []);
+      var panelsRef = useRef(null);
+      if (!panelsRef.current) panelsRef.current = PS.createStore();
+      var panels = panelsRef.current;
+      var tree = useTree({
+        api,
+        lang,
+        showToast,
+        initial: { kids: st.ui.treeKids || {}, expanded: st.ui.treeExpanded || {} },
+        onChange: function(kind, value) {
+          st.ui[kind === "kids" ? "treeKids" : "treeExpanded"] = value;
+        }
+      });
+      var rows = sites || [];
+      rowsRef.current = rows;
+      function showToast(msg, kind) {
+        setToast({ msg, kind: kind || "" });
+      }
+      function bump() {
+        setTick(function(x) {
+          return x + 1;
+        });
+      }
+      useEffect(function() {
+        if (!toast) return void 0;
+        var timer = setTimeout(function() {
+          setToast(null);
+        }, cfgToast);
+        return function() {
+          clearTimeout(timer);
+        };
+      }, [toast, cfgToast]);
+      useEffect(function() {
+        tree.refreshTree();
+        callApi(api, "sites.capabilities").then(function(r) {
+          var on = !!(r && r.tags) && hostHasAddon("wb-addon-tags");
+          setTagOn(on);
+          if (!on) setTagFilter([]);
+        }).catch(function() {
+          setTagOn(false);
+        });
+      }, []);
+      useEffect(function() {
+        var off = api.subscribe(function(msg) {
+          if (!msg) return;
+          if (msg.event === "sites-changed") bump();
+          if (msg.event === "tags-changed") setTagReload(function(x) {
+            return x + 1;
+          });
+          if (msg.event === "site-nodes-changed") {
+            bump();
+            tree.refreshTree();
+          }
+        });
+        return function() {
+          if (typeof off === "function") off();
+        };
+      }, []);
+      useEffect(function() {
+        var alive = true;
+        setLoading(true);
+        setError("");
+        var args = {
+          nodeId: current.id,
+          text: textQuery,
+          tagIds: tagFilter,
+          pageNumber: page,
+          pageSize,
+          sortColumn: sortCol,
+          sortOrder
+        };
+        cachedList(api, st, args, tick).then(function(r) {
+          if (!alive) return;
+          var records = r.records || [];
+          if (paging === "append" && page > 1) {
+            var seen = {};
+            var merged = [];
+            (rowsRef.current || []).concat(records).forEach(function(s) {
+              if (!seen[s.id]) {
+                seen[s.id] = 1;
+                merged.push(s);
+              }
+            });
+            setSites(merged);
+          } else {
+            setSites(records);
+          }
+          setTotal(Number(r.total || 0));
+        }).catch(function(e) {
+          if (!alive) return;
+          if (page === 1) setSites([]);
+          setTotal(0);
+          setError(text(lang, "loadFail", { msg: errText(e) }));
+        }).then(function() {
+          if (alive) setLoading(false);
+        });
+        return function() {
+          alive = false;
+        };
+      }, [current.id, textQuery, tagFilter.join(","), page, pageSize, sortCol, sortOrder, tick]);
+      useEffect(function() {
+        if (current.id === "0") return void 0;
+        var alive = true;
+        callApi(api, "siteNodes.path", { id: current.id }).then(function(rows2) {
+          if (!alive) return;
+          if (!rows2 || !rows2.length) {
+            setCurrentCached({ id: "0", path: [] });
+            return;
+          }
+          if ((current.path || []).length !== rows2.length) setCurrentCached({ id: current.id, path: rows2 });
+        }).catch(function() {
+        });
+        return function() {
+          alive = false;
+        };
+      }, [current.id, tick]);
+      useEffect(function() {
+        var off = panels.subscribe(function() {
+          st.ui.openPanels = panels.list.map(function(item) {
+            return item && item.id;
+          });
+        });
+        var wanted = st.ui.openPanels || [];
+        if (wanted.length && panels.depth() === 0) {
+          wanted.forEach(function(id) {
+            if (id === "sites-menu") openMenu();
+            else if (id === "sites-filter") openFilter();
+            else if (id === "sites-search") openSearch();
+            else if (id === "sites-dirs") openDirs();
+          });
+        }
+        return function() {
+          if (typeof off === "function") off();
+        };
+      }, []);
+      function selectDir(id) {
+        if (id === "0") {
+          setCurrentCached({ id: "0", path: [] });
+          setPage(1);
+          return;
+        }
+        callApi(api, "siteNodes.path", { id }).then(function(rows2) {
+          if (!rows2 || !rows2.length) return;
+          setCurrentCached({ id, path: rows2 });
+          setPage(1);
+        }).catch(function(e) {
+          showToast(text(lang, "opFail", { msg: errText(e) }), "err");
+        });
+      }
+      function selectCrumb(node, index) {
+        setCurrentCached({ id: String(node.id), path: (current.path || []).slice(0, index + 1) });
+        setPage(1);
+      }
+      function applyMove(sourceId, targetId, moveType) {
+        callApi(api, "siteNodes.move", { sourceId, targetId, moveType }).then(function() {
+          showToast(text(lang, "moved"));
+          tree.refreshTree();
+          bump();
+        }).catch(function(e) {
+          showToast(text(lang, "opFail", { msg: errText(e) }), "err");
+        });
+      }
+      function nodeProps(node) {
+        var moveModeOn = moveMode;
+        return {
+          draggable: moveModeOn,
+          onDragStart: function(e) {
+            if (!moveModeOn) return;
+            dragRef.current = String(node.id);
+            if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+          },
+          onDragOver: function(e) {
+            e.preventDefault();
+          },
+          onDrop: function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!moveModeOn) return;
+            var sourceId = dragRef.current;
+            dragRef.current = "";
+            if (!sourceId || sourceId === String(node.id)) return;
+            applyMove(sourceId, node.id, tree.expanded[node.id] ? 2 : 0);
+          }
+        };
+      }
+      function onDropRoot(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setRootOver(false);
+        if (!moveMode) return;
+        var sourceId = dragRef.current;
+        dragRef.current = "";
+        if (!sourceId) return;
+        var roots = (tree.kids["0"] || []).filter(function(n) {
+          return String(n.id) !== String(sourceId);
+        });
+        var last = roots[roots.length - 1];
+        if (!last) {
+          showToast(text(lang, "rootDropEmpty"), "err");
+          return;
+        }
+        applyMove(sourceId, last.id, 2);
+      }
+      var selectedIds = Object.keys(selected).filter(function(id) {
+        return selected[id];
+      });
+      var allSelected = rows.length > 0 && rows.every(function(s) {
+        return selected[s.id];
+      });
+      var filtered = !!textQuery || tagFilter.length > 0;
+      var pages = Math.max(1, Math.ceil(total / pageSize));
+      var hasMore = rows.length < total;
+      var tagsVisible = tagOn && hostHasAddon("wb-addon-tags");
+      function openCreate() {
+        if (formMode === "panel") {
+          formPanel.openSiteForm({
+            store: panels,
+            api,
+            lang,
+            mode: "create",
+            site: null,
+            current,
+            tagOn: tagsVisible,
+            onSaved
+          });
+          return;
+        }
+        setEditingCached({ mode: "create", site: null });
+      }
+      function openEdit(site) {
+        if (formMode === "panel") {
+          formPanel.openSiteForm({
+            store: panels,
+            api,
+            lang,
+            mode: "edit",
+            site,
+            current,
+            tagOn: tagsVisible,
+            onSaved
+          });
+          return;
+        }
+        setEditingCached({ mode: "edit", site });
+      }
+      function onSaved() {
+        setEditingCached(null);
+        showToast(text(lang, "saved"));
+        bump();
+      }
+      function onDirDone() {
+        var dlg = dirDlg;
+        setDirDlg(null);
+        bump();
+        tree.refreshTree();
+        if (dlg && dlg.mode === "create") {
+          var parentId = String(dlg.parentId || "0");
+          tree.expandNode(parentId);
+          tree.loadChildren(parentId).catch(function() {
+          });
+        }
+        if (dlg && dlg.mode === "delete" && (current.path || []).some(function(p) {
+          return String(p.id) === String(dlg.id);
+        })) {
+          setCurrentCached({ id: "0", path: [] });
+        }
+      }
+      function onSiteDeleted() {
+        setDeleting(null);
+        showToast(text(lang, "deleted"));
+        bump();
+        tree.refreshTree();
+      }
+      function removeSite(site) {
+        callApi(api, "sites.delete", { id: site.id }).then(function() {
+          onSiteDeleted();
+        }).catch(function(e) {
+          showToast(text(lang, "opFail", { msg: errText(e) }), "err");
+        });
+      }
+      function onDeleteSite(site) {
+        if (cfgConfirm) setDeleting(site);
+        else removeSite(site);
+      }
+      function deleteSelected() {
+        if (!selectedIds.length) return;
+        if (cfgConfirm && !window.confirm(text(lang, "bulkConfirm", { n: selectedIds.length }))) return;
+        var chain = Promise.resolve();
+        selectedIds.forEach(function(id) {
+          chain = chain.then(function() {
+            return callApi(api, "sites.delete", { id });
+          });
+        });
+        chain.then(function() {
+          setSelected({});
+          setSelectOn(false);
+          bump();
+          tree.refreshTree();
+          showToast(text(lang, "deleted"));
+        }).catch(function(e) {
+          showToast(text(lang, "opFail", { msg: errText(e) }), "err");
+        });
+      }
+      function sortBy(col) {
+        if (sortCol === col) setSortOrder(function(o) {
+          return o === "asc" ? "desc" : "asc";
+        });
+        else {
+          setSortCol(col);
+          setSortOrder("desc");
+        }
+        setPage(1);
+      }
+      function sortIcon(col) {
+        var on = sortCol === col;
+        var name = !on ? "arrow-up-down" : sortOrder === "asc" ? "arrow-up" : "arrow-down";
+        return kit.h(kit.Icon, { name, size: 12, className: "wbs-sort-ico" });
+      }
+      function toggleSelected(site) {
+        setSelected(function(prev) {
+          var next = Object.assign({}, prev);
+          if (next[site.id]) delete next[site.id];
+          else next[site.id] = true;
+          return next;
+        });
+      }
+      function toggleAll() {
+        if (allSelected) {
+          setSelected({});
+          return;
+        }
+        var next = {};
+        rows.forEach(function(s) {
+          next[s.id] = true;
+        });
+        setSelected(next);
+      }
+      function startSelect(site) {
+        setSelectOn(true);
+        setSelected(function(prev) {
+          var next = Object.assign({}, prev);
+          next[site.id] = true;
+          return next;
+        });
+      }
+      function exitSelect() {
+        setSelectOn(false);
+        setSelected({});
+      }
+      function submitSearch() {
+        setTextQuery(searchInput.trim());
+        setPage(1);
+      }
+      function clearSearch() {
+        setSearchInput("");
+        setTextQuery("");
+        setPage(1);
+      }
+      function clearFilter() {
+        setSearchInput("");
+        setTextQuery("");
+        setTagFilter([]);
+        setPage(1);
+      }
+      function openPanel(panel) {
+        return panels.push(panel);
+      }
+      function closePanel(id) {
+        return panels.pop(id);
+      }
+      function openDirs() {
+        openDirScreen({ store: panels, mRef: modelRef });
+      }
+      function openSearch() {
+        openSearchScreen({ store: panels, mRef: modelRef });
+      }
+      function searchNow(keyword) {
+        setSearchInput(keyword || "");
+        setTextQuery(String(keyword || "").trim());
+        setPage(1);
+      }
+      function applyFilter(next) {
+        setSearchInput(next.text || "");
+        setTextQuery((next.text || "").trim());
+        setTagFilter(next.tags);
+        setSortCol(next.sortCol);
+        setSortOrder(next.sortOrder);
+        setPageSize(next.pageSize);
+        setPage(1);
+      }
+      function openFilter() {
+        filterPanel.openFilterPanel({
+          store: panels,
+          api,
+          lang,
+          value: { text: textQuery, tags: tagFilter, sortCol, sortOrder, pageSize },
+          onApply: applyFilter,
+          onReset: function() {
+            applyFilter({ text: "", tags: [], sortCol: cfgSortCol, sortOrder: cfgSortOrder, pageSize: cfgSize });
+          }
+        });
+      }
+      function openDetail(site) {
+        morePanel.openSiteDetail({
+          store: panels,
+          lang,
+          site,
+          dense: formMode === "panel",
+          showToast,
+          onEdit: function(s) {
+            openEdit(s);
+          },
+          onDelete: function(s) {
+            onDeleteSite(s);
+          },
+          onSelect: function(s) {
+            startSelect(s);
+          }
+        });
+      }
+      function openMenu() {
+        morePanel.openMenu({
+          store: panels,
+          lang,
+          currentLabel: (current.path || []).length ? current.path[current.path.length - 1].name : text(lang, "all"),
+          filterLabel: [textQuery ? text(lang, "search") : "", tagFilter.length ? String(tagFilter.length) : ""].filter(Boolean).join(" \xB7 "),
+          selectedCount: selectedIds.length,
+          onCreate: openCreate,
+          onTree: openDirs,
+          onSearch: openSearch,
+          onFilter: openFilter,
+          onSelect: function() {
+            setSelectOn(true);
+          },
+          onDeleteSelected: deleteSelected
+        });
+      }
+      function batchMove() {
+        MP.openMoveTo({
+          api,
+          lang,
+          store: panels,
+          current,
+          sites: rows,
+          showToast,
+          onDone: function() {
+            exitSelect();
+            bump();
+            tree.refreshTree();
+          }
+        }, selectedIds);
+      }
+      function collapseTree(next) {
+        setTreeCollapsed(next);
+      }
+      function overlays() {
+        return kit.h(Overlays, {
+          api,
+          lang,
+          current,
+          tagOn: tagsVisible,
+          editing,
+          dirDlg,
+          deleting,
+          toast,
+          onCloseForm: function() {
+            setEditingCached(null);
+          },
+          onSaved,
+          onCloseDir: function() {
+            setDirDlg(null);
+          },
+          onDirDone,
+          onCloseDelete: function() {
+            setDeleting(null);
+          },
+          onSiteDeleted
+        });
+      }
+      var scrollPair = useCached(api, "listScroll", function() {
+        return { top: 0 };
+      });
+      var scrollBox = scrollPair[0];
+      var model = {
+        api,
+        lang,
+        cfg,
+        listScroll: scrollBox.top,
+        setListScroll: function(v) {
+          scrollBox.top = v;
+        },
+        cfgSize,
+        cfgSortCol,
+        cfgSortOrder,
+        cfgConfirm,
+        cfgToast,
+        tree,
+        move: { moveMode, setMoveMode, rootOver, setRootOver, nodeProps, onDropRoot },
+        current,
+        selectDir,
+        selectCrumb,
+        sites: rows,
+        total,
+        page,
+        setPage,
+        pageSize,
+        setPageSize: function(n) {
+          setPageSize(n);
+          setPage(1);
+        },
+        pages,
+        hasMore,
+        loadMore: function() {
+          setPage(page + 1);
+        },
+        loading,
+        error,
+        textQuery,
+        searchInput,
+        setSearchInput,
+        submitSearch,
+        clearSearch,
+        filtered,
+        tagFilter,
+        setTagFilter: function(next) {
+          setTagFilter(next);
+          setPage(1);
+        },
+        tagReload,
+        tagOn,
+        tagsVisible,
+        sortCol,
+        sortOrder,
+        sortBy,
+        sortIcon,
+        selected,
+        selectOn,
+        selectedIds,
+        allSelected,
+        toggleSelected,
+        toggleAll,
+        startSelect,
+        exitSelect,
+        deleteSelected,
+        batchMove,
+        expandedRow,
+        setExpandedRow,
+        panels,
+        openPanel,
+        closePanel,
+        openCreate,
+        openEdit,
+        openDetail,
+        openMenu,
+        openDirs,
+        openSearch,
+        searchNow,
+        openFilter,
+        applyFilter,
+        clearFilter,
+        openDeleteSite: onDeleteSite,
+        openDirDlg: setDirDlg,
+        toast,
+        showToast,
+        editing,
+        dirDlg,
+        deleting,
+        closeEditing: function() {
+          setEditingCached(null);
+        },
+        closeDirDlg: function() {
+          setDirDlg(null);
+        },
+        closeDeleting: function() {
+          setDeleting(null);
+        },
+        onSaved,
+        onDirDone,
+        onSiteDeleted,
+        treeWidth,
+        setTreeWidth,
+        treeCollapsed,
+        collapseTree,
+        showTree: function() {
+          setTreeCollapsed(false);
+        },
+        overlays
+      };
+      var modelRef = useRef(model);
+      modelRef.current = model;
+      return model;
+    }
+    module2.exports = { useSitesState };
+  }
+});
+
+// packages/addons/sites/client/views/layouts/shell-wide.cjs
+var require_shell_wide = __commonJS({
+  "packages/addons/sites/client/views/layouts/shell-wide.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var SP2 = require_split_panel();
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var TB = require_topbar();
+    var TagFilter2 = require_tagfilter();
+    var TreePane = require_tree_pane().TreePane;
+    var TableView = require_list_view().TableView;
+    var Pager = require_list_view().Pager;
+    var MP = require_main_parts();
+    var SParts = require_shell_parts();
+    var useSitesState = require_sites_state().useSitesState;
+    function SitesWide(props) {
+      var lang = props.lang || "zh";
+      var cfg = props.cfg || {};
+      var m = useSitesState({ api: props.api, lang, cfg, paging: "pages", form: "dialog" });
+      var scroll = SParts.useListScroll(m);
+      var crumbsRef = React2.useRef(null);
+      var scrollRef = scroll.ref;
+      React2.useEffect(function() {
+        var box = crumbsRef.current;
+        if (box) box.scrollLeft = box.scrollWidth;
+      }, [m.current.id, (m.current.path || []).length]);
+      var topbar = m.selectOn ? SParts.SelectTopbar({ m }) : h2(
+        "div",
+        { className: "wbs-topbar" },
+        SParts.Crumbs({ m, crumbsRef }),
+        h2(
+          "div",
+          { className: "wbs-topactions" },
+          m.treeCollapsed ? h2(
+            "button",
+            { type: "button", className: "wbs-btn sm", title: text(lang, "showTree"), onClick: m.showTree },
+            h2(Icon2, { name: "chevron-right", size: 13 }),
+            text(lang, "showTree")
+          ) : null,
+          TB.SearchBox({
+            lang,
+            value: m.searchInput,
+            onInput: m.setSearchInput,
+            onSubmit: m.submitSearch,
+            onClear: m.clearSearch
+          }),
+          h2(TagFilter2, {
+            api: m.api,
+            text: function(k) {
+              return text(lang, k);
+            },
+            Icon: Icon2,
+            visible: m.tagsVisible,
+            ids: m.tagFilter,
+            reloadKey: m.tagReload,
+            onChange: m.setTagFilter
+          }),
+          h2("div", { className: "wbs-grow" }),
+          m.selectedIds.length ? h2(
+            "button",
+            { type: "button", className: "wbs-btn danger", onClick: m.deleteSelected },
+            h2(Icon2, { name: "trash", size: 13 }),
+            text(lang, "deleteSelected") + " (" + m.selectedIds.length + ")"
+          ) : null,
+          SParts.NewSiteButton({ m })
+        )
+      );
+      var main = h2(
+        "section",
+        { className: "wbs-main" },
+        topbar,
+        SParts.ErrorStrip({ m }),
+        h2(
+          "div",
+          { className: "wbs-scroll", ref: scrollRef, onScroll: scroll.onScroll },
+          h2(TableView, {
+            lang,
+            sites: m.sites,
+            loading: m.loading,
+            filtered: m.filtered,
+            columns: "wide",
+            expandable: true,
+            tagsVisible: m.tagsVisible,
+            sortCol: m.sortCol,
+            sortIcon: m.sortIcon,
+            onSort: m.sortBy,
+            allSelected: m.allSelected,
+            onToggleAll: m.toggleAll,
+            selected: m.selected,
+            onToggleSelect: m.toggleSelected,
+            expandedId: m.expandedRow ? String(m.expandedRow.id) : "",
+            renderActions,
+            renderDetail,
+            onClearFilter: m.clearFilter
+          })
+        ),
+        h2(Pager, {
+          lang,
+          total: m.total,
+          page: m.page,
+          pages: m.pages,
+          onPage: m.setPage,
+          pageSize: m.pageSize,
+          onPageSize: m.setPageSize,
+          showPageSize: true
+        })
+      );
+      function renderActions(site) {
+        return MP.Actions({
+          lang,
+          site,
+          expandedRow: m.expandedRow,
+          onToggle: m.setExpandedRow,
+          onEdit: m.openEdit,
+          onDelete: m.openDeleteSite
+        });
+      }
+      function renderDetail(site) {
+        return MP.Detail({
+          lang,
+          compact: false,
+          site,
+          expandedRow: m.expandedRow,
+          store: m.panels,
+          showToast: m.showToast
+        });
+      }
+      var body = m.treeCollapsed ? main : h2(
+        "div",
+        { className: "wbs-body" },
+        h2(SP2.SplitPanel, {
+          h: h2,
+          width: m.treeWidth,
+          minWidth: 200,
+          maxWidth: 520,
+          collapsed: false,
+          onWidth: m.setTreeWidth,
+          label: text(lang, "splitTip"),
+          left: h2(TreePane, { m, showCollapse: true }),
+          right: main
+        })
+      );
+      return SParts.Root({ m, layout: "wide", children: body });
+    }
+    module2.exports = { SitesWide };
+  }
+});
+
+// wb-shared:gestures
+var require_gestures = __commonJS({
+  "wb-shared:gestures"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Agestures \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "gestures")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 gestures\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["gestures"];
+  }
+});
+
+// packages/addons/sites/client/views/parts/cards-view.cjs
+var require_cards_view = __commonJS({
+  "packages/addons/sites/client/views/parts/cards-view.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var Icon2 = kit.Icon;
+    var text = kit.text;
+    var gestures = require_gestures();
+    var SiteCard = require_site_card().SiteCard;
+    function usePress(p) {
+      var pressed = React2.useRef(null);
+      var lp = gestures.useLongPress(React2, {
+        disabled: !!p.selectOn,
+        onLongPress: function() {
+          var site = pressed.current;
+          if (site) p.onLongPress(site);
+        }
+      });
+      return function pressOf(site) {
+        return {
+          onPointerDown: function(e) {
+            pressed.current = site;
+            lp.handlers.onPointerDown(e);
+          },
+          onPointerMove: function(e) {
+            if (pressed.current !== site) return;
+            lp.handlers.onPointerMove(e);
+          },
+          onPointerUp: function(e) {
+            lp.handlers.onPointerUp(e);
+            pressed.current = null;
+          },
+          onPointerCancel: lp.handlers.onPointerCancel,
+          onPointerLeave: function(e) {
+            lp.handlers.onPointerLeave(e);
+            pressed.current = null;
+          },
+          consume: lp.consume
+        };
+      };
+    }
+    function emptyNode(p) {
+      var lang = p.lang;
+      return h2(
+        "div",
+        { className: "wbs-empty" },
+        h2("span", { className: "wbs-empty-ico" }, h2(Icon2, { name: p.filtered ? "filter" : "folder-open", size: 24 })),
+        h2("b", null, p.filtered ? text(lang, "filteredEmpty") : text(lang, "empty")),
+        p.filtered ? h2("button", { type: "button", className: "wbs-btn sm", onClick: p.onClearFilter }, text(lang, "clearFilter")) : h2("span", null, text(lang, "emptyHint"))
+      );
+    }
+    function skeleton(n) {
+      var out = [];
+      for (var i = 0; i < n; i += 1) {
+        out.push(h2(
+          "div",
+          { className: "wbs-sitecard wbs-skel", key: "sk" + i, "aria-hidden": "true" },
+          h2("div", { className: "wbs-skel-line w1" }),
+          h2("div", { className: "wbs-skel-line w2" }),
+          h2("div", { className: "wbs-skel-line w3" })
+        ));
+      }
+      return out;
+    }
+    function CardsGrid(p) {
+      var lang = p.lang;
+      var pressOf = usePress(p);
+      var sites = p.sites || [];
+      var cols = p.cols === 2 ? 2 : 1;
+      return h2(
+        "div",
+        { className: "wbs-cards cols-" + cols, "aria-busy": p.loading ? "true" : "false" },
+        p.loading && !sites.length ? skeleton(3) : null,
+        !p.loading && !sites.length ? emptyNode(p) : null,
+        sites.map(function(s) {
+          return h2(React2.Fragment, { key: s.id }, SiteCard({
+            site: s,
+            press: pressOf(s),
+            lang,
+            selectOn: p.selectOn,
+            selected: !!(p.selected && p.selected[s.id]),
+            onToggleSelect: p.onToggleSelect,
+            onOpen: p.onOpen
+          }));
+        })
+      );
+    }
+    module2.exports = { CardsGrid, usePress };
+  }
+});
+
+// packages/addons/sites/client/views/layouts/shell-mid.cjs
+var require_shell_mid = __commonJS({
+  "packages/addons/sites/client/views/layouts/shell-mid.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var PS = require_panel_host();
+    var kit = require_kit();
+    var text = kit.text;
+    var TB = require_topbar();
+    var TreePane = require_tree_pane().TreePane;
+    var CardsGrid = require_cards_view().CardsGrid;
+    var Pager = require_list_view().Pager;
+    var SParts = require_shell_parts();
+    var useSitesState = require_sites_state().useSitesState;
+    function SitesMid(props) {
+      var lang = props.lang || "zh";
+      var cfg = props.cfg || {};
+      var m = useSitesState({ api: props.api, lang, cfg, paging: "pages", form: "dialog" });
+      var scroll = SParts.useListScroll(m);
+      var crumbsRef = React2.useRef(null);
+      var menuBtnRef = React2.useRef(null);
+      React2.useEffect(function() {
+        var box = crumbsRef.current;
+        if (box) box.scrollLeft = box.scrollWidth;
+      }, [m.current.id, (m.current.path || []).length]);
+      var topbar = m.selectOn ? SParts.SelectTopbar({ m }) : h2(
+        "div",
+        { className: "wbs-topbar" },
+        SParts.Crumbs({ m, crumbsRef }),
+        h2(
+          "div",
+          { className: "wbs-topactions" },
+          h2(TB.IconAction, { icon: "search", label: text(lang, "searchTitle"), on: !!m.textQuery, onClick: m.openSearch }),
+          h2(TB.IconAction, {
+            icon: "more-horizontal",
+            label: text(lang, "more"),
+            on: m.tagFilter.length > 0 || !!m.textQuery,
+            badge: m.tagFilter.length + (m.textQuery ? 1 : 0),
+            onClick: m.openMenu,
+            btnRef: menuBtnRef
+          }),
+          h2("div", { className: "wbs-grow" }),
+          SParts.NewSiteButton({ m })
+        )
+      );
+      var main = h2(
+        "section",
+        { className: "wbs-main" },
+        topbar,
+        SParts.ErrorStrip({ m }),
+        SParts.FilterNote({ m }),
+        h2(
+          "div",
+          { className: "wbs-scroll", ref: scroll.ref, onScroll: scroll.onScroll },
+          h2(CardsGrid, {
+            lang,
+            sites: m.sites,
+            loading: m.loading,
+            filtered: m.filtered,
+            cols: 2,
+            selectOn: m.selectOn,
+            selected: m.selected,
+            onToggleSelect: m.toggleSelected,
+            onLongPress: m.startSelect,
+            onOpen: m.openDetail,
+            onClearFilter: m.clearFilter
+          })
+        ),
+        h2(Pager, {
+          lang,
+          total: m.total,
+          page: m.page,
+          pages: m.pages,
+          onPage: m.setPage,
+          pageSize: m.pageSize,
+          onPageSize: m.setPageSize,
+          showPageSize: false
+        }),
+        SParts.BatchBar({ m })
+      );
+      var split = h2(
+        "div",
+        { className: "wbs-midsplit" },
+        h2(TreePane, { m }),
+        main
+      );
+      var body = h2(PS.PanelHost, { h: h2, React: React2, store: m.panels }, split);
+      return SParts.Root({ m, layout: "mid", children: body });
+    }
+    module2.exports = { SitesMid };
+  }
+});
+
+// packages/addons/sites/client/views/layouts/shell-compact.cjs
+var require_shell_compact = __commonJS({
+  "packages/addons/sites/client/views/layouts/shell-compact.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var PS = require_panel_host();
+    var kit = require_kit();
+    var text = kit.text;
+    var TB = require_topbar();
+    var CardsGrid = require_cards_view().CardsGrid;
+    var Pager = require_list_view().Pager;
+    var SParts = require_shell_parts();
+    var useSitesState = require_sites_state().useSitesState;
+    function SitesCompact(props) {
+      var lang = props.lang || "zh";
+      var cfg = props.cfg || {};
+      var m = useSitesState({ api: props.api, lang, cfg, paging: "pages", form: "panel" });
+      var scroll = SParts.useListScroll(m);
+      var crumbsRef = React2.useRef(null);
+      var menuBtnRef = React2.useRef(null);
+      React2.useEffect(function() {
+        var box = crumbsRef.current;
+        if (box) box.scrollLeft = box.scrollWidth;
+      }, [m.current.id, (m.current.path || []).length]);
+      var topbar = m.selectOn ? SParts.SelectTopbar({ m }) : h2(
+        "div",
+        { className: "wbs-topbar wbs-topbar-slim" },
+        SParts.Crumbs({ m, crumbsRef }),
+        h2(TB.IconAction, {
+          icon: "search",
+          label: text(lang, "searchTitle"),
+          on: !!m.textQuery,
+          onClick: m.openSearch
+        }),
+        h2(TB.IconAction, {
+          icon: "more-horizontal",
+          label: text(lang, "more"),
+          on: m.tagFilter.length > 0 || !!m.textQuery,
+          badge: m.tagFilter.length + (m.textQuery ? 1 : 0),
+          onClick: m.openMenu,
+          btnRef: menuBtnRef
+        })
+      );
+      var main = h2(
+        "section",
+        { className: "wbs-main" },
+        topbar,
+        SParts.ErrorStrip({ m }),
+        SParts.FilterNote({ m }),
+        h2(
+          "div",
+          { className: "wbs-scroll", ref: scroll.ref, onScroll: scroll.onScroll },
+          h2(CardsGrid, {
+            lang,
+            sites: m.sites,
+            loading: m.loading,
+            filtered: m.filtered,
+            cols: 2,
+            selectOn: m.selectOn,
+            selected: m.selected,
+            onToggleSelect: m.toggleSelected,
+            onLongPress: m.startSelect,
+            onOpen: m.openDetail,
+            onClearFilter: m.clearFilter
+          })
+        ),
+        h2(Pager, {
+          lang,
+          total: m.total,
+          page: m.page,
+          pages: m.pages,
+          onPage: m.setPage,
+          pageSize: m.pageSize,
+          onPageSize: m.setPageSize,
+          showPageSize: false
+        }),
+        SParts.BatchBar({ m })
+      );
+      var body = h2(PS.PanelHost, { h: h2, React: React2, store: m.panels }, main);
+      return SParts.Root({ m, layout: "compact", children: body });
+    }
+    module2.exports = { SitesCompact };
+  }
+});
+
+// packages/addons/sites/client/views/layouts/shell-narrow.cjs
+var require_shell_narrow = __commonJS({
+  "packages/addons/sites/client/views/layouts/shell-narrow.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var PS = require_panel_host();
+    var kit = require_kit();
+    var text = kit.text;
+    var TB = require_topbar();
+    var CardsGrid = require_cards_view().CardsGrid;
+    var LoadMore = require_list_view().LoadMore;
+    var SParts = require_shell_parts();
+    var useSitesState = require_sites_state().useSitesState;
+    function SitesNarrow(props) {
+      var lang = props.lang || "zh";
+      var cfg = props.cfg || {};
+      var m = useSitesState({ api: props.api, lang, cfg, paging: "append", form: "panel" });
+      var scroll = SParts.useListScroll(m);
+      var crumbsRef = React2.useRef(null);
+      var menuBtnRef = React2.useRef(null);
+      React2.useEffect(function() {
+        var box = crumbsRef.current;
+        if (box) box.scrollLeft = box.scrollWidth;
+      }, [m.current.id, (m.current.path || []).length]);
+      var topbar = m.selectOn ? SParts.SelectTopbar({ m }) : h2(
+        "div",
+        { className: "wbs-topbar wbs-topbar-slim wbs-topbar-narrow" },
+        SParts.Crumbs({ m, crumbsRef }),
+        h2(TB.IconAction, {
+          icon: "search",
+          label: text(lang, "searchTitle"),
+          on: !!m.textQuery,
+          onClick: m.openSearch
+        }),
+        h2(TB.IconAction, {
+          icon: "more-horizontal",
+          label: text(lang, "more"),
+          on: m.tagFilter.length > 0 || !!m.textQuery,
+          badge: m.tagFilter.length + (m.textQuery ? 1 : 0),
+          onClick: m.openMenu,
+          btnRef: menuBtnRef
+        })
+      );
+      var main = h2(
+        "section",
+        { className: "wbs-main" },
+        topbar,
+        SParts.ErrorStrip({ m }),
+        SParts.FilterNote({ m }),
+        h2(
+          "div",
+          { className: "wbs-scroll", ref: scroll.ref, onScroll: scroll.onScroll },
+          h2(CardsGrid, {
+            lang,
+            sites: m.sites,
+            loading: m.loading,
+            filtered: m.filtered,
+            cols: 1,
+            selectOn: m.selectOn,
+            selected: m.selected,
+            onToggleSelect: m.toggleSelected,
+            onLongPress: m.startSelect,
+            onOpen: m.openDetail,
+            onClearFilter: m.clearFilter
+          })
+        ),
+        h2(LoadMore, {
+          lang,
+          sites: m.sites,
+          total: m.total,
+          hasMore: m.hasMore,
+          loading: m.loading,
+          onLoadMore: m.loadMore
+        }),
+        SParts.BatchBar({ m })
+      );
+      var body = h2(PS.PanelHost, { h: h2, React: React2, store: m.panels }, main);
+      return SParts.Root({ m, layout: "narrow", children: body });
+    }
+    module2.exports = { SitesNarrow };
+  }
+});
+
+// packages/addons/sites/client/views/sites-body.cjs
+var require_sites_body = __commonJS({
+  "packages/addons/sites/client/views/sites-body.cjs"(exports2, module2) {
+    "use strict";
+    var React2 = require("react");
+    var h2 = React2.createElement;
+    var kit = require_kit();
+    var wide = require_shell_wide();
+    var mid = require_shell_mid();
+    var compact = require_shell_compact();
+    var narrow = require_shell_narrow();
+    var CFG_FALLBACK = {
+      "list.pageSize": 16,
+      "list.sortColumn": "update_time",
+      "list.sortOrder": "desc",
+      "ui.confirmDelete": true,
+      "ui.toastDuration": 2600
+    };
+    module2.exports = {
+      SitesView: kit.withConfig(wide.SitesWide, CFG_FALLBACK),
+      SitesMid: kit.withConfig(mid.SitesMid, CFG_FALLBACK),
+      SitesCompact: kit.withConfig(compact.SitesCompact, CFG_FALLBACK),
+      SitesNarrow: kit.withConfig(narrow.SitesNarrow, CFG_FALLBACK),
+      CFG_FALLBACK
+    };
+  }
+});
+
+// wb-shared:inject-styles
+var require_inject_styles = __commonJS({
+  "wb-shared:inject-styles"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Ainject-styles \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "inject-styles")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 inject-styles\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["inject-styles"];
+  }
+});
+
+// wb-shared:filter-checklist-styles
+var require_filter_checklist_styles = __commonJS({
+  "wb-shared:filter-checklist-styles"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Afilter-checklist-styles \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "filter-checklist-styles")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 filter-checklist-styles\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["filter-checklist-styles"];
+  }
+});
+
+// wb-shared:client-base-styles
+var require_client_base_styles = __commonJS({
+  "wb-shared:client-base-styles"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Aclient-base-styles \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "client-base-styles")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 client-base-styles\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["client-base-styles"];
+  }
+});
+
+// wb-shared:date-picker-styles
+var require_date_picker_styles = __commonJS({
+  "wb-shared:date-picker-styles"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adate-picker-styles \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "date-picker-styles")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 date-picker-styles\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["date-picker-styles"];
+  }
+});
+
+// wb-shared:disclosure-styles
+var require_disclosure_styles = __commonJS({
+  "wb-shared:disclosure-styles"(exports2, module2) {
+    var t = window.__WB_SHARED__;
+    if (!t || !t.modules) throw new Error("[wb-shared] \u5BBF\u4E3B\u6CA1\u6709\u63D0\u4F9B\u5171\u4EAB\u5C42 window.__WB_SHARED__\uFF1Adisclosure-styles \u65E0\u6CD5\u52A0\u8F7D");
+    if (t.version !== 3) {
+      throw new Error("[wb-shared] \u5171\u4EAB\u8868\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u63D2\u4EF6\u9700\u8981 v3\uFF0C\u5BBF\u4E3B\u662F v" + t.version);
+    }
+    if (!Object.prototype.hasOwnProperty.call(t.modules, "disclosure-styles")) {
+      throw new Error("[wb-shared] \u5BBF\u4E3B\u5171\u4EAB\u8868\u7F3A\u5C11\u6A21\u5757 disclosure-styles\uFF0C\u8868\u7248\u672C " + (t.version || "?"));
+    }
+    if (!t.firstUseAt) t.firstUseAt = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    module2.exports = t.modules["disclosure-styles"];
   }
 });
 
@@ -5822,30 +6926,39 @@ var require_styles = __commonJS({
   "packages/addons/sites/client/ui/styles.cjs"(exports2, module2) {
     "use strict";
     module2.exports = [
-      ".wbs-root{--wbs-line:var(--dsw-alias-border-l2, color-mix(in srgb, var(--dsw-alias-label-primary,#1f2328) 13%, transparent));--wbs-soft:var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary,#1f2328) 4.5%, transparent));--wbs-accent:var(--dsw-alias-brand-primary,#0a8f7d);--wbs-muted:var(--dsw-alias-label-secondary, color-mix(in srgb, var(--dsw-alias-label-primary,#1f2328) 58%, transparent));display:flex;flex-direction:column;min-height:560px;color:var(--dsw-alias-label-primary,#1f2328);font-size:13px}",
+      ".wbs-root{--wbs-line:var(--dsw-alias-border-l2, color-mix(in srgb, var(--dsw-alias-label-primary) 13%, transparent));--wbs-soft:var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary) 4.5%, transparent));--wbs-accent:var(--dsw-alias-brand-primary);--wbs-muted:var(--dsw-alias-label-secondary, color-mix(in srgb, var(--dsw-alias-label-primary) 58%, transparent));display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:100%;color:var(--dsw-alias-label-primary);font-size:13px}",
+      ".wbs-body{display:flex;align-items:stretch;flex:1 1 auto;min-height:0;min-width:0}",
       ".wbs-grow{flex:1;min-width:0}",
-      ".wbs-head{display:flex;align-items:center;gap:10px;margin:2px 0 14px}",
-      ".wbs-badge{width:27px;height:27px;flex:none;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--wbs-accent) 12%,transparent);color:var(--wbs-accent)}",
-      ".wbs-head h2{margin:0;font-size:21px;font-weight:650;letter-spacing:.01em}",
-      ".wbs-count{font-size:12px;color:var(--wbs-muted)}",
       ".wbs-btn{appearance:none;border:1px solid var(--wbs-line);background:transparent;color:inherit;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;line-height:1.35;white-space:nowrap;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .12s ease,border-color .12s ease,color .12s ease}",
       ".wbs-btn:hover{background:var(--wbs-soft)}",
-      ".wbs-btn.on{border-color:color-mix(in srgb,var(--wbs-accent) 45%,transparent);color:var(--wbs-accent);background:color-mix(in srgb,var(--wbs-accent) 8%,transparent)}",
+      // 图标按钮悬停：按主题色弱混底 + accent 前景（不用灰混，灰混在深色主题下会发闷）。
+      // 选择器保持「一个类 + :hover」的低特异度并放在变体规则前面，让后面的 .on / .primary /
+      // .danger 仍能按各自底色覆盖它，不用堆 :not()。
+      ".wbs-iconbtn:hover{background:color-mix(in srgb,var(--wbs-accent) 10%,transparent);border-color:color-mix(in srgb,var(--wbs-accent) 38%,transparent);color:var(--wbs-accent)}",
+      // 「已按下」既认 .on（旧写法），也认 aria-pressed="true"（切换型图标按钮的无障碍状态），
+      // 两条选择器共用同一份主题色混合，不各写一套。
+      '.wbs-btn.on,.wbs-btn[aria-pressed="true"]{border-color:color-mix(in srgb,var(--wbs-accent) 45%,transparent);color:var(--wbs-accent);background:color-mix(in srgb,var(--wbs-accent) 8%,transparent)}',
       ".wbs-btn.icononly{padding:4px;gap:0}",
-      ".wbs-btn:focus-visible,.wbs-mini:focus-visible,.wbs-caret:focus-visible,.wbs-crumb:focus-visible,.wbs-search input:focus-visible,.wbs-th-sort:focus-visible{outline:2px solid color-mix(in srgb,var(--wbs-accent) 55%,transparent);outline-offset:1px}",
-      ".wbs-btn.primary{background:var(--wbs-accent);color:var(--dsw-alias-label-primary-inverted,#fff);border-color:transparent}",
+      ".wbs-btn:focus-visible,.wbs-mini:focus-visible,.wbs-caret:focus-visible,.wbs-crumb:focus-visible,.wbs-search input:focus-visible,.wbs-th-sort:focus-visible{outline:2px solid var(--wbs-accent);outline-offset:1px}",
+      ".wbs-btn.primary{background:var(--wbs-accent);color:var(--dsw-alias-label-primary-inverted);border-color:transparent}",
       ".wbs-btn.primary:hover{filter:brightness(1.06)}",
-      ".wbs-btn.danger{color:var(--dsw-alias-state-error-primary,#bd3b32);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#bd3b32) 34%,transparent)}",
-      ".wbs-btn.danger:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#bd3b32) 8%,transparent)}",
+      ".wbs-btn.danger{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 34%,transparent)}",
+      ".wbs-btn.danger:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 8%,transparent)}",
       ".wbs-btn.sm{padding:3px 7px;font-size:11px;border-radius:6px}",
       ".wbs-btn:disabled{opacity:.5;cursor:not-allowed}",
-      ".wbs-body{display:flex;gap:16px;align-items:flex-start;flex:1;min-height:0}",
-      ".wbs-tree{width:236px;flex:none;border:1px solid var(--wbs-line);border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#fff) 62%,transparent);padding:8px;max-height:calc(100vh - 220px);overflow:auto}",
-      ".wbs-tree-top{display:flex;align-items:center;gap:6px;padding:3px 4px 8px;border-bottom:1px solid var(--wbs-line);margin-bottom:6px}",
-      ".wbs-tree-title{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--wbs-muted);flex:1}",
+      // 禁用态不参与悬停着色：把图标按钮的 hover 底色收回透明，保持 .wbs-btn 的静态外观。
+      '.wbs-iconbtn:disabled:not(.on):not([aria-pressed="true"]):hover{background:transparent;border-color:var(--wbs-line);color:inherit}',
+      ".wbs-tree{width:100%;height:100%;min-height:0;box-sizing:border-box;border:1px solid var(--wbs-line);border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 62%,transparent);padding:8px;display:flex;flex-direction:column;min-height:0;overflow:hidden}",
+      ".wbs-tree-scroll{flex:1;min-height:0;overflow:auto;margin:0 -2px;padding:0 2px}",
+      ".wbs-tree-top{display:flex;align-items:center;gap:6px;padding:2px 4px 6px}",
+      ".wbs-tree-title{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--wbs-muted);flex:none;white-space:nowrap}",
       ".wbs-tree-title .wbs-svg{opacity:.75}",
       ".wbs-node{display:flex;align-items:center;gap:3px;padding:4px 5px;border-radius:7px;cursor:pointer;min-height:27px;box-sizing:border-box;transition:background .12s ease}",
       ".wbs-node:hover{background:var(--wbs-soft)}",
+      ".wbs-rootdrop{margin-top:8px;padding:9px 8px;border:1px dashed var(--wbs-line);border-radius:8px;color:var(--wbs-muted);font-size:12px;text-align:center;transition:border-color .12s ease,color .12s ease,background .12s ease}",
+      ".wbs-rootdrop.over{border-color:var(--wbs-accent);color:var(--wbs-accent);background:color-mix(in srgb,var(--wbs-accent) 8%,transparent)}",
+      ".wbs-node[draggable=true]{cursor:grab}",
+      ".wbs-node[draggable=true]:active{cursor:grabbing}",
       ".wbs-node.active{background:color-mix(in srgb,var(--wbs-accent) 13%,transparent);color:var(--wbs-accent);font-weight:600}",
       ".wbs-caret{width:17px;height:17px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:var(--wbs-muted);cursor:pointer;opacity:.8}",
       ".wbs-caret:hover{background:var(--wbs-soft);color:inherit;opacity:1}",
@@ -5861,25 +6974,29 @@ var require_styles = __commonJS({
       ".wbs-mini{appearance:none;border:0;background:transparent;color:var(--wbs-muted);border-radius:5px;cursor:pointer;font-size:12px;line-height:1;padding:3px 4px;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:background .12s ease,color .12s ease}",
       ".wbs-mini:hover{background:var(--wbs-line);color:inherit}",
       ".wbs-svg{display:block;flex:none}",
-      ".wbs-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}",
-      ".wbs-crumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;min-height:22px}",
-      ".wbs-crumb{appearance:none;border:0;background:transparent;color:var(--wbs-muted);padding:3px 4px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px}",
-      ".wbs-crumb:hover{background:var(--wbs-soft);color:inherit}",
-      ".wbs-crumb.cur{color:inherit;font-weight:600}",
+      ".wbs-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}",
+      ".wbs-topbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-height:34px;flex:none}",
+      ".wbs-topactions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-left:auto;flex:none}",
+      ".wbs-crumbs{display:inline-flex;align-items:center;gap:2px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;font-size:12px;min-height:24px;flex:0 1 auto;min-width:0;max-width:100%}",
+      ".wbs-crumbs::-webkit-scrollbar{width:0;height:0;display:none}",
+      ".wbs-crumb{appearance:none;border:0;background:transparent;color:var(--wbs-muted);padding:3px 5px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:12px;display:inline-flex;align-items:center;gap:4px;max-width:220px;white-space:nowrap;flex:none}",
+      ".wbs-crumb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-crumb:hover{background:color-mix(in srgb,var(--wbs-accent) 10%,transparent);color:var(--dsw-alias-label-primary)}",
+      ".wbs-crumb.cur{color:var(--wbs-accent);font-weight:600;background:transparent}",
+      ".wbs-crumb.home{padding:2px 5px}",
       ".wbs-sep{display:inline-flex;align-items:center;color:var(--wbs-muted);opacity:.45}",
-      ".wbs-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-      ".wbs-search{display:flex;align-items:center;gap:6px;border:1px solid var(--wbs-line);border-radius:8px;padding:0 8px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#fff) 58%,transparent);min-width:210px;flex:0 1 300px}",
+      ".wbs-search{display:flex;align-items:center;gap:6px;border:1px solid var(--wbs-line);border-radius:8px;padding:0 8px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 58%,transparent);width:230px;min-width:0;flex:none}",
       ".wbs-search input{border:0;outline:0;background:transparent;color:inherit;font:inherit;padding:7px 0;flex:1;min-width:0}",
       ".wbs-search button{border:0;background:transparent;color:var(--wbs-muted);cursor:pointer;font-size:12px;padding:3px}",
       ".wbs-tagfilter{position:relative}",
-      ".wbs-tagmenu{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:230px;max-height:300px;overflow:auto;background:var(--dsw-alias-bg-layer-1,#fffdf7);border:1px solid var(--wbs-line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.14);padding:8px}",
+      ".wbs-tagmenu{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:230px;max-height:300px;overflow:auto;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--wbs-line);border-radius:10px;box-shadow:0 12px 30px color-mix(in oklab,var(--wb-text,currentColor) 16%,transparent);padding:8px}",
       ".wbs-tagmenu-head{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--wbs-muted);padding:2px 4px 7px}",
       ".wbs-tagopt{display:flex;align-items:center;gap:7px;padding:6px;border-radius:6px;cursor:pointer;font-size:12px}",
       ".wbs-tagopt:hover{background:var(--wbs-soft)}",
-      ".wbs-tablewrap{border:1px solid var(--wbs-line);border-radius:12px;overflow:auto;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#fff) 55%,transparent)}",
+      ".wbs-tablewrap{flex:1;min-height:0;min-width:0;border:1px solid var(--wbs-line);border-radius:12px;overflow:auto;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 55%,transparent)}",
       ".wbs-table{width:100%;border-collapse:collapse;table-layout:fixed}",
-      ".wbs-table th{font-size:11px;font-weight:600;color:var(--wbs-muted);text-align:left;padding:9px 9px;border-bottom:1px solid var(--wbs-line);white-space:nowrap;background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,#f4f1e4) 55%,transparent)}",
-      ".wbs-table td{padding:10px 9px;border-bottom:1px solid color-mix(in srgb,var(--wbs-line) 68%,transparent);vertical-align:top}",
+      ".wbs-table th{position:sticky;top:0;z-index:2;font-size:11px;font-weight:600;color:var(--wbs-muted);text-align:left;padding:8px 9px;border-bottom:1px solid var(--wbs-line);white-space:nowrap;background:var(--dsw-alias-bg-layer-1)}",
+      ".wbs-table td{padding:7px 9px;border-bottom:1px solid color-mix(in srgb,var(--wbs-line) 68%,transparent);vertical-align:top}",
       ".wbs-table tr:last-child td{border-bottom:0}",
       ".wbs-table tbody tr:hover td{background:color-mix(in srgb,var(--wbs-accent) 3.5%,transparent)}",
       ".wbs-th-sort{cursor:pointer;user-select:none}",
@@ -5889,8 +7006,17 @@ var require_styles = __commonJS({
       ".wbs-th-sort:hover .wbs-sort-ico{opacity:.6}",
       ".wbs-th-sort.on{color:var(--wbs-accent)}",
       ".wbs-th-sort.on .wbs-sort-ico{opacity:1}",
-      ".wbs-site-name{font-weight:600;font-size:13px;word-break:break-word}",
-      ".wbs-site-desc{font-size:12px;color:var(--wbs-muted);margin-top:3px;word-break:break-word}",
+      ".wbs-site-name{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-site-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:inherit;text-decoration:none}",
+      "a.wbs-site-name:hover{color:var(--wbs-accent);text-decoration:underline}",
+      // 站名行的行锚图标：与名称同一行、基线居中对齐；名称吃满剩余宽度，省略号仍归名称。
+      ".wbs-site-line{display:flex;align-items:center;gap:6px;min-width:0}",
+      ".wbs-site-line .wbs-site-name{flex:1 1 auto;min-width:0}",
+      ".wbs-site-ico{display:inline-flex;align-items:center;flex:none}",
+      // 取色写在 svg 上：表格单元格里的 span 颜色会被宿主基座样式压回正文色，落在外层容器不生效。
+      ".wbs-site-ico .wbs-svg{display:block;color:var(--wbs-muted)}",
+      ".wbs-site-line:hover .wbs-site-ico .wbs-svg{color:var(--wbs-accent)}",
+      ".wbs-site-desc{font-size:11px;line-height:1.4;color:var(--wbs-muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".wbs-site-link{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:11.5px;color:var(--wbs-accent);text-decoration:none;max-width:100%;overflow:hidden;white-space:nowrap;vertical-align:top}",
       ".wbs-site-link .wbs-svg{opacity:.75}",
       ".wbs-site-link span{overflow:hidden;text-overflow:ellipsis}",
@@ -5902,7 +7028,7 @@ var require_styles = __commonJS({
       ".wbs-vault-hint{font-size:11.5px;color:var(--wbs-muted);flex:1 1 220px;line-height:1.6}",
       ".wbs-vault-form{display:flex;gap:6px;align-items:center;flex:0 1 320px}",
       ".wbs-vault-form .wbs-input{font-size:12px;padding:5px 8px}",
-      ".wbs-accrow{border:1px solid var(--wbs-line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#fff) 40%,transparent)}",
+      ".wbs-accrow{border:1px solid var(--wbs-line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 40%,transparent)}",
       ".wbs-accrow-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
       ".wbs-accrow-head b{font-size:13px}",
       ".wbs-acc-login{font-size:12px;color:var(--wbs-muted)}",
@@ -5918,11 +7044,14 @@ var require_styles = __commonJS({
       ".wbs-acc-empty{padding:18px;text-align:center;font-size:12px;color:var(--wbs-muted)}",
       ".wbs-mini{border:0;background:transparent;color:var(--wbs-muted);cursor:pointer;padding:1px 3px;border-radius:4px;display:inline-flex;align-items:center}",
       ".wbs-mini:hover{background:color-mix(in srgb,var(--wbs-accent) 12%,transparent);color:var(--wbs-accent)}",
-      ".wbs-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--wbs-line);border-radius:999px;padding:2px 7px;font-size:11px;margin:0 4px 3px 0;background:color-mix(in srgb,var(--wbs-accent) 6%,transparent);max-width:100%}",
+      ".wbs-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--wbs-line);border-radius:999px;padding:1px 7px;font-size:11px;line-height:1.5;margin:0;background:color-mix(in srgb,var(--wbs-accent) 6%,transparent);max-width:100%;white-space:nowrap}",
+      ".wbs-c-tags{max-width:0;overflow:hidden}",
+      ".wbs-tagstrip{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;white-space:nowrap}",
+      ".wbs-tagstrip::-webkit-scrollbar{width:0;height:0;display:none}",
       ".wbs-chip button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center;opacity:.6}",
       ".wbs-chip button:hover{opacity:1}",
-      ".wbs-actions{display:flex;gap:4px;flex-wrap:nowrap;align-items:center}",
-      ".wbs-expand td{background:color-mix(in srgb,var(--dsw-alias-bg-layer-2,#f4f1e4) 52%,transparent);padding:10px 12px}",
+      ".wbs-actions{display:flex;gap:3px;flex-wrap:wrap;align-items:center}",
+      ".wbs-expand td{background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 52%,transparent);padding:10px 12px}",
       ".wbs-subtable{width:100%;border-collapse:collapse;font-size:12px}",
       ".wbs-subtable th{font-size:10px;color:var(--wbs-muted);text-align:left;padding:3px 6px;border-bottom:1px solid var(--wbs-line)}",
       ".wbs-subtable td{padding:5px 6px;border-bottom:1px solid color-mix(in srgb,var(--wbs-line) 45%,transparent);word-break:break-all}",
@@ -5933,29 +7062,51 @@ var require_styles = __commonJS({
       ".wbs-empty{text-align:center;padding:52px 12px;color:var(--wbs-muted)}",
       ".wbs-empty-ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;margin-bottom:10px;background:var(--wbs-soft);opacity:.75}",
       ".wbs-empty b{display:block;color:inherit;font-size:14px;margin-bottom:6px}",
-      ".wbs-pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:2px 0;font-size:12px;color:var(--wbs-muted);flex-wrap:wrap}",
+      ".wbs-pager{flex:none;display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:8px 2px 2px;margin-top:2px;border-top:1px solid var(--wbs-line);font-size:12px;color:var(--wbs-muted);flex-wrap:wrap}",
       ".wbs-pager-pos{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}",
       ".wbs-pager select{border:1px solid var(--wbs-line);border-radius:6px;background:transparent;color:inherit;font:inherit;padding:4px 6px}",
       ".wbs-loading{padding:24px;text-align:center;color:var(--wbs-muted);font-size:12px}",
-      ".wbs-error{padding:10px 12px;border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#bd3b32) 30%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#bd3b32) 6%,transparent);border-radius:8px;color:var(--dsw-alias-state-error-primary,#a4312a);font-size:12px}",
-      ".wbs-toast{position:fixed;left:50%;bottom:38px;transform:translateX(-50%);z-index:1200;background:var(--dsw-alias-toast-bg,#26302d);color:var(--dsw-alias-toast-label,#fff);border-radius:8px;padding:8px 14px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);max-width:80vw}",
-      ".wbs-toast.err{background:var(--dsw-alias-state-error-primary,#9d332b)}",
-      ".wbs-mask{position:fixed;inset:0;z-index:900;background:rgba(24,28,26,.34);display:flex;align-items:center;justify-content:center;padding:22px}",
-      // 分步表单的字段容器：两列排布，窄屏回落单列（宽度与步骤条来自 lib/staged-dialog.cjs）。\n    ".wbs-field{display:flex;flex-direction:column;gap:5px;min-width:0}",\n    ".wbs-field.full{grid-column:1 / -1}",\n    ".wbs-field .wbs-label{margin:0}",\n    ".wbs-modal{width:min(700px,96vw);max-height:88vh;overflow:auto;background:var(--dsw-alias-bg-layer-1,#fffdf7);border:1px solid var(--wbs-line);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.24);padding:18px}",
+      ".wbs-error{padding:10px 12px;border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 30%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 6%,transparent);border-radius:8px;color:var(--dsw-alias-state-error-primary);font-size:12px}",
+      ".wbs-toast{position:fixed;left:50%;bottom:38px;transform:translateX(-50%);z-index:1200;background:var(--dsw-alias-toast-bg);color:var(--dsw-alias-toast-label);border-radius:8px;padding:8px 14px;font-size:12px;box-shadow:0 8px 24px color-mix(in oklab,var(--wb-text,currentColor) 22%,transparent);max-width:80vw}",
+      ".wbs-toast.err{background:var(--dsw-alias-state-error-primary)}",
+      ".wbs-mask{position:fixed;inset:0;z-index:900;background:color-mix(in oklab,var(--wb-text,currentColor) 42%,transparent);display:flex;align-items:center;justify-content:center;padding:22px}",
+      // 分步表单的字段容器：两列排布，窄屏回落单列（宽度与步骤条来自 lib/staged-dialog.cjs）。
+      ".wbs-field{display:flex;flex-direction:column;gap:5px;min-width:0}",
+      ".wbs-field.full{grid-column:1 / -1}",
+      ".wbs-field .wbs-label{margin:0}",
+      ".wbs-modal{width:min(700px,96vw);max-height:88vh;overflow:auto;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--wbs-line);border-radius:14px;box-shadow:0 24px 70px color-mix(in oklab,var(--wb-text,currentColor) 26%,transparent);padding:18px}",
       ".wbs-modal.small{width:min(430px,94vw)}",
-      ".wbs-modal-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650;margin-bottom:4px}",
-      ".wbs-modal-title .wbs-svg{color:var(--wbs-accent);opacity:.85;flex:none}",
-      ".wbs-modal-x{margin-left:auto;color:var(--wbs-muted);flex:none}",
+      // 分步弹窗与共享外壳（lib/staged-dialog.cjs）挂在同一个 div 上：宽度、滚动与内边距
+      // 只在这里定一套，站点皮肤只负责底色、描边、圆角与投影，两侧不再各写一份尺寸。
+      ".wbs-modal.wbctl-dialog{width:min(880px,calc(100vw - 32px));max-height:min(92vh,760px);overflow:hidden;display:flex;flex-direction:column;padding:20px 20px 16px}",
+      ".wbs-modal.wbctl-dialog .wbctl-dialog-body{padding:0}",
+      // 步骤条：三张等宽卡片在 880px 里显得又空又重，改成左对齐的紧凑步骤点 + 连接线，
+      // 起始位置仍与字段、底栏共用同一条左边界。
+      ".wbs-modal.wbctl-dialog .wbctl-steps{margin:12px 0 0}",
+      ".wbs-modal.wbctl-dialog .wbctl-step-list{align-items:center;gap:0;margin:0 0 18px}",
+      ".wbs-modal.wbctl-dialog .wbctl-step-item{flex:0 0 auto}",
+      ".wbs-modal.wbctl-dialog .wbctl-step-item+.wbctl-step-item::before{content:'';align-self:center;flex:none;width:26px;height:1px;margin:0 9px;background:var(--wbs-line)}",
+      ".wbs-modal.wbctl-dialog .wbctl-step{padding:0;border:0;border-radius:0;background:transparent;gap:7px;color:var(--wbs-muted)}",
+      ".wbs-modal.wbctl-dialog .wbctl-step[data-state=current]{background:transparent;color:inherit;font-weight:600}",
+      ".wbs-modal.wbctl-dialog .wbctl-step-hint{display:none}",
+      ".wbs-modal.wbctl-dialog .wbctl-step-index{width:22px;height:22px;border:1px solid var(--wbs-line);background:transparent;font-size:11px;color:var(--wbs-muted)}",
+      ".wbs-modal.wbctl-dialog .wbctl-step[data-state=current] .wbctl-step-index{border-color:transparent;background:var(--wbs-accent);color:var(--dsw-alias-label-primary-inverted)}",
+      ".wbs-modal.wbctl-dialog .wbctl-step[data-state=done] .wbctl-step-index{border-color:transparent;background:color-mix(in srgb,var(--wbs-ok,var(--wbs-accent)) 16%,transparent);color:var(--wbs-accent)}",
+      ".wbs-modal.wbctl-dialog .wbctl-dialog-foot{margin-top:14px;padding-top:12px}",
+      ".wbs-modal-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650;line-height:1.4;margin-bottom:4px}",
+      ".wbs-modal-title .wbs-svg{color:var(--wbs-accent);opacity:.85;flex:none;display:block}",
+      ".wbs-modal-x{margin-left:auto;flex:none;width:26px;height:26px;padding:0;border-radius:7px;align-items:center;justify-content:center}",
       ".wbs-modal-x:hover{background:var(--wbs-soft);color:inherit}",
       ".wbs-modal-sub{font-size:12px;color:var(--wbs-muted);margin-bottom:14px;line-height:1.6}",
       ".wbs-steps{display:flex;gap:6px;margin:2px 0 16px;flex-wrap:wrap}",
       ".wbs-step{font-size:11px;color:var(--wbs-muted);padding:4px 8px;border-radius:999px;border:1px solid transparent}",
       ".wbs-step.on{color:var(--wbs-accent);border-color:color-mix(in srgb,var(--wbs-accent) 30%,transparent);background:color-mix(in srgb,var(--wbs-accent) 8%,transparent);font-weight:600}",
       ".wbs-label{font-size:12px;font-weight:600;margin:12px 0 5px;display:block}",
-      ".wbs-input,.wbs-textarea,.wbs-select{width:100%;box-sizing:border-box;border:1px solid var(--wbs-line);border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#fff) 55%,transparent);color:inherit;font:inherit;font-size:13px;padding:8px 9px;outline:0}",
-      ".wbs-input:focus,.wbs-textarea:focus{border-color:var(--wbs-accent)}",
+      ".wbs-input,.wbs-textarea,.wbs-select{width:100%;box-sizing:border-box;border:1px solid var(--wbs-line);border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 55%,transparent);color:inherit;font:inherit;font-size:13px;padding:8px 9px;outline:0}",
+      ".wbs-input:focus,.wbs-textarea:focus-visible{border-color:var(--wbs-accent)}",
       ".wbs-textarea{min-height:70px;resize:vertical;line-height:1.6}",
-      ".wbs-linkrow{display:grid;grid-template-columns:1fr 1.5fr auto auto;gap:6px;align-items:center;margin-bottom:6px}",
+      // 链接行沿用上方字段网格的 14px 列间距，描述:网址 维持 1:1.5，右端两个控件不再挤压输入框。
+      ".wbs-linkrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto auto;gap:10px 14px;align-items:center;margin-bottom:10px}",
       ".wbs-linkrow .wbs-input{font-size:12px;padding:6px 8px}",
       ".wbs-radio{display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap;color:var(--wbs-muted);cursor:pointer}",
       ".wbs-dirlist{border:1px solid var(--wbs-line);border-radius:9px;max-height:300px;overflow:auto;padding:5px}",
@@ -5969,1284 +7120,253 @@ var require_styles = __commonJS({
       ".wbs-tagresult.on{background:color-mix(in srgb,var(--wbs-accent) 10%,transparent);color:var(--wbs-accent)}",
       ".wbs-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;min-height:10px}",
       ".wbs-formfoot{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--wbs-line)}",
-      ".wbs-formerr{color:var(--dsw-alias-state-error-primary,#b5392f);font-size:12px;flex:1;min-width:0}",
+      ".wbs-formerr{color:var(--dsw-alias-state-error-primary);font-size:12px;flex:1;min-width:0}",
       ".wbs-note{font-size:11px;color:var(--wbs-muted);line-height:1.6}",
-      "@media(max-width:860px){.wbs-body{flex-direction:column}.wbs-tree{width:100%;max-height:220px}.wbs-table{min-width:760px}.wbs-root{min-height:0}}",
-      "@media(max-width:600px){.wbs-head h2{font-size:18px}.wbs-linkrow{grid-template-columns:1fr 1fr}.wbs-modal{padding:14px}}"
-    ].concat(require_stepper().styles, require_staged_dialog().styles).concat(require_filter_checklist_styles()).concat(require_client_base_styles().secretFieldStyles).concat([require_date_picker_styles()("wbs")]).concat(require_switch().styles).join("\n");
-  }
-});
-
-// packages/addons/lib/secret-field.cjs
-var require_secret_field = __commonJS({
-  "packages/addons/lib/secret-field.cjs"(exports2, module2) {
-    "use strict";
-    var Eye2 = (init_eye(), __toCommonJS(eye_exports)).default;
-    var EyeOff2 = (init_eye_off(), __toCommonJS(eye_off_exports)).default;
-    function SecretField(props) {
-      var h2 = props.h;
-      var show = Boolean(props.show);
-      var label = show ? props.hideLabel || "\u9690\u85CF\u660E\u6587" : props.showLabel || "\u663E\u793A\u660E\u6587";
-      var Ico = show ? EyeOff2 : Eye2;
-      function toggle(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var box = e.currentTarget && e.currentTarget.parentNode;
-        if (props.onToggle) props.onToggle();
-        var input = box && box.querySelector ? box.querySelector("input") : null;
-        if (!input || !input.focus) return;
-        input.focus();
-        var end = String(input.value == null ? "" : input.value).length;
-        if (input.setSelectionRange) {
-          try {
-            input.setSelectionRange(end, end);
-          } catch (err) {
-          }
-        }
-      }
-      return h2(
-        "div",
-        { className: "wb-secret-field" + (props.className ? " " + props.className : "") },
-        h2("input", {
-          type: show ? "text" : "password",
-          className: props.inputClassName || void 0,
-          id: props.id || void 0,
-          name: props.name || void 0,
-          autoComplete: props.autoComplete || "new-password",
-          autoFocus: props.autoFocus ? true : void 0,
-          spellCheck: false,
-          disabled: props.disabled ? true : void 0,
-          "aria-label": props.ariaLabel || void 0,
-          value: props.value == null ? "" : props.value,
-          placeholder: props.placeholder || void 0,
-          onChange: function(e) {
-            if (props.onChange) props.onChange(e.target.value);
-          },
-          onKeyDown: props.onKeyDown || void 0
-        }),
-        h2("button", {
-          type: "button",
-          className: "wb-eye",
-          title: label,
-          "aria-label": label,
-          "aria-pressed": show ? "true" : "false",
-          tabIndex: props.disabled ? -1 : void 0,
-          onClick: toggle
-        }, h2(Ico, { size: 15, strokeWidth: 2, "aria-hidden": "true" }))
-      );
-    }
-    module2.exports = SecretField;
-  }
-});
-
-// packages/addons/sites/client/ui/accounts-modal.cjs
-var require_accounts_modal = __commonJS({
-  "packages/addons/sites/client/ui/accounts-modal.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function createAccountsModal(deps) {
-      var h2 = deps.h;
-      var React2 = deps.React;
-      var useState = deps.useState;
-      var useEffect = deps.useEffect;
-      var Modal = deps.Modal;
-      var Icon2 = deps.Icon;
-      var text = deps.text;
-      var callApi = deps.callApi;
-      var errText = deps.errText;
-      var SecretField = require_secret_field();
-      function AccountModal(props) {
-        var api = props.api;
-        var lang = props.lang || "zh";
-        var site = props.site;
-        var [accounts, setAccounts] = useState([]);
-        var [vault, setVault] = useState({});
-        var [loading, setLoading] = useState(true);
-        var [error, setError] = useState("");
-        var [busy, setBusy] = useState(false);
-        var [draft, setDraft] = useState(null);
-        var [pass, setPass] = useState("");
-        var [pass2, setPass2] = useState("");
-        var [cascade, setCascade] = useState([]);
-        var [pickKey, setPickKey] = useState("");
-        var [pendingDelete, setPendingDelete] = useState("");
-        var [shown, setShown] = useState({});
-        var [binding, setBinding] = useState(null);
-        var [vaultPassShow, setVaultPassShow] = useState(false);
-        var [vaultPass2Show, setVaultPass2Show] = useState(false);
-        var [draftPassShow, setDraftPassShow] = useState(false);
-        function mapVault(st) {
-          var r = st || {};
-          var idle = Number(r.idleTimeoutSec) > 0 ? Math.round(Number(r.idleTimeoutSec) / 60) : 15;
-          return {
-            installed: true,
-            enabled: Boolean(r.initialized),
-            unlocked: !r.locked,
-            locked: Boolean(r.locked),
-            unlockMode: r.unlockMode,
-            idleMinutes: idle,
-            remainingMs: r.locked ? 0 : idle * 60 * 1e3
-          };
-        }
-        function reload() {
-          setLoading(true);
-          return Promise.all([
-            callApi(api, "sites.accounts.list", { siteId: site.id }),
-            callApi(api, "vault.status", {}),
-            callApi(api, "vault.bindingsOf", { subjectType: "site", subjectId: site.id })
-          ]).then(function(out) {
-            setAccounts(out[0].accounts || []);
-            setVault(mapVault(out[1]));
-            setBinding(out[2] && out[2].items && out[2].items[0] || null);
-            setError("");
-          }).catch(function(e) {
-            setError(errText(e));
-          }).finally(function() {
-            setLoading(false);
-          });
-        }
-        function loadCascade() {
-          callApi(api, "sites.accounts.cascade", { excludeSiteId: site.id }).then(function(r) {
-            var list = [];
-            (r.groups || []).forEach(function(g) {
-              g.accounts.forEach(function(a) {
-                list.push({ id: a.id, label: g.siteName + " \xB7 " + a.accountKey });
-              });
-            });
-            setCascade(list);
-          }).catch(function() {
-            setCascade([]);
-          });
-        }
-        useEffect(function() {
-          reload();
-          loadCascade();
-        }, [site.id]);
-        function guard(fn) {
-          setBusy(true);
-          setError("");
-          return Promise.resolve().then(fn).catch(function(e) {
-            setError(errText(e));
-          }).finally(function() {
-            setBusy(false);
-          });
-        }
-        function submitVault() {
-          if (!pass || pass.length < 12) {
-            setError(text(lang, "passTooShort"));
-            return;
-          }
-          if (!vault.enabled && pass !== pass2) {
-            setError(text(lang, "passMismatch"));
-            return;
-          }
-          guard(function() {
-            var req = vault.enabled ? callApi(api, "vault.unlock", { passphrase: pass }) : callApi(api, "vault.setup", { passphrase: pass, mode: "A" });
-            return req.then(function() {
-              setPass("");
-              setPass2("");
-              return reload();
-            });
-          });
-        }
-        function lockVault() {
-          guard(function() {
-            return callApi(api, "vault.lock", {}).then(function() {
-              setShown({});
-              return reload();
-            });
-          });
-        }
-        function bindGroup() {
-          guard(function() {
-            return callApi(api, "vault.groupCreate", { name: "\u7AD9\u70B9\u8D26\u53F7 \xB7 " + (site.siteName || site.id) }).then(function(g) {
-              return callApi(api, "vault.bind", { subjectType: "site", subjectId: site.id, groupId: g.id });
-            }).then(function() {
-              return reload();
-            });
-          });
-        }
-        function saveDraft() {
-          var body = {
-            accountKey: draft.accountKey,
-            account: draft.account,
-            remark: draft.remark
-          };
-          if (draft.password) body.password = draft.password;
-          if (draft.phoneNumber) body.phoneNumber = draft.phoneNumber;
-          if (draft.identityCard) body.identityCard = draft.identityCard;
-          guard(function() {
-            var req = draft.id ? callApi(api, "sites.accounts.update", Object.assign({ id: draft.id }, body)) : callApi(api, "sites.accounts.create", Object.assign({ siteId: site.id }, body));
-            return req.then(function() {
-              setDraft(null);
-              props.onChanged && props.onChanged();
-              return reload();
-            });
-          });
-        }
-        function removeAccount(id) {
-          guard(function() {
-            return callApi(api, "sites.accounts.delete", { id }).then(function() {
-              setPendingDelete("");
-              props.onChanged && props.onChanged();
-              return reload();
-            });
-          });
-        }
-        function reveal(acc) {
-          guard(function() {
-            return callApi(api, "sites.accounts.get", { id: acc.id }).then(function(r) {
-              var ids = r.secretIds || {};
-              var jobs = [["password", "password"], ["phone", "phoneNumber"], ["identity", "identityCard"]].filter(function(pair) {
-                return ids[pair[0]];
-              }).map(function(pair) {
-                return callApi(api, "vault.secretReveal", { id: ids[pair[0]] }).then(function(res) {
-                  var v = {};
-                  v[pair[1]] = res && res.secret !== void 0 ? res.secret : "";
-                  return v;
-                }).catch(function() {
-                  return null;
-                });
-              });
-              return Promise.all(jobs).then(function(list) {
-                var out = {};
-                list.forEach(function(v) {
-                  if (v) Object.assign(out, v);
-                });
-                setShown(function(prev) {
-                  var next = Object.assign({}, prev);
-                  next[acc.id] = out;
-                  return next;
-                });
-              });
-            });
-          });
-        }
-        function copyText(value) {
-          if (!value) return;
-          try {
-            navigator.clipboard.writeText(value);
-            if (typeof showToast === "function") showToast(text(lang, "copied"));
-          } catch (e) {
-            setError(String(e && e.message || e));
-          }
-        }
-        function linkExternal(acc) {
-          if (!pickKey) return;
-          guard(function() {
-            return callApi(api, "sites.accounts.link", { nativeAccountId: acc.id, externalAccountId: pickKey }).then(function() {
-              setPickKey("");
-              return reload();
-            });
-          });
-        }
-        function unlink(acc, rel) {
-          guard(function() {
-            return callApi(api, "sites.accounts.unlink", { nativeAccountId: acc.id, externalAccountId: rel.accountId }).then(function() {
-              return reload();
-            });
-          });
-        }
-        function renderVaultBar() {
-          if (!vault.enabled) {
-            return h2(
-              "div",
-              { className: "wbs-vaultbar" },
-              h2("div", { className: "wbs-vault-hint" }, text(lang, "vaultNotSet")),
-              h2(
-                "div",
-                { className: "wbs-vault-form" },
-                h2(SecretField, {
-                  h: h2,
-                  inputClassName: "wbs-input",
-                  autoComplete: "new-password",
-                  ariaLabel: text(lang, "passphrase"),
-                  placeholder: text(lang, "passphrase"),
-                  showLabel: text(lang, "showPlain"),
-                  hideLabel: text(lang, "hidePlain"),
-                  value: pass,
-                  show: vaultPassShow,
-                  onChange: setPass,
-                  onToggle: function() {
-                    setVaultPassShow(!vaultPassShow);
-                  }
-                }),
-                h2(SecretField, {
-                  h: h2,
-                  inputClassName: "wbs-input",
-                  autoComplete: "new-password",
-                  ariaLabel: text(lang, "passphraseAgain"),
-                  placeholder: text(lang, "passphraseAgain"),
-                  showLabel: text(lang, "showPlain"),
-                  hideLabel: text(lang, "hidePlain"),
-                  value: pass2,
-                  show: vaultPass2Show,
-                  onChange: setPass2,
-                  onToggle: function() {
-                    setVaultPass2Show(!vaultPass2Show);
-                  }
-                }),
-                h2("button", { className: "wbs-btn", disabled: busy, onClick: submitVault }, text(lang, "vaultSetup"))
-              )
-            );
-          }
-          if (!vault.unlocked) {
-            return h2(
-              "div",
-              { className: "wbs-vaultbar locked" },
-              h2("div", { className: "wbs-vault-hint" }, text(lang, "vaultLocked")),
-              h2(
-                "div",
-                { className: "wbs-vault-form" },
-                h2(SecretField, {
-                  h: h2,
-                  inputClassName: "wbs-input",
-                  autoComplete: "current-password",
-                  ariaLabel: text(lang, "passphrase"),
-                  placeholder: text(lang, "passphrase"),
-                  showLabel: text(lang, "showPlain"),
-                  hideLabel: text(lang, "hidePlain"),
-                  value: pass,
-                  show: vaultPassShow,
-                  onChange: setPass,
-                  onToggle: function() {
-                    setVaultPassShow(!vaultPassShow);
-                  }
-                }),
-                h2("button", { className: "wbs-btn", disabled: busy, onClick: submitVault }, text(lang, "vaultUnlock"))
-              )
-            );
-          }
-          return h2(
-            "div",
-            { className: "wbs-vaultbar unlocked" },
-            h2("div", { className: "wbs-vault-hint" }, text(lang, "vaultUnlocked", { min: vault.idleMinutes || 15 })),
-            h2("div", { className: "wbs-grow" }),
-            binding ? h2("span", { className: "wbs-chip" }, "\u51ED\u636E\u7EC4\uFF1A" + (binding.groupName || binding.groupId)) : h2(
-              React2.Fragment,
-              null,
-              h2("span", { className: "wbs-vault-hint" }, "\u672C\u7AD9\u70B9\u5C1A\u672A\u5173\u8054\u51ED\u636E\u7EC4"),
-              h2("button", { className: "wbs-btn sm", disabled: busy, onClick: bindGroup }, h2(Icon2, { name: "plus", size: 12 }), "\u521B\u5EFA\u5E76\u5173\u8054")
-            ),
-            h2("button", { className: "wbs-btn sm", disabled: busy, onClick: lockVault }, h2(Icon2, { name: "lock", size: 12 }), text(lang, "vaultLock"))
-          );
-        }
-        function renderDraft() {
-          var d = draft;
-          function setField(key, v) {
-            setDraft(function(prev) {
-              var next = Object.assign({}, prev);
-              next[key] = v;
-              return next;
-            });
-          }
-          function field(key, label, type, ph) {
-            var input = type === "password" ? h2(SecretField, {
-              h: h2,
-              inputClassName: "wbs-input",
-              autoComplete: "new-password",
-              ariaLabel: label,
-              placeholder: ph || "",
-              showLabel: text(lang, "showPlain"),
-              hideLabel: text(lang, "hidePlain"),
-              value: d[key] || "",
-              show: draftPassShow,
-              onChange: function(v) {
-                setField(key, v);
-              },
-              onToggle: function() {
-                setDraftPassShow(!draftPassShow);
-              }
-            }) : h2("input", {
-              className: "wbs-input",
-              type: type || "text",
-              placeholder: ph || "",
-              value: d[key] || "",
-              onChange: function(e) {
-                setField(key, e.target.value);
-              }
-            });
-            return h2(
-              React2.Fragment,
-              null,
-              h2("label", { className: "wbs-label" }, label),
-              input
-            );
-          }
-          return h2(
-            "div",
-            { className: "wbs-accdraft" },
-            h2("div", { className: "wbs-accdraft-title" }, d.id ? text(lang, "editAccount") : text(lang, "addAccount")),
-            field("accountKey", text(lang, "accountKey") + " *", "text", "prod-admin"),
-            field("account", text(lang, "loginName")),
-            field("password", text(lang, "password"), "password"),
-            field("phoneNumber", text(lang, "phone")),
-            field("identityCard", text(lang, "identity")),
-            field("remark", text(lang, "remark")),
-            h2("div", { className: "wbs-vault-hint" }, text(lang, "sensitiveHint")),
-            h2(
-              "div",
-              { className: "wbs-formfoot" },
-              h2("div", { className: "wbs-grow" }),
-              h2("button", { className: "wbs-btn", disabled: busy, onClick: function() {
-                setDraft(null);
-              } }, text(lang, "cancel")),
-              h2("button", { className: "wbs-btn primary", disabled: busy, onClick: saveDraft }, text(lang, "save"))
-            )
-          );
-        }
-        return h2(
-          Modal,
-          { "aria-label": text(lang, "accountsTitle", { name: site.siteName }), onClose: props.onClose },
-          h2(
-            "div",
-            { className: "wbs-modal-title" },
-            h2(Icon2, { name: "key", size: 15 }),
-            text(lang, "accountsTitle", { name: site.siteName }),
-            h2("button", { type: "button", className: "wbs-mini wbs-modal-x", title: text(lang, "cancel"), onClick: props.onClose }, h2(Icon2, { name: "x", size: 15 }))
-          ),
-          h2("div", { className: "wbs-modal-sub" }, text(lang, "accountsSub")),
-          renderVaultBar(),
-          error ? h2("div", { className: "wbs-error" }, error) : null,
-          draft ? renderDraft() : h2(
-            React2.Fragment,
-            null,
-            loading ? h2("div", { className: "wbs-loading" }, text(lang, "loading")) : null,
-            !loading && !accounts.length ? h2("div", { className: "wbs-acc-empty" }, text(lang, "accountEmpty")) : null,
-            !loading ? accounts.map(function(acc) {
-              var plain = shown[acc.id] || null;
-              return h2(
-                "div",
-                { className: "wbs-accrow", key: acc.id },
-                h2(
-                  "div",
-                  { className: "wbs-accrow-head" },
-                  h2("b", null, acc.accountKey || "\u2014"),
-                  acc.account ? h2("span", { className: "wbs-acc-login" }, acc.account) : null,
-                  h2("div", { className: "wbs-grow" }),
-                  h2("button", { className: "wbs-btn sm icononly", title: text(lang, "edit"), onClick: function() {
-                    setDraft({ id: acc.id, accountKey: acc.accountKey, account: acc.account, remark: acc.remark, password: "", phoneNumber: "", identityCard: "" });
-                  } }, h2(Icon2, { name: "edit", size: 12 })),
-                  pendingDelete === acc.id ? h2(
-                    React2.Fragment,
-                    null,
-                    h2("button", { className: "wbs-btn sm danger", disabled: busy, onClick: function() {
-                      removeAccount(acc.id);
-                    } }, text(lang, "confirm")),
-                    h2("button", { className: "wbs-btn sm", onClick: function() {
-                      setPendingDelete("");
-                    } }, text(lang, "cancel"))
-                  ) : h2("button", { className: "wbs-btn sm danger icononly", title: text(lang, "del"), onClick: function() {
-                    setPendingDelete(acc.id);
-                  } }, h2(Icon2, { name: "trash", size: 12 }))
-                ),
-                acc.vaultInvalid ? h2("div", { className: "wbs-error" }, text(lang, "vaultInvalid")) : null,
-                h2(
-                  "div",
-                  { className: "wbs-accrow-fields" },
-                  h2(
-                    "div",
-                    null,
-                    h2("i", null, text(lang, "password")),
-                    h2("span", null, plain ? plain.password || "\u2014" : acc.hasPassword ? "\u2022\u2022\u2022\u2022\u2022\u2022" : "\u2014"),
-                    acc.hasPassword ? h2("button", { className: "wbs-mini", title: text(lang, "reveal"), onClick: function() {
-                      if (plain) {
-                        setShown(function(prev) {
-                          var next = Object.assign({}, prev);
-                          delete next[acc.id];
-                          return next;
-                        });
-                      } else {
-                        reveal(acc);
-                      }
-                    } }, h2(Icon2, { name: plain ? "eye-off" : "eye", size: 11 })) : null,
-                    acc.hasPassword ? h2("button", { className: "wbs-mini", title: text(lang, "copy"), onClick: function() {
-                      if (plain) copyText(plain.password);
-                      else reveal(acc);
-                    } }, h2(Icon2, { name: "copy", size: 11 })) : null
-                  ),
-                  h2("div", null, h2("i", null, text(lang, "phone")), h2("span", null, plain ? plain.phoneNumber || "\u2014" : acc.phoneNumber || "\u2014")),
-                  h2("div", null, h2("i", null, text(lang, "identity")), h2("span", null, plain ? plain.identityCard || "\u2014" : acc.identityCard || "\u2014")),
-                  acc.remark ? h2("div", { className: "wbs-acc-remark" }, h2("i", null, text(lang, "remark")), h2("span", null, acc.remark)) : null
-                ),
-                h2(
-                  "div",
-                  { className: "wbs-accrow-ext" },
-                  (acc.externals || []).map(function(rel) {
-                    return h2(
-                      "span",
-                      { className: "wbs-chip", key: rel.relationId },
-                      rel.siteName + " \xB7 " + rel.accountKey,
-                      h2("button", { className: "wbs-mini", title: text(lang, "unlink"), onClick: function() {
-                        unlink(acc, rel);
-                      } }, h2(Icon2, { name: "x", size: 10 }))
-                    );
-                  }),
-                  h2(
-                    "select",
-                    { className: "wbs-select wbs-acc-extsel", value: pickKey, onChange: function(e) {
-                      setPickKey(e.target.value);
-                    } },
-                    h2("option", { value: "" }, text(lang, "externalPick")),
-                    cascade.map(function(o) {
-                      return h2("option", { key: o.id, value: o.id }, o.label);
-                    })
-                  ),
-                  h2("button", { className: "wbs-btn sm", disabled: !pickKey || busy, onClick: function() {
-                    linkExternal(acc);
-                  } }, text(lang, "externalAdd"))
-                )
-              );
-            }) : null,
-            !loading ? h2(
-              "div",
-              { className: "wbs-formfoot" },
-              h2("button", { className: "wbs-btn primary", disabled: busy, onClick: function() {
-                setDraft({ id: "", accountKey: "", account: "", password: "", phoneNumber: "", identityCard: "", remark: "" });
-              } }, h2(Icon2, { name: "plus", size: 12 }), text(lang, "addAccount")),
-              h2("div", { className: "wbs-grow" }),
-              h2("button", { className: "wbs-btn", onClick: props.onClose }, text(lang, "close"))
-            ) : null
-          )
-        );
-      }
-      return AccountModal;
-    };
-  }
-});
-
-// packages/addons/lib/highlight.cjs
-var require_highlight = __commonJS({
-  "packages/addons/lib/highlight.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(React2) {
-      var h2 = React2.createElement;
-      function sourceOf(keyword) {
-        var pattern = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        return pattern.replace(/[a-zA-Z]/g, function(letter) {
-          return "[" + letter.toLowerCase() + letter.toUpperCase() + "]";
-        });
-      }
-      return function createHighlight(prefix) {
-        var className = String(prefix || "wb") + "-hit";
-        function hit(rawText, rawKeyword) {
-          var text = rawText == null ? "" : String(rawText);
-          var keyword = rawKeyword == null ? "" : String(rawKeyword);
-          if (!keyword) return text;
-          var matcher, match, end = 0, parts = [];
-          try {
-            matcher = new RegExp(sourceOf(keyword), "g");
-          } catch (error) {
-            return text;
-          }
-          while (match = matcher.exec(text)) {
-            if (match.index > end) parts.push(text.slice(end, match.index));
-            parts.push(h2("mark", { className, key: match.index }, match[0]));
-            end = match.index + match[0].length;
-            if (!match[0]) matcher.lastIndex += 1;
-          }
-          if (!parts.length) return text;
-          if (end < text.length) parts.push(text.slice(end));
-          return parts;
-        }
-        function Highlight(props) {
-          return hit(props.text, props.keyword);
-        }
-        Highlight.hit = hit;
-        return Highlight;
-      };
-    };
-  }
-});
-
-// packages/addons/lib/action-schema-style.cjs
-var require_action_schema_style = __commonJS({
-  "packages/addons/lib/action-schema-style.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = function(PREFIX, DOMAIN) {
-      var P = PREFIX + "-as";
-      var CSS = [
-        "." + P + "{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;font-size:13px;color:inherit}",
-        "." + P + "-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-title{font-size:15px;font-weight:660;margin:0}",
-        "." + P + "-badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--wb-border,#e3e5e9);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--dsw-alias-label-secondary,currentColor);font-variant-numeric:tabular-nums}",
-        "." + P + "-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}",
-        "." + P + "-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
-        "." + P + "-search{position:relative;flex:1 1 220px;min-width:0;display:flex;align-items:center}",
-        "." + P + "-search input{width:100%;border:1px solid var(--wb-border,#e3e5e9);border-radius:8px;background:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));color:inherit;font:inherit;padding:6px 10px 6px 30px}",
-        "." + P + "-search input:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:1px}",
-        "." + P + "-search .wbi-svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--dsw-alias-label-tertiary,inherit)}",
-        "." + P + " select{border:1px solid var(--wb-border,#e3e5e9);border-radius:8px;background:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));color:inherit;font:inherit;padding:6px 8px}",
-        "." + P + " select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:1px}",
-        "." + P + "-list{display:flex;flex-direction:column;gap:8px}",
-        "." + P + "-card{border:1px solid var(--wb-border,#e3e5e9);border-radius:10px;padding:10px 12px;background:var(--wb-surface,var(--dsw-alias-bg-layer-1,transparent));display:flex;flex-direction:column;gap:8px;min-width:0}",
-        "." + P + "-cardhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}",
-        "." + P + "-cardmeta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;min-height:24px}",
-        "." + P + "-cardhead code{font-weight:640;overflow-wrap:anywhere;min-width:0}",
-        "." + P + "-hintline{margin:0;color:var(--dsw-alias-label-tertiary,inherit);font-size:11.5px;line-height:1.5}",
-        "." + P + "-origins{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}",
-        "." + P + "-origins-label{font-size:11px;color:var(--wb-muted);white-space:nowrap}",
-        "." + P + "-origin{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--wb-muted);cursor:pointer;user-select:none}",
-        // 该 action 本身不支持的来源：整项置灰、不可点，示意「不是没开，是开不了」。
-        "." + P + "-origin-off{opacity:.55;cursor:not-allowed}",
-        "." + P + "-origin input[type=checkbox]{width:13px;height:13px;margin:0;accent-color:var(--wb-accent);cursor:inherit}",
-        "." + P + "-origin input[type=checkbox]:focus-visible{outline:2px solid var(--wb-accent);outline-offset:2px}",
-        "." + P + "-locked{border-color:var(--wb-warn,#b7791f);color:var(--wb-warn,#b7791f)}",
-        "." + P + "-desc{margin:0;color:var(--dsw-alias-label-secondary,inherit);line-height:1.55;font-size:12.5px}",
-        // 搜索命中：用品牌色透明度叠加而不是写死浅色，深浅主题都可读；继承文字颜色、不覆盖 ::selection。
-        "." + P + " mark." + P + "-hit{background:color-mix(in oklab,var(--dsw-alias-brand-primary,#4f6ef7) 22%,transparent);color:inherit;border-radius:2px;padding:0;font:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}",
-        "." + P + "-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:auto}",
-        "." + P + "-table th{text-align:left;font-weight:620;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,inherit);padding:4px 8px 4px 0;white-space:nowrap}",
-        "." + P + "-table td{padding:4px 8px 4px 0;vertical-align:top;border-top:1px solid color-mix(in oklab,currentColor 8%,transparent);line-height:1.5}",
-        "." + P + "-req{color:var(--dsw-alias-state-error-primary,#d9534f);font-weight:620}",
-        "." + P + "-opt{color:var(--dsw-alias-label-tertiary,inherit)}",
-        "." + P + "-none{color:var(--dsw-alias-label-tertiary,inherit);font-size:12px}",
-        "." + P + "-example{position:relative;display:flex;flex-direction:column;gap:4px}",
-        "." + P + "-examplehead{display:flex;align-items:center;justify-content:space-between;gap:8px}",
-        "." + P + "-pre{margin:0;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);color:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.5;overflow:auto;max-height:280px;white-space:pre-wrap;word-break:break-word}",
-        "." + P + "-copy{border:1px solid var(--wb-border,#e3e5e9);border-radius:7px;background:transparent;color:inherit;font:inherit;font-size:11.5px;padding:2px 8px;cursor:pointer}",
-        "." + P + "-copy:hover{background:var(--dsw-alias-interactive-bg-hover,color-mix(in oklab,currentColor 5%,transparent))}",
-        "." + P + "-copy:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}",
-        "." + P + " details>summary{cursor:pointer;font-size:11.5px;color:var(--dsw-alias-label-secondary,inherit);width:max-content}",
-        "." + P + " details>summary:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}",
-        "." + P + "-empty{padding:24px;text-align:center;border:1px dashed var(--wb-border,#e3e5e9);border-radius:10px;color:var(--dsw-alias-label-tertiary,inherit)}",
-        "." + P + "-error{padding:12px;border:1px solid var(--dsw-alias-state-error-primary,#d9534f);border-radius:10px;color:var(--dsw-alias-state-error-primary,#d9534f);display:flex;gap:10px;align-items:center}",
-        "." + P + "-toast{position:sticky;bottom:8px;align-self:flex-start;border-radius:999px;padding:3px 10px;background:var(--dsw-alias-bg-skeleton,#f2f3f5);font-size:11.5px}",
-        "@media(max-width:600px){." + P + "-table thead{display:none}." + P + "-table td{display:block;border-top:0;padding:2px 0}." + P + "-table tr{display:block;border-top:1px solid color-mix(in oklab,currentColor 8%,transparent);padding:4px 0}}"
-      ].join("\n");
-      return function injectCss() {
-        if (typeof document === "undefined") return;
-        var id = "wb-addon-" + DOMAIN + "-actions-css";
-        var old = document.getElementById(id);
-        if (old) {
-          old.textContent = CSS;
-          return;
-        }
-        var style = document.createElement("style");
-        style.id = id;
-        style.setAttribute("data-wb-addon", "wb-addon-" + DOMAIN);
-        style.textContent = CSS;
-        document.head.appendChild(style);
-      };
-    };
-  }
-});
-
-// packages/addons/lib/action-schema-view.cjs
-var require_action_schema_view = __commonJS({
-  "packages/addons/lib/action-schema-view.cjs"(exports2, module2) {
-    "use strict";
-    var React2 = require("react");
-    var createHighlight = require_highlight()(React2);
-    var h2 = React2.createElement;
-    var COPY = {
-      zh: {
-        title: "Action",
-        hint: "\u8FD0\u884C\u65F6\u6CE8\u518C \xB7 \u53EA\u8BFB",
-        switchHint: "\u5141\u8BB8\u6765\u6E90\u843D\u672C\u673A\u3001\u5373\u6539\u5373\u751F\u6548\uFF1A\u52FE\u4E0A\u7684\u6765\u6E90\u624D\u80FD\u8C03\u7528\u8BE5 action\uFF0C\u5176\u4F59\u4F1A\u88AB ACTION_ORIGIN_DENIED \u62E6\u4E0B\u3002",
-        hostHint: "\u5BBF\u4E3B action \u7684\u5141\u8BB8\u6765\u6E90\uFF1B\u6807\u300C\u6765\u6E90\u56FA\u5B9A\u300D\u7684\u4E0D\u53EF\u4FEE\u6539\u3002",
-        originsLabel: "\u5141\u8BB8\u6765\u6E90",
-        originUi: "\u754C\u9762",
-        originPlugin: "\u63D2\u4EF6",
-        originAgent: "agent",
-        originSync: "\u540C\u6B65",
-        originsSaving: "\u4FDD\u5B58\u4E2D\u2026",
-        originsToast: "\u5DF2\u66F4\u65B0\u5141\u8BB8\u6765\u6E90",
-        originsFail: "\u66F4\u65B0\u5141\u8BB8\u6765\u6E90\u5931\u8D25",
-        originsEmpty: "\u81F3\u5C11\u8981\u4FDD\u7559\u4E00\u4E2A\u6765\u6E90",
-        originsUnsupported: "\u8BE5 action \u672C\u8EAB\u4E0D\u652F\u6301\u8FD9\u4E2A\u6765\u6E90",
-        originsPinned: "\u6765\u6E90\u56FA\u5B9A",
-        originsPinnedHint: "\u8BE5 action \u7684\u5141\u8BB8\u6765\u6E90\u88AB\u56FA\u5B9A\uFF08\u5B89\u5168\u7EA6\u675F\uFF09\uFF0C\u4E0D\u80FD\u4FEE\u6539",
-        domain: "\u57DF",
-        versionLabel: "\u7248\u672C",
-        shell: "\u5BBF\u4E3B",
-        count: function(shown, total) {
-          return shown + " / " + total + " \u4E2A action";
-        },
-        search: "\u641C\u7D22\u540D\u79F0\u3001\u63CF\u8FF0\u3001\u53C2\u6570\uFF08\u547D\u4E2D\u5904\u9AD8\u4EAE\uFF09",
-        filterReq: "\u5FC5\u586B\u7B5B\u9009",
-        all: "\u5168\u90E8",
-        onlyRequired: "\u542B\u5FC5\u586B\u9879",
-        onlyOptional: "\u65E0\u5FC5\u586B\u9879",
-        filterType: "\u53C2\u6570\u7C7B\u578B",
-        allTypes: "\u5168\u90E8\u7C7B\u578B",
-        filterOrigin: "\u5141\u8BB8\u6765\u6E90",
-        allOrigins: "\u5168\u90E8\u6765\u6E90",
-        colName: "\u53C2\u6570",
-        colType: "\u7C7B\u578B",
-        colReq: "\u5FC5\u586B",
-        colExtra: "\u9ED8\u8BA4 / \u679A\u4E3E / \u7EA6\u675F",
-        colDesc: "\u8BF4\u660E",
-        required: "\u5FC5\u586B",
-        optional: "\u53EF\u9009",
-        noParams: "\u65E0\u53C2\u6570",
-        paramCount: function(n) {
-          return n + " \u4E2A\u53C2\u6570";
-        },
-        examples: "\u793A\u4F8B",
-        noExamples: "\u65E0\u793A\u4F8B",
-        copy: "\u590D\u5236",
-        copied: "\u5DF2\u590D\u5236",
-        raw: "\u539F\u59CB JSON Schema",
-        loading: "\u8F7D\u5165\u4E2D\u2026",
-        loadFail: "\u8BFB\u53D6 action schema \u5931\u8D25",
-        retry: "\u91CD\u8BD5",
-        empty: "\u6CA1\u6709\u5339\u914D\u7684 action",
-        emptyRegistry: "\u8BE5\u57DF\u6CA1\u6709\u6CE8\u518C action",
-        envelope: "\u9ED8\u8BA4",
-        enumLabel: "\u679A\u4E3E",
-        range: "\u8303\u56F4",
-        length: "\u957F\u5EA6",
-        pattern: "\u6B63\u5219",
-        format: "\u683C\u5F0F",
-        items: "\u5143\u7D20\u6570"
-      },
-      en: {
-        title: "Actions",
-        hint: "runtime registry \xB7 read-only",
-        switchHint: "Allowed origins are stored locally and apply immediately: only checked origins may call the action; others get ACTION_ORIGIN_DENIED.",
-        hostHint: "Allowed origins for host actions; items marked pinned cannot be changed.",
-        originsLabel: "Origins",
-        originUi: "UI",
-        originPlugin: "Plugin",
-        originAgent: "Agent",
-        originSync: "Sync",
-        originsSaving: "Saving\u2026",
-        originsToast: "Allowed origins updated",
-        originsFail: "Failed to update allowed origins",
-        originsEmpty: "Keep at least one origin",
-        originsUnsupported: "This action does not support this origin",
-        originsPinned: "Pinned",
-        originsPinnedHint: "Allowed origins are pinned for this action (security constraint) and cannot be changed",
-        originsDefaultOn: "Allowed by default",
-        originsDefaultOff: "Off by default, can be enabled",
-        domain: "Domain",
-        versionLabel: "Version",
-        shell: "Host",
-        count: function(shown, total) {
-          return shown + " / " + total + " actions";
-        },
-        search: "Search name, description, params (matches highlighted)",
-        filterReq: "Required",
-        all: "All",
-        onlyRequired: "Has required",
-        onlyOptional: "No required",
-        filterType: "Param type",
-        allTypes: "All types",
-        filterOrigin: "Origins",
-        allOrigins: "All origins",
-        colName: "Param",
-        colType: "Type",
-        colReq: "Required",
-        colExtra: "Default / enum / constraints",
-        colDesc: "Description",
-        required: "required",
-        optional: "optional",
-        noParams: "No parameters",
-        paramCount: function(n) {
-          return n + " params";
-        },
-        examples: "Examples",
-        noExamples: "No examples",
-        copy: "Copy",
-        copied: "Copied",
-        raw: "Raw JSON Schema",
-        loading: "Loading\u2026",
-        loadFail: "Failed to read action schema",
-        retry: "Retry",
-        empty: "No matching action",
-        emptyRegistry: "This domain has no registered action",
-        envelope: "Default",
-        enumLabel: "Enum",
-        range: "Range",
-        length: "Length",
-        pattern: "Pattern",
-        format: "Format",
-        items: "Items"
-      }
-    };
-    function typeLabel(schema) {
-      if (!schema || typeof schema !== "object") return "";
-      if (Array.isArray(schema.type)) return schema.type.join(" | ");
-      if (typeof schema.type === "string") {
-        if (schema.type === "array" && schema.items) {
-          var inner = typeLabel(schema.items);
-          return inner ? inner + "[]" : "array";
-        }
-        return schema.type;
-      }
-      if (Array.isArray(schema.oneOf)) return schema.oneOf.map(typeLabel).filter(Boolean).join(" | ");
-      if (Array.isArray(schema.anyOf)) return schema.anyOf.map(typeLabel).filter(Boolean).join(" | ");
-      return "";
-    }
-    function typeNames(schema) {
-      var label = typeLabel(schema);
-      if (!label) return [];
-      return label.split("|").map(function(x) {
-        return x.trim().replace(/\[\]$/, "");
-      }).filter(Boolean);
-    }
-    function scalar(value) {
-      if (typeof value === "string") return JSON.stringify(value);
-      return String(value);
-    }
-    function extraText(schema, t) {
-      if (!schema || typeof schema !== "object") return "";
-      var parts = [];
-      if (Object.prototype.hasOwnProperty.call(schema, "default")) {
-        parts.push(t.envelope + " " + scalar(schema.default));
-      }
-      if (Array.isArray(schema.enum)) {
-        parts.push(t.enumLabel + " " + schema.enum.map(scalar).join(" / "));
-      }
-      if (typeof schema.minimum === "number" || typeof schema.maximum === "number") {
-        var lo = typeof schema.minimum === "number" ? schema.minimum : null;
-        var hi = typeof schema.maximum === "number" ? schema.maximum : null;
-        if (lo !== null && hi !== null) parts.push(t.range + " \u2265" + lo + " \u4E14 \u2264" + hi);
-        else if (lo !== null) parts.push(t.range + " \u2265" + lo);
-        else parts.push(t.range + " \u2264" + hi);
-      }
-      if (typeof schema.minLength === "number" || typeof schema.maxLength === "number") {
-        parts.push(t.length + " " + (schema.minLength ?? 0) + "\u2013" + (schema.maxLength ?? "\u221E"));
-      }
-      if (typeof schema.minItems === "number" || typeof schema.maxItems === "number") {
-        parts.push(t.items + " " + (schema.minItems ?? 0) + "\u2013" + (schema.maxItems ?? "\u221E"));
-      }
-      if (typeof schema.pattern === "string") parts.push(t.pattern + " " + schema.pattern);
-      if (typeof schema.format === "string") parts.push(t.format + " " + schema.format);
-      return parts.join(" \xB7 ");
-    }
-    function paramRows(action) {
-      var input = action && action.input && typeof action.input === "object" ? action.input : {};
-      var props = input.properties && typeof input.properties === "object" ? input.properties : {};
-      var required = Array.isArray(input.required) ? input.required : [];
-      return Object.keys(props).map(function(key) {
-        var schema = props[key] && typeof props[key] === "object" ? props[key] : {};
-        return {
-          name: key,
-          schema,
-          type: typeLabel(schema),
-          types: typeNames(schema),
-          required: required.indexOf(key) >= 0,
-          description: typeof schema.description === "string" ? schema.description : ""
-        };
-      });
-    }
-    module2.exports = function createActionSchemaView(options) {
-      var raw = String(options.domain || "");
-      var SOURCE = options.source === "actions.list" ? "actions.list" : "actionSchema";
-      var DOMAIN = SOURCE === "actions.list" ? raw : raw.indexOf("wb-addon-") === 0 ? raw : "wb-addon-" + raw;
-      var LIST_DOMAIN = options.listDomain ? String(options.listDomain) : DOMAIN;
-      var prefix = options.prefix;
-      var P = prefix + "-as";
-      var Icon2 = options.Icon || null;
-      var injectCss = require_action_schema_style()(prefix, DOMAIN);
-      var Highlight = createHighlight(P);
-      function icon(name, size) {
-        return Icon2 ? h2(Icon2, { name, size: size || 14 }) : null;
-      }
-      function plainCopy(text) {
-        if (typeof document === "undefined") return;
-        var area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "readonly");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        try {
-          document.execCommand("copy");
-        } catch (e) {
-        }
-        document.body.removeChild(area);
-      }
-      function ActionSchemaView(props) {
-        var lang = props.lang === "en" ? "en" : "zh";
-        var t = COPY[lang];
-        var api = props.api;
-        var snapState = React2.useState(null);
-        var snap = snapState[0], setSnap = snapState[1];
-        var errState = React2.useState("");
-        var err = errState[0], setErr = errState[1];
-        var loadingState = React2.useState(true);
-        var loading = loadingState[0], setLoading = loadingState[1];
-        var reloadState = React2.useState(0);
-        var reload = reloadState[0], setReload = reloadState[1];
-        var queryState = React2.useState("");
-        var query = queryState[0], setQuery = queryState[1];
-        var reqState = React2.useState("all");
-        var reqMode = reqState[0], setReqMode = reqState[1];
-        var typeState = React2.useState("");
-        var typePick = typeState[0], setTypePick = typeState[1];
-        var originFilterState = React2.useState("");
-        var originPick = originFilterState[0], setOriginPick = originFilterState[1];
-        var toastState = React2.useState("");
-        var toast = toastState[0], setToast = toastState[1];
-        var savingState = React2.useState("");
-        var saving = savingState[0], setSaving = savingState[1];
-        React2.useEffect(function() {
-          injectCss();
-        }, []);
-        React2.useEffect(function() {
-          var alive = true;
-          setLoading(true);
-          setErr("");
-          var pending;
-          var actionName = SOURCE === "actions.list" ? "actions.list" : DOMAIN.replace(/^wb-addon-/, "") + ".actionSchema";
-          var callArgs = SOURCE === "actions.list" ? { detail: true, domain: LIST_DOMAIN } : void 0;
-          if (api && typeof api.call === "function") {
-            pending = Promise.resolve(api.call(actionName, callArgs)).then(function(r) {
-              if (r && r.ok === false) return r;
-              return r && r.result || r;
-            });
-          } else {
-            pending = Promise.reject(new Error("no call api"));
-          }
-          Promise.resolve(pending).then(function(r) {
-            if (!alive) return;
-            if (!r || r.ok === false) {
-              setSnap(null);
-              setErr(String(r && (r.error || r.text) || t.loadFail));
-            } else {
-              setSnap(r);
-            }
-            setLoading(false);
-          }, function(e) {
-            if (!alive) return;
-            setSnap(null);
-            setErr(String(e && e.message || e || t.loadFail));
-            setLoading(false);
-          });
-          return function() {
-            alive = false;
-          };
-        }, [reload]);
-        function copy(text) {
-          var done = function() {
-            setToast(t.copied);
-          };
-          if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-            navigator.clipboard.writeText(text).then(done, function() {
-              plainCopy(text);
-              done();
-            });
-            return;
-          }
-          plainCopy(text);
-          done();
-        }
-        var ORIGINS = ["ui", "plugin", "agent", "sync"];
-        var originText = { ui: t.originUi, plugin: t.originPlugin, agent: t.originAgent, sync: t.originSync };
-        function setOrigins(action, origin) {
-          var name = action.name;
-          var current = Array.isArray(action.origins) ? action.origins.slice() : [];
-          var index = current.indexOf(origin);
-          var next = index >= 0 ? current.filter(function(o) {
-            return o !== origin;
-          }) : current.concat([origin]);
-          if (next.length === 0) {
-            setToast(t.originsEmpty);
-            return;
-          }
-          next = ORIGINS.filter(function(o) {
-            return next.indexOf(o) >= 0;
-          });
-          setSaving(name);
-          setToast("");
-          var fail = function(e) {
-            setSaving("");
-            setToast(t.originsFail + "\uFF1A" + String(e && e.message || e || ""));
-          };
-          var done = function(r) {
-            setSaving("");
-            var payload = r && typeof r === "object" && Object.prototype.hasOwnProperty.call(r, "result") ? r.result : r;
-            if (r && r.ok === false) {
-              setToast(t.originsFail + "\uFF1A" + String(r.error || r.text || ""));
-              return;
-            }
-            var value = payload && Array.isArray(payload.origins) ? payload.origins : next;
-            var source = payload && typeof payload.source === "string" ? payload.source : action.originsSource;
-            setSnap(function(prev) {
-              if (!prev || !Array.isArray(prev.actions)) return prev;
-              return Object.assign({}, prev, {
-                actions: prev.actions.map(function(a) {
-                  if (!a || a.name !== name) return a;
-                  return Object.assign({}, a, { origins: value, originsSource: source });
-                })
-              });
-            });
-            setToast(t.originsToast);
-          };
-          if (!api || typeof api.call !== "function") {
-            fail(new Error("no call api"));
-            return;
-          }
-          Promise.resolve(api.call("actions.setActionOrigins", { action: name, origins: next })).then(done, fail);
-        }
-        var all = snap && Array.isArray(snap.actions) ? snap.actions.filter(function(a) {
-          return a && a.domain === DOMAIN;
-        }) : [];
-        var info = snap && Array.isArray(snap.domains) ? snap.domains.filter(function(d) {
-          return d && d.id === DOMAIN;
-        })[0] || null : null;
-        var typeOptions = [];
-        all.forEach(function(a) {
-          paramRows(a).forEach(function(row) {
-            row.types.forEach(function(name) {
-              if (typeOptions.indexOf(name) < 0) typeOptions.push(name);
-            });
-          });
-        });
-        typeOptions.sort();
-        var kw = String(query || "").trim();
-        var q = kw.toLowerCase();
-        var visible = all.filter(function(a) {
-          var rows = paramRows(a);
-          if (q) {
-            var hay = [a.name || "", a.description || ""].concat(rows.map(function(row) {
-              return row.name + " " + row.type + " " + row.description;
-            })).join(" ").toLowerCase();
-            if (hay.indexOf(q) < 0) return false;
-          }
-          var hasRequired = rows.some(function(row) {
-            return row.required;
-          });
-          if (reqMode === "required" && !hasRequired) return false;
-          if (reqMode === "optional" && hasRequired) return false;
-          if (typePick && !rows.some(function(row) {
-            return row.types.indexOf(typePick) >= 0;
-          })) return false;
-          if (originPick && (!Array.isArray(a.origins) || a.origins.indexOf(originPick) < 0)) return false;
-          return true;
-        });
-        function paramRow(row) {
-          var extra = extraText(row.schema, t);
-          return h2(
-            "tr",
-            { key: row.name },
-            h2("td", { className: P + "-mono" }, Highlight.hit(row.name, kw)),
-            h2("td", { className: P + "-mono" }, Highlight.hit(row.type, kw)),
-            h2("td", { className: row.required ? P + "-req" : P + "-opt" }, row.required ? t.required : t.optional),
-            // extra（默认 / 枚举 / 约束）不在过滤 haystack 里，因此也不高亮，保持「显示即命中」口径。
-            h2("td", { className: P + "-mono" }, extra),
-            h2("td", null, Highlight.hit(row.description, kw))
-          );
-        }
-        function originsChips(action) {
-          if (!Array.isArray(action.origins)) return null;
-          if (action.originsSource === "invalid") {
-            return h2("span", { className: P + "-badge " + P + "-locked", title: t.originsPinnedHint, "data-origins-invalid": action.name }, t.originsPinned);
-          }
-          var busy = saving === action.name;
-          var pinned = action.name === "actions.setActionOrigins";
-          var supported = Array.isArray(action.originsDeclared) ? action.originsDeclared : action.origins;
-          return h2(
-            "div",
-            { className: P + "-origins", "data-origins-row": action.name },
-            h2("span", { className: P + "-origins-label" }, t.originsLabel),
-            ORIGINS.map(function(origin) {
-              var on = action.origins.indexOf(origin) >= 0;
-              var allowed = supported.indexOf(origin) >= 0;
-              var preset = Array.isArray(action.originsDefault) ? action.originsDefault : supported;
-              var byDefault = preset.indexOf(origin) >= 0;
-              return h2(
-                "label",
-                {
-                  key: origin,
-                  className: P + "-origin" + (allowed ? "" : " " + P + "-origin-off"),
-                  title: pinned ? t.originsPinnedHint : !allowed ? t.originsUnsupported : originText[origin] + " \xB7 " + action.name + " \xB7 " + (byDefault ? t.originsDefaultOn : t.originsDefaultOff)
-                },
-                h2("input", {
-                  type: "checkbox",
-                  checked: on,
-                  disabled: busy || pinned || !allowed,
-                  "data-origin": origin,
-                  "data-origin-row": action.name,
-                  "data-origin-supported": allowed ? "1" : "0",
-                  onChange: function() {
-                    setOrigins(action, origin);
-                  }
-                }),
-                h2("span", null, originText[origin])
-              );
-            }),
-            busy ? h2("span", { className: P + "-origins-label" }, t.originsSaving) : null
-          );
-        }
-        function card(action) {
-          var rows = paramRows(action);
-          var examples = Array.isArray(action.examples) ? action.examples : [];
-          return h2(
-            "div",
-            { className: P + "-card", key: action.name },
-            h2(
-              "div",
-              { className: P + "-cardhead" },
-              h2(
-                "div",
-                { className: P + "-cardmeta" },
-                h2("code", { className: P + "-mono" }, Highlight.hit(action.name, kw)),
-                h2("span", { className: P + "-badge" }, rows.length ? t.paramCount(rows.length) : t.noParams),
-                rows.some(function(row) {
-                  return row.required;
-                }) ? h2("span", { className: P + "-badge " + P + "-req" }, t.required) : null
-              ),
-              originsChips(action)
-            ),
-            action.description ? h2("p", { className: P + "-desc" }, Highlight.hit(action.description, kw)) : null,
-            rows.length ? h2(
-              "table",
-              { className: P + "-table" },
-              h2("thead", null, h2(
-                "tr",
-                null,
-                h2("th", null, t.colName),
-                h2("th", null, t.colType),
-                h2("th", null, t.colReq),
-                h2("th", null, t.colExtra),
-                h2("th", null, t.colDesc)
-              )),
-              h2("tbody", null, rows.map(paramRow))
-            ) : h2("div", { className: P + "-none" }, t.noParams),
-            h2(
-              "div",
-              { className: P + "-example" },
-              h2(
-                "div",
-                { className: P + "-examplehead" },
-                h2("span", { className: P + "-none" }, t.examples),
-                examples.length ? h2("button", {
-                  type: "button",
-                  className: P + "-copy",
-                  "data-copy-example": action.name,
-                  onClick: function() {
-                    copy(JSON.stringify(examples.length === 1 ? examples[0] : examples, null, 2));
-                  }
-                }, t.copy) : null
-              ),
-              examples.length ? examples.map(function(example, index) {
-                return h2("pre", { className: P + "-pre", key: index }, JSON.stringify(example, null, 2));
-              }) : h2("div", { className: P + "-none" }, t.noExamples)
-            ),
-            h2(
-              "details",
-              null,
-              h2("summary", null, t.raw),
-              h2("pre", { className: P + "-pre" }, JSON.stringify(action.input || {}, null, 2))
-            )
-          );
-        }
-        var body;
-        if (loading) {
-          body = h2("div", { className: P + "-empty", role: "status" }, t.loading);
-        } else if (err) {
-          body = h2(
-            "div",
-            { className: P + "-error", role: "alert" },
-            h2("span", null, t.loadFail + "\uFF1A" + err),
-            h2("button", { type: "button", className: P + "-copy", onClick: function() {
-              setReload(reload + 1);
-            } }, t.retry)
-          );
-        } else if (!all.length) {
-          body = h2("div", { className: P + "-empty" }, t.emptyRegistry);
-        } else if (!visible.length) {
-          body = h2("div", { className: P + "-empty" }, t.empty);
-        } else {
-          body = h2("div", { className: P + "-list" }, visible.map(card));
-        }
-        return h2(
-          "div",
-          { className: P },
-          h2(
-            "div",
-            { className: P + "-head" },
-            h2("h3", { className: P + "-title" }, t.title),
-            h2("span", { className: P + "-badge" }, t.domain + " " + DOMAIN),
-            info && info.version ? h2("span", { className: P + "-badge" }, t.versionLabel + " v" + info.version) : null,
-            snap && snap.shellVersion ? h2("span", { className: P + "-badge" }, t.shell + " v" + snap.shellVersion) : null,
-            h2("span", { className: P + "-badge" }, t.count(visible.length, all.length)),
-            h2("span", { className: P + "-none" }, t.hint)
-          ),
-          h2("p", { className: P + "-hintline" }, SOURCE === "actions.list" ? t.hostHint : t.switchHint),
-          snap ? h2(
-            "div",
-            { className: P + "-toolbar" },
-            h2(
-              "label",
-              { className: P + "-search" },
-              icon("search", 14),
-              h2("input", {
-                type: "search",
-                value: query,
-                placeholder: t.search,
-                "aria-label": t.search,
-                onChange: function(e) {
-                  setQuery(e.target.value);
-                }
-              })
-            ),
-            h2(
-              "label",
-              { className: P + "-none" },
-              t.filterReq + " ",
-              h2(
-                "select",
-                { value: reqMode, "aria-label": t.filterReq, onChange: function(e) {
-                  setReqMode(e.target.value);
-                } },
-                h2("option", { value: "all" }, t.all),
-                h2("option", { value: "required" }, t.onlyRequired),
-                h2("option", { value: "optional" }, t.onlyOptional)
-              )
-            ),
-            h2(
-              "label",
-              { className: P + "-none" },
-              t.filterType + " ",
-              h2(
-                "select",
-                { value: typePick, "aria-label": t.filterType, onChange: function(e) {
-                  setTypePick(e.target.value);
-                } },
-                h2("option", { value: "" }, t.allTypes),
-                typeOptions.map(function(name) {
-                  return h2("option", { value: name, key: name }, name);
-                })
-              )
-            ),
-            h2(
-              "label",
-              { className: P + "-none" },
-              t.filterOrigin + " ",
-              h2(
-                "select",
-                { value: originPick, "aria-label": t.filterOrigin, "data-origin-filter": "", onChange: function(e) {
-                  setOriginPick(e.target.value);
-                } },
-                h2("option", { value: "" }, t.allOrigins),
-                ORIGINS.map(function(origin) {
-                  return h2("option", { value: origin, key: origin }, originText[origin]);
-                })
-              )
-            )
-          ) : null,
-          body,
-          toast ? h2("div", { className: P + "-toast", role: "status" }, toast) : null
-        );
-      }
-      return { ActionSchemaView, DOMAIN, typeLabel, paramRows };
-    };
-  }
-});
-
-// packages/addons/sites/client/views/actions.cjs
-var require_actions = __commonJS({
-  "packages/addons/sites/client/views/actions.cjs"(exports2, module2) {
-    "use strict";
-    module2.exports = require_action_schema_view()({
-      domain: "sites",
-      prefix: "wbs"
-    });
+      /* 窄档：目录收进面板栈，表格换卡片，一屏只放一件事。 */
+      ".wbs-compact{display:flex;flex-direction:column;height:100%;min-height:0}",
+      ".wbs-compact .wbs-main{height:100%;min-height:0}",
+      // 站点卡（v2）：网格承载列数，列数写在类名里（.cols-1/.cols-2），不藏在媒体查询里。
+      ".wbs-cards{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;padding:10px 10px 16px}",
+      ".wbs-cards.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}",
+      // 三层信息：域名+路径 / 标签徽标行 / 最近访问与状态点。整卡是主入口，打开站点是唯一行内按钮。
+      ".wbs-sitecard{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px;border:1px solid var(--wbs-line);border-radius:12px;background:var(--wb-card);cursor:pointer}",
+      ".wbs-sitecard:hover{border-color:color-mix(in oklab,var(--wb-accent) 32%,var(--wbs-line))}",
+      ".wbs-sitecard:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
+      ".wbs-sitecard.sel{border-color:color-mix(in oklab,var(--wb-accent) 55%,transparent);background:color-mix(in oklab,var(--wb-accent) 7%,var(--wb-card))}",
+      ".wbs-sitecard-top{display:flex;align-items:center;gap:8px;min-width:0}",
+      ".wbs-sitecard-pick{flex:none;width:16px;height:16px;margin:0;accent-color:var(--wb-accent)}",
+      ".wbs-sitecard-dot{flex:none;width:7px;height:7px;border-radius:999px;background:var(--wb-ok);margin:0 3px}",
+      ".wbs-sitecard-dot[data-state=warn]{background:var(--wb-warn)}",
+      ".wbs-sitecard-id{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}",
+      // 标题行是「图标 + 名称」的横排：省略号交给名称格子，图标自己不参与收缩。
+      ".wbs-sitecard-name{display:flex;align-items:center;gap:5px;min-width:0;font-size:13.5px;font-weight:600;line-height:1.35}",
+      ".wbs-sitecard-ico{display:inline-flex;align-items:center;flex:none}",
+      ".wbs-sitecard-ico .wbs-svg{display:block;color:var(--wbs-muted)}",
+      ".wbs-sitecard-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-sitecard-host{font-size:11.5px;line-height:1.35;color:var(--wbs-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      // 40×40 命中区：图标只有 15px，靠内边距补足手指落点。
+      ".wbs-sitecard-open{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;margin:-8px -8px -8px 0;border-radius:10px;color:var(--wbs-muted);text-decoration:none}",
+      ".wbs-sitecard-open:hover{background:var(--wbs-soft);color:var(--wb-accent)}",
+      ".wbs-sitecard-open:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
+      ".wbs-sitecard-open.is-disabled{opacity:.35}",
+      ".wbs-sitecard-path{display:flex;align-items:center;gap:4px;min-width:0;font-size:11.5px;color:var(--wbs-muted)}",
+      ".wbs-sitecard-path-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-sitecard-more{flex:none;margin-left:auto;font-variant-numeric:tabular-nums}",
+      ".wbs-sitecard-bot{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;color:var(--wbs-muted)}",
+      ".wbs-sitecard-tags{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}",
+      ".wbs-sitecard-tag{flex:none;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 6px;border-radius:999px;background:var(--wbs-soft);color:inherit}",
+      ".wbs-sitecard-tag.more{background:transparent;color:var(--wbs-muted)}",
+      ".wbs-sitecard-tag.none{background:transparent;color:var(--wbs-muted);padding-left:0}",
+      ".wbs-sitecard-time{flex:none;display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap}",
+      ".wbs-sitecard-nofolder{opacity:.75}",
+      ".wbs-sitecard-links{flex:none;white-space:nowrap}",
+      ".wbs-sitecard.skel{cursor:default;pointer-events:none}",
+      ".wbs-skel-line{height:10px;border-radius:6px;background:var(--wbs-soft)}",
+      ".wbs-skel-line.w1{width:52%}",
+      ".wbs-skel-line.w2{width:34%}",
+      ".wbs-skel-line.w3{width:66%}",
+      ".wbs-tree-sheet .wbs-tree{width:auto;height:auto;max-height:none;border:0;background:transparent}",
+      // 形态由 client.src.cjs 的 display 变体裁决：窄档根本不渲染 .wbsplit，所以这里不再写
+      // 「把两栏压成一栏」的兜底规则，只留像素细节。
+      /* 窄屏不摆表格，也不把目录树压在列表上方：二级信息一律进抽屉（panel-host）。 */
+      ":where([data-wb-lt600]) .wbs-modal{padding:14px}",
+      /* 窄屏二期：顶栏两行、卡片操作收敛、面板内行、筛选、多选、整屏表单、统计压高。 */
+      // 只给读屏用的文字：图标按钮在 390 宽里没有放字的位置，但按钮名不能丢。
+      ".wbs-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}",
+      // 32×32 图标按钮只在这里声明尺寸与定位；外观（appearance / 边框 / 底色 / 文字色）全部复用
+      // .wbs-btn 基类，不再复制一份。只挂 .wbs-iconbtn 而不带 .wbs-btn 时会落到浏览器默认按钮样式。
+      ".wbs-iconbtn{width:32px;height:32px;min-height:32px;padding:0;flex:none;position:relative;border-radius:8px;box-sizing:border-box}",
+      // .wbs-btn.icononly 的 4px 内边距是给「带短标签的图标按钮」留的，图标专用按钮把它收回 0。
+      ".wbs-btn.icononly.wbs-iconbtn{padding:0;gap:0}",
+      ".wbs-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--wb-accent);color:var(--dsw-alias-label-primary-inverted);font-size:10px;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}",
+      // 窄档顶栏只有一行：路径吃满剩余宽度并省略，右侧两个 32×32 图标入口。
+      ".wbs-topbar-slim{align-items:center;gap:6px}",
+      ".wbs-topbar-slim .wbs-crumbs{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}",
+      ":where([data-wb-lt600]) .wbs-sitecard{padding:8px 10px 9px;gap:5px}",
+      // 已生效的筛选只留一行说明 + 一个清除按钮：不做 chip 横滑，也不占第二行控件高度。
+      ".wbs-filtersum{display:flex;align-items:center;gap:6px;flex:none;min-width:0;min-height:24px;font-size:11.5px;color:var(--wbs-muted)}",
+      ".wbs-filtersum-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-filtersum .wbs-mini{margin-left:auto;flex:none}",
+      // 分页是 .wbs-cards 的 flex:none 兄弟，只差安全区；不换成 sticky-bar。
+      ":where([data-wb-lt600]) .wbs-pager{padding-bottom:calc(6px + var(--wb-safe-bottom,0px))}",
+      ".wbs-sheet{display:flex;flex-direction:column;padding:2px 4px 8px;min-height:0}",
+      ".wbs-sheet-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}",
+      ".wbs-sheet-row:hover{background:var(--wbs-soft)}",
+      ".wbs-sheet-row:focus-visible{outline:2px solid color-mix(in srgb,var(--wbs-accent) 55%,transparent);outline-offset:1px}",
+      ".wbs-sheet-row.danger{color:var(--wb-danger)}",
+      ".wbs-sheet-row small{margin-left:auto;color:var(--wbs-muted);font-size:11px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-sheet-title{padding:10px 10px 4px;font-size:11px;color:var(--wbs-muted)}",
+      // 触摸没有 hover：面板里的树行把「＋ ✎ 🗑」常显，并且各给 32×32 的命中区。
+      ".wbs-tree-sheet .wbs-node{min-height:44px;padding-right:4px}",
+      ".wbs-tree-sheet .wbs-node-actions{display:flex;gap:2px}",
+      ".wbs-tree-sheet .wbs-node-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-tree-sheet .wbs-mini{width:32px;height:32px;justify-content:center}",
+      // 抽屉顶部「全部站点」根行：回到顶层目录，跟普通树行同高。
+      ".wbs-node-root{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:8px;cursor:pointer}",
+      ".wbs-node-root:hover{background:var(--wbs-soft)}",
+      ".wbs-node-root.active{background:color-mix(in oklab,var(--wb-accent) 12%,transparent);color:var(--wb-accent)}",
+      ".wbs-node-root:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
+      ".wbs-sheet .wbs-node[aria-disabled=true]{opacity:.42;cursor:not-allowed;background:transparent}",
+      ".wbs-filter-block{padding:8px 2px 4px;border-bottom:1px solid color-mix(in oklab,var(--wb-line) 60%,transparent)}",
+      ".wbs-filter-block:last-child{border-bottom:0}",
+      ".wbs-radios{display:flex;flex-direction:column;gap:2px}",
+      ".wbs-radio-row{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 10px;border-radius:8px;font-size:13px;cursor:pointer}",
+      ".wbs-radio-row:hover{background:var(--wbs-soft)}",
+      ".wbs-selectbar{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;font-size:13px}",
+      ".wbs-bulkbar{padding:8px 12px}",
+      ".wbs-card.is-picked{border-color:color-mix(in oklab,var(--wb-accent) 55%,transparent);background:color-mix(in oklab,var(--wb-accent) 7%,var(--wb-card))}",
+      ".wbs-form-panel{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}",
+      ".wbs-form-steps{flex:none;padding:2px 2px 0}",
+      ".wbs-form-body{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 2px 10px}",
+      ".wbs-form-body .wbs-field{margin-bottom:12px}",
+      ".wbs-form-body .wbs-dirlist{max-height:none}",
+      ".wbs-form-foot{display:flex;align-items:center;gap:8px;padding:10px 2px 4px}",
+      ".wbs-form-err{flex:1;min-width:0;color:var(--wb-danger);font-size:12px}",
+      ".wbs-linklist{display:flex;flex-direction:column;padding:0 4px}",
+      ".wbs-linkitem{display:flex;align-items:flex-start;gap:8px;padding:10px 8px;border-bottom:1px solid color-mix(in oklab,var(--wb-line) 55%,transparent)}",
+      ".wbs-linkitem:last-child{border-bottom:0}",
+      ".wbs-linkitem-main{flex:1;min-width:0}",
+      ".wbs-linkitem-desc{font-size:12px;color:var(--wbs-muted)}",
+      ".wbs-linkitem-url{font-size:13px;color:var(--wb-accent);text-decoration:none;overflow-wrap:anywhere}",
+      // 统计窄档（≤600，含 ≤519）：不换壳，只收像素——KPI 压高度、卡间距收紧、
+      // 表头折行、单元格左右内边距收到 6px（见 69 号稿 §3.4、§4.1）。
+      // 列裁剪仍在视图层的 colsOf 白名单里做，这里不藏列。
+      ":where([data-wb-lt600]) .wbs-stats{padding:10px 0 0}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-sgrid{gap:8px}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-sitecard{padding:12px}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-chead{gap:6px;margin-bottom:8px}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-kpis{gap:8px}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-kpi{padding:10px 12px}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-kpi-v{font-size:20px;margin-top:2px}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-kpi-l{font-size:11px;gap:4px}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-kpi-h{margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-table th{white-space:normal;padding:6px}",
+      ":where([data-wb-lt600]) .wbs-stats .wbs-table td{padding:6px;overflow-wrap:anywhere}",
+      ".wbs-strip{min-width:0}",
+      // 详情抽屉：一节一件事，节与节之间只留一条分隔线，不在行内并排塞信息。
+      ".wbs-detail-sec{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--wbs-line)}",
+      ".wbs-detail-sec:first-child{border-top:0;padding-top:0}",
+      ".wbs-detail-desc{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--wbs-muted)}",
+      ".wbs-detail-sec .wbs-dirpath{gap:4px;flex-direction:column;align-items:flex-start}",
+      ".wbs-filter-input{width:100%;box-sizing:border-box;min-height:40px;padding:0 10px;border:1px solid var(--wbs-line);border-radius:8px;background:var(--wbs-card);color:inherit;font:inherit;font-size:13px}",
+      ".wbs-filter-input:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
+      // 选择模式的顶栏与批量条。
+      ".wbs-selbar{min-height:34px}",
+      ".wbs-selcount{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}",
+      // 底部面板里的操作行：44px 命中区，图标 + 文案 + 右侧补充信息。
+      ".wbs-panelrow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;box-sizing:border-box;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;text-decoration:none;cursor:pointer}",
+      ".wbs-panelrow:hover{background:var(--wbs-soft)}",
+      ".wbs-panelrow:focus-visible{outline:2px solid color-mix(in srgb,var(--wbs-accent) 55%,transparent);outline-offset:1px}",
+      ".wbs-panelrow.danger{color:var(--wb-danger)}",
+      ".wbs-panelrow.is-disabled,.wbs-panelrow[disabled]{opacity:.45;cursor:not-allowed;background:transparent}",
+      ".wbs-panelrow-ico{display:flex;align-items:center;flex:none;color:var(--wbs-muted)}",
+      ".wbs-panelrow.danger .wbs-panelrow-ico{color:var(--wb-danger)}",
+      ".wbs-panelrow-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-panelrow-meta{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--wbs-muted);font-size:11px}",
+      // 只读链接清单面板（「查看全部 N 条」）。
+      ".wbs-linklist-head{padding:4px 10px 10px}",
+      ".wbs-linklist-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-linkrow-line{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-bottom:1px solid color-mix(in oklab,var(--wb-line) 55%,transparent)}",
+      ".wbs-linkrow-line:last-child{border-bottom:0}",
+      ".wbs-linkrow-desc{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px}",
+      ".wbs-linkrow-desc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-linkrow-desc small{flex:none;color:var(--wb-accent);font-size:10px;border:1px solid color-mix(in oklab,var(--wb-accent) 40%,transparent);border-radius:999px;padding:0 5px}",
+      ".wbs-linkrow-url{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px}",
+      ".wbs-linkrow-url a{flex:1;min-width:0;color:var(--wb-accent);text-decoration:none;overflow-wrap:anywhere}",
+      // 筛选面板：标签清单 + 排序分段 + 每页分段。
+      // 抽屉正文自己滚：放不下时滚的是这一层，底栏永远留在原位。
+      ".wbs-filter{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}",
+      // 标签清单最多占一半高度，排序与每页不能被清单顶出屏幕。
+      ".wbs-filter .wbck{flex:0 0 auto}",
+      ".wbs-filter .wbck-list{max-height:34vh}",
+      ".wbs-filter-sec{padding:6px 2px 10px;border-bottom:1px solid color-mix(in oklab,var(--wb-line) 60%,transparent)}",
+      ".wbs-filter-sec:last-child{border-bottom:0}",
+      ".wbs-filter-title{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--wbs-muted)}",
+      ".wbs-seg{display:flex;flex-wrap:wrap;gap:6px}",
+      ".wbs-segbtn{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border:1px solid var(--wbs-line);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}",
+      ".wbs-segbtn:hover{background:var(--wbs-soft)}",
+      ".wbs-segbtn.on{border-color:color-mix(in srgb,var(--wbs-accent) 45%,transparent);background:color-mix(in srgb,var(--wbs-accent) 8%,transparent);color:var(--wbs-accent)}",
+      ".wbs-segbtn:focus-visible{outline:2px solid color-mix(in srgb,var(--wbs-accent) 55%,transparent);outline-offset:1px}",
+      // 窄档主区：单列、卡片区是唯一滚动层，顶栏/筛选行/底条都不滚。
+      ":where([data-wb-lt600]) .wbs-main{padding:8px;gap:6px}",
+      ":where([data-wb-lt600]) .wbs-cards{padding:0 0 8px;gap:8px}",
+      ":where([data-wb-lt600]) .wbs-pager{min-height:34px}",
+      ":where([data-wb-lt600]) .wbs-empty{padding:24px 12px}",
+      // 窄档整屏表单：字段单列、链接行收成一列、保存条贴底并吃安全区。
+      ":where([data-wb-lt600]) .wbs-form-body{padding:0 2px 8px}",
+      // 整屏表单是单列任务流：这张壳只在 compact 变体里挂载，不用再拿宽度阶梯重复裁决一次。
+      ".wbs-form-panel .wbctl-form{grid-template-columns:1fr}",
+      ".wbs-form-panel .wbctl-form>.full{grid-column:auto}",
+      ":where([data-wb-lt600]) .wbs-form-foot{padding:10px 2px calc(6px + var(--wb-safe-bottom,0px))}",
+      /* 一档一壳之后：每档的根节点自带档位类，结构差异写在各自的类下，而不是宽度阶梯里。 */
+      ".wbs-mid,.wbs-narrow{display:flex;flex-direction:column;height:100%;min-height:0}",
+      ".wbs-mid .wbs-main,.wbs-narrow .wbs-main{height:100%;min-height:0}",
+      // 列表是唯一滚动层：外壳只负责撑开高度，滚动交给里面的表格/卡片流/行列表。
+      ".wbs-scroll{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column}",
+      ".wbs-scroll>.wbs-cards{flex:1 1 auto;min-height:0;overflow:auto}",
+      // 最窄档：一行一个站点，行尾只有一个入口，整行都是长按/打开的热区。
+      // 追加式加载：底条与分页同高，按安全区留白。
+      ".wbs-loadmore{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 2px calc(6px + var(--wb-safe-bottom,0px));font-size:12px;color:var(--wbs-muted)}",
+      // 最窄档顶栏：路径吃满，右侧一个主按钮加一个「⋯」。
+      ".wbs-topbar-narrow{gap:4px}",
+      // 站点名做成按钮时保留原字形，只是多一个可点热区。
+      ".wbs-site-name.as-link{border:0;background:transparent;color:inherit;font:inherit;padding:0;text-align:left;cursor:pointer}",
+      ".wbs-site-name.as-link:hover{color:var(--wbs-accent)}",
+      // 中档/紧凑档的指标区固定两列，不再依赖共享图表库的宽度规则。
+      ".wbs-kpis.wbs-kpis-2{grid-template-columns:repeat(2,minmax(0,1fr))}",
+      // 链接行在窄档改成两列（结构差异跟着窄档的壳走，不挂在宽度阶梯上）。
+      ".wbs-compact .wbs-linkrow,.wbs-narrow .wbs-linkrow{grid-template-columns:1fr 1fr}",
+      /* 中档（760–899）：目录窄栏常驻，右侧两列卡片。侧栏宽度是这一档的结构事实，写在壳的类下。 */
+      ".wbs-midsplit{display:flex;flex:1 1 auto;min-width:0;min-height:0;gap:10px}",
+      ".wbs-midsplit>.wbs-tree{width:200px;flex:0 0 200px;height:100%}",
+      ".wbs-midsplit>.wbs-main{flex:1 1 auto;min-width:0}",
+      /* 目录整屏：面包屑回跳任意层，行内只有一个「⋯」，底部一条主操作。 */
+      ".wbs-dirbar{flex:none;padding:2px 2px 8px}",
+      ".wbs-dirlayer{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 0}",
+      ".wbs-dirrow{display:flex;align-items:center;gap:2px;min-height:52px;border-bottom:1px solid color-mix(in oklab,var(--wb-line) 55%,transparent)}",
+      ".wbs-dirrow-main{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}",
+      ".wbs-dirrow-main:hover{background:var(--wbs-soft)}",
+      ".wbs-dirrow-main:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
+      ".wbs-dirrow.cur .wbs-dirrow-main{color:var(--wb-accent);font-weight:600}",
+      ".wbs-dirrow-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-dirrow-cur{flex:none;font-size:10.5px;padding:1px 6px;border-radius:999px;background:var(--wbs-soft);color:var(--wbs-muted)}",
+      ".wbs-dirrow-empty{padding:40px 16px;text-align:center;font-size:12.5px;line-height:1.7;color:var(--wbs-muted)}",
+      ".wbs-dirscreen-foot{display:flex;align-items:center;gap:8px;flex:none;padding:10px 0 calc(4px + var(--wb-safe-bottom,0px));border-top:1px solid var(--wbs-line)}",
+      /* 搜索整屏：一块输入 + 一块结果，输入框 16px 防 iOS 放大。 */
+      ".wbs-searchscreen{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}",
+      ".wbs-searchform{display:flex;flex-direction:column;gap:8px;flex:none;padding:2px 0 8px}",
+      ".wbs-searchbox{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:1px solid var(--wbs-line);border-radius:10px;background:var(--wbs-card);color:var(--wbs-muted)}",
+      ".wbs-searchinput{flex:1;min-width:0;height:42px;border:0;outline:0;background:transparent;color:var(--wb-text,inherit);font:inherit;font-size:16px}",
+      ".wbs-searchhint{padding:4px 2px;font-size:12px;line-height:1.6;color:var(--wbs-muted)}",
+      ".wbs-searchlist{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}",
+      ".wbs-searchcount{padding:4px 2px 6px;font-size:11px;color:var(--wbs-muted)}",
+      ".wbs-searchrow{display:flex;align-items:center;gap:2px;min-height:56px;border-bottom:1px solid color-mix(in oklab,var(--wb-line) 55%,transparent)}",
+      ".wbs-searchrow-main{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;padding:8px 6px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}",
+      ".wbs-searchrow-main:hover{background:var(--wbs-soft)}",
+      ".wbs-searchrow-main:focus-visible{outline:2px solid var(--wb-accent);outline-offset:1px}",
+      ".wbs-searchrow-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-searchrow-host{font-size:11px;color:var(--wbs-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      /* 统计窄档/短屏档：单列网格，明细改折叠清单，绝不出现横向滚动的表格。 */
+      ".wbs-strip-compact{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;padding:2px 0}",
+      ".wbs-strip-compact .wbs-btn.sm{gap:6px;min-width:0;max-width:100%}",
+      ".wbs-strip-compact .wbs-btn.sm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-strip-compact .wbs-muted{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-statspick{display:flex;flex-direction:column;gap:10px;padding:12px}",
+      ".wbs-sgrid-1{grid-template-columns:minmax(0,1fr)}",
+      ".wbs-sgrid-2{grid-template-columns:repeat(2,minmax(0,1fr))}",
+      ".wbs-nsec{min-width:0;border:1px solid var(--wbs-line);border-radius:12px;background:var(--wb-card);padding:10px 12px}",
+      ".wbs-nlist{display:flex;flex-direction:column;gap:0;min-width:0}",
+      ".wbs-nrow{display:flex;align-items:baseline;gap:8px;min-width:0;padding:7px 0;border-bottom:1px solid color-mix(in oklab,var(--wb-line) 45%,transparent)}",
+      ".wbs-nrow:last-child{border-bottom:0}",
+      ".wbs-nrow-main{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-nrow-meta{flex:none;max-width:46%;font-size:11px;text-align:right;color:var(--wbs-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".wbs-nempty{padding:10px 2px;font-size:12px;color:var(--wbs-muted)}",
+      // 短屏档压缩头区：时间条与指标各让出一点高度，图表两列成对。
+      ".wbs-stats-short{padding-top:0}",
+      ".wbs-stats-short .wbs-strip{padding:0 0 2px}",
+      ".wbs-stats-short .wbs-sgrid{gap:8px}",
+      ".wbs-stats-narrow .wbs-sgrid{gap:8px}"
+    ].concat(require_sticky_bar().styles, require_scroll_strip().styles).concat(require_stepper().styles, require_staged_dialog().styles).concat(require_filter_checklist_styles()).concat(require_client_base_styles().secretFieldStyles).concat([require_date_picker_styles()("wbs")]).concat(require_icon_toggle().styles).concat(require_split_panel().styles).concat(require_panel_host().styles).concat(require_disclosure_styles()).join("\n");
   }
 });
 
@@ -7254,6 +7374,8 @@ var require_actions = __commonJS({
 var React = require("react");
 var h = React.createElement;
 var TagFilter = require_tagfilter();
+var IT = require_icon_toggle();
+var SP = require_split_panel();
 var createOverlay = require_overlay();
 var staged = require_staged_dialog();
 (function() {
@@ -7266,1270 +7388,54 @@ var staged = require_staged_dialog();
   }
   var React2 = require("react");
   var h2 = React2.createElement;
+  var kit = require_kit();
+  var icons = kit.icons, tabIcon = kit.tabIcon;
   var statsView = require_stats();
-  var configView = require_config();
-  var dataView = require_data();
-  var icons = require_icons2(), Icon2 = icons.Icon, tabIcon = icons.tabIcon;
-  var useState = React2.useState;
-  var useEffect = React2.useEffect;
-  var useRef = React2.useRef;
-  var useMemo2 = React2.useMemo;
-  var COPY = require_copy();
-  function text(lang, key, vars) {
-    var dict = COPY[lang] || COPY.zh;
-    var value = dict[key] !== void 0 ? dict[key] : COPY.zh[key] || key;
-    if (vars) {
-      Object.keys(vars).forEach(function(k) {
-        value = value.split("{" + k + "}").join(String(vars[k]));
-      });
-    }
-    return value;
-  }
-  function hostHasAddon(id) {
-    var list = host.addons;
-    if (!Array.isArray(list)) return true;
-    return list.some(function(a) {
-      return a && a.id === id && a.enabled !== false;
-    });
-  }
+  var sitesView = require_sites_body();
+  var SitesStatsWide = statsView.SitesStatsView;
+  var SitesStatsMid = statsView.SitesStatsMid;
+  var SitesStatsNarrow = statsView.SitesStatsNarrow;
+  var SitesStatsShort = statsView.SitesStatsShort;
+  var SitesWide = sitesView.SitesView;
+  var SitesMid = sitesView.SitesMid;
+  var SitesCompact = sitesView.SitesCompact;
+  var SitesNarrow = sitesView.SitesNarrow;
+  var injectStyles = require_inject_styles();
   var cssText = require_styles();
-  function injectCss() {
-    var id = "wb-addon-sites-css";
-    var el = document.getElementById(id);
-    if (!el) {
-      el = document.createElement("style");
-      el.id = id;
-      document.head.appendChild(el);
-    }
-    if (el.textContent !== cssText) el.textContent = cssText;
-  }
-  function errText(e) {
-    if (!e) return "\u672A\u77E5\u9519\u8BEF";
-    return String(e.message || e);
-  }
-  function callApi(api, name, args) {
-    return api.call(name, args || {}).then(function(r) {
-      if (!r || r.ok !== true) throw new Error(r && r.error || "\u8BF7\u6C42\u5931\u8D25");
-      return r.result;
-    });
-  }
-  function pathLabel(path) {
-    return (path || []).map(function(p) {
-      return p.name;
-    }).join(" / ");
-  }
-  function flattenTree(nodes, depth, out) {
-    out = out || [];
-    (nodes || []).forEach(function(node) {
-      out.push({ node, depth: depth || 0 });
-      if (node.children && node.children.length) flattenTree(node.children, (depth || 0) + 1, out);
-    });
-    return out;
-  }
-  var Modal = createOverlay({
-    tag: "div",
-    maskClass: "wbs-mask",
-    dialogClass: "wbs-modal",
-    dialogClassOf: function(props) {
-      return props.small ? " small" : "";
-    }
-  });
-  var SiteFormDialog = staged.createStagedDialog({
-    React: React2,
-    tag: "div",
-    displayName: "SiteFormDialog",
-    maskClass: "wbs-mask",
-    dialogClass: "wbs-modal",
-    header: function(p) {
-      return h2(
-        "div",
-        { className: "wbs-modal-title" },
-        h2(Icon2, { name: p.mode === "edit" ? "edit" : "plus", size: 15 }),
-        p.title,
-        h2("button", { type: "button", className: "wbs-mini wbs-modal-x", title: p.cancelLabel, disabled: !!p.submitting, onClick: p.onClose }, h2(Icon2, { name: "x", size: 15 }))
-      );
-    },
-    closeOnEscape: function(p) {
-      return !p.submitting;
-    },
-    closeOnMask: function(p) {
-      return !p.submitting;
-    }
-  });
-  function SiteFormModal(props) {
-    var api = props.api;
-    var lang = props.lang || "zh";
-    var mode = props.mode;
-    var site = props.site;
-    var current = props.current || { id: "0", path: [] };
-    var tagOn = !!props.tagOn;
-    var [name, setName] = useState(site ? site.siteName : "");
-    var [desc, setDesc] = useState(site ? site.description : "");
-    var [links, setLinks] = useState(function() {
-      if (site && site.siteLinks && site.siteLinks.length) {
-        return site.siteLinks.map(function(l) {
-          return { description: l.description || "", link: l.link || "" };
-        });
-      }
-      return [{ description: "", link: "" }];
-    });
-    var [defaultIdx, setDefaultIdx] = useState(function() {
-      if (site && site.siteLinks) {
-        var idx = site.siteLinks.findIndex(function(l) {
-          return l.isDefault;
-        });
-        if (idx >= 0) return idx;
-      }
-      return 0;
-    });
-    var [dirTree, setDirTree] = useState([]);
-    var [dirIds, setDirIds] = useState(function() {
-      if (site && site.dirs && site.dirs.length) return site.dirs.map(function(d) {
-        return d.id;
-      });
-      return current.id !== "0" ? [current.id] : [];
-    });
-    var [tags, setTags] = useState(site && site.tags ? site.tags.slice() : []);
-    var [tagQuery, setTagQuery] = useState("");
-    var [tagResults, setTagResults] = useState([]);
-    var [error, setError] = useState("");
-    var [saving, setSaving] = useState(false);
-    useEffect(function() {
-      callApi(api, "siteNodes.tree").then(function(rows) {
-        setDirTree(rows || []);
-      }).catch(function(e) {
-        setError(errText(e));
-      });
-    }, []);
-    useEffect(function() {
-      if (!tagOn) {
-        setTagResults([]);
-        return;
-      }
-      var alive = true;
-      var timer = setTimeout(function() {
-        callApi(api, "siteTags.search", { text: tagQuery, pageSize: 50 }).then(function(r) {
-          if (alive) setTagResults(r.records || []);
-        }).catch(function() {
-          if (alive) setTagResults([]);
-        });
-      }, 220);
-      return function() {
-        alive = false;
-        clearTimeout(timer);
-      };
-    }, [tagQuery, tagOn]);
-    var flatDirs = useMemo2(function() {
-      return flattenTree(dirTree, 0);
-    }, [dirTree]);
-    function toggleDir(id) {
-      setDirIds(function(prev) {
-        if (prev.indexOf(id) >= 0) return prev.filter(function(x) {
-          return x !== id;
-        });
-        return prev.concat([id]);
-      });
-    }
-    function toggleTag(tag) {
-      setTags(function(prev) {
-        if (prev.some(function(x) {
-          return x.id === tag.id;
-        })) {
-          return prev.filter(function(x) {
-            return x.id !== tag.id;
-          });
-        }
-        return prev.concat([tag]);
-      });
-    }
-    function updateLink(index, key, value) {
-      setLinks(function(prev) {
-        return prev.map(function(l, i) {
-          return i === index ? Object.assign({}, l, { [key]: value }) : l;
-        });
-      });
-    }
-    function addLink() {
-      setLinks(function(prev) {
-        return prev.concat([{ description: "", link: "" }]);
-      });
-    }
-    function removeLink(index) {
-      setLinks(function(prev) {
-        var next = prev.filter(function(_, i) {
-          return i !== index;
-        });
-        return next.length ? next : [{ description: "", link: "" }];
-      });
-      if (defaultIdx === index) setDefaultIdx(0);
-      else if (defaultIdx > index) setDefaultIdx(defaultIdx - 1);
-    }
-    function save() {
-      if (!String(name).trim()) {
-        setError(text(lang, "requiredName"));
-        return;
-      }
-      if (!dirIds.length) {
-        setError(text(lang, "requiredDirs"));
-        return;
-      }
-      setSaving(true);
-      setError("");
-      var siteLinks = links.filter(function(l) {
-        return String(l.link || "").trim() || String(l.description || "").trim();
-      }).map(function(l, i) {
-        return { description: String(l.description || "").trim(), link: String(l.link || "").trim(), isDefault: i === defaultIdx };
-      });
-      var payload = {
-        siteName: String(name).trim(),
-        description: String(desc || "").trim(),
-        siteLinks,
-        dirIds
-      };
-      if (tagOn) payload.tagIds = tags.map(function(t) {
-        return t.id;
-      });
-      var p;
-      if (mode === "edit" && site) {
-        p = callApi(api, "sites.update", Object.assign({ id: site.id }, payload));
-      } else {
-        p = callApi(api, "sites.create", payload);
-      }
-      p.then(function() {
-        setSaving(false);
-        props.onSaved();
-      }).catch(function(e) {
-        setSaving(false);
-        setError(errText(e));
-      });
-    }
-    var title = mode === "edit" ? text(lang, "editTitle") : text(lang, "createTitle");
-    var steps = [
-      {
-        key: "basic",
-        label: text(lang, "step1"),
-        render: function(hh) {
-          return hh(
-            "div",
-            { className: "wbctl-form" },
-            hh(
-              "div",
-              { className: "wbs-field" },
-              hh("label", { className: "wbs-label" }, text(lang, "siteName")),
-              hh("input", {
-                className: "wbs-input",
-                value: name,
-                placeholder: text(lang, "siteNamePh"),
-                onChange: function(e) {
-                  setName(e.target.value);
-                }
-              })
-            ),
-            hh(
-              "div",
-              { className: "wbs-field" },
-              hh("label", { className: "wbs-label" }, text(lang, "desc")),
-              hh("textarea", {
-                className: "wbs-textarea",
-                rows: 3,
-                value: desc,
-                placeholder: text(lang, "descPh"),
-                onChange: function(e) {
-                  setDesc(e.target.value);
-                }
-              })
-            ),
-            hh(
-              "div",
-              { className: "wbs-field full" },
-              hh("label", { className: "wbs-label" }, text(lang, "linkList")),
-              links.map(function(l, i) {
-                return hh(
-                  "div",
-                  { className: "wbs-linkrow", key: i },
-                  hh("input", {
-                    className: "wbs-input",
-                    value: l.description,
-                    placeholder: text(lang, "linkDesc"),
-                    onChange: function(e) {
-                      updateLink(i, "description", e.target.value);
-                    }
-                  }),
-                  hh("input", {
-                    className: "wbs-input",
-                    value: l.link,
-                    placeholder: text(lang, "linkUrl"),
-                    onChange: function(e) {
-                      updateLink(i, "link", e.target.value);
-                    }
-                  }),
-                  hh(
-                    "label",
-                    { className: "wbs-radio", title: text(lang, "setDefault") },
-                    hh("input", {
-                      type: "radio",
-                      name: "wbs-default-link",
-                      checked: defaultIdx === i,
-                      onChange: function() {
-                        setDefaultIdx(i);
-                      }
-                    }),
-                    text(lang, "default")
-                  ),
-                  hh("button", { type: "button", className: "wbs-mini", title: text(lang, "removeLink"), onClick: function() {
-                    removeLink(i);
-                  } }, hh(Icon2, { name: "x", size: 13 }))
-                );
-              }),
-              hh("button", { type: "button", className: "wbs-btn sm", onClick: addLink }, hh(Icon2, { name: "plus", size: 13 }), text(lang, "addLink"))
-            )
-          );
-        },
-        validate: function() {
-          return String(name).trim() ? "" : text(lang, "requiredName");
-        }
-      },
-      {
-        key: "dirs",
-        label: text(lang, "step2"),
-        render: function(hh) {
-          return hh(
-            "div",
-            { className: "wbs-field" },
-            hh("div", { className: "wbs-label" }, text(lang, "chooseDirs")),
-            !flatDirs.length ? hh("div", { className: "wbs-note" }, text(lang, "noDirs")) : hh(
-              "div",
-              { className: "wbs-dirlist" },
-              flatDirs.map(function(item) {
-                var id = String(item.node.id);
-                return hh(
-                  "label",
-                  {
-                    key: id,
-                    className: "wbs-dircheck",
-                    style: { paddingLeft: 6 + item.depth * 16 }
-                  },
-                  hh("input", {
-                    type: "checkbox",
-                    checked: dirIds.indexOf(id) >= 0,
-                    onChange: function() {
-                      toggleDir(id);
-                    }
-                  }),
-                  hh("span", null, item.node.name)
-                );
-              })
-            ),
-            hh("div", { className: "wbs-note", style: { marginTop: 8 } }, "\u7AD9\u70B9\u53EF\u540C\u65F6\u6302\u5728\u591A\u4E2A\u76EE\u5F55\u4E0B\uFF1B\u5217\u8868\u4F1A\u6309\u76EE\u5F55\u5B50\u6811\u8FC7\u6EE4\u3002")
-          );
-        },
-        validate: function() {
-          return dirIds.length ? "" : text(lang, "requiredDirs");
-        }
-      },
-      tagOn ? {
-        key: "tags",
-        label: text(lang, "step3"),
-        optional: true,
-        render: function(hh) {
-          return hh(
-            "div",
-            { className: "wbs-field" },
-            hh("div", { className: "wbs-label" }, text(lang, "chooseTags")),
-            tags.length ? hh("div", { className: "wbs-chips" }, tags.map(function(t) {
-              return hh(
-                "span",
-                { className: "wbs-chip", key: t.id },
-                t.name,
-                hh("button", { type: "button", onClick: function() {
-                  toggleTag(t);
-                }, title: "\u79FB\u9664" }, hh(Icon2, { name: "x", size: 12 }))
-              );
-            })) : hh("div", { className: "wbs-note" }, "\u6682\u672A\u9009\u62E9\u6807\u7B7E"),
-            hh(
-              "div",
-              { className: "wbs-tagsearch", style: { marginTop: 10 } },
-              hh("input", {
-                className: "wbs-input",
-                value: tagQuery,
-                placeholder: text(lang, "tagSearch"),
-                onChange: function(e) {
-                  setTagQuery(e.target.value);
-                }
-              })
-            ),
-            hh("div", { className: "wbs-tagresults" }, tagResults.length ? tagResults.map(function(t) {
-              var on = tags.some(function(x) {
-                return x.id === t.id;
-              });
-              return hh(
-                "button",
-                {
-                  key: t.id,
-                  type: "button",
-                  className: "wbs-tagresult" + (on ? " on" : ""),
-                  onClick: function() {
-                    toggleTag(t);
-                  }
-                },
-                hh(Icon2, { name: on ? "check" : "plus", size: 12 }),
-                hh("span", null, t.name)
-              );
-            }) : hh("div", { className: "wbs-note", style: { padding: 6 } }, text(lang, "noTags"))),
-            hh("div", { className: "wbs-note", style: { marginTop: 8 } }, "\u6807\u7B7E\u7531\u6807\u7B7E\u5B50\u63D2\u4EF6\u63D0\u4F9B\uFF0C\u53EF\u591A\u9009\u3002")
-          );
-        }
-      } : null
-    ].filter(Boolean);
-    return h2(SiteFormDialog, {
-      title,
-      mode,
-      cancelLabel: text(lang, "cancel"),
-      steps,
-      submitting: saving,
-      error,
-      onClose: props.onClose,
-      onSubmit: save,
-      submitText: text(lang, "save"),
-      cancelText: text(lang, "cancel"),
-      nextText: text(lang, "nextStep"),
-      backText: text(lang, "back"),
-      stepsLabel: text(lang, "createTitle")
-    });
-  }
-  function DirModal(props) {
-    var api = props.api;
-    var lang = props.lang || "zh";
-    var dlg = props.dlg;
-    var [name, setName] = useState(dlg.name || "");
-    var [error, setError] = useState("");
-    var [saving, setSaving] = useState(false);
-    var isDelete = dlg.mode === "delete";
-    var title = isDelete ? text(lang, "removeDirTitle") : dlg.mode === "rename" ? text(lang, "renameTitle") : text(lang, "addDir");
-    function submit() {
-      if (!isDelete && !String(name).trim()) {
-        setError(text(lang, "requiredName"));
-        return;
-      }
-      setSaving(true);
-      setError("");
-      var p;
-      if (isDelete) p = callApi(api, "siteNodes.delete", { id: dlg.id });
-      else if (dlg.mode === "rename") p = callApi(api, "siteNodes.rename", { id: dlg.id, name: String(name).trim() });
-      else p = callApi(api, "siteNodes.create", { parentId: dlg.parentId || "0", name: String(name).trim() });
-      p.then(function() {
-        setSaving(false);
-        props.onDone();
-      }).catch(function(e) {
-        setSaving(false);
-        setError(errText(e));
-      });
-    }
-    return h2(
-      Modal,
-      { small: true, "aria-label": title, onClose: saving ? null : props.onClose },
-      h2(
-        "div",
-        { className: "wbs-modal-title" },
-        h2(Icon2, { name: isDelete ? "trash" : dlg.mode === "rename" ? "edit" : "folder-plus", size: 15 }),
-        title,
-        h2("button", { type: "button", className: "wbs-mini wbs-modal-x", title: text(lang, "cancel"), onClick: props.onClose }, h2(Icon2, { name: "x", size: 15 }))
-      ),
-      isDelete ? h2("div", { className: "wbs-modal-sub" }, text(lang, "removeDirText", { name: dlg.name || "" })) : h2(
-        "div",
-        null,
-        h2("label", { className: "wbs-label" }, text(lang, "dirName")),
-        h2("input", {
-          className: "wbs-input",
-          value: name,
-          autoFocus: true,
-          placeholder: "\u672A\u547D\u540D",
-          onChange: function(e) {
-            setName(e.target.value);
-          },
-          onKeyDown: function(e) {
-            if (e.key === "Enter") submit();
-          }
-        })
-      ),
-      h2(
-        "div",
-        { className: "wbs-formfoot" },
-        h2("div", { className: "wbs-formerr" }, error || ""),
-        h2("button", { className: "wbs-btn", disabled: saving, onClick: props.onClose }, text(lang, "cancel")),
-        h2(
-          "button",
-          { className: "wbs-btn primary" + (isDelete ? " danger" : ""), disabled: saving, onClick: submit },
-          h2(Icon2, { name: isDelete ? "trash" : dlg.mode === "rename" ? "check" : "plus", size: 13 }),
-          saving ? "\u2026" : isDelete ? text(lang, "confirm") : dlg.mode === "rename" ? text(lang, "save") : text(lang, "create")
-        )
-      )
-    );
-  }
-  var AccountModal = require_accounts_modal()({
-    h: h2,
-    React: React2,
-    useState,
-    useEffect,
-    Modal,
-    Icon: Icon2,
-    text,
-    callApi,
-    errText
-  });
-  function DeleteSiteModal(props) {
-    var api = props.api;
-    var lang = props.lang || "zh";
-    var site = props.site;
-    var [saving, setSaving] = useState(false);
-    var [error, setError] = useState("");
-    function submit() {
-      setSaving(true);
-      setError("");
-      callApi(api, "sites.delete", { id: site.id }).then(function() {
-        setSaving(false);
-        props.onDone();
-      }).catch(function(e) {
-        setSaving(false);
-        setError(errText(e));
-      });
-    }
-    return h2(
-      Modal,
-      { small: true, "aria-label": text(lang, "deleteTitle"), onClose: saving ? null : props.onClose },
-      h2(
-        "div",
-        { className: "wbs-modal-title" },
-        h2(Icon2, { name: "trash", size: 15 }),
-        text(lang, "deleteTitle"),
-        h2("button", { type: "button", className: "wbs-mini wbs-modal-x", title: text(lang, "cancel"), onClick: props.onClose }, h2(Icon2, { name: "x", size: 15 }))
-      ),
-      h2("div", { className: "wbs-modal-sub" }, text(lang, "deleteText", { name: site.siteName })),
-      error ? h2("div", { className: "wbs-error" }, error) : null,
-      h2(
-        "div",
-        { className: "wbs-formfoot" },
-        h2("div", { className: "wbs-grow" }),
-        h2("button", { className: "wbs-btn", disabled: saving, onClick: props.onClose }, text(lang, "cancel")),
-        h2("button", { className: "wbs-btn danger", disabled: saving, onClick: submit }, h2(Icon2, { name: "trash", size: 13 }), saving ? "\u2026" : text(lang, "confirm"))
-      )
-    );
-  }
-  var CFG_FALLBACK = {
-    "list.pageSize": 16,
-    "list.sortColumn": "update_time",
-    "list.sortOrder": "desc",
-    "ui.confirmDelete": true,
-    "ui.toastDuration": 2600,
-    "stats.range": "30d",
-    "stats.top": 10,
-    "stats.showKpi": true,
-    "stats.sections": ["links", "fresh", "nodes", "trend", "topTags", "stale", "dup", "orphan", "emptyNodes"]
-  };
-  function SitesView(props) {
-    var lang = props.lang === "en" ? "en" : "zh";
-    var cfg = configView.useConfig(props.api, CFG_FALLBACK);
-    if (!cfg.ready) {
-      return h2("div", { style: { padding: "48px", textAlign: "center", fontSize: "12.5px", opacity: 0.6 } }, lang === "en" ? "Loading\u2026" : "\u8F7D\u5165\u4E2D\u2026");
-    }
-    return h2(SitesViewBody, Object.assign({}, props, { cfg: cfg.values }));
-  }
-  function SitesViewBody(props) {
-    var api = props.api;
-    var lang = props.lang || "zh";
-    var cfg = props.cfg || {};
-    var cfgSize = Math.floor(Number(cfg["list.pageSize"]));
-    if (!(cfgSize > 0)) cfgSize = 16;
-    var cfgSortCol = ["update_time", "create_time", "site_name"].indexOf(cfg["list.sortColumn"]) >= 0 ? cfg["list.sortColumn"] : "update_time";
-    var cfgSortOrder = cfg["list.sortOrder"] === "asc" ? "asc" : "desc";
-    var cfgConfirm = cfg["ui.confirmDelete"] !== false;
-    var cfgToast = Math.floor(Number(cfg["ui.toastDuration"]));
-    if (!(cfgToast >= 800)) cfgToast = 2600;
-    var [kids, setKids] = useState({});
-    var kidsRef = useRef({});
-    var [expanded, setExpanded] = useState({});
-    var [current, setCurrent] = useState({ id: "0", path: [] });
-    var [sites, setSites] = useState([]);
-    var [total, setTotal] = useState(0);
-    var [page, setPage] = useState(1);
-    var [pageSize, setPageSize] = useState(cfgSize);
-    var [textQuery, setTextQuery] = useState("");
-    var [searchInput, setSearchInput] = useState("");
-    var [tagFilter, setTagFilter] = useState([]);
-    var [tagReload, setTagReload] = useState(0);
-    var [tagOn, setTagOn] = useState(false);
-    var tagOnRef = useRef(false);
-    var [sortCol, setSortCol] = useState(cfgSortCol);
-    var [sortOrder, setSortOrder] = useState(cfgSortOrder);
-    var [loading, setLoading] = useState(false);
-    var [error, setError] = useState("");
-    var [tick, setTick] = useState(0);
-    var [expandedRow, setExpandedRow] = useState(null);
-    var [selected, setSelected] = useState({});
-    var [editing, setEditing] = useState(null);
-    var [accSite, setAccSite] = useState(null);
-    var [dirDlg, setDirDlg] = useState(null);
-    var [deleting, setDeleting] = useState(null);
-    var [toast, setToast] = useState(null);
-    var dragRef = useRef("");
-    var tagKey = tagFilter.slice().sort().join(",");
-    function showToast2(msg, kind) {
-      setToast({ msg, kind: kind || "" });
-    }
-    useEffect(function() {
-      if (!toast) return;
-      var timer = setTimeout(function() {
-        setToast(null);
-      }, cfgToast);
-      return function() {
-        clearTimeout(timer);
-      };
-    }, [toast, cfgToast]);
-    function refreshTree() {
-      return callApi(api, "siteNodes.children", { id: 0 }).then(function(root) {
-        var map = { "0": root || [] };
-        var ids = Object.keys(kidsRef.current).filter(function(id) {
-          return id !== "0";
-        });
-        return Promise.all(ids.map(function(id) {
-          return callApi(api, "siteNodes.children", { id }).then(function(rows) {
-            map[id] = rows || [];
-          }).catch(function() {
-          });
-        })).then(function() {
-          kidsRef.current = map;
-          setKids(map);
-        });
-      }).catch(function(e) {
-        showToast2(text(lang, "loadFail", { msg: errText(e) }), "err");
-      });
-    }
-    function loadChildren(id) {
-      return callApi(api, "siteNodes.children", { id }).then(function(rows) {
-        var map = Object.assign({}, kidsRef.current);
-        map[id] = rows || [];
-        kidsRef.current = map;
-        setKids(map);
-      });
-    }
-    useEffect(function() {
-      refreshTree();
-      callApi(api, "sites.capabilities").then(function(r) {
-        var on = !!(r && r.tags) && hostHasAddon("wb-addon-tags");
-        tagOnRef.current = on;
-        setTagOn(on);
-        if (!on) setTagFilter([]);
-      }).catch(function() {
-        tagOnRef.current = false;
-        setTagOn(false);
-      });
-    }, []);
-    useEffect(function() {
-      var off = api.subscribe(function(msg) {
-        if (!msg) return;
-        if (msg.event === "sites-changed") setTick(function(x) {
-          return x + 1;
-        });
-        if (msg.event === "tags-changed") setTagReload(function(x) {
-          return x + 1;
-        });
-        if (msg.event === "site-nodes-changed") {
-          setTick(function(x) {
-            return x + 1;
-          });
-          refreshTree();
-        }
-      });
-      return function() {
-        if (typeof off === "function") off();
-      };
-    }, []);
-    useEffect(function() {
-      var alive = true;
-      setLoading(true);
-      setError("");
-      callApi(api, "sites.list", {
-        nodeId: current.id,
-        text: textQuery,
-        tagIds: tagFilter,
-        pageNumber: page,
-        pageSize,
-        sortColumn: sortCol,
-        sortOrder
-      }).then(function(r) {
-        if (!alive) return;
-        setSites(r.records || []);
-        setTotal(Number(r.total || 0));
-      }).catch(function(e) {
-        if (!alive) return;
-        setSites([]);
-        setTotal(0);
-        setError(text(lang, "loadFail", { msg: errText(e) }));
-      }).finally(function() {
-        if (alive) setLoading(false);
-      });
-      return function() {
-        alive = false;
-      };
-    }, [current.id, textQuery, tagKey, page, pageSize, sortCol, sortOrder, tick]);
-    useEffect(function() {
-      if (current.id === "0") return;
-      var alive = true;
-      callApi(api, "siteNodes.path", { id: current.id }).then(function(rows) {
-        if (!alive) return;
-        if (!rows || !rows.length) {
-          setCurrent({ id: "0", path: [] });
-          return;
-        }
-        setCurrent({ id: current.id, path: rows });
-      }).catch(function() {
-      });
-      return function() {
-        alive = false;
-      };
-    }, [current.id, tick]);
-    function selectDir(id) {
-      if (id === "0") {
-        setCurrent({ id: "0", path: [] });
-        setPage(1);
-        return;
-      }
-      callApi(api, "siteNodes.path", { id }).then(function(rows) {
-        if (!rows || !rows.length) return;
-        setCurrent({ id, path: rows });
-        setPage(1);
-      }).catch(function(e) {
-        showToast2(text(lang, "opFail", { msg: errText(e) }), "err");
-      });
-    }
-    function toggleNode(node) {
-      var open = !!expanded[node.id];
-      if (!open && !Object.prototype.hasOwnProperty.call(kidsRef.current, node.id)) {
-        loadChildren(node.id).catch(function(e) {
-          showToast2(errText(e), "err");
-        });
-      }
-      setExpanded(function(prev) {
-        var next = Object.assign({}, prev);
-        if (open) delete next[node.id];
-        else next[node.id] = true;
-        return next;
-      });
-    }
-    function onDropNode(e, target) {
-      e.preventDefault();
-      e.stopPropagation();
-      var sourceId = dragRef.current;
-      dragRef.current = "";
-      if (!sourceId || sourceId === target.id) return;
-      var moveType = expanded[target.id] ? 0 : 2;
-      callApi(api, "siteNodes.move", { sourceId, targetId: target.id, moveType }).then(function() {
-        showToast2(text(lang, "moved"));
-        refreshTree();
-        setTick(function(x) {
-          return x + 1;
-        });
-      }).catch(function(e2) {
-        showToast2(text(lang, "opFail", { msg: errText(e2) }), "err");
-      });
-    }
-    function renderNode(node, depth) {
-      var open = !!expanded[node.id];
-      var list = kids[node.id] || [];
-      return h2(
-        "div",
-        { key: node.id },
-        h2(
-          "div",
-          {
-            className: "wbs-node" + (current.id === String(node.id) ? " active" : ""),
-            style: { paddingLeft: 4 + depth * 14 },
-            draggable: true,
-            onDragStart: function(e) {
-              dragRef.current = String(node.id);
-              e.dataTransfer.effectAllowed = "move";
-            },
-            onDragOver: function(e) {
-              e.preventDefault();
-            },
-            onDrop: function(e) {
-              onDropNode(e, node);
-            }
-          },
-          h2("span", { className: "wbs-caret" + (open ? " open" : ""), onClick: function(e) {
-            e.stopPropagation();
-            toggleNode(node);
-          } }, h2(Icon2, { name: "chevron-right", size: 13 })),
-          h2("span", { className: "wbs-node-ico" }, h2(Icon2, { name: open ? "folder-open" : "folder", size: 13 })),
-          h2("span", { className: "wbs-node-name", onClick: function() {
-            selectDir(String(node.id));
-          }, title: node.name }, node.name),
-          h2(
-            "span",
-            { className: "wbs-node-actions" },
-            h2("button", { className: "wbs-mini", title: text(lang, "addChild"), onClick: function(e) {
-              e.stopPropagation();
-              setDirDlg({ mode: "create", parentId: String(node.id), name: "" });
-            } }, h2(Icon2, { name: "plus", size: 13 })),
-            h2("button", { className: "wbs-mini", title: text(lang, "rename"), onClick: function(e) {
-              e.stopPropagation();
-              setDirDlg({ mode: "rename", id: String(node.id), name: node.name });
-            } }, h2(Icon2, { name: "edit", size: 13 })),
-            h2("button", { className: "wbs-mini", title: text(lang, "remove"), onClick: function(e) {
-              e.stopPropagation();
-              setDirDlg({ mode: "delete", id: String(node.id), name: node.name });
-            } }, h2(Icon2, { name: "trash", size: 13 }))
-          )
-        ),
-        open ? list.map(function(child) {
-          return renderNode(child, depth + 1);
-        }) : null
-      );
-    }
-    function openCreate() {
-      setEditing({ mode: "create", site: null });
-    }
-    function openEdit(site) {
-      setEditing({ mode: "edit", site });
-    }
-    function onSaved() {
-      setEditing(null);
-      showToast2(text(lang, "saved"));
-      setTick(function(x) {
-        return x + 1;
-      });
-    }
-    function onDirDone() {
-      var dlg = dirDlg;
-      setDirDlg(null);
-      setTick(function(x) {
-        return x + 1;
-      });
-      refreshTree();
-      if (dlg && dlg.mode === "create") {
-        var parentId = String(dlg.parentId || "0");
-        setExpanded(function(prev) {
-          var next = Object.assign({}, prev);
-          next[parentId] = true;
-          return next;
-        });
-        loadChildren(parentId).catch(function() {
-        });
-      }
-      if (dlg && dlg.mode === "delete" && current.path.some(function(p) {
-        return String(p.id) === String(dlg.id);
-      })) {
-        setCurrent({ id: "0", path: [] });
-      }
-    }
-    function onSiteDeleted() {
-      setDeleting(null);
-      showToast2(text(lang, "deleted"));
-      setTick(function(x) {
-        return x + 1;
-      });
-      refreshTree();
-    }
-    function toggleSelected(id) {
-      setSelected(function(prev) {
-        var next = Object.assign({}, prev);
-        if (next[id]) delete next[id];
-        else next[id] = true;
-        return next;
-      });
-    }
-    var selectedIds = Object.keys(selected).filter(function(id) {
-      return selected[id];
-    });
-    var allSelected = sites.length > 0 && sites.every(function(s) {
-      return selected[s.id];
-    });
-    function toggleAll() {
-      if (allSelected) {
-        setSelected(function(prev) {
-          var next = Object.assign({}, prev);
-          sites.forEach(function(s) {
-            delete next[s.id];
-          });
-          return next;
-        });
-        return;
-      }
-      setSelected(function(prev) {
-        var next = Object.assign({}, prev);
-        sites.forEach(function(s) {
-          next[s.id] = true;
-        });
-        return next;
-      });
-    }
-    function removeSite(site) {
-      callApi(api, "sites.delete", { id: site.id }).then(function() {
-        onSiteDeleted();
-      }).catch(function(e) {
-        showToast2(text(lang, "opFail", { msg: errText(e) }), "err");
-      });
-    }
-    function deleteSelected() {
-      if (!selectedIds.length) return;
-      if (cfgConfirm && !window.confirm(text(lang, "bulkConfirm", { n: selectedIds.length }))) return;
-      var chain = Promise.resolve();
-      selectedIds.forEach(function(id) {
-        chain = chain.then(function() {
-          return callApi(api, "sites.delete", { id });
-        });
-      });
-      chain.then(function() {
-        setSelected({});
-        setTick(function(x) {
-          return x + 1;
-        });
-        refreshTree();
-        showToast2(text(lang, "deleted"));
-      }).catch(function(e) {
-        showToast2(text(lang, "opFail", { msg: errText(e) }), "err");
-      });
-    }
-    function sortBy(col) {
-      if (sortCol === col) setSortOrder(function(o) {
-        return o === "asc" ? "desc" : "asc";
-      });
-      else {
-        setSortCol(col);
-        setSortOrder("desc");
-      }
-      setPage(1);
-    }
-    function sortIcon(col) {
-      var on = sortCol === col;
-      var name = !on ? "arrow-up-down" : sortOrder === "asc" ? "arrow-up" : "arrow-down";
-      return h2(Icon2, { name, size: 12, className: "wbs-sort-ico" });
-    }
-    var pages = Math.max(1, Math.ceil(total / pageSize));
-    var tagsVisible = tagOn && hostHasAddon("wb-addon-tags");
-    var colCount = tagsVisible ? 6 : 5;
-    return h2(
-      "div",
-      { className: "wbs-root" },
-      h2(
-        "div",
-        { className: "wbs-head" },
-        h2("span", { className: "wbs-badge" }, h2(Icon2, { name: "folder-tree", size: 15 })),
-        h2("h2", null, text(lang, "title")),
-        h2("span", { className: "wbs-count" }, text(lang, "total", { n: total })),
-        h2("div", { className: "wbs-grow" }),
-        h2("button", { className: "wbs-btn primary", onClick: openCreate }, h2(Icon2, { name: "plus", size: 14 }), text(lang, "newSite"))
-      ),
-      h2(
-        "div",
-        { className: "wbs-body" },
-        h2(
-          "aside",
-          { className: "wbs-tree" },
-          h2(
-            "div",
-            { className: "wbs-tree-top" },
-            h2("span", { className: "wbs-tree-title" }, h2(Icon2, { name: "folder-tree", size: 13 }), text(lang, "directory")),
-            h2("button", { className: "wbs-mini", title: text(lang, "addDir"), onClick: function() {
-              setDirDlg({ mode: "create", parentId: "0", name: "" });
-            } }, h2(Icon2, { name: "folder-plus", size: 13 })),
-            h2("button", { className: "wbs-mini", title: text(lang, "refresh"), onClick: refreshTree }, h2(Icon2, { name: "refresh", size: 13 }))
-          ),
-          h2(
-            "div",
-            {
-              className: "wbs-node" + (current.id === "0" ? " active" : ""),
-              style: { paddingLeft: 4 }
-            },
-            h2("span", { className: "wbs-caret plain" }, h2(Icon2, { name: "house", size: 13 })),
-            h2("span", { className: "wbs-node-name", onClick: function() {
-              selectDir("0");
-            } }, text(lang, "all")),
-            h2(
-              "span",
-              { className: "wbs-node-actions" },
-              h2("button", { className: "wbs-mini", title: text(lang, "addDir"), onClick: function(e) {
-                e.stopPropagation();
-                setDirDlg({ mode: "create", parentId: "0", name: "" });
-              } }, h2(Icon2, { name: "folder-plus", size: 13 }))
-            )
-          ),
-          (kids["0"] || []).map(function(node) {
-            return renderNode(node, 1);
-          })
-        ),
-        h2(
-          "section",
-          { className: "wbs-main" },
-          h2(
-            "div",
-            { className: "wbs-crumbs" },
-            h2("button", { className: "wbs-crumb" + (current.id === "0" ? " cur" : ""), onClick: function() {
-              selectDir("0");
-            } }, text(lang, "all")),
-            (current.path || []).map(function(p, i) {
-              return h2(
-                React2.Fragment,
-                { key: String(p.id) },
-                h2("span", { className: "wbs-sep" }, h2(Icon2, { name: "chevron-right", size: 12 })),
-                h2("button", {
-                  className: "wbs-crumb" + (i === current.path.length - 1 ? " cur" : ""),
-                  onClick: function() {
-                    setCurrent({ id: String(p.id), path: current.path.slice(0, i + 1) });
-                    setPage(1);
-                  }
-                }, p.name)
-              );
-            })
-          ),
-          h2(
-            "div",
-            { className: "wbs-toolbar" },
-            h2(
-              "div",
-              { className: "wbs-search" },
-              h2("input", {
-                value: searchInput,
-                placeholder: text(lang, "search"),
-                onChange: function(e) {
-                  setSearchInput(e.target.value);
-                },
-                onKeyDown: function(e) {
-                  if (e.key === "Enter") {
-                    setTextQuery(searchInput.trim());
-                    setPage(1);
-                  }
-                }
-              }),
-              h2("button", { title: "\u641C\u7D22", onClick: function() {
-                setTextQuery(searchInput.trim());
-                setPage(1);
-              } }, h2(Icon2, { name: "search", size: 14 })),
-              searchInput ? h2("button", { title: "\u6E05\u7A7A", onClick: function() {
-                setSearchInput("");
-                setTextQuery("");
-                setPage(1);
-              } }, h2(Icon2, { name: "x", size: 14 })) : null
-            ),
-            h2(TagFilter, {
-              api,
-              text: function(k) {
-                return text(lang, k);
-              },
-              Icon: Icon2,
-              visible: tagsVisible,
-              ids: tagFilter,
-              reloadKey: tagReload,
-              onChange: function(next) {
-                setTagFilter(next);
-                setPage(1);
-              }
-            }),
-            h2("div", { className: "wbs-grow" }),
-            selectedIds.length ? h2("button", { className: "wbs-btn danger", onClick: deleteSelected }, h2(Icon2, { name: "trash", size: 13 }), text(lang, "deleteSelected") + " (" + selectedIds.length + ")") : null
-          ),
-          error ? h2("div", { className: "wbs-error" }, error) : null,
-          h2(
-            "div",
-            { className: "wbs-tablewrap" },
-            h2(
-              "table",
-              { className: "wbs-table" },
-              h2(
-                "colgroup",
-                null,
-                h2("col", { style: { width: 34 } }),
-                h2("col", null),
-                tagsVisible ? h2("col", { style: { width: 150 } }) : null,
-                h2("col", { style: { width: 112 } }),
-                h2("col", { style: { width: 112 } }),
-                h2("col", { style: { width: 214 } })
-              ),
-              h2(
-                "thead",
-                null,
-                h2(
-                  "tr",
-                  null,
-                  h2("th", null, h2("input", { type: "checkbox", checked: allSelected, onChange: toggleAll, "aria-label": "\u5168\u9009" })),
-                  h2("th", null, text(lang, "siteCol")),
-                  tagsVisible ? h2("th", null, text(lang, "tagCol")) : null,
-                  h2("th", { className: "wbs-th-sort" + (sortCol === "create_time" ? " on" : ""), onClick: function() {
-                    sortBy("create_time");
-                  } }, h2("span", { className: "wbs-th-label" }, text(lang, "createTime"), sortIcon("create_time"))),
-                  h2("th", { className: "wbs-th-sort" + (sortCol === "update_time" ? " on" : ""), onClick: function() {
-                    sortBy("update_time");
-                  } }, h2("span", { className: "wbs-th-label" }, text(lang, "updateTime"), sortIcon("update_time"))),
-                  h2("th", null, text(lang, "actions"))
-                )
-              ),
-              h2(
-                "tbody",
-                null,
-                loading ? h2("tr", null, h2("td", { colSpan: colCount }, h2("div", { className: "wbs-loading" }, text(lang, "loading")))) : null,
-                !loading && !sites.length ? h2("tr", null, h2(
-                  "td",
-                  { colSpan: colCount },
-                  h2(
-                    "div",
-                    { className: "wbs-empty" },
-                    h2("span", { className: "wbs-empty-ico" }, h2(Icon2, { name: "folder-open", size: 24 })),
-                    h2("b", null, text(lang, "empty")),
-                    h2("span", null, text(lang, "emptyHint"))
-                  )
-                )) : null,
-                !loading ? sites.map(function(s) {
-                  var row = h2(
-                    "tr",
-                    { key: s.id },
-                    h2("td", null, h2("input", { type: "checkbox", checked: !!selected[s.id], onChange: function() {
-                      toggleSelected(s.id);
-                    }, "aria-label": "\u9009\u62E9" })),
-                    h2(
-                      "td",
-                      null,
-                      h2("div", { className: "wbs-site-name" }, s.siteName),
-                      s.description ? h2("div", { className: "wbs-site-desc" }, s.description) : h2("div", { className: "wbs-site-desc wbs-muted" }, text(lang, "noDesc")),
-                      s.defaultLink ? h2("a", { className: "wbs-site-link", href: s.defaultLink, target: "_blank", rel: "noreferrer noopener", title: s.defaultLink }, h2(Icon2, { name: "link", size: 11 }), h2("span", null, s.defaultLink)) : h2("div", { className: "wbs-site-desc wbs-muted" }, text(lang, "noLink"))
-                    ),
-                    tagsVisible ? h2("td", null, s.tags && s.tags.length ? s.tags.map(function(t) {
-                      return h2("span", { className: "wbs-chip", key: t.id }, t.name);
-                    }) : h2("span", { className: "wbs-muted" }, "\u2014")) : null,
-                    h2("td", { className: "wbs-muted" }, s.createTime || "\u2014"),
-                    h2("td", { className: "wbs-muted" }, s.updateTime || "\u2014"),
-                    h2(
-                      "td",
-                      null,
-                      h2(
-                        "div",
-                        { className: "wbs-actions" },
-                        h2("button", { className: "wbs-btn sm", title: text(lang, "links"), onClick: function() {
-                          setExpandedRow(expandedRow && expandedRow.id === s.id && expandedRow.type === "links" ? null : { id: s.id, type: "links" });
-                        } }, h2(Icon2, { name: "link", size: 12 }), text(lang, "links") + " " + (s.siteLinks ? s.siteLinks.length : 0)),
-                        h2("button", { className: "wbs-btn sm", title: text(lang, "dirs"), onClick: function() {
-                          setExpandedRow(expandedRow && expandedRow.id === s.id && expandedRow.type === "dirs" ? null : { id: s.id, type: "dirs" });
-                        } }, h2(Icon2, { name: "folder", size: 12 }), text(lang, "dirs") + " " + (s.dirs ? s.dirs.length : 0)),
-                        h2("button", { className: "wbs-btn sm", title: text(lang, "accounts"), onClick: function() {
-                          setAccSite(s);
-                        } }, h2(Icon2, { name: "key", size: 12 }), text(lang, "accounts") + " " + (s.accountCount || 0)),
-                        h2("button", { className: "wbs-btn sm icononly", title: text(lang, "edit"), onClick: function() {
-                          openEdit(s);
-                        } }, h2(Icon2, { name: "edit", size: 13 })),
-                        h2("button", { className: "wbs-btn sm danger icononly", title: text(lang, "del"), onClick: function() {
-                          if (cfgConfirm) setDeleting(s);
-                          else removeSite(s);
-                        } }, h2(Icon2, { name: "trash", size: 13 }))
-                      )
-                    )
-                  );
-                  if (!expandedRow || expandedRow.id !== s.id) return row;
-                  var detail = expandedRow.type === "links" ? s.siteLinks && s.siteLinks.length ? h2(
-                    "table",
-                    { className: "wbs-subtable" },
-                    h2("thead", null, h2("tr", null, h2("th", null, "\u63CF\u8FF0"), h2("th", null, "\u7F51\u5740"))),
-                    h2("tbody", null, s.siteLinks.map(function(l, i) {
-                      return h2(
-                        "tr",
-                        { key: i },
-                        h2("td", null, l.isDefault ? h2("span", { className: "wbs-def", title: text(lang, "default") }, h2(Icon2, { name: "star", size: 11 })) : null, l.description || "\u2014"),
-                        h2("td", null, l.link ? h2("a", { href: l.link, target: "_blank", rel: "noreferrer noopener" }, l.link) : "\u2014")
-                      );
-                    }))
-                  ) : h2("div", { className: "wbs-muted" }, text(lang, "noLink")) : s.dirs && s.dirs.length ? h2("div", { className: "wbs-dirpath" }, s.dirs.map(function(d) {
-                    return h2("div", { key: d.id }, h2(Icon2, { name: "folder", size: 12 }), (d.path || []).map(function(p) {
-                      return p.name;
-                    }).join(" / "));
-                  })) : h2("div", { className: "wbs-muted" }, "\u672A\u5173\u8054\u76EE\u5F55");
-                  return h2(
-                    React2.Fragment,
-                    { key: s.id + ":detail" },
-                    row,
-                    h2("tr", { className: "wbs-expand" }, h2("td", { colSpan: colCount }, detail))
-                  );
-                }) : null
-              )
-            )
-          ),
-          h2(
-            "div",
-            { className: "wbs-pager" },
-            h2("span", null, "\u5171 " + total + " \u6761"),
-            h2("button", { className: "wbs-btn sm icononly", title: text(lang, "prev"), "aria-label": text(lang, "prev"), disabled: page <= 1, onClick: function() {
-              setPage(Math.max(1, page - 1));
-            } }, h2(Icon2, { name: "chevron-left", size: 14 })),
-            h2("span", { className: "wbs-pager-pos" }, page + " / " + pages),
-            h2("button", { className: "wbs-btn sm icononly", title: text(lang, "next"), "aria-label": text(lang, "next"), disabled: page >= pages, onClick: function() {
-              setPage(Math.min(pages, page + 1));
-            } }, h2(Icon2, { name: "chevron-right", size: 14 })),
-            h2("select", {
-              value: pageSize,
-              onChange: function(e) {
-                setPageSize(Number(e.target.value));
-                setPage(1);
-              }
-            }, [16, 30, 50].map(function(n) {
-              return h2("option", { key: n, value: n }, n + " / \u9875");
-            }))
-          )
-        )
-      ),
-      editing ? h2(SiteFormModal, {
-        api,
-        lang,
-        mode: editing.mode,
-        site: editing.site,
-        current,
-        tagOn: tagsVisible,
-        onClose: function() {
-          setEditing(null);
-        },
-        onSaved
-      }) : null,
-      dirDlg ? h2(DirModal, {
-        api,
-        lang,
-        dlg: dirDlg,
-        onClose: function() {
-          setDirDlg(null);
-        },
-        onDone: onDirDone
-      }) : null,
-      accSite ? h2(AccountModal, {
-        api,
-        lang,
-        site: accSite,
-        onClose: function() {
-          setAccSite(null);
-        },
-        onChanged: function() {
-          setTick(function(x) {
-            return x + 1;
-          });
-        }
-      }) : null,
-      deleting ? h2(DeleteSiteModal, {
-        api,
-        lang,
-        site: deleting,
-        onClose: function() {
-          setDeleting(null);
-        },
-        onDone: onSiteDeleted
-      }) : null,
-      toast ? h2("div", { className: "wbs-toast" + (toast.kind === "err" ? " err" : "") }, toast.msg) : null
-    );
-  }
-  injectCss();
+  injectStyles({ id: "wb-addon-sites-css", css: cssText });
   host.registerAddon({
     id: "wb-addon-sites",
-    version: "1.12.13",
+    version: "1.23.3",
     icon: icons.ICONS["globe"],
     views: [
-      { id: "stats", icon: tabIcon("chart"), title: { zh: "\u7EDF\u8BA1", en: "Stats" }, component: statsView.SitesStatsView },
-      { id: "sites", icon: tabIcon("globe"), title: { zh: "\u8BB0\u5F55", en: "Records" }, component: SitesView },
-      { id: "config", icon: tabIcon("settings"), title: { zh: "\u914D\u7F6E", en: "Config" }, component: configView.ConfigView },
-      { id: "data", icon: tabIcon("database"), title: { zh: "\u6570\u636E", en: "Data" }, component: dataView.DataView },
-      { id: "actions", icon: tabIcon("code-2"), title: { zh: "Action", en: "Actions" }, component: require_actions().ActionSchemaView }
+      // 每个尺寸段一个独立壳：宿主用 resolveVariant 裁决命中哪一个，只挂载那一个组件。
+      // 阈值只在这里出现一次；宽档（不声明）回落 component。
+      {
+        id: "stats",
+        icon: tabIcon("chart"),
+        title: { zh: "\u7EDF\u8BA1", en: "Stats" },
+        component: SitesStatsWide,
+        // 四档四种真实结构：宽档 12 列；中档 KPI 两列、卡片整宽、表格裁列；
+        // 窄档单列且把表格换成折叠清单；短屏档砍趋势、图表成对。窄档在前、short 在后，
+        // 390×500 同时命中两档时让「更矮」的 short 赢。
+        display: [
+          { id: "mid", when: { maxWidth: 899 }, component: SitesStatsMid },
+          { id: "narrow", when: { maxWidth: 519 }, component: SitesStatsNarrow },
+          { id: "short", when: { maxHeight: 560 }, component: SitesStatsShort }
+        ]
+      },
+      {
+        id: "sites",
+        icon: tabIcon("globe"),
+        title: { zh: "\u8BB0\u5F55", en: "Records" },
+        component: SitesWide,
+        display: [
+          // 声明按宽度降序：同分时后写者胜，narrow 必须放最后，390 宽才会选到它。
+          { id: "mid", when: { maxWidth: 899 }, component: SitesMid },
+          { id: "compact", when: { maxWidth: 759 }, component: SitesCompact },
+          { id: "narrow", when: { maxWidth: 519 }, component: SitesNarrow }
+        ]
+      }
     ]
   });
   module.exports = { name: "dsh-workbench-sites", inject: [], apply: function() {

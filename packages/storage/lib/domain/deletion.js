@@ -1,4 +1,4 @@
-import { now, tx, logChange } from "../db/db.js";
+import { now, tx } from "../db/db.js";
 import { replaceTags } from "./tags.js";
 
 // Caller owns the transaction. Tags unavailable: preserve mappings, as storage.delete does.
@@ -7,7 +7,6 @@ export function deleteRow(api, id, origin, ts) {
   if (!db.prepare("SELECT 1 FROM storage WHERE id=? AND deleted_at IS NULL").get(id)) return null;
   db.prepare("UPDATE storage SET deleted_at=?,updated_at=?,rev=rev+1 WHERE id=?").run(ts, ts, id);
   const removedTagMappings = replaceTags(api, id, [], origin, ts);
-  logChange(db, "storage", id, "delete", origin, ts);
   return { removedTagMappings };
 }
 

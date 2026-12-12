@@ -90,8 +90,10 @@ test("来源表单：Webhook 的 9 个配置字段（含 select/boolean）都能
   assert.equal(countFields(html), 15);
   assert.match(html, /鉴权方式/);
   assert.match(html, /信任反代转发头/);
-  assert.match(html, />是</);
-  assert.match(html, />否</);
+  // 布尔项现在是共享下拉：按钮上只显示当前值（未选中项在展开后的浮层里），
+  // trustProxy/allowPublic 默认 false，所以三处布尔控件都显示「否」。
+  assert.ok((html.match(/>否<span class="wbdd-chev"/g) || []).length >= 2, "布尔下拉应显示当前值「否」");
+  assert.doesNotMatch(html, /<select/);
 });
 
 test("来源表单：数字项走共享数字输入控件，不再用 type=number", () => {

@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-tags",
-  "version": "1.7.8",
+  "version": "1.10.15",
   "description": "个人工作台标签插件：创建与管理标签，为任务、站点与储物提供标签归类",
   "type": "module",
   "main": "lib/index.js",
@@ -9,14 +9,15 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "wb": {
     "addon": {
       "id": "wb-addon-tags",
       "title": "标签",
-      "description": "标签 + 统计/记录/配置/数据四个视图：创建与管理标签，为站点等业务提供标签归类，附表数据浏览",
-      "version": "1.7.8",
+      "description": "标签 + 统计/记录两个视图：创建与管理标签，为站点等业务提供标签归类；配置项由宿主统一配置中心渲染",
+      "version": "1.10.15",
       "minShell": "0.8.0",
       "tables": [
         "tag",
@@ -24,9 +25,7 @@
       ],
       "views": [
         "stats",
-        "tags",
-        "config",
-        "data"
+        "tags"
       ],
       "toolActions": [
         "tags.list",
@@ -39,12 +38,9 @@
         "tags.itemsOf",
         "tags.stats",
         "tags.statsReport",
-        "tags.configGet",
-        "tags.configSet",
-        "tags.configReset",
-        "tags.configOptions",
-        "tags.dataTables",
-        "tags.dataQuery"
+        "tags.setStyle",
+        "tags.merge",
+        "tags.references"
       ],
       "client": "lib/client.js"
     }
@@ -55,7 +51,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
@@ -68,7 +64,7 @@
       ]
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "license": "MIT",

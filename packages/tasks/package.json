@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-tasks",
-  "version": "5.2.42",
+  "version": "5.20.4",
   "description": "个人工作台任务插件：任务树、优先级、截止日、时间线与重启",
   "type": "module",
   "main": "lib/index.js",
@@ -10,15 +10,16 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "wb": {
     "addon": {
       "id": "wb-addon-tasks",
       "title": "任务",
-      "description": "任务树 + 统计/记录/时间线/工作区/配置/数据/命令/Action 八个视图：紧急/已关闭/已开启/已完成/总览，可按标签筛选，附统计报表与表数据浏览",
-      "version": "5.2.42",
-      "minShell": "0.8.4",
+      "description": "任务树 + 统计/记录/时间线/工作区四个视图：紧急/已关闭/已开启/已完成/总览，可按标签筛选，附统计报表；配置项由宿主统一配置中心渲染",
+      "version": "5.20.4",
+      "minShell": "0.21.0",
       "tables": [
         "task",
         "task_node",
@@ -31,11 +32,7 @@
         "stats",
         "tasks",
         "timeline",
-        "workspace",
-        "config",
-        "data",
-        "commands",
-        "actions"
+        "workspace"
       ],
       "toolActions": [
         "tasks.list",
@@ -84,13 +81,7 @@
         "taskNodes.delete",
         "tasks.history",
         "tasks.changelog",
-        "tasks.export",
-        "tasks.configGet",
-        "tasks.configSet",
-        "tasks.configReset",
-        "tasks.configOptions",
-        "tasks.dataTables",
-        "tasks.dataQuery"
+        "tasks.export"
       ],
       "client": "lib/client.js"
     }
@@ -101,7 +92,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
@@ -114,7 +105,7 @@
       ]
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "license": "MIT",

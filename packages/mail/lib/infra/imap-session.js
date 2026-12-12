@@ -123,9 +123,14 @@ async function announceClient(s, account) {
     const { lines } = await s.command("CAPABILITY", { label: "读取服务器能力" });
     caps = lines.join(" ");
   } catch {
-    return;
+    return [];
   }
-  if (!/(?:^|\s)ID(?:\s|$)/.test(caps.replace(/^\* CAPABILITY\s+/im, " "))) return;
+  const list = caps
+    .replace(/^\* CAPABILITY\s+/im, "")
+    .toUpperCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!list.includes("ID")) return list;
   const fields = [
     ["name", "DSH Workbench Mail"],
     ["version", "1.0.0"],
@@ -139,6 +144,7 @@ async function announceClient(s, account) {
   } catch {
     /* 服务器广告了 ID 却拒绝时，后续命令自己会给出真实错误 */
   }
+  return list;
 }
 
 /**
@@ -186,10 +192,14 @@ export async function connectSession(account, password, opts = {}) {
     }
     if (!account.secure || !/^\* PREAUTH\b/i.test(greeting))
       await s.command("LOGIN " + quote(account.user) + " " + quote(password), { label: "登录" });
-    await announceClient(s, account);
+    // 登录时那次 CAPABILITY 就在手边，缓存下来，后续 MOVE/SEEN 不必每条命令再问一次。
+    const caps = await announceClient(s, account);
+    s.caps = caps;
+    s.selected = null;
     return {
       s,
       socket,
+      caps,
       close: async () => {
         try {
           socket.destroy();
@@ -207,24 +217,141 @@ export async function connectSession(account, password, opts = {}) {
     throw error;
   }
 }
-export async function withSession(account, password, fn) {
-  const conn = await connectSession(account, password);
+
+// ── 连接复用 ────────────────────────────────────────────────
+// 一个账户一条常驻连接：TLS 握手与 LOGIN 只付一次，之后每次操作只发 MOVE/STORE 本身。
+// 连接按账户串行使用（IMAP 是一问一答的），空闲超过 90 秒由定时器关掉，
+// 下次操作自动重建；复用中的连接一旦出错就丢弃并重连一次，绝不把一次断连放大成整批失败。
+const POOL_IDLE_MS = 90000;
+const COMMAND_TIMEOUT_MS = 15000;
+const pool = new Map(); // key -> { conn, timer }
+const chains = new Map(); // key -> 串行队列
+
+function poolKey(account) {
+  return [account.host, account.port, account.secure ? 1 : 0, account.user].join("|");
+}
+function dropPooled(key) {
+  const entry = pool.get(key);
+  if (!entry) return;
+  pool.delete(key);
+  clearTimeout(entry.timer);
   try {
-    return await fn(conn.s);
-  } finally {
-    await conn.close();
+    entry.conn.close();
+  } catch {
+    /* 已断开 */
   }
 }
-export function withMailbox(account, password, mailbox, fn, expectedUidValidity, readOnly = false) {
-  return withSession(account, password, async (s) => {
-    const { lines } = await s.command((readOnly ? "EXAMINE " : "SELECT ") + quote(mailbox), { label: "打开文件夹" });
-    const text = lines.join("\n");
-    s.uidValidity = Number(/\[UIDVALIDITY (\d+)\]/i.exec(text)?.[1]);
-    if (!s.uidValidity || (expectedUidValidity != null && s.uidValidity !== Number(expectedUidValidity)))
-      throw new Error("文件夹 UIDVALIDITY 已变化或未知，请重新同步");
-    const count = /^\* (\d+) EXISTS\b/im.exec(text);
-    if (!count) throw new Error("IMAP 文件夹未返回邮件数");
-    s.exists = Number(count[1]);
-    return fn(s);
+/** 关掉所有复用连接（进程退出与测试收尾用）。 */
+export function closeReusePool() {
+  for (const key of [...pool.keys()]) dropPooled(key);
+}
+
+/**
+ * 借一条已登录的连接执行 fn，成功归还连接池，失败丢弃。
+ *
+ * 复用的连接失败时（服务端空闲断连、网络抖动）自动新建连接重试一次；
+ * 服务器明确拒绝（EIMAP）不重试，直接交给调用方。
+ */
+export function withPooled(account, password, fn) {
+  const key = poolKey(account);
+  const previous = chains.get(key) || Promise.resolve();
+  const job = previous
+    .catch(() => {})
+    .then(async () => {
+      let reused = false;
+      let conn = null;
+      const entry = pool.get(key);
+      if (entry) {
+        clearTimeout(entry.timer);
+        pool.delete(key);
+        if (!entry.conn.socket.destroyed) {
+          conn = entry.conn;
+          reused = true;
+        } else {
+          try {
+            entry.conn.close();
+          } catch {
+            /* 已断开 */
+          }
+        }
+      }
+      for (let attempt = 0; ; attempt++) {
+        if (!conn) {
+          conn = await connectSession(account, password);
+          reused = false;
+        }
+        conn.socket.setTimeout(COMMAND_TIMEOUT_MS, () => conn.socket.destroy(new Error("IMAP 连接超时")));
+        try {
+          const out = await fn(conn);
+          if (!conn.socket.destroyed) {
+            conn.socket.setTimeout(POOL_IDLE_MS, () => {
+              if (pool.get(key)?.conn === conn) dropPooled(key);
+            });
+            const timer = setTimeout(() => dropPooled(key), POOL_IDLE_MS);
+            timer.unref?.();
+            pool.set(key, { conn, timer });
+          }
+          return out;
+        } catch (error) {
+          dropPooled(key);
+          try {
+            conn.close();
+          } catch {
+            /* 已断开 */
+          }
+          const rejected = error && error.code === "EIMAP";
+          // 复用连接上的传输层失败换新连接重试一次；命令级拒绝不重试。
+          if (reused && attempt === 0 && !rejected) {
+            conn = null;
+            continue;
+          }
+          throw error;
+        }
+      }
+    });
+  chains.set(key, job);
+  job.then(
+    () => {
+      if (chains.get(key) === job) chains.delete(key);
+    },
+    () => {
+      if (chains.get(key) === job) chains.delete(key);
+    },
+  );
+  return job;
+}
+
+export async function withSession(account, password, fn) {
+  return withPooled(account, password, (conn) => fn(conn.s));
+}
+
+/** 打开（或确认已打开）文件夹；同一连接上重复用同一文件夹时省掉 EXAMINE/SELECT。 */
+async function ensureMailbox(s, mailbox, readOnly, expectedUidValidity, fresh) {
+  const cur = s.selected;
+  if (
+    !fresh &&
+    cur &&
+    cur.mailbox === mailbox &&
+    cur.readOnly === readOnly &&
+    (expectedUidValidity == null || Number(expectedUidValidity) === cur.uidValidity)
+  )
+    return cur;
+  const { lines } = await s.command((readOnly ? "EXAMINE " : "SELECT ") + quote(mailbox), { label: "打开文件夹" });
+  const text = lines.join("\n");
+  const uidValidity = Number(/\[UIDVALIDITY (\d+)\]/i.exec(text)?.[1]);
+  if (!uidValidity || (expectedUidValidity != null && uidValidity !== Number(expectedUidValidity)))
+    throw new Error("文件夹 UIDVALIDITY 已变化或未知，请重新同步");
+  const count = /^\* (\d+) EXISTS\b/im.exec(text);
+  if (!count) throw new Error("IMAP 文件夹未返回邮件数");
+  s.selected = { mailbox, readOnly, uidValidity, exists: Number(count[1]) };
+  s.uidValidity = uidValidity;
+  s.exists = s.selected.exists;
+  return s.selected;
+}
+
+export function withMailbox(account, password, mailbox, fn, expectedUidValidity, readOnly = false, opts = {}) {
+  return withPooled(account, password, async (conn) => {
+    await ensureMailbox(conn.s, mailbox, readOnly, expectedUidValidity, opts.freshSelect !== false);
+    return fn(conn.s);
   });
 }

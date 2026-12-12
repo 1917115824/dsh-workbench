@@ -1,4 +1,4 @@
-import { now, newId, tx, logChange, tagsOn, idsOf, fieldsOf, rowStorage, pageInfo, sizeOf } from "../db/db.js";
+import { now, newId, tx, tagsOn, idsOf, fieldsOf, rowStorage, pageInfo, sizeOf } from "../db/db.js";
 import { validateTags, replaceTags, searchTags, tagsByIds } from "./tags.js";
 import { configValues } from "../infra/config.js";
 import { deleteRow, bulkDelete } from "./deletion.js";
@@ -21,6 +21,13 @@ function list(api, args) {
       "(instr(lower(s.name),lower(?))>0 OR instr(lower(s.brand),lower(?))>0 OR instr(lower(s.location),lower(?))>0 OR instr(lower(s.remark),lower(?))>0)",
     );
     params.push(text, text, text, text);
+  }
+  // 位置筛选：空串表示全部；`__empty` 表示「未填位置」这一分段，单独走 IS NULL/空串。
+  const location = String(args.location === undefined || args.location === null ? "" : args.location).trim();
+  if (location === "__empty") where.push("(s.location IS NULL OR s.location='')");
+  else if (location) {
+    where.push("s.location = ?");
+    params.push(location);
   }
   const tagIds = idsOf(args.tagIds === undefined ? args.tags : args.tagIds);
   if (tagIds.length) {
@@ -64,7 +71,6 @@ function save(api, args, origin, update) {
         "INSERT INTO storage(id,name,brand,unit,stock,location,img_list,remark,created_at,updated_at,deleted_at,rev) VALUES(?,?,?,?,?,?,?,?,?,?,NULL,1)",
       ).run(id, fields.name, fields.brand, fields.unit, fields.stock, fields.location, fields.img_list, fields.remark, ts, ts);
     replaceTags(api, id, tags, origin, ts);
-    logChange(db, "storage", id, update ? "upsert" : "create", origin, ts);
   });
   api.emit("storage-changed", { id, op: update ? "update" : "create" });
   return { ok: true, storage: get(api, id) };
@@ -90,12 +96,29 @@ function stats(api) {
           .get().n,
       )
     : 0;
+  // 数量是文本（历史数据允许「1~2」），只有纯整数参与低库存计数，避免把说明文本当数字。
+  const threshold = Number(configValues(api.db)["ui.lowStockThreshold"] || 0);
+  const counted = rows.filter((r) => /^\d+$/.test(String(r.stock == null ? "" : r.stock).trim()));
+  const lowStock = threshold > 0 ? counted.filter((r) => Number(r.stock) < threshold).length : 0;
+  // 位置分布：空位置单独一项（客户端显示为「未填位置」），按数量降序取前 8。
+  const buckets = new Map();
+  for (const row of rows) {
+    const name = String(row.location == null ? "" : row.location).trim();
+    buckets.set(name, (buckets.get(name) || 0) + 1);
+  }
+  const locations = Array.from(buckets, ([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, 8);
   return {
     total: rows.length,
     tagged,
     withImages: rows.filter((r) => JSON.parse(r.img_list).length).length,
     brands: new Set(rows.map((r) => r.brand).filter(Boolean)).size,
     units: new Set(rows.map((r) => r.unit).filter(Boolean)).size,
+    countedStock: counted.length,
+    lowStock,
+    lowStockThreshold: threshold,
+    locations,
     recent: rows.slice(0, 8).map((r) => rowStorage(api, r)),
   };
 }
@@ -130,6 +153,7 @@ export function registerStorageActions(api) {
     "分页查询物品，关键词匹配名称/品牌/位置/备注，标签命中任一",
     {
       text: { type: "string" },
+      location: { type: "string", description: "按位置精确筛选；__empty 表示未填位置，省略表示全部" },
       tagIds: tagsSchema,
       tags: fields.tags,
       pageNumber: { type: "number" },
@@ -165,7 +189,13 @@ export function registerStorageActions(api) {
     ["ids"],
     (args, ctx) => bulkDelete(api, args, ctx.origin),
   );
-  action("storage.stats", "物品数、标签覆盖、图片覆盖、品牌数、单位数与最近更新", {}, [], () => stats(api));
+  action(
+    "storage.stats",
+    "物品数、标签覆盖、图片覆盖、品牌数、单位数、低库存计数（按 ui.lowStockThreshold）、位置分布（前 8）与最近更新",
+    {},
+    [],
+    () => stats(api),
+  );
   action(
     "storageTags.search",
     "分页搜索现有标签，标签不可用时返回空结果",

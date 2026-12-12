@@ -155,7 +155,7 @@ export function registerWorkspaceActions(api) {
     },
     render: function (r) {
       const lines = ['工作区 ' + r.total + ' 个（返回 ' + r.returned + '）'];
-      for (const w of r.records) lines.push('- ' + (w.title || w.name || w.id) + ' · ' + w.taskCount + ' 个任务' + (w.dir ? ' · ' + w.dir : ''));
+      for (const w of r.records) lines.push('- ' + (w.title || w.name || w.id) + ' · ' + w.taskCount + ' 个任务' + (w.dir ? ' · ' + w.dir : '') + ' · id=' + w.id);
       return lines.join('\n');
     },
   });
@@ -211,7 +211,7 @@ export function registerWorkspaceActions(api) {
     },
     render: function (r) {
       if (!r.workspaces.length) return '任务 ' + r.taskId + ' 未关联工作区';
-      return '任务 ' + r.taskId + ' 关联 ' + r.workspaces.length + ' 个工作区：' + r.workspaces.map((w) => w.title || w.name || w.id).join('、');
+      return '任务 ' + r.taskId + ' 关联 ' + r.workspaces.length + ' 个工作区：' + r.workspaces.map((w) => (w.title || w.name || w.id) + '（id=' + w.id + '）').join('、');
     },
   });
 }

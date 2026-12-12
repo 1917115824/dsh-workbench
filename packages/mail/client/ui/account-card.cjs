@@ -17,27 +17,40 @@ function resultText(res, lang) {
 module.exports = function AccountCard(props) {
   var h = props.h;
   var C = props.C;
+  var React = props.React || require("react");
   var lang = props.lang;
   var a = props.account || {};
   var res = props.test || null;
   var busy = !!props.busy;
+  var compact = !!props.compact;
+  var setName = props.accountSetName || a.accountSetName || "";
+  var D = require("../../../lib/disclosure.cjs").createDisclosure(React);
   var last = a.lastMessageAt ? C.fmtTime(a.lastMessageAt, lang) : t(lang, "还没有本地来信", "No local mail yet");
+  var params = h("div", { className: "wbml-card-params" },
+    h("div", { className: "wbml-card-meta" }, "IMAP " + (a.imapHost || "—") + ":" + a.imapPort + " · TLS " + (a.imapTls ? "开" : "关")),
+    h("div", { className: "wbml-card-meta" }, "SMTP " + (a.smtpHost || "—") + ":" + a.smtpPort + " · TLS " + (a.smtpTls ? "开" : "关")),
+    h("div", { className: "wbml-card-meta" }, t(lang, "最近来信：", "Last mail: ") + last));
   return h(
     "div",
-    { className: "wbml-card" },
+    { className: "wbml-card" + (compact ? " wbml-card-compact" : "") },
     h(
       "div",
       { className: "wbml-card-main" },
-      h("div", { className: "wbml-card-title" }, a.name || a.email),
+      h("div", { className: "wbml-card-title" }, a.name || a.email,
+        props.isDefault ? h("span", { className: "wbml-card-default" }, t(lang, "默认", "Default")) : null),
+      compact ? h("div", { className: "wbml-card-meta" }, (a.email || "") + (a.username && a.username !== a.email ? " · " + a.username : "")) : null,
       h("div", { className: "wbml-card-sub" }, a.email, a.username && a.username !== a.email ? " · " + a.username : ""),
       h("div", { className: "wbml-card-meta" },
-        a.accountSetName
-          ? t(lang, "账号集合：", "Account set: ") + a.accountSetName
+        setName
+          ? t(lang, "账号集合：", "Account set: ") + setName
           : a.accountSetId
             ? t(lang, "账号集合已失效，请重选", "The account set is gone — pick another one")
             : t(lang, "未绑定账号集合", "No account set bound")),
-      h("div", { className: "wbml-card-meta" }, (a.imapHost || "—") + ":" + a.imapPort + " · " + (a.smtpHost || "—") + ":" + a.smtpPort),
-      h("div", { className: "wbml-card-meta" }, t(lang, "最近来信：", "Last mail: ") + last),
+      compact
+        ? h(D.Disclosure, { className: "wbml-card-disc", title: t(lang, "连接参数", "Connection"), meta: t(lang, "IMAP / SMTP", "IMAP / SMTP") }, params)
+        : h("div", null,
+            h("div", { className: "wbml-card-meta" }, (a.imapHost || "—") + ":" + a.imapPort + " · " + (a.smtpHost || "—") + ":" + a.smtpPort),
+            h("div", { className: "wbml-card-meta" }, t(lang, "最近来信：", "Last mail: ") + last)),
     ),
     h(
       "div",

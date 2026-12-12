@@ -4,10 +4,10 @@
 
 var overlayStyle = require("./style.cjs");
 var layerModule = require("./layer.cjs");
+var configClient = require("../../../lib/config-client.cjs");
 
 var DOMAIN = "wb-addon-danmaku";
-// 宿主 /domains/:id/actions/:action 的 action 段要完整 action 名（danmaku.configGet），
-// 只写短名 configGet 会 404，导致弹幕层永远读不到用户配置、退回内置默认值。
+// 主题上报仍走本域 danmaku.theme；配置读取已改走宿主 wb.configCenterGet（wb-shell 域）。
 var ACTION_PREFIX = "danmaku.";
 var STYLE_ID = "wbdm-dm-styles";
 var THEME_DEBOUNCE = 700;
@@ -133,23 +133,14 @@ function mount() {
   }
 
   function refresh() {
-    return call("configGet", {})
-      .then(function (res) {
-        var result = res && res.result ? res.result : res;
-        if (res && res.ok && result && result.values) {
-          retries = 0;
-          configLoaded = true;
-          apply(result.values);
-          return;
-        }
-        throw new Error((res && res.error) || "配置读取失败");
-      })
-      .catch(function () {
-        if (retries < 5) {
-          retries += 1;
-          window.setTimeout(refresh, 1500 * retries);
-        }
-      });
+    // 配置统一从宿主配置中心读取；ttl 0 表示每次事件都取最新，失败时回退内置默认值。
+    return configClient.readConfig(null, DOMAIN, DEFAULTS, 0).then(function (values) {
+      if (values && typeof values === "object") {
+        retries = 0;
+        configLoaded = true;
+        apply(values);
+      }
+    });
   }
 
   function syncTheme() {

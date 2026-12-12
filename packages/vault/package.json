@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-vault",
-  "version": "0.4.4",
+  "version": "0.10.7",
   "description": "个人工作台凭据保险箱：加密保存密码与 token，agent 只见掩码",
   "type": "module",
   "main": "lib/index.js",
@@ -9,14 +9,15 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "wb": {
     "addon": {
       "id": "wb-addon-vault",
       "title": "凭据保险箱",
-      "version": "0.4.4",
+      "version": "0.10.7",
       "minShell": "0.8.0",
       "tables": [
         "vault_header",
@@ -31,25 +32,19 @@
         "status",
         "secrets",
         "groups",
-        "config",
-        "data",
-        "actions"
+        "config"
       ],
       "toolActions": [
         "vault.status",
         "vault.setup",
         "vault.unlock",
         "vault.lock",
-        "vault.setUnlockMode",
         "vault.changePassphrase",
         "vault.secretList",
         "vault.secretCreate",
         "vault.secretUpdate",
         "vault.secretDelete",
         "vault.secretReveal",
-        "vault.rotateDeviceKey",
-        "vault.dataTables",
-        "vault.dataQuery",
         "vault.actionSchema",
         "vault.groupList",
         "vault.groupCreate",
@@ -68,7 +63,7 @@
     }
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
@@ -81,7 +76,7 @@
       "platform": "web"
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "exports": {

@@ -9,6 +9,7 @@
  */
 var SecretField = require("../../../lib/secret-field.cjs");
 var Dialog = require("./dialog.cjs").Dialog;
+var N = require("./notice.cjs");
 
 module.exports = function AskPassphraseModal(props) {
   var h = props.h;
@@ -20,6 +21,7 @@ module.exports = function AskPassphraseModal(props) {
       React: props.React,
       title: props.title || "输入主口令",
       titleId: "wbv-ask-passphrase-title",
+      icon: "lock-keyhole",
       onClose: props.busy ? null : props.onCancel,
       closeOnEscape: !props.busy,
       closeOnMask: !props.busy,
@@ -49,7 +51,7 @@ module.exports = function AskPassphraseModal(props) {
           },
         }),
       ),
-      props.error ? h(C.Notice, { h: h, kind: "error", text: props.error }) : null,
+      props.error ? h(N.Notice, { h: h, kind: "error", text: props.error }) : null,
     ),
     h(
       "div",

@@ -244,6 +244,44 @@ export function markReadMessages(api, args) {
   return { updated: updated, unread: unread.unread, at: ts };
 }
 
+/**
+ * 把消息改回未读：批量条与行内「标记未读」共用。
+ *
+ * 与 markRead 分开注册而不是加 read:boolean 参数：两个方向的副作用不同（标记已读要发
+ * message.read 让悬浮球与提示音同步降权，改回未读不该触发「有新消息」的声音与角标逻辑）。
+ */
+export function markUnreadMessages(api, args) {
+  const db = api.db;
+  const input = args || {};
+  const ids = Array.isArray(input.ids) ? input.ids.map((id) => String(id)).filter(Boolean) : [];
+  if (!ids.length) fail("需要 ids");
+  const ts = now();
+  let updated = 0;
+  const stmt = db.prepare("UPDATE " + MESSAGE_TABLE + " SET read_at=NULL WHERE id=? AND deleted_at IS NULL AND read_at IS NOT NULL");
+  for (const id of ids) updated += Number(stmt.run(id).changes || 0);
+  const unread = unreadSummary(db);
+  if (updated && typeof api.emit === "function") api.emit("message.read", { version: 1, updated: updated, unread: unread.unread, ids: ids, unreadMarks: true });
+  return { updated: updated, unread: unread.unread, at: ts };
+}
+
+/**
+ * 软删除：只写 deleted_at，行仍留在库里，保留期清理与统计一律按 deleted_at IS NULL 过滤。
+ * 原因是消息会被别处按 dedupeKey 引用，物理删掉会让同一 dedupeKey 立刻又能插一条新消息。
+ */
+export function deleteMessages(api, args) {
+  const db = api.db;
+  const input = args || {};
+  const ids = Array.isArray(input.ids) ? input.ids.map((id) => String(id)).filter(Boolean) : [];
+  if (!ids.length) fail("需要 ids");
+  const ts = now();
+  let deleted = 0;
+  const stmt = db.prepare("UPDATE " + MESSAGE_TABLE + " SET deleted_at=? WHERE id=? AND deleted_at IS NULL");
+  for (const id of ids) deleted += Number(stmt.run(ts, id).changes || 0);
+  const unread = unreadSummary(db);
+  if (deleted && typeof api.emit === "function") api.emit("message.deleted", { version: 1, deleted: deleted, ids: ids });
+  return { deleted: deleted, unread: unread.unread, at: ts };
+}
+
 function dayKey(ts) {
   return new Date(ts).toISOString().slice(0, 10);
 }
@@ -359,6 +397,32 @@ export function registerMessageActions(api) {
     },
     execute: (args) => markReadMessages(api, args),
     render: (r) => "已标记 " + r.updated + " 条为已读，剩余未读 " + r.unread + " 条。",
+  });
+
+  action("message.markUnread", {
+    description: "把消息改回未读（批量条的「未读」）；传 ids。改回未读不触发提示音与「新消息」角标",
+    input: {
+      type: "object",
+      properties: {
+        ids: { type: "array", items: { type: "string" }, description: "要改回未读的消息 id 列表" },
+      },
+      required: ["ids"],
+    },
+    execute: (args) => markUnreadMessages(api, args),
+    render: (r) => "已把 " + r.updated + " 条改回未读，当前未读 " + r.unread + " 条。",
+  });
+
+  action("message.delete", {
+    description: "删除消息（软删）：传 ids。行保留在库里，只置 deleted_at，按去重键的幂等不受影响",
+    input: {
+      type: "object",
+      properties: {
+        ids: { type: "array", items: { type: "string" }, description: "要删除的消息 id 列表" },
+      },
+      required: ["ids"],
+    },
+    execute: (args) => deleteMessages(api, args),
+    render: (r) => "已删除 " + r.deleted + " 条消息，剩余未读 " + r.unread + " 条。",
   });
 
   action("message.stats", {

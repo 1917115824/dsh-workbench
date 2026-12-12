@@ -1,6 +1,6 @@
 // 事件趋势折线图的交互纯逻辑：图例开关、量程重算、命中索引、提示层定位。
 // 抽在独立文件里是为了：① charts.cjs 已经 460+ 行，逼近 600 行红线；
-// ② 这些规则可以脱离 React 与 SVG 做单测（scripts/test-task-trend-interaction.mjs）。
+// ② 这些规则可以脱离 React 与 SVG 做单测（scripts/test/tasks-stats/test-task-trend-interaction.mjs）。
 // 本文件不引用 React，也不碰 DOM。
 
 /** 序列是否隐藏（hidden 以 key 为键，缺失即显示）。 */

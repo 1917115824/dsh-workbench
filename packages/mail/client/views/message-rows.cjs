@@ -36,19 +36,34 @@ module.exports = function messageRows(h, items, options) {
     const unread = isUnread(m);
     const statusText = unread ? (lang === "en" ? "Unread" : "未读") : (lang === "en" ? "Read" : "已读");
     const { hasAttachment, attachmentName } = attachmentUpdates.get(m.id) ?? m;
-    const row = h("button", {
-      type: "button", key: m.id, "data-mail-id": m.id, "aria-current": active || undefined,
-      title: senderDetail(m) + " · " + (m.subject || "(无主题)"),
-      className: "wbml-list-row" + (active ? " on" : "") + (unread ? " unread" : " read"),
-      onClick: () => open(m),
-    },
-    h("span", { className: "wbml-st", role: "img", "aria-label": statusText, title: statusText },
-      h(unread ? MailNew : MailSeen, { size: 14, "aria-hidden": true })),
-    h("span", { className: "wbml-who" }, h("span", { className: "wbml-sender", title: senderDetail(m) }, sender(m)), showSource && m.accountName ? h("span", { className: "wbml-source", title: m.accountName }, m.accountName) : null),
-    h("span", { className: "wbml-line" }, h("span", { className: "wbml-subject" }, m.subject || "(无主题)"), h("span", { className: "wbml-snippet" }, m.preview)),
-    hasAttachment === true ? h("span", { className: "wbml-attachment", title: attachmentName || "有附件", role: "img", "aria-label": attachmentName ? "附件：" + attachmentName : "有附件" },
-      h(Paperclip, { size: 14, "aria-hidden": true }), attachmentName ? h("span", { className: "wbml-attachment-name" }, attachmentName) : null) : null,
-    h("time", { className: "wbml-time", title: valid ? date.toLocaleString(locale) : day, dateTime: valid ? date.toISOString() : undefined }, shortDate));
+    const statusNode = h("span", { className: "wbml-st", role: "img", "aria-label": statusText, title: statusText },
+      h(unread ? MailNew : MailSeen, { size: 14, "aria-hidden": true }));
+    const timeNode = h("time", { className: "wbml-time", title: valid ? date.toLocaleString(locale) : day, dateTime: valid ? date.toISOString() : undefined }, shortDate);
+    // 窄档行：一行一封，只有发件人、主题、时间三个信息点加一个状态图标。
+    // 附件名、摘要、来源账户都不回填进行内——它们属于详情或抽屉，不跟主平面抢宽度。
+    const row = options.narrow
+      ? h("button", {
+          type: "button", key: m.id, "data-mail-id": m.id, "aria-current": active || undefined,
+          title: senderDetail(m) + " · " + (m.subject || "(无主题)"),
+          className: "wbml-list-row wbml-row-slim" + (active ? " on" : "") + (unread ? " unread" : " read"),
+          onClick: () => open(m),
+        },
+        statusNode,
+        h("span", { className: "wbml-who" }, h("span", { className: "wbml-sender", title: senderDetail(m) }, sender(m))),
+        h("span", { className: "wbml-subject" }, m.subject || "(无主题)"),
+        timeNode)
+      : h("button", {
+          type: "button", key: m.id, "data-mail-id": m.id, "aria-current": active || undefined,
+          title: senderDetail(m) + " · " + (m.subject || "(无主题)"),
+          className: "wbml-list-row" + (active ? " on" : "") + (unread ? " unread" : " read"),
+          onClick: () => open(m),
+        },
+        statusNode,
+        h("span", { className: "wbml-who" }, h("span", { className: "wbml-sender", title: senderDetail(m) }, sender(m)), showSource && m.accountName ? h("span", { className: "wbml-source", title: m.accountName }, m.accountName) : null),
+        h("span", { className: "wbml-line" }, h("span", { className: "wbml-subject" }, m.subject || "(无主题)"), h("span", { className: "wbml-snippet" }, m.preview)),
+        hasAttachment === true ? h("span", { className: "wbml-attachment", title: attachmentName || "有附件", role: "img", "aria-label": attachmentName ? "附件：" + attachmentName : "有附件" },
+          h(Paperclip, { size: 14, "aria-hidden": true }), attachmentName ? h("span", { className: "wbml-attachment-name" }, attachmentName) : null) : null,
+        timeNode);
     rows.push(options.wrapRow ? options.wrapRow(m, row) : row);
   }
   return rows;

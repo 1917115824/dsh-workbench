@@ -3,7 +3,7 @@
  * 悬浮球的几何计算：位置统一用「归一化中心坐标」(rx, ry) 保存，
  * 像素坐标每次都按当前视口与按钮实际尺寸换算，所以窗口缩放、换显示器不会漂。
  *
- * 这里只放纯函数，不碰 DOM 事件，方便 scripts/test-message-float.mjs 直接测。
+ * 这里只放纯函数，不碰 DOM 事件，方便 scripts/test/message/test-message-float.mjs 直接测。
  * 边界规则：
  *   - 拖拽/缩放时按钮必须完整留在视口内（clampPoint），
  *   - 收起时按需求允许半个圆移出视口，但命中区仍有一半可见；

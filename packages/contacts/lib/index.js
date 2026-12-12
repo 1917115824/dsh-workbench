@@ -1,5 +1,13 @@
-/** wb-addon-contacts：本地联系人、分组与 vCard 导入导出。 */
+/**
+ * wb-addon-contacts：本地联系人、分组与 vCard 导入导出。
+ * 当前版本：0.1.24（以 package.json 为准）。
+ * 版本历史见 CHANGELOG.md。
+ */
 import { bindClock, ensureSchema } from "./db/db.js";
+import { createRequire } from "node:module";
+
+// 版本号只认 package.json：首页插件卡读的就是这里注册的 version。
+const ADDON_VERSION = createRequire(import.meta.url)("../package.json").version;
 import { createContacts } from "./domain/contacts.js";
 import { registerContactActions } from "./domain/actions.js";
 
@@ -24,17 +32,31 @@ export function apply(ctx) {
     id: "wb-addon-contacts",
     title: "联系人",
     description: "本地联系人、分组、多值字段与 vCard 导入导出；支持跨域搜索",
-    version: "0.1.6",
+    version: ADDON_VERSION,
+    // 更新来源：宿主「插件」页按它查新版本并安装（只认官方 npm registry）。
+    update: { source: "npm", package: "dsh-workbench-contacts" },
     category: "comm",
-    tables: ["contact", "contact_group", "contact_field", "contact_group_member"],
-    sync: { tables: [] },
+    // 联系人数据是本机主数据：随宿主备份导出，也参与云同步（字段与分组成员按行、靠墓碑传播删除）。
+    tables: [
+      { name: "contact", persistence: "persistent", label: "联系人", backupKey: "contacts" },
+      { name: "contact_group", persistence: "persistent", label: "联系人群组", backupKey: "groups" },
+      { name: "contact_field", persistence: "persistent", label: "联系人字段", backupKey: null },
+      { name: "contact_group_member", persistence: "persistent", label: "群组成员", backupKey: null },
+    ],
+    sync: {
+      tables: [
+        { name: "contact" },
+        { name: "contact_group" },
+        { name: "contact_field" },
+        // 分组成员有 UNIQUE(group_id, contact_id)：同一个「人-组」两端各插一条时按唯一键收敛。
+        { name: "contact_group_member", uniqueKeys: [["group_id", "contact_id"]], uniquePolicy: "lww-tombstone" },
+      ],
+    },
     views: [
       { id: "contacts", title: { zh: "联系人", en: "Contacts" } },
       { id: "groups", title: { zh: "分组", en: "Groups" } },
       { id: "importExport", title: { zh: "导入导出", en: "Import / Export" } },
       { id: "config", title: { zh: "设置", en: "Settings" } },
-      { id: "data", title: { zh: "数据", en: "Data" } },
-      { id: "actions", title: { zh: "Action", en: "Actions" } },
     ],
     capability: {
       taskOwnership: { boundary: "联系人用 contacts.create；跟进联系人的工作项用 tasks.create。", query: "contacts" },
@@ -46,16 +68,12 @@ export function apply(ctx) {
         { name: "groups", type: "array", description: "分组 id 列表" },
       ],
       notFor: ["不做 CardDAV 同步", "不做邮件发送"],
-      notes: ["只在本机保存，不参与云同步；备份包含联系人与分组。", "vCard 导入最多 500 条，导出默认最多 200 条。"],
+      notes: ["联系人、分组与多值字段会随云同步在多台设备间收敛；备份同样包含联系人与分组。", "vCard 导入最多 500 条，导出默认最多 200 条。"],
     },
     exportData: () => ({ contacts: engine.list({ limit: 200 }).items, groups: engine.groups() }),
-    importData: (payload) => {
-      const data = payload && typeof payload === "object" ? payload : {};
-      let imported = 0;
-      for (const c of Array.isArray(data.contacts) ? data.contacts : []) {
-        try { engine.create(c); imported += 1; } catch { /* 跳过非法 */ }
-      }
-      return { imported };
+    importData: (payload, _ctx, options) => {
+      // 逐行 UPSERT：同一份备份重复导入不产生第二份联系人（策略由宿主传入）。
+      return engine.importBackup(payload, options && options.policy);
     },
     setup,
   }), "contacts-domain");

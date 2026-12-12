@@ -1,4 +1,4 @@
-import { idsOf, tagsOn, now, newId, logChange, pageInfo, sizeOf, tableExists } from "../db/db.js";
+import { idsOf, tagsOn, now, newId, pageInfo, sizeOf, tableExists } from "../db/db.js";
 import { TAG_SOURCE, TAG_SOURCE_OWNER, TAG_SOURCE_TITLE, ensureTagSource, withTagSource } from "../tagging/source.js";
 export function validateTags(api, value) {
   const ids = idsOf(value);
@@ -47,7 +47,6 @@ function writeTags(api, itemId, ids, origin, ts) {
   for (const row of current)
     if (row.deleted_at === null && !ids.includes(row.tag_id)) {
       db.prepare("UPDATE tag_mapping SET deleted_at=?,updated_at=?,rev=rev+1 WHERE id=?").run(ts, ts, row.id);
-      logChange(db, "tag_mapping", row.id, "delete", origin, ts);
       removed++;
     }
   for (const tagId of ids) {
@@ -60,7 +59,6 @@ function writeTags(api, itemId, ids, origin, ts) {
       db.prepare(
         "INSERT INTO tag_mapping(id,tag_id,item_id,item_type,created_at,updated_at,deleted_at,rev) VALUES(?,?,?,'storage',?,?,NULL,1)",
       ).run(id, tagId, itemId, ts, ts);
-    logChange(db, "tag_mapping", id, "upsert", origin, ts);
   }
   return removed;
 }

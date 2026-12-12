@@ -1,4 +1,5 @@
 "use strict";
+var DS = require("../../../lib/dropdown-select.cjs");
 // 邮件详情动作条：标为已读 / 移动到文件夹 / 移入废纸篓，末尾留一个跨插件插槽落点。
 //
 // 抽成独立模块的理由：messages.cjs 已经接近单文件上限，而这段是纯渲染、只依赖少数几个
@@ -21,7 +22,7 @@ module.exports = function detailTools(o) {
       unread ? o.MailOpen : o.Mail,
     ),
     h(
-      "select",
+      DS.Select,
       {
         "aria-label": "目标文件夹",
         className: "wbml-input",

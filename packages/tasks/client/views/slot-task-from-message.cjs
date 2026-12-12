@@ -1,4 +1,5 @@
 "use strict";
+var DS = require("../../../lib/dropdown-select.cjs");
 /**
  * 插槽贡献：在邮件详情里加一个「建任务」按钮。
  *
@@ -135,7 +136,7 @@ module.exports = function (deps) {
           loading
             ? h("span", { className: "wbtx-slot-muted" }, en ? "Loading…" : "读取中…")
             : options.length
-              ? h("select", {
+              ? h(DS.Select, {
                   className: "wbt-input wbtx-slot-input", value: tableId[0],
                   onChange: function (e) { tableId[1](e.target.value); },
                 }, [h("option", { key: "", value: "" }, en ? "Pick a table" : "选择目标表")].concat(

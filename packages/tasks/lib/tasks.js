@@ -14,29 +14,28 @@ import { renderOwnership } from './task/model/task-ownership-path.js';
 import {
   idOf,
 } from "./db/db.js";
-// task-query 循环依赖仅在调用期读取 tasks 的函数/常量。
 import { TASK_FILTER_SCHEMA } from "./task/read/task-search-schema.js";
 import { listTasks } from "./task/read/task-query.js";
 import { statsReport, renderStats } from "./stats/stats.js";
 import { registerTagOptionsAction } from "./tagging/tag-options.js";
-import { taskHistory, changelog, renderArray, renderList, renderTaskDetail } from "./task/read/task-view.js";
+import { renderArray, renderList, renderTaskDetail } from "./task/read/task-view.js";
 import { bulkUpdate, bulkCreate, bulkDelete, renderBulkUpdate, renderBulkCreate, renderBulkDelete } from "./task/write/task-bulk.js";
 import {
   attachTags,
   tagNavStats,
   migrateLegacyTypes,
 } from "./tagging/tagging.js";
-import { getTask, outOne } from "./task/model/task-model.js";
-import { createTask } from "./task/write/task-create.js";
+import { getTask, outOne, createTask } from "./task/kernel.js";
 import { registerTimelineActions, TIMELINE_PAGE_SCHEMA } from "./timeline/task-timelines.js";
 import { updateTask } from "./task/write/task-update.js";
 import { claimTask, claimBatch, grabTask } from "./task/write/task-claim.js";
 import { registerWorkspaceActions } from "./workspace/workspace-actions.js";
 import { attachWorkspaces } from "./workspace/workspace-store.js";
 import { selectedTasks, timelineTasks, restartTasks, timelineRefactor, migrateTasks, sweepShutdown, stats, removeTask, completeTask, exportTasks } from "./task/write/task-operations.js";
-export { tagMissingNotices, withNotices, STATUSES, STATUS_NAMES, asCode, clampDifficulty, dateArg, getTask, requireTable, saveTaskRow, emitChange, writeChange, checkRequiredDates, currentTaskTagIds, resolveTagPatch, PATCH_FIELDS, DIFF_COLUMNS } from "./task/model/task-model.js";
-export { priorityForStatus } from "./task/model/task-priority.js";
-export { createTask } from "./task/write/task-create.js";
+// 行级 IO、notices 与幂等写在内核里；这里只 import 并再导出，保持对外导出面不变。
+export { tagMissingNotices, withNotices, STATUSES, STATUS_NAMES, asCode, clampDifficulty, dateArg, getTask, requireTable, saveTaskRow, emitChange, writeChange, checkRequiredDates, currentTaskTagIds, resolveTagPatch, PATCH_FIELDS, DIFF_COLUMNS } from "./task/kernel.js";
+export { priorityForStatus } from "./task/kernel.js";
+export { createTask } from "./task/kernel.js";
 export function registerTaskActions(api) {
   registerDiscoveryActions(api);
   registerTimelineActions(api);
@@ -256,36 +255,6 @@ export function registerTaskActions(api) {
     render: renderBulkDelete,
   });
 
-  action("tasks.history", {
-    description: "读单个任务的变更历史（来自 sync_change_log，倒序）",
-    input: {
-      type: "object",
-      properties: {
-        id: { type: "string" },
-        taskId: { type: ["string", "number"] },
-        limit: { type: "number", description: "默认 50，最大 500" },
-      },
-    },
-    examples: [{ id: "1001", limit: 20 }],
-    execute: function (args) { return taskHistory(db, args || {}); },
-    render: function (r) { return "任务 " + r.id + " 变更 " + r.count + " 条"; },
-  });
-
-  action("tasks.changelog", {
-    description: "增量读变更日志（task / tag_mapping），可按 since 与表过滤",
-    input: {
-      type: "object",
-      properties: {
-        since: { type: "string", description: "只返回该时间点之后的记录（ISO 或 YYYY-MM-DD）" },
-        tables: { type: "array", items: { type: "string" }, description: "默认 task / tag_mapping" },
-        limit: { type: "number", description: "默认 100，最大 1000" },
-      },
-    },
-    examples: [{ since: "2026-11-07T00:00:00.000Z", limit: 200 }],
-    execute: function (args) { return changelog(db, args || {}); },
-    render: function (r) { return "变更 " + r.count + " 条" + (r.since ? "（since " + r.since + "）" : ""); },
-  });
-
   action("tasks.export", {
     description: "导出任务：format=json|csv|markdown；非空 ids 优先，否则复用 tasks.list 的过滤条件与 filter/notices（含 statuses/urgent OR、三日期范围 AND、标题/描述/感受关键词）。保持列表默认限制：未传分页参数时最多 500 条；不接受分页参数；titleKey 只接受字符串，传数组会报错（分组结果无法直接拼成一份导出）",
     input: {
@@ -411,10 +380,11 @@ export function registerTaskActions(api) {
   });
 
   action("tasks.statsReport", {
-    description: "任务统计报表：总量/状态/标签/优先级/难度、趋势、逾期账龄、近期发布/完成/关闭清单（lists.recentPublish 不限状态，按发布日期倒序；lists.recentDone / lists.recentShutdown 分别按完成/关闭日期倒序；lists.recentClaimed 为最近接取清单，只含 status 2/4 且 claimed_at 非空的任务、按接取时间倒序，日期为接取时间的本地日期，历史任务不回填；lists.overdue 为逾期清单）、任务表 / 任务组 / 工作区排行（rankings.workspaces 为存量口径，同一任务按存活关联在每个工作区各计一次，各行合计会大于 totals.total；rankings.noWorkspace 是未关联任何存活工作区的任务数，属正常状态，与 tasks.list 的 noWorkspace 同口径）；breakdowns.difficulty 受 dimension 控制（all=当前存量；done/publish/claimed/shutdown 与 tasks.activityCalendar 同口径、按区间统计，回显在 breakdowns.difficultyDimension）；eventTrend 为「事件趋势」：与 tasks.activityCalendar 完全同口径的五条序列（publish/done/shutdown/claimed 四类事件 + target 计划数），按页首区间的日/周/月桶聚合为 [{bucket,publish,done,shutdown,claimed,target}]，桶数与 trend 一致，eventTrendTypes 给出序列顺序；target 是计划口径（target_date，只排除已删除任务），不计入 trend 的 created/done/due，也不改 totals.total；另返回 today 对象：" + TODAY_STATS_DESCRIPTION,
+    description: "任务统计报表：总量/状态/标签/优先级/难度、趋势、逾期账龄、近期发布/完成/关闭清单（lists.recentPublish 不限状态，按发布日期倒序；lists.recentDone / lists.recentShutdown 分别按完成/关闭日期倒序；lists.recentClaimed 为最近接取清单，凡 claimed_at 有真实毫秒戳（>0）就列出、不再限制状态（5.8.0 起已完成/已关闭/已重启也保留接取时间），按接取时间倒序，日期为接取时间的本地日期，行内 owner 为当前执有人（已接取）或办结人（终态；终态只清 claim_token，保留 claimed_at 与 owner 作为历史事实；5.6.x 及更早被清空的历史行由维护脚本按发布日期回填并在 audit_log 留痕，那些行的日期等同发布日）；lists.overdue 为逾期清单）、任务表 / 任务组 / 工作区排行（rankings.workspaces 为存量口径，同一任务按存活关联在每个工作区各计一次，各行合计会大于 totals.total；rankings.noWorkspace 是未关联任何存活工作区的任务数，属正常状态，与 tasks.list 的 noWorkspace 同口径）；breakdowns.difficulty 受 dimension 控制（all=当前存量；done/publish/claimed/shutdown 与 tasks.activityCalendar 同口径、按区间统计，回显在 breakdowns.difficultyDimension）；eventTrend 为「事件趋势」：与 tasks.activityCalendar 完全同口径的五条序列（publish/done/shutdown/claimed 四类事件 + target 计划数），按页首区间的日/周/月桶聚合为 [{bucket,publish,done,shutdown,claimed,target}]，桶数与 trend 一致，eventTrendTypes 给出序列顺序；target 是计划口径（target_date，只排除已删除任务），不计入 trend 的 created/done/due，也不改 totals.total；nodeId 是作用于整页的「任务节点」全局范围（选任务组=其下全部任务表、选任务表=该表、根节点或省略=全库），totals / 状态构成 / 优先级 / 难度 / trend / eventTrend / 逾期账龄与逾期清单 / 三个排行 / recent 四清单 / today 均只统计该子树内的任务，事件范围起点与「全部」时间范围也按子树算；节点不存在或已删除时回退根节点并在 scope.fallback=true 与 warnings 里标记 node_scope_fallback，空子树返回全 0 并在 warnings 标记 node_scope_empty，绝不静默按全库统计；返回值 scope 回显生效节点 {nodeId,nodeTitle,nodePath,isRoot,tableCount,requested,fallback}；另返回 today 对象：" + TODAY_STATS_DESCRIPTION,
     input: {
       type: "object",
       properties: {
+        nodeId: { type: ["string", "number"], description: "任务节点 id（全局范围）：选任务组=其下全部任务表、选任务表=该表、根节点 1 或省略=全库；与 range/from/to 叠加生效。节点不存在或已删除时回退根节点并在 scope.fallback 与 warnings 标记" },
         range: { type: "string", enum: ["7d", "30d", "90d", "365d", "all"], description: "默认 30d" },
         from: { type: "string", description: "YYYY-MM-DD，与 to 同时提供" },
         to: { type: "string", description: "YYYY-MM-DD，默认今天" },
@@ -426,7 +396,7 @@ export function registerTaskActions(api) {
         recentClaimedLimit: { type: "number", description: "「最近接取」清单条数，1–50，默认 10" },
       },
     },
-    examples: [{ range: "30d", top: 10 }, { from: "2026-10-01", to: "2026-10-31" }, { range: "30d", dimension: "done" }],
+    examples: [{ range: "30d", top: 10 }, { from: "2026-10-01", to: "2026-10-31" }, { range: "30d", dimension: "done", nodeId: "1" }],
     execute: function (args) { return statsReport(db, args || {}, api); },
     render: renderStats,
   });

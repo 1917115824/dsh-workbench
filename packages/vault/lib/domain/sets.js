@@ -4,6 +4,7 @@
  * 关联表只存引用，增删关系不触发重加密（AAD 不含归属）。
  */
 import { groupSetRow, newId, now, setRow, setSecretRow, tx } from "../db/db.js";
+import { kindsMap } from "./kinds.js";
 
 function assertSetName(name) {
   const value = String(name || "").trim();
@@ -11,14 +12,12 @@ function assertSetName(name) {
   return value;
 }
 
-/** 账号可空、可重复：留空即普通集合，有值即账号集合；身份仍由集合 id 承担。 */
-function assertSetAccount(account) {
-  const value = String(account == null ? "" : account).trim();
-  if (value.length > 100) throw new Error("集合账号最多 100 字");
-  return value;
-}
-
 export function createSets({ db }) {
+  /** 集合行 → 对外对象。0.6.0 起集合不再区分账号/普通，也没有账号字段。 */
+  function setView(row) {
+    return row ? setRow(row) : null;
+  }
+
   function setOrThrow(id) {
     const row = db.prepare("SELECT * FROM vault_set WHERE id = ? AND deleted_at IS NULL").get(String(id || ""));
     if (!row) throw new Error("集合不存在：" + id);
@@ -42,29 +41,20 @@ export function createSets({ db }) {
   function ensureSet(name, extra = {}) {
     const value = assertSetName(name);
     const existing = findSetByName(value);
-    if (existing) return existing;
+    if (existing) return setView(existing);
     const ts = now();
     const id = newId("set");
     try {
       db.prepare(
-        "INSERT INTO vault_set(id, name, account, description, color, created_at, updated_at, rev) " +
-          "VALUES(?, ?, ?, ?, ?, ?, ?, 1)",
-      ).run(
-        id,
-        value,
-        assertSetAccount(extra.account),
-        String(extra.description || ""),
-        extra.color ? String(extra.color) : null,
-        ts,
-        ts,
-      );
+        "INSERT INTO vault_set(id, name, description, created_at, updated_at, rev) " + "VALUES(?, ?, ?, ?, ?, 1)",
+      ).run(id, value, String(extra.description || ""), ts, ts);
     } catch (error) {
       if (!String(error && error.message).includes("UNIQUE")) throw error;
       const row = findSetByName(value);
       if (!row) throw error;
-      return row;
+      return setView(row);
     }
-    return db.prepare("SELECT * FROM vault_set WHERE id = ?").get(id);
+    return setView(db.prepare("SELECT * FROM vault_set WHERE id = ?").get(id));
   }
 
   function linkGroupSet(groupId, setId) {
@@ -94,21 +84,62 @@ export function createSets({ db }) {
     return { ok: true, removed: Number(info.changes || 0) > 0 };
   }
 
-  function linkSecret(setId, secretId) {
+  /** 备注：本集合下的这条凭据单独一句说明，trim 后最多 200 字，空串表示没有备注。 */
+  function assertNote(note) {
+    const value = String(note ?? "").trim();
+    if (value.length > 200) throw new Error("备注最多 200 字");
+    return value;
+  }
+
+  /**
+   * 幂等绑定：已存在关联时只更新备注（没传备注就不动），不产生第二条关联行。
+   * 备注存在关联行上，同一个凭据挂 A、B 两个集合时各自独立。
+   */
+  function linkSecret(setId, secretId, note) {
     const sid = String(setId || "");
     const kid = String(secretId || "");
     if (!sid || !kid) throw new Error("setId 与 secretId 必填");
+    const text = note == null ? null : assertNote(note);
     const existing = db
       .prepare("SELECT * FROM vault_set_secret WHERE set_id = ? AND secret_id = ? AND deleted_at IS NULL")
       .get(sid, kid);
-    if (existing) return { id: existing.id, existing: true };
+    if (existing) {
+      if (text != null && text !== String(existing.note || "")) {
+        const ts = now();
+        db.prepare("UPDATE vault_set_secret SET note = ?, updated_at = ?, rev = rev + 1 WHERE id = ?").run(
+          text,
+          ts,
+          existing.id,
+        );
+        touchSet(sid);
+        return { id: existing.id, existing: true, noted: true };
+      }
+      return { id: existing.id, existing: true, noted: false };
+    }
     const ts = now();
     const id = newId("ss");
     db.prepare(
-      "INSERT INTO vault_set_secret(id, set_id, secret_id, created_at, updated_at, rev) VALUES(?, ?, ?, ?, ?, 1)",
-    ).run(id, sid, kid, ts, ts);
+      "INSERT INTO vault_set_secret(id, set_id, secret_id, note, created_at, updated_at, rev) VALUES(?, ?, ?, ?, ?, ?, 1)",
+    ).run(id, sid, kid, text == null ? "" : text, ts, ts);
     touchSet(sid);
-    return { id, existing: false };
+    return { id, existing: false, noted: 0 };
+  }
+
+  /** 单独改一条关联的备注；关联不存在时报错，不顺手建关联。 */
+  function setSecretNote(args = {}) {
+    const sid = String(args.setId || "");
+    const kid = String(args.secretId || "");
+    if (!sid || !kid) throw new Error("setId 与 secretId 必填");
+    const text = assertNote(args.note);
+    const existing = db
+      .prepare("SELECT * FROM vault_set_secret WHERE set_id = ? AND secret_id = ? AND deleted_at IS NULL")
+      .get(sid, kid);
+    if (!existing) throw new Error("这条凭据不在该集合里，无法写备注");
+    if (text === String(existing.note || "")) return { ok: true, note: text, changed: false };
+    const ts = now();
+    db.prepare("UPDATE vault_set_secret SET note = ?, updated_at = ?, rev = rev + 1 WHERE id = ?").run(text, ts, existing.id);
+    touchSet(sid);
+    return { ok: true, note: text, changed: true };
   }
 
   function unlinkSecret(setId, secretId) {
@@ -140,7 +171,7 @@ export function createSets({ db }) {
           "WHERE gs.group_id = ? AND gs.deleted_at IS NULL AND s.deleted_at IS NULL ORDER BY s.name COLLATE NOCASE",
       )
       .all(String(groupId || ""));
-    return rows.map(setRow);
+    return rows.map(setView);
   }
 
   function groupsOfSet(setId) {
@@ -162,7 +193,7 @@ export function createSets({ db }) {
   function secretsOfSet(setId) {
     return db
       .prepare(
-        "SELECT k.* FROM vault_secret k JOIN vault_set_secret ss ON ss.secret_id = k.id " +
+        "SELECT k.*, ss.note AS set_note FROM vault_secret k JOIN vault_set_secret ss ON ss.secret_id = k.id " +
           "WHERE ss.set_id = ? AND ss.deleted_at IS NULL AND k.deleted_at IS NULL ORDER BY k.name COLLATE NOCASE",
       )
       .all(String(setId || ""));
@@ -184,11 +215,9 @@ export function createSets({ db }) {
     const where = ["s.deleted_at IS NULL"];
     const params = [];
     if (q) {
-      where.push("(s.name LIKE ? OR s.account LIKE ? OR s.description LIKE ?)");
-      params.push("%" + q + "%", "%" + q + "%", "%" + q + "%");
+      where.push("(s.name LIKE ? OR s.description LIKE ?)");
+      params.push("%" + q + "%", "%" + q + "%");
     }
-    if (args.type === "account") where.push("s.account <> ''");
-    else if (args.type === "common") where.push("s.account = ''");
     let join = "";
     if (args.groupId) {
       join =
@@ -200,13 +229,12 @@ export function createSets({ db }) {
         "SELECT DISTINCT s.* FROM vault_set s " + join + "WHERE " + where.join(" AND ") + " ORDER BY s.name COLLATE NOCASE",
       )
       .all(...params);
-    return {
-      items: rows.map((row) => ({
-        ...setRow(row),
-        secretCount: secretCountOfSet(row.id),
-        groupIds: groupsOfSet(row.id),
-      })),
-    };
+    const items = rows.map((row) => ({
+      ...setView(row),
+      secretCount: secretCountOfSet(row.id),
+      groupIds: groupsOfSet(row.id),
+    }));
+    return { items };
   }
 
   function createSet(args = {}) {
@@ -215,41 +243,23 @@ export function createSets({ db }) {
     const ts = now();
     const id = newId("set");
     db.prepare(
-      "INSERT INTO vault_set(id, name, account, description, color, created_at, updated_at, rev) " +
-        "VALUES(?, ?, ?, ?, ?, ?, ?, 1)",
-    ).run(
-      id,
-      name,
-      assertSetAccount(args.account),
-      String(args.description || "").slice(0, 500),
-      args.color ? String(args.color) : null,
-      ts,
-      ts,
-    );
-    return setRow(db.prepare("SELECT * FROM vault_set WHERE id = ?").get(id));
+      "INSERT INTO vault_set(id, name, description, created_at, updated_at, rev) " + "VALUES(?, ?, ?, ?, ?, 1)",
+    ).run(id, name, String(args.description || "").slice(0, 500), ts, ts);
+    return setView(db.prepare("SELECT * FROM vault_set WHERE id = ?").get(id));
   }
 
   function updateSet(args = {}) {
     const row = setOrThrow(args.id);
     const name = args.name == null ? row.name : assertSetName(args.name);
     if (name !== row.name && findSetByName(name)) throw new Error("已有同名集合：" + name);
-    const account = args.account === undefined ? String(row.account || "") : assertSetAccount(args.account);
     const description = args.description == null ? row.description : String(args.description).slice(0, 500);
-    const color = args.color === undefined ? row.color : args.color ? String(args.color) : null;
-    db.prepare(
-      "UPDATE vault_set SET name = ?, account = ?, description = ?, color = ?, updated_at = ?, rev = rev + 1 WHERE id = ?",
-    ).run(name, account, description, color, now(), row.id);
-    return setRow(db.prepare("SELECT * FROM vault_set WHERE id = ?").get(row.id));
-  }
-
-  /** 只改集合的账号展示值（站点账号改名时同步），不动名称/描述/颜色。 */
-  function updateSetAccount(setId, account) {
-    const row = setOrThrow(setId);
-    const value = assertSetAccount(account);
-    if (String(row.account || "") !== value) {
-      db.prepare("UPDATE vault_set SET account = ?, updated_at = ?, rev = rev + 1 WHERE id = ?").run(value, now(), row.id);
-    }
-    return setRow(db.prepare("SELECT * FROM vault_set WHERE id = ?").get(row.id));
+    db.prepare("UPDATE vault_set SET name = ?, description = ?, updated_at = ?, rev = rev + 1 WHERE id = ?").run(
+      name,
+      description,
+      now(),
+      row.id,
+    );
+    return setView(db.prepare("SELECT * FROM vault_set WHERE id = ?").get(row.id));
   }
 
   function detachAllLinks(setId) {
@@ -306,13 +316,16 @@ export function createSets({ db }) {
 
   function getSet(args = {}) {
     const row = setOrThrow(args.id);
-    const secrets = secretsOfSet(row.id).map((item) => ({
+    const items = secretsOfSet(row.id);
+    const kindIndex = kindsMap(db, items.map((item) => item.id));
+    const secrets = items.map((item) => ({
       id: item.id,
       name: item.name,
-      kind: item.kind,
+      kinds: kindIndex.get(String(item.id)) || [],
+      note: String(item.set_note || ""),
       updatedAt: item.updated_at,
     }));
-    return { ...setRow(row), groupIds: groupsOfSet(row.id), secrets };
+    return { ...setView(row), groupIds: groupsOfSet(row.id), secrets };
   }
 
   return {
@@ -321,6 +334,7 @@ export function createSets({ db }) {
     linkGroupSet,
     unlinkGroupSet,
     linkSecret,
+    setSecretNote,
     unlinkSecret,
     setsOfGroup,
     groupsOfSet,
@@ -330,7 +344,6 @@ export function createSets({ db }) {
     listSets,
     createSet,
     updateSet,
-    updateSetAccount,
     deleteSet,
     detachSecretEverywhere,
     relinkGroup,

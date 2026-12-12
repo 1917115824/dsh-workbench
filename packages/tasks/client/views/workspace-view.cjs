@@ -5,6 +5,8 @@
 "use strict";
 module.exports = function (deps) {
   var React = deps.React, h = React.createElement;
+  // 窄档判据走共享层，视图不自己量视口。
+  var DV = require("../../../lib/display-variants.cjs");
   // 视图不自己 require：外壳工厂由入口注入，测试沙箱里也能只注入依赖。
   var createOverlay = deps.createOverlay;
   var FormOverlay = createOverlay({
@@ -20,47 +22,17 @@ module.exports = function (deps) {
   var Icon = typeof deps.Icon === "function" ? deps.Icon : null;
   function icon(name, size) { return Icon ? h(Icon, { name: name, size: size || 13 }) : null; }
 
-  var COPY = {
-    zh: {
-      title: "工作区", hint: "目录只保存与回显，不校验是否存在；任务数可点开记录页",
-      create: "新建工作区", search: "搜索标题、标识、目录与描述", refresh: "刷新",
-      count: function (n) { return "共 " + n + " 个"; },
-      match: function (n) { return "匹配 " + n + " 个"; },
-      tasks: function (n) { return n + " 个任务"; },
-      noDir: "未设置目录", edit: "编辑", del: "删除", cancel: "取消", confirm: "确认删除",
-      empty: "还没有工作区。新建一个，就能在任务里关联本机会话目录。",
-      noMatch: "没有匹配的工作区。", loading: "正在读取工作区…",
-      error: "工作区加载失败", retry: "重试",
-      formCreate: "新建工作区", formEdit: "编辑工作区",
-      fTitle: "标题 *", fName: "标识（可空）", fDir: "目录（本机绝对路径，可空）", fDesc: "描述（可空）",
-      save: "保存", titleRequired: "标题不能为空", dirInvalid: "目录必须是本机绝对路径（/ 或 X:\\）",
-      created: "已创建工作区", updated: "已更新工作区", removed: "已删除工作区",
-      deleteWithTasks: function (title, n) { return "删除「" + title + "」？它关联了 " + n + " 个任务，删除后这些任务会解除关联，任务本身不会被删除。"; },
-      deletePlain: function (title) { return "删除「" + title + "」？此操作不可撤销。"; },
-      openTasks: "在记录页查看该工作区的任务",
-    },
-    en: {
-      title: "Workspaces", hint: "Directories are displayed only, never checked; click a task count to open Records",
-      create: "New workspace", search: "Search title, name, directory and description", refresh: "Refresh",
-      count: function (n) { return n + (n === 1 ? " workspace" : " workspaces"); },
-      match: function (n) { return n + " match" + (n === 1 ? "" : "es"); },
-      tasks: function (n) { return n + (n === 1 ? " task" : " tasks"); },
-      noDir: "No directory", edit: "Edit", del: "Delete", cancel: "Cancel", confirm: "Confirm delete",
-      empty: "No workspaces yet. Create one to link local session directories to tasks.",
-      noMatch: "No matching workspaces.", loading: "Loading workspaces…",
-      error: "Failed to load workspaces", retry: "Retry",
-      formCreate: "New workspace", formEdit: "Edit workspace",
-      fTitle: "Title *", fName: "Name (optional)", fDir: "Directory (absolute local path, optional)", fDesc: "Description (optional)",
-      save: "Save", titleRequired: "Title is required", dirInvalid: "Directory must be an absolute local path (/ or X:\\)",
-      created: "Workspace created", updated: "Workspace updated", removed: "Workspace deleted",
-      deleteWithTasks: function (title, n) { return "Delete \"" + title + "\"? " + n + " task(s) will be unlinked; the tasks themselves are kept."; },
-      deletePlain: function (title) { return "Delete \"" + title + "\"? This cannot be undone."; },
-      openTasks: "Open the tasks of this workspace in Records",
-    },
-  };
+  // 文案从同目录 copy.cjs 取：窄屏壳与宽档视图共用一份，不各写一套。
+  // 文案由入口注入：视图文件不再 require 相对业务模块，宽窄两档共用同一份措辞
+  // （窄壳从 views/workspace/copy.cjs 取，入口只加载一次）。
+  var COPY = deps.copy;
 
   // 只补共享样式没覆盖到的结构间距；容器、行卡片、按钮、输入框、空态与错误态都复用 styles.cjs。
   var CSS = [
+    /* 窄档：卡片单列铺满，操作按钮整行靠右，长标题换行不截断。 */
+    ".wbt-compact .wbt-ws-row{flex-direction:column;align-items:stretch;gap:10px}",
+    ".wbt-compact .wbt-ws-titleline{flex-wrap:wrap}",
+    ".wbt-compact .wbt-ws-ops{justify-content:flex-end;width:100%;flex-wrap:wrap}",
     ".wbt-ws-heading{display:flex;flex-direction:column;gap:2px;min-width:0}",
     ".wbt-ws-h2{margin:0;font-size:17px;line-height:1.3;font-weight:600}",
     ".wbt-ws-hint{font-size:12px;line-height:1.4;color:var(--dsw-alias-label-secondary,inherit);overflow-wrap:anywhere}",
@@ -77,8 +49,8 @@ module.exports = function (deps) {
     ".wbt-ws-nodir{color:var(--dsw-alias-label-secondary,inherit)}",
     ".wbt-ws-desc{margin:0;font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary,inherit);overflow-wrap:anywhere}",
     ".wbt-ws-ops{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}",
-    ".wbt-ws-ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px;border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary,#e5484d) 45%,transparent);border-radius:var(--wb-radius-sm);padding:7px 9px;font-size:12.5px;line-height:1.5}",
-    ".wbt-ws-ask .wbt-btn[data-danger]{color:var(--dsw-alias-state-error-primary,#e5484d)}",
+    ".wbt-ws-ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px;border:1px solid color-mix(in oklab,var(--dsw-alias-state-error-primary) 45%,transparent);border-radius:var(--wb-radius-sm);padding:7px 9px;font-size:12.5px;line-height:1.5}",
+    ".wbt-ws-ask .wbt-btn[data-danger]{color:var(--dsw-alias-state-error-primary)}",
     ".wbt-ws-toast{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);white-space:nowrap}",
     ".wbt-ws-fields{display:flex;flex-direction:column;gap:8px}",
     ".wbt-ws-fields .wbt-input{width:100%;box-sizing:border-box}",
@@ -137,6 +109,8 @@ module.exports = function (deps) {
 
   function WorkspaceView(props) {
     var lang = props.lang === "en" ? "en" : "zh", t = COPY[lang];
+    // 窄档：工作区卡片单列铺满，操作按钮整行靠右。
+    var compact = DV.isCompact(props.display);
     var api = props.api;
     var listS = React.useState(null), records = listS[0], setRecords = listS[1];
     var busyS = React.useState(true), busy = busyS[0], setBusy = busyS[1];
@@ -235,7 +209,7 @@ module.exports = function (deps) {
     else if (!shown.length) body = h("p", { className: "wbt-empty", role: "status" }, t.noMatch);
     else body = shown.map(row);
 
-    return h("div", { className: "wbt-root wbt-ws" },
+    return h("div", { className: "wbt-root wbt-ws" + (compact ? " wbt-compact" : ""), "data-wb-layout": compact ? "compact" : "wide" },
       h("style", null, CSS),
       h("div", { className: "wbt-pathrow" },
         h("div", { className: "wbt-ws-heading" },

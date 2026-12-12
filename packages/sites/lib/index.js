@@ -1,22 +1,26 @@
 /**
  * 站点业务插件（DSH 原生插件）。
  * 业务全部本地；云端只备份数据。标签能力通过 host.hasDomain 探测。
- * 1.12.3：统计页自定义日期范围改用共享 DatePicker（lib/date-picker.cjs），删除插件内复制的区间控件。
- * 1.12.2：账号弹窗的口令/确认口令改用共享明文切换控件（lib/secret-field.cjs），与保险箱同一套小眼睛。
- * 1.12.1：站点标签筛选列表体改用共享 filter-checklist。
+ * 当前版本：1.20.1（以 package.json 为准）。
+ * 版本历史见 CHANGELOG.md。
  */
 
 import { bindClock, ensureSchema } from "./db/db.js";
+import { createRequire } from "node:module";
+
+// 版本号只认 package.json：首页插件卡读的就是这里注册的 version。
+const ADDON_VERSION = createRequire(import.meta.url)("../package.json").version;
 import { ensureSiteTagSource } from "./domain/sites-mappings.js";
 import { exportSitesData, importSitesData } from "./infra/backup.js";
 import { siteSync } from "./infra/sync.js";
 import { registerSiteTreeActions } from "./tree/tree.js";
 import { registerOverviewAction } from "./stats/overview.js";
 import { registerSiteActions } from "./domain/sites.js";
-import { registerAccountActions } from "./domain/accounts.js";
-import { registerConfigActions } from "./infra/config.js";
-import { registerDataActions } from "./infra/data.js";
-import { bindVault } from "./infra/vault-link.js";
+import { registerSiteBulkActions } from "./domain/sites-bulk.js";
+import { registerVaultGroupActions } from "./domain/vault-groups.js";
+import { SITE_ROLES } from "./session/roles.js";
+import { bindHostConfig, configDecl } from "./infra/config.js";
+import { bindVault, registerSiteSubject } from "./infra/vault-link.js";
 
 export const inject = ["workbench"];
 
@@ -26,56 +30,24 @@ function requireApi() {
   return domainApi;
 }
 
-/**
- * 只读「Action」页的数据源完全由插件自己维护：注册时记录 action 定义，
- * 再由本插件注册的 <域>.actionSchema 返回，不经过宿主 schema 接口。
- */
-function trackActions(api) {
-  const defs = new Map();
-  const rawAction = typeof api.action === "function" ? api.action.bind(api) : null;
-  if (rawAction) {
-    api.action = function (name, def) {
-      defs.set(name, def || {});
-      return rawAction(name, def);
-    };
-  }
-  return defs;
-}
-
-function registerActionSchemaAction(api, defs, domain) {
-  const prefix = domain.replace(/^wb-addon-/, "");
-  api.action(prefix + ".actionSchema", {
-    description: "只读：返回本插件运行时注册的 action schema（供「Action」页渲染；不执行任何 action、不写库、不产生审计）",
-    input: { type: "object", properties: {}, additionalProperties: false },
-    execute: () => ({
-      shellVersion: api.shellVersion || "",
-      domains: [{ id: domain, version: api.addon && api.addon.version ? api.addon.version : "" }],
-      actions: Array.from(defs, ([name, def]) => ({
-        name: name,
-        domain: domain,
-        description: typeof def.description === "string" ? def.description : "",
-        input: def.input && typeof def.input === "object" ? def.input : { type: "object", properties: {} },
-        examples: Array.isArray(def.examples) ? def.examples : [],
-      })),
-    }),
-  });
-}
 
 export function setup(api) {
   domainApi = api;
+  // 配置所有权在宿主统一配置中心：先接住 api.config 的读取缓存与变更通知，
+  // 兼容 action 才会把旧调用转调到 wb.configCenter*。
+  bindHostConfig(api);
   if (typeof api.call === "function") bindVault(api.call);
+  // 向保险箱登记 site 这个对象类型：只在装了保险箱时生效，失败不影响站点域启动。
+  void registerSiteSubject();
   if (typeof api.now === "function") bindClock(api.now);
   ensureSchema(api.db, api.log);
   // 标签来源登记：标签域（tags ≥ 1.7.1）要求 item_type 先注册才能写 tag_mapping。
   ensureSiteTagSource(api.db, api.log);
-  const actionDefs = trackActions(api);
   registerSiteTreeActions(api);
   registerOverviewAction(api);
   registerSiteActions(api);
-  registerAccountActions(api);
-  registerConfigActions(api);
-  registerDataActions(api);
-  registerActionSchemaAction(api, actionDefs, "wb-addon-sites");
+  registerSiteBulkActions(api);
+  registerVaultGroupActions(api);
   if (typeof api.registerSearchProvider === "function") {
     api.registerSearchProvider({
       domainId: "wb-addon-sites",
@@ -99,16 +71,34 @@ export function apply(ctx) {
       host.registerDomain({
         id: "wb-addon-sites",
         title: "站点",
-        description: "站点收藏：目录树、链接与标签（标签需安装标签插件）；含统计/记录/配置/数据四个视图",
-        version: "1.12.11",
+        description: "站点收藏：目录树、链接与标签（标签需安装标签插件）；含统计/记录两个视图，配置项声明给宿主统一配置中心",
+        version: ADDON_VERSION,
+        // 更新来源：宿主「插件」页按它查新版本并安装（只认官方 npm registry）。
+        update: { source: "npm", package: "dsh-workbench-sites" },
+        // 会话角色：站点收录者（只写 instructions 做边界约束，actions 仅供展示检索）。
+        roles: SITE_ROLES,
         category: "assets",
-        tables: ["site", "site_node", "site_node_mapping", "tag_mapping", "site_account", "site_account_external"],
+        // 只声明本域自建的表：tag_mapping 归标签域（tags）独占，站点仅读写 item_type='site' 的行。
+        // 站点、节点映射与节点树都随同步/备份走。
+        tables: [
+          { name: "site", persistence: "persistent", backupKey: "sites" },
+          { name: "site_node", persistence: "persistent", backupKey: "nodes" },
+          { name: "site_node_mapping", persistence: "persistent", backupKey: "nodeMappings" },
+        ],
+        // 标签表属 wb-addon-tags：站点只读标签名，读写站点-标签映射并在启动时登记来源。
+        sharedTables: [
+          { name: "tag", access: "read" },
+          { name: "tag_mapping", access: "write" },
+          { name: "tag_source", access: "write" },
+        ],
+        // 配置项声明给宿主统一配置中心；旧 site_config_scheme 由其登记时自动迁移。
+        config: configDecl(),
         sync: siteSync,
+        // 提供落点：站点记录行渲染「条目操作」插槽，凭据分组的入口与弹窗由保险箱贡献。
+        slotHosts: ["item.actions"],
         views: [
           { id: "stats", title: { zh: "统计", en: "Stats" } },
           { id: "sites", title: { zh: "记录", en: "Records" } },
-          { id: "config", title: { zh: "配置", en: "Config" } },
-          { id: "data", title: { zh: "数据", en: "Data" } },
         ],
         capability: {
           taskOwnership: { boundary: "站点收藏记录使用 sites.create；开发、修复站点插件的工作项使用 tasks.create。", query: "sites" },
@@ -154,7 +144,7 @@ export function apply(ctx) {
             { name: "description", type: "string", description: "站点说明/备注，可空" },
             { name: "siteLinks", type: "array", description: "链接列表，元素是 url 字符串；缺省表示还没有链接；健康度检查以这些 url 为准" },
             { name: "dirIds", type: "string[]", description: "所属站点目录 id 列表；写入时整体替换该站点的目录映射，传空数组等于移出所有目录" },
-            { name: "nodeId / dirId", type: "string|number", description: "查询时按目录子树过滤；0 或省略表示全部目录" },
+            { name: "nodeId / dirId", type: "string|number", description: "查询时只列直接挂在该目录的站点（不含子目录）；0 或省略表示全部目录" },
             { name: "tagIds", type: "string[]", description: "站点标签 id 列表；写入时整体替换，查询时命中任一即可" },
             { name: "bindable", type: "0|1", description: "是否允许被绑定/展示（缺省取插件配置 form.defaultBindable）；0 表示只在列表里留着但不参与绑定" },
             { name: "text / titleKey", type: "string", description: "关键词，匹配站点标题与描述" },

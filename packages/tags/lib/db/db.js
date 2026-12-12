@@ -9,43 +9,71 @@
  * 上面的 v2 列名只在 ensureSchema 的旧表迁移里识别。
  */
 
+import {
+  createTable,
+  createTableSql,
+  defineTable,
+  ensureIndexes,
+  tableColumns,
+  hasColumn as sharedHasColumn,
+} from "../../lib/backend/schema.js";
+
 export const TAG_TABLE = "tag";
 export const MAPPING_TABLE = "tag_mapping";
 
-export const TAG_TABLE_DDL = [
-  "CREATE TABLE IF NOT EXISTS tag (" +
-    "id TEXT PRIMARY KEY," +
-    "name TEXT NOT NULL," +
-    "created_at INTEGER NOT NULL," +
-    "updated_at INTEGER NOT NULL," +
-    "deleted_at INTEGER," +
-    "rev INTEGER NOT NULL DEFAULT 1" +
-    ");",
-  "CREATE TABLE IF NOT EXISTS tag_mapping (" +
-    "id TEXT PRIMARY KEY," +
-    "tag_id TEXT NOT NULL," +
-    "item_id TEXT NOT NULL," +
-    "item_type TEXT NOT NULL," +
-    "created_at INTEGER NOT NULL," +
-    "updated_at INTEGER NOT NULL," +
-    "deleted_at INTEGER," +
-    "rev INTEGER NOT NULL DEFAULT 1" +
-    ");",
+const TAG_SCHEMA = [
+  defineTable({
+    name: TAG_TABLE,
+    columns: [
+      { name: "id", type: "TEXT", primaryKey: true },
+      { name: "name", type: "TEXT", notNull: true },
+      // 颜色与分组是「表现层三字段」里的两个：可空，空值表示跟随后端既有取色规则 / 未分组。
+      { name: "color", type: "TEXT" },
+      { name: "group_name", type: "TEXT" },
+      { name: "created_at", type: "INTEGER", notNull: true },
+      { name: "updated_at", type: "INTEGER", notNull: true },
+      { name: "deleted_at", type: "INTEGER" },
+      { name: "rev", type: "INTEGER", notNull: true, default: 1 },
+    ],
+    indexes: [
+      // 标签名唯一：同一时刻只能有一个未删除的同名标签（软删的不占位）。
+      // 老库里可能残存重名，ensureSchema 会先跑 mergeDuplicateTagNames 合并，再建索引。
+      "DROP INDEX IF EXISTS idx_tag_name;",
+      "CREATE UNIQUE INDEX IF NOT EXISTS uk_tag_name ON tag(name) WHERE deleted_at IS NULL;",
+      "CREATE INDEX IF NOT EXISTS idx_tag_updated_at ON tag(updated_at);",
+      "CREATE INDEX IF NOT EXISTS idx_tag_created_at ON tag(created_at);",
+    ],
+  }),
+  defineTable({
+    name: MAPPING_TABLE,
+    columns: [
+      { name: "id", type: "TEXT", primaryKey: true },
+      { name: "tag_id", type: "TEXT", notNull: true },
+      { name: "item_id", type: "TEXT", notNull: true },
+      { name: "item_type", type: "TEXT", notNull: true },
+      { name: "created_at", type: "INTEGER", notNull: true },
+      { name: "updated_at", type: "INTEGER", notNull: true },
+      { name: "deleted_at", type: "INTEGER" },
+      { name: "rev", type: "INTEGER", notNull: true, default: 1 },
+    ],
+    indexes: [
+      "CREATE INDEX IF NOT EXISTS idx_tag_mapping_tag ON tag_mapping(tag_id) WHERE deleted_at IS NULL;",
+      "CREATE INDEX IF NOT EXISTS idx_tag_mapping_item ON tag_mapping(item_type, item_id) WHERE deleted_at IS NULL;",
+      "CREATE INDEX IF NOT EXISTS idx_tag_mapping_created_at ON tag_mapping(created_at);",
+      "CREATE INDEX IF NOT EXISTS idx_tag_mapping_type_created ON tag_mapping(item_type, created_at);",
+      "CREATE UNIQUE INDEX IF NOT EXISTS uk_tag_mapping ON tag_mapping(tag_id, item_id, item_type) WHERE deleted_at IS NULL;",
+    ],
+  }),
 ];
 
-export const TAG_INDEX_DDL = [
-  // 标签名唯一：同一时刻只能有一个未删除的同名标签（软删的不占位）。
-  // 老库里可能残存重名，ensureSchema 会先跑 mergeDuplicateTagNames 合并，再建索引。
-  "DROP INDEX IF EXISTS idx_tag_name;",
-  "CREATE UNIQUE INDEX IF NOT EXISTS uk_tag_name ON tag(name) WHERE deleted_at IS NULL;",
-  "CREATE INDEX IF NOT EXISTS idx_tag_updated_at ON tag(updated_at);",
-  "CREATE INDEX IF NOT EXISTS idx_tag_created_at ON tag(created_at);",
-  "CREATE INDEX IF NOT EXISTS idx_tag_mapping_tag ON tag_mapping(tag_id) WHERE deleted_at IS NULL;",
-  "CREATE INDEX IF NOT EXISTS idx_tag_mapping_item ON tag_mapping(item_type, item_id) WHERE deleted_at IS NULL;",
-  "CREATE INDEX IF NOT EXISTS idx_tag_mapping_created_at ON tag_mapping(created_at);",
-  "CREATE INDEX IF NOT EXISTS idx_tag_mapping_type_created ON tag_mapping(item_type, created_at);",
-  "CREATE UNIQUE INDEX IF NOT EXISTS uk_tag_mapping ON tag_mapping(tag_id, item_id, item_type) WHERE deleted_at IS NULL;",
-];
+/** 声明式表结构：建表、补列、索引都由此展开，供结构审计读取。 */
+export const SCHEMA_TABLES = TAG_SCHEMA;
+
+/** 兼容既有导出：由同一份声明生成（测试脚本会直接 exec）。 */
+export const TAG_TABLE_DDL = TAG_SCHEMA.map(createTableSql);
+export const TAG_INDEX_DDL = TAG_SCHEMA.flatMap(function (table) {
+  return table.indexes;
+});
 
 let lastTs = 0;
 let clockNow = null;
@@ -100,18 +128,13 @@ function quoteIdent(name) {
 }
 
 export function columnsOf(db, name) {
-  if (!tableExists(db, name)) return [];
-  try {
-    return db.prepare("PRAGMA table_info(" + quoteIdent(name) + ")").all().map(function (r) {
-      return String(r.name);
-    });
-  } catch {
-    return [];
-  }
+  return tableColumns(db, name).map(function (item) {
+    return item.name;
+  });
 }
 
 export function hasColumn(db, table, column) {
-  return columnsOf(db, table).indexOf(column) >= 0;
+  return sharedHasColumn(db, table, column);
 }
 
 export function tx(db, fn) {
@@ -128,23 +151,6 @@ export function tx(db, fn) {
     }
     throw e;
   }
-}
-
-export function logChange(db, table, rowId, op, payload, origin, ts) {
-  if (String(origin || "ui") === "sync") return;
-  let value = payload;
-  if (String(op) === "delete" && (value === undefined || value === null)) {
-    try {
-      const row = db.prepare("SELECT * FROM " + String(table) + " WHERE id=?").get(String(rowId));
-      if (row) value = row;
-    } catch (err) {
-      // 表不存在或列不匹配时仍记录墓碑时间和 id。
-    }
-  }
-  const p = value === undefined ? null : typeof value === "string" ? value : JSON.stringify(value);
-  db.prepare(
-    "INSERT INTO sync_change_log(table_name,row_id,op,payload,origin,updated_at) VALUES(?,?,?,?,?,?)",
-  ).run(String(table), String(rowId), String(op), p, String(origin || "ui"), Number(ts || now()));
 }
 
 export function formatTime(ms) {
@@ -169,6 +175,8 @@ export function rowTag(row) {
   return {
     id: String(row.id),
     name: String(row.name || ""),
+    color: String(row.color === null || row.color === undefined ? "" : row.color),
+    group: String(row.group_name === null || row.group_name === undefined ? "" : row.group_name),
     createTime: formatTime(row.created_at),
     updateTime: formatTime(row.updated_at),
     createdAt: Number(row.created_at || 0),
@@ -239,9 +247,7 @@ export function mergeDuplicateTagNames(db, log) {
   const ts = now();
   let merged = 0;
   const safeLog = function (table, id, op, payload) {
-    // 迁移发生在 setup 早期：sync_change_log 应由宿主建好；缺失时不阻断建索引。
     try {
-      logChange(db, table, id, op, payload, "migrate", ts);
     } catch {
       /* ignore */
     }
@@ -281,18 +287,12 @@ export function mergeDuplicateTagNames(db, log) {
 export function ensureSchema(db, log) {
   const logger = typeof log === "function" ? log : function () {};
   const plans = migrateV2(db, logger);
-  for (const sql of TAG_TABLE_DDL) db.exec(sql);
+  for (const table of TAG_SCHEMA) createTable(db, table);
   for (const plan of plans) copyV2Rows(db, plan, logger);
   try {
     mergeDuplicateTagNames(db, logger);
   } catch (e) {
     logger("tag addon: 重名标签合并失败（唯一索引可能建不起来）：" + String((e && e.message) || e));
   }
-  for (const sql of TAG_INDEX_DDL) {
-    try {
-      db.exec(sql);
-    } catch (e) {
-      logger("tag addon: 索引创建失败（可能旧数据重名）：" + String((e && e.message) || e));
-    }
-  }
+  for (const table of TAG_SCHEMA) ensureIndexes(db, table.name, table.indexes);
 }

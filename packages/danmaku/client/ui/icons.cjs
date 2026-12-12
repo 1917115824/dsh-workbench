@@ -4,10 +4,19 @@ var icons = require("../../../lib/icons.cjs");
 
 var set = icons.create("wbdm", {
   "arrow-down": require("lucide-react/icons/arrow-down").default,
+  "arrow-left": require("lucide-react/icons/arrow-left").default,
   "arrow-up": require("lucide-react/icons/arrow-up").default,
   "check": require("lucide-react/icons/check").default,
+  "chevron-down": require("lucide-react/icons/chevron-down").default,
+  "chevron-up": require("lucide-react/icons/chevron-up").default,
+  "copy": require("lucide-react/icons/copy").default,
   "database": require("lucide-react/icons/database").default,
   "eye": require("lucide-react/icons/eye").default,
+  "more-horizontal": require("lucide-react/icons/more-horizontal").default,
+  "search": require("lucide-react/icons/search").default,
+  "send": require("lucide-react/icons/send").default,
+  "sliders-horizontal": require("lucide-react/icons/sliders-horizontal").default,
+  "upload": require("lucide-react/icons/upload").default,
   "list": require("lucide-react/icons/list").default,
   "megaphone": require("lucide-react/icons/megaphone").default,
   "monitor": require("lucide-react/icons/monitor").default,
@@ -21,4 +30,4 @@ var set = icons.create("wbdm", {
   "x": require("lucide-react/icons/x").default,
 });
 
-module.exports = { ICONS: set.ICONS, Icon: set.Icon };
+module.exports = { ICONS: set.ICONS, Icon: set.Icon, label: set.label };

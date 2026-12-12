@@ -4,67 +4,84 @@
  * 只依赖 api.db（node:sqlite DatabaseSync）。不 import 宿主模块。
  */
 
-import { TIMELINE_DDL } from "./timeline-schema.js";
-import { WORKSPACE_DDL } from "./workspace-schema.js";
+import { createTableSql, defineTable, ensureColumns, ensureTable, tableColumns, tableExists as sharedTableExists, hasColumn as sharedHasColumn } from "../../lib/backend/schema.js";
+import { TIMELINE_SCHEMA_TABLES } from "./timeline-schema.js";
+import { WORKSPACE_SCHEMA_TABLES } from "./workspace-schema.js";
+export { ensureColumns };
 export const TASK_TABLE = "task";
 export const NODE_TABLE = "task_node";
 
-export const TASK_DDL = [
-  "CREATE TABLE IF NOT EXISTS task (" +
-    "id TEXT PRIMARY KEY," +
-    "title TEXT NOT NULL," +
-    "description TEXT NOT NULL DEFAULT ''," +
-    "status TEXT NOT NULL DEFAULT '0'," +
-    "priority INTEGER NOT NULL DEFAULT 0," +
-    "difficulty REAL," +
-    "review TEXT NOT NULL DEFAULT ''," +
-    "table_id TEXT NOT NULL," +
-    "timeline_key TEXT," +
-    "restart_key TEXT," +
-    "publish_date TEXT NOT NULL," +
-    "target_date TEXT NOT NULL," +
-    "done_date TEXT," +
-    "shutdown_date TEXT," +
-    "dedupe_key TEXT," +
-    "created_at INTEGER NOT NULL," +
-    "updated_at INTEGER NOT NULL," +
-    "deleted_at INTEGER," +
-    "rev INTEGER NOT NULL DEFAULT 1," +
-    "owner TEXT," +
-    "claimed_at INTEGER," +
-    "claim_token TEXT" +
-    ");",
-  "CREATE INDEX IF NOT EXISTS idx_task_table_id ON task(table_id);",
-  "CREATE INDEX IF NOT EXISTS idx_task_status ON task(status);",
-  "CREATE INDEX IF NOT EXISTS idx_task_updated_at ON task(updated_at);",
-  "CREATE INDEX IF NOT EXISTS idx_task_timeline ON task(timeline_key);",
-  "CREATE INDEX IF NOT EXISTS idx_task_restart ON task(restart_key);",
-  "CREATE INDEX IF NOT EXISTS idx_task_open ON task(status, target_date) WHERE deleted_at IS NULL;",
-  "CREATE INDEX IF NOT EXISTS idx_task_dedupe ON task(dedupe_key) WHERE dedupe_key IS NOT NULL;",
-  "CREATE INDEX IF NOT EXISTS idx_task_created_at ON task(created_at);",
-  "CREATE INDEX IF NOT EXISTS idx_task_done_date ON task(done_date);",
-];
+/** 任务表声明：createSchema、旧库补列、索引都由这份声明展开。 */
+export const TASK_TABLE_DEF = defineTable({
+  name: TASK_TABLE,
+  columns: [
+    { name: "id", type: "TEXT", primaryKey: true },
+    { name: "title", type: "TEXT", notNull: true },
+    { name: "description", type: "TEXT", notNull: true, default: "" },
+    { name: "status", type: "TEXT", notNull: true, default: "0" },
+    { name: "priority", type: "INTEGER", notNull: true, default: 0 },
+    { name: "difficulty", type: "REAL" },
+    { name: "review", type: "TEXT", notNull: true, default: "" },
+    { name: "table_id", type: "TEXT", notNull: true },
+    { name: "timeline_key", type: "TEXT" },
+    { name: "restart_key", type: "TEXT" },
+    { name: "publish_date", type: "TEXT", notNull: true },
+    { name: "target_date", type: "TEXT", notNull: true },
+    { name: "done_date", type: "TEXT" },
+    { name: "shutdown_date", type: "TEXT" },
+    { name: "dedupe_key", type: "TEXT" },
+    { name: "created_at", type: "INTEGER", notNull: true },
+    { name: "updated_at", type: "INTEGER", notNull: true },
+    { name: "deleted_at", type: "INTEGER" },
+    { name: "rev", type: "INTEGER", notNull: true, default: 1 },
+    { name: "owner", type: "TEXT" },
+    { name: "claimed_at", type: "INTEGER" },
+    { name: "claim_token", type: "TEXT" },
+  ],
+  indexes: [
+    "CREATE INDEX IF NOT EXISTS idx_task_table_id ON task(table_id);",
+    "CREATE INDEX IF NOT EXISTS idx_task_status ON task(status);",
+    "CREATE INDEX IF NOT EXISTS idx_task_updated_at ON task(updated_at);",
+    "CREATE INDEX IF NOT EXISTS idx_task_timeline ON task(timeline_key);",
+    "CREATE INDEX IF NOT EXISTS idx_task_restart ON task(restart_key);",
+    "CREATE INDEX IF NOT EXISTS idx_task_open ON task(status, target_date) WHERE deleted_at IS NULL;",
+    "CREATE INDEX IF NOT EXISTS idx_task_dedupe ON task(dedupe_key) WHERE dedupe_key IS NOT NULL;",
+    "CREATE INDEX IF NOT EXISTS idx_task_created_at ON task(created_at);",
+    "CREATE INDEX IF NOT EXISTS idx_task_done_date ON task(done_date);",
+  ],
+});
 
-export const NODE_DDL = [
-  "CREATE TABLE IF NOT EXISTS task_node (" +
-    "id TEXT PRIMARY KEY," +
-    "name TEXT NOT NULL," +
-    "description TEXT NOT NULL DEFAULT ''," +
-    "type TEXT NOT NULL," +
-    "parent_id TEXT NOT NULL DEFAULT '0'," +
-    "path TEXT NOT NULL," +
-    "sort INTEGER NOT NULL DEFAULT 0," +
-    "depth INTEGER NOT NULL DEFAULT 0," +
-    "created_at INTEGER NOT NULL," +
-    "updated_at INTEGER NOT NULL," +
-    "deleted_at INTEGER," +
-    "rev INTEGER NOT NULL DEFAULT 1" +
-    ");",
-  "CREATE INDEX IF NOT EXISTS idx_task_node_parent ON task_node(parent_id);",
-  "CREATE INDEX IF NOT EXISTS idx_task_node_path ON task_node(path);",
-  "CREATE INDEX IF NOT EXISTS idx_task_node_sort ON task_node(parent_id, sort);",
-  "CREATE INDEX IF NOT EXISTS idx_task_node_type ON task_node(type);",
-];
+/** 任务树节点表声明。 */
+export const NODE_TABLE_DEF = defineTable({
+  name: NODE_TABLE,
+  columns: [
+    { name: "id", type: "TEXT", primaryKey: true },
+    { name: "name", type: "TEXT", notNull: true },
+    { name: "description", type: "TEXT", notNull: true, default: "" },
+    { name: "type", type: "TEXT", notNull: true },
+    { name: "parent_id", type: "TEXT", notNull: true, default: "0" },
+    { name: "path", type: "TEXT", notNull: true },
+    { name: "sort", type: "INTEGER", notNull: true, default: 0 },
+    { name: "depth", type: "INTEGER", notNull: true, default: 0 },
+    { name: "created_at", type: "INTEGER", notNull: true },
+    { name: "updated_at", type: "INTEGER", notNull: true },
+    { name: "deleted_at", type: "INTEGER" },
+    { name: "rev", type: "INTEGER", notNull: true, default: 1 },
+  ],
+  indexes: [
+    "CREATE INDEX IF NOT EXISTS idx_task_node_parent ON task_node(parent_id);",
+    "CREATE INDEX IF NOT EXISTS idx_task_node_path ON task_node(path);",
+    "CREATE INDEX IF NOT EXISTS idx_task_node_sort ON task_node(parent_id, sort);",
+    "CREATE INDEX IF NOT EXISTS idx_task_node_type ON task_node(type);",
+  ],
+});
+
+/** 兼容既有导出：按「建表 → 该表索引」顺序展开。 */
+export const TASK_DDL = [createTableSql(TASK_TABLE_DEF)].concat(TASK_TABLE_DEF.indexes);
+export const NODE_DDL = [createTableSql(NODE_TABLE_DEF)].concat(NODE_TABLE_DEF.indexes);
+
+/** 任务模块全部表声明（含时间线、工作区），供结构审计读取。 */
+export const SCHEMA_TABLES = [TASK_TABLE_DEF, NODE_TABLE_DEF].concat(TIMELINE_SCHEMA_TABLES, WORKSPACE_SCHEMA_TABLES);
 
 let lastTs = 0;
 let clockNow = null;
@@ -147,11 +164,7 @@ export function timeMs(value, fallback) {
 }
 
 export function tableExists(db, name) {
-  try {
-    return !!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").get(String(name));
-  } catch {
-    return false;
-  }
+  return sharedTableExists(db, name);
 }
 
 export function quoteIdent(name) {
@@ -166,34 +179,101 @@ export function dropIndexesFor(db, table) {
 }
 
 export function columnsOf(db, name) {
-  if (!tableExists(db, name)) return [];
-  try {
-    return db.prepare("PRAGMA table_info(" + quoteIdent(name) + ")").all().map(function (r) {
-      return String(r.name);
-    });
-  } catch {
-    return [];
-  }
+  return tableColumns(db, name).map(function (item) {
+    return item.name;
+  });
 }
 
 export function hasColumn(db, table, column) {
-  return columnsOf(db, table).indexOf(column) >= 0;
+  return sharedHasColumn(db, table, column);
 }
 
+/**
+ * 本机 meta 记忆层：插件不再直连 host 的 meta 表，只经宿主在 setup 时注入的句柄读写，
+ * domain 由宿主固化成 wb-addon-tasks，跨域在结构上就不可能。
+ *
+ * 句柄按 db 实例登记（WeakMap）：正式运行只有一个库，但单测经常同时开好几个内存库互相灌数据，
+ * 全局单例会把标记写到别的库里。
+ *
+ * 单测/独立脚本里不一定有宿主，此时该库没有句柄：读返回 null、写告警一次后跳过，
+ * 让不关心迁移标记的测试照旧能跑；宿主运行时一定会注入。
+ */
+const metaHandles = new WeakMap();
+let metaWarned = false;
+
+export function bindMeta(db, handle) {
+  if (db && handle) metaHandles.set(db, handle);
+}
+
+function metaApi(db) {
+  const handle = db ? metaHandles.get(db) : null;
+  if (handle) return handle;
+  if (!metaWarned) {
+    metaWarned = true;
+    console.warn("[tasks] 宿主没有注入 meta 句柄：本机 meta 记忆（schema 版本、迁移标记）本次不落库");
+  }
+  return null;
+}
+
+/** 读一个插件态标记（数据来源是宿主 meta 句柄，不是这张库里的表）。 */
 export function metaGet(db, key) {
+  const api = metaApi(db);
+  if (!api) return null;
   try {
-    const row = db.prepare("SELECT v FROM meta WHERE k=?").get(String(key));
-    return row ? String(row.v) : null;
+    return api.get(String(key));
   } catch {
     return null;
   }
 }
 
+/** 写一个插件态标记（值统一字符串，JSON 由调用方自己序列化）。 */
 export function metaSet(db, key, value) {
-  db.prepare("INSERT INTO meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(String(key), String(value));
+  const api = metaApi(db);
+  if (!api) return;
+  api.set(String(key), String(value));
 }
 
+/** 列某前缀下的标记（键值对，按 key 升序）；该库没有句柄时返回空数组。 */
+export function metaListPrefix(db, prefix) {
+  const api = metaApi(db);
+  if (!api) return [];
+  return api.list(String(prefix)).map((row) => ({ k: row.key, v: row.v }));
+}
+
+/** 只在键不存在时写入（跨设备的迁移记录不能被后到的包覆盖）；返回是否真的写了。 */
+export function metaSetIfAbsent(db, key, value) {
+  const api = metaApi(db);
+  if (!api) return false;
+  const text = String(key);
+  if (api.get(text) !== null) return false;
+  api.set(text, String(value));
+  return true;
+}
+
+let savepointSeq = 0;
+
+/**
+ * 事务：顶层用 BEGIN IMMEDIATE；宿主迁移守卫已经在事务里时退到 SAVEPOINT。
+ * 迁移期 setup 被宿主单事务包住，内层再 BEGIN 会直接报
+ * 「cannot start a transaction within a transaction」，而运行期 action 仍需要真事务。
+ */
 export function tx(db, fn) {
+  if (db.isTransaction) {
+    const name = "wb_tasks_tx_" + ++savepointSeq;
+    db.exec("SAVEPOINT " + name);
+    try {
+      const result = fn();
+      db.exec("RELEASE " + name);
+      return result;
+    } catch (e) {
+      try {
+        db.exec("ROLLBACK TO " + name + "; RELEASE " + name);
+      } catch {
+        /* ignore rollback failure */
+      }
+      throw e;
+    }
+  }
   db.exec("BEGIN IMMEDIATE");
   try {
     const result = fn();
@@ -207,23 +287,6 @@ export function tx(db, fn) {
     }
     throw e;
   }
-}
-
-export function logChange(db, table, rowId, op, payload, origin, ts) {
-  if (String(origin || "ui") === "sync") return;
-  let value = payload;
-  if (String(op) === "delete" && (value === undefined || value === null)) {
-    try {
-      const row = db.prepare("SELECT * FROM " + String(table) + " WHERE id=?").get(String(rowId));
-      if (row) value = row;
-    } catch (err) {
-      // 表不存在或列不匹配时仍记录墓碑时间和 id。
-    }
-  }
-  const p = value === undefined ? null : typeof value === "string" ? value : JSON.stringify(value);
-  db.prepare(
-    "INSERT INTO sync_change_log(table_name,row_id,op,payload,origin,updated_at) VALUES(?,?,?,?,?,?)",
-  ).run(String(table), String(rowId), String(op), p, String(origin || "ui"), Number(ts || now()));
 }
 
 export function rowTask(row) {
@@ -368,10 +431,7 @@ export function insertNode(db, row) {
 }
 
 export function createSchema(db) {
-  for (const sql of TASK_DDL) db.exec(sql);
-  for (const sql of NODE_DDL) db.exec(sql);
-  for (const sql of TIMELINE_DDL) db.exec(sql);
-  for (const sql of WORKSPACE_DDL) db.exec(sql);
+  for (const table of SCHEMA_TABLES) ensureTable(db, table);
 }
 
 export function seedDefaultTree(db) {

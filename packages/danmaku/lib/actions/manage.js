@@ -213,7 +213,7 @@ export function registerManageActions(api, deps) {
       properties: {
         body: { type: "string", description: "弹幕内容，空白折叠，最长 100 字" },
         tone: { type: "string", enum: TONES, description: "颜色主题，默认 normal" },
-        card: { type: "boolean", description: "是否带卡片背景，默认 true；false 时只显示文字" },
+        card: { type: "boolean", description: "背景开关：true = 带卡片背景，false = 只留文字；这只是外观项，不构成弹幕类型，默认 true" },
         fontSize: { type: "integer", minimum: 10, maximum: 48, description: "字号像素；省略或 null = 跟随全局" },
         speed: { type: "integer", minimum: 30, maximum: 800, description: "滚动速度 px/s；省略或 null = 跟随全局" },
         opacity: { type: "number", minimum: 0.15, maximum: 1, description: "不透明度；省略或 null = 跟随全局" },
@@ -242,7 +242,7 @@ export function registerManageActions(api, deps) {
         id: { type: "string", description: "弹幕 id" },
         body: { type: "string", description: "新内容，最长 100 字" },
         tone: { type: "string", enum: TONES, description: "颜色主题" },
-        card: { type: "boolean", description: "是否带卡片背景" },
+        card: { type: "boolean", description: "背景开关：是否带卡片背景（关掉只留文字）" },
         enabled: { type: "boolean", description: "是否参与轮播" },
         fontSize: { type: "integer", minimum: 10, maximum: 48, description: "字号像素；null = 跟随全局" },
         speed: { type: "integer", minimum: 30, maximum: 800, description: "滚动速度 px/s；null = 跟随全局" },

@@ -9,7 +9,7 @@
  * 标签，否则老任务会集体变成未打标签。迁移用 meta 标记，只跑一次。
  */
 
-import { idOf, newId, logChange, tableExists, metaGet, metaSet, tx } from "../db/db.js";
+import { idOf, newId, tableExists, metaGet, metaSet, tx } from "../db/db.js";
 import { TAG_SOURCE, TAG_SOURCE_OWNER, TAG_SOURCE_TITLE, ensureTagSource, withTagSource } from "./source.js";
 
 export const TAG_ITEM_TYPE = "task";
@@ -109,9 +109,6 @@ export function ensureTagIdByName(db, name, ts, origin) {
     if (again) return String(again.id);
     throw e;
   }
-  logChange(db, "tag", id, "create", {
-    id: id, name: name, created_at: ts, updated_at: ts, deleted_at: null, rev: 1,
-  }, origin, ts);
   return id;
 }
 
@@ -133,7 +130,6 @@ function writeTaskTags(db, taskId, tagIds, ts, origin) {
   for (const m of current) {
     if (wanted.has(String(m.tag_id))) continue;
     db.prepare("UPDATE tag_mapping SET deleted_at=?, updated_at=?, rev=rev+1 WHERE id=?").run(ts, ts, String(m.id));
-    logChange(db, "tag_mapping", String(m.id), "delete", null, origin, ts);
   }
   for (const tagId of tagIds) {
     if (byTag.has(String(tagId))) continue;
@@ -142,20 +138,12 @@ function writeTaskTags(db, taskId, tagIds, ts, origin) {
     ).get(TAG_ITEM_TYPE, String(taskId), String(tagId));
     if (deleted) {
       db.prepare("UPDATE tag_mapping SET deleted_at=NULL, updated_at=?, rev=rev+1 WHERE id=?").run(ts, String(deleted.id));
-      logChange(db, "tag_mapping", String(deleted.id), "upsert", {
-        id: String(deleted.id), tag_id: String(tagId), item_id: String(taskId), item_type: TAG_ITEM_TYPE,
-        updated_at: ts, deleted_at: null, rev: Number(deleted.rev) + 1,
-      }, origin, ts);
       continue;
     }
     const id = newId();
     db.prepare(
       "INSERT INTO tag_mapping(id,tag_id,item_id,item_type,created_at,updated_at,deleted_at,rev) VALUES(?,?,?,?,?,?,?,?)",
     ).run(id, String(tagId), String(taskId), TAG_ITEM_TYPE, ts, ts, null, 1);
-    logChange(db, "tag_mapping", id, "create", {
-      id: id, tag_id: String(tagId), item_id: String(taskId), item_type: TAG_ITEM_TYPE,
-      created_at: ts, updated_at: ts, deleted_at: null, rev: 1,
-    }, origin, ts);
   }
 }
 
@@ -207,13 +195,8 @@ function writeTaskTagByName(db, taskId, name, ts, origin) {
   db.prepare(
     "INSERT INTO tag_mapping(id,tag_id,item_id,item_type,created_at,updated_at,deleted_at,rev) VALUES(?,?,?,?,?,?,?,?)",
   ).run(id, String(tagId), String(taskId), TAG_ITEM_TYPE, ts, ts, null, 1);
-  logChange(db, "tag_mapping", id, "create", {
-    id: id, tag_id: String(tagId), item_id: String(taskId), item_type: TAG_ITEM_TYPE,
-    created_at: ts, updated_at: ts, deleted_at: null, rev: 1,
-  }, origin, ts);
   return true;
 }
-
 
 /**
  * 启动时幂等登记本域来源（`tag_mapping.item_type='task'`）。
@@ -358,10 +341,6 @@ export function migrateLegacyTypes(db, api, origin) {
         db.prepare(
           "INSERT INTO tag_mapping(id,tag_id,item_id,item_type,created_at,updated_at,deleted_at,rev) VALUES(?,?,?,?,?,?,?,?)",
         ).run(id, String(tag.id), String(taskId), TAG_ITEM_TYPE, ts, ts, null, 1);
-        logChange(db, "tag_mapping", id, "create", {
-          id: id, tag_id: String(tag.id), item_id: String(taskId), item_type: TAG_ITEM_TYPE,
-          created_at: ts, updated_at: ts, deleted_at: null, rev: 1,
-        }, origin || "migrate", ts);
         mappings += 1;
       }
     }

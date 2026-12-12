@@ -21,18 +21,18 @@ var KIND_LABEL = {
     password: "密码",
     phone: "手机号",
     id_card: "身份证号",
-    token: "Token",
+    token: "Token | Key",
     app_password: "授权码",
-    api_key: "API Key",
+    text: "文本",
     other: "其它",
 };
 var KIND_LABEL_EN = {
     password: "Password",
     phone: "Phone",
     id_card: "ID card",
-    token: "Token",
+    token: "Token | Key",
     app_password: "App password",
-    api_key: "API key",
+    text: "Text",
     other: "Other",
 };
 

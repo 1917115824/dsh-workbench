@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { metaSet } from '../db/db.js';
+import { metaListPrefix, metaSet } from '../db/db.js';
 import { taskTransaction } from '../task/write/task-transaction.js';
 import { timelineError, timelineChange } from './timeline-store.js';
 // The same pure classifier drives preview and apply. No startup backfill.
@@ -13,7 +13,7 @@ export function classifyTimelineHistory(rows) {
   return {invalid,groups:[...groups].map(([key,members])=>({key,members,classification:members.length===1&&String(members[0].id)===key?'ambiguousSelfId':'legacyGrouped',restartOnlyCandidate:members.length>1&&new Set(members.map(r=>r.restart_key)).size===1}))};
 }
 function syncReviewCandidates(db) {
-  return db.prepare("SELECT k,v FROM meta WHERE substr(k,1,?)=? ORDER BY k").all('task_timeline_migration:sync-candidate:'.length,'task_timeline_migration:sync-candidate:').map(row=>{
+  return metaListPrefix(db,'task_timeline_migration:sync-candidate:').map(row=>{
     try {
       const value=JSON.parse(row.v);
       if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid candidate');

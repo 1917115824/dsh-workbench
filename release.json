@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T06:45:29.628Z",
+  "generatedAt": "2026-12-12T12:20:26.372Z",
   "packages": [
     "host",
     "tasks",
@@ -9,69 +9,74 @@
     "message",
     "vault",
     "connector",
-    "automation",
     "contacts",
     "calendar",
     "salary",
     "mail",
-    "danmaku"
+    "devtools",
+    "danmaku",
+    "automation"
   ],
   "host": {
     "name": "dsh-workbench-host",
-    "version": "0.9.1"
+    "version": "0.36.1"
   },
   "addons": {
     "tasks": {
       "name": "dsh-workbench-tasks",
-      "version": "5.2.42"
+      "version": "5.20.4"
     },
     "tags": {
       "name": "dsh-workbench-tags",
-      "version": "1.7.8"
+      "version": "1.10.15"
     },
     "sites": {
       "name": "dsh-workbench-sites",
-      "version": "1.12.13"
+      "version": "1.23.3"
     },
     "storage": {
       "name": "dsh-workbench-storage",
-      "version": "1.5.15"
+      "version": "1.8.1"
     },
     "message": {
       "name": "dsh-workbench-message",
-      "version": "0.1.10"
+      "version": "0.6.2"
     },
     "vault": {
       "name": "dsh-workbench-vault",
-      "version": "0.4.4"
+      "version": "0.10.7"
     },
     "connector": {
       "name": "dsh-workbench-connector",
-      "version": "0.1.8"
-    },
-    "automation": {
-      "name": "dsh-workbench-automation",
-      "version": "0.4.5"
+      "version": "0.1.28"
     },
     "contacts": {
       "name": "dsh-workbench-contacts",
-      "version": "0.1.7"
+      "version": "0.1.30"
     },
     "calendar": {
       "name": "dsh-workbench-calendar",
-      "version": "0.1.8"
+      "version": "0.1.30"
     },
     "salary": {
       "name": "dsh-workbench-salary",
-      "version": "0.4.6"
+      "version": "0.5.1"
     },
     "mail": {
       "name": "dsh-workbench-mail",
-      "version": "0.6.2"
+      "version": "0.16.3"
+    },
+    "devtools": {
+      "name": "dsh-workbench-devtools",
+      "version": "0.5.1"
     },
     "danmaku": {
       "name": "dsh-workbench-danmaku",
-      "version": "0.2.7"
+      "version": "0.4.18"
+    },
+    "automation": {
+      "name": "dsh-workbench-automation",
+      "version": "0.5.3"
     }
   }
 }

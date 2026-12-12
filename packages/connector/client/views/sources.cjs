@@ -1,4 +1,5 @@
 "use strict";
+var DS = require("../../../lib/dropdown-select.cjs");
 var React = require("react");
 var C = require("../ui/common.cjs");
 // 数字项统一使用共享数字输入控件（输入自由、失焦校验、非法红字不提交）。
@@ -54,7 +55,7 @@ function SourceForm(props) {
         h("div", { className: "wbc-head" }, h("strong", null, f.id ? "编辑来源" : "新建来源"), h(C.Btn, { h: h, onClick: function () { props.onCancel(); } }, "取消")),
         h("div", { className: "wbc-form" },
           h(C.Field, { h: h, label: "名称" }, h("input", { value: f.name, maxLength: 80, onChange: function (e) { setField("name", e.target.value); }, placeholder: "例如：少数派 RSS" })),
-          h(C.Field, { h: h, label: "类型" }, h("select", { value: f.driver, onChange: function (e) {
+          h(C.Field, { h: h, label: "类型" }, h(DS.Select, { value: f.driver, onChange: function (e) {
             var nd = driver(e.target.value);
             setField("driver", e.target.value);
             setField("config", defaults(nd));
@@ -74,14 +75,14 @@ function SourceForm(props) {
             onDraft: markBad("scheduleSec"),
             onValidChange: markBad("scheduleSec"),
           })),
-          h(C.Field, { h: h, label: "新内容投递" }, h("select", { value: f.sink, onChange: function (e) { setField("sink", e.target.value); } }, h("option", { value: "message" }, "消息域"), h("option", { value: "none" }, "只入库不投递"))),
-          h(C.Field, { h: h, label: "启用" }, h("select", { value: f.enabled ? "1" : "0", onChange: function (e) { setField("enabled", e.target.value === "1"); } }, h("option", { value: "1" }, "启用"), h("option", { value: "0" }, "停用"))),
-          h(C.Field, { h: h, label: "凭据" }, h("select", { value: f.secretId || "", onChange: function (e) { setField("secretId", e.target.value); } }, h("option", { value: "" }, "不绑定"), secrets.map(function (x) { return h("option", { key: x.id, value: x.id }, x.name + " (" + x.kind + ")"); })))
+          h(C.Field, { h: h, label: "新内容投递" }, h(DS.Select, { value: f.sink, onChange: function (e) { setField("sink", e.target.value); } }, h("option", { value: "message" }, "消息域"), h("option", { value: "none" }, "只入库不投递"))),
+          h(C.Field, { h: h, label: "启用" }, h(DS.Select, { value: f.enabled ? "1" : "0", onChange: function (e) { setField("enabled", e.target.value === "1"); } }, h("option", { value: "1" }, "启用"), h("option", { value: "0" }, "停用"))),
+          h(C.Field, { h: h, label: "凭据" }, h(DS.Select, { value: f.secretId || "", onChange: function (e) { setField("secretId", e.target.value); } }, h("option", { value: "" }, "不绑定"), secrets.map(function (x) { return h("option", { key: x.id, value: x.id }, x.name + " (" + x.kind + ")"); })))
         ),
         d ? h("div", { className: "wbc-form", style: { marginTop: "10px" } }, (d.configFields || []).map(function (cf) {
           var val = f.config[cf.name] === undefined ? "" : f.config[cf.name];
-          if (cf.type === "select") return h(C.Field, { h: h, key: cf.name, label: cf.label || cf.name, hint: cf.placeholder || "" }, h("select", { value: val || (cf.default || ""), onChange: function (e) { setConfig(cf.name, e.target.value); } }, (cf.options || []).map(function (op) { return h("option", { key: op, value: op }, op); })));
-          if (cf.type === "boolean") return h(C.Field, { h: h, key: cf.name, label: cf.label || cf.name }, h("select", { value: val ? "1" : "0", onChange: function (e) { setConfig(cf.name, e.target.value === "1", "boolean"); } }, h("option", { value: "1" }, "是"), h("option", { value: "0" }, "否")));
+          if (cf.type === "select") return h(C.Field, { h: h, key: cf.name, label: cf.label || cf.name, hint: cf.placeholder || "" }, h(DS.Select, { value: val || (cf.default || ""), onChange: function (e) { setConfig(cf.name, e.target.value); } }, (cf.options || []).map(function (op) { return h("option", { key: op, value: op }, op); })));
+          if (cf.type === "boolean") return h(C.Field, { h: h, key: cf.name, label: cf.label || cf.name }, h(DS.Select, { value: val ? "1" : "0", onChange: function (e) { setConfig(cf.name, e.target.value === "1", "boolean"); } }, h("option", { value: "1" }, "是"), h("option", { value: "0" }, "否")));
           if (cf.type === "number") return h(C.Field, { h: h, key: cf.name, label: cf.label || cf.name, hint: cf.placeholder || "" }, h(NF.NumberField, {
             h: h,
             value: val,
@@ -171,7 +172,7 @@ module.exports = function SourcesView(props) {
           h("div", { className: "wbc-sub" }, "下次：", st.nextRunAt ? C.fmtTime(st.nextRunAt, lang) : "—"),
           h("div", { className: "wbc-sub" }, "失败次数：", st.failCount || 0),
           st.lastError ? h("div", { className: "wbc-sub" }, "错误：", st.lastError) : null),
-        h("div", { className: "wbc-row", style: { marginTop: "8px" } }, h("span", { className: "wbc-sub" }, "凭据"), h("select", { value: bindS[0][src.id] !== undefined ? bindS[0][src.id] : (st.secretId || ""), onChange: function (e) { var n = Object.assign({}, bindS[0]); n[src.id] = e.target.value; bindS[1](n); } }, h("option", { value: "" }, "不绑定"), secrets.map(function (x) { return h("option", { key: x.id, value: x.id }, x.name); })), h(C.Btn, { h: h, onClick: function () { bind(src); }, disabled: busyS[0] }, "保存绑定")),
+        h("div", { className: "wbc-row", style: { marginTop: "8px" } }, h("span", { className: "wbc-sub" }, "凭据"), h(DS.Select, { value: bindS[0][src.id] !== undefined ? bindS[0][src.id] : (st.secretId || ""), onChange: function (e) { var n = Object.assign({}, bindS[0]); n[src.id] = e.target.value; bindS[1](n); } }, h("option", { value: "" }, "不绑定"), secrets.map(function (x) { return h("option", { key: x.id, value: x.id }, x.name); })), h(C.Btn, { h: h, onClick: function () { bind(src); }, disabled: busyS[0] }, "保存绑定")),
         h(C.Json, { h: h, value: src.config })
       );
     })

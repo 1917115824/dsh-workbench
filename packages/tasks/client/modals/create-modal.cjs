@@ -1,3 +1,4 @@
+var DS = require("../../../lib/dropdown-select.cjs");
 // 创建/重启表单独立模块；宿主相关工具由入口注入，避免循环依赖。
 // 版式走共享分阶段外壳（lib/staged-dialog.cjs + lib/stepper.cjs）：
 // 内容（含计划字段）→ 标签 → 任务表 → 时间线 → 工作区，
@@ -160,7 +161,7 @@ module.exports = function createModal(deps) {
           h2("textarea", { className: "wbt-textarea", rows: 3, value: form.description, onChange: function (e) { set("description", e.target.value); } })),
         source === "2" ? h2("div", { className: "wbt-mhint full" }, t.restartPriorityHint) : null,
         h2("label", { className: "wbt-field" }, h2("span", null, t.status),
-          h2("select", { className: "wbt-select", value: source === "2" ? "0" : form.status, disabled: source === "2", onChange: function (e) { set("status", e.target.value); } },
+          h2(DS.Select, { className: "wbt-select", value: source === "2" ? "0" : form.status, disabled: source === "2", onChange: function (e) { set("status", e.target.value); } },
             h2("option", { value: "0" }, "已开启"), h2("option", { value: "2" }, "已完成"), h2("option", { value: "1" }, "已关闭"))),
         h2("div", { className: "wbt-field" }, h2("span", { className: "wbt-field-label" }, t.priority + "（1–10）"),
           h2(NF.NumberField, { h: h2, lang: props.lang, value: form.priority, min: 1, max: 10, integer: true, disabled: !active, hint: false, ariaLabel: t.priority,

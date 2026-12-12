@@ -15,6 +15,7 @@ export const TIMELINE_STATS_SCOPE = {
   membership: "归属以 task_timeline_link 有效关联判定，不看 task.timeline_key 兼容列",
   activity: "lastActivityDate 取发布/完成/关闭日与创建/修改本地日的最大日期，计划 targetDate 不算活动",
   overdue: "overdueCount = status=0 且 targetDate 早于今天",
+  limits: "排行按任务数降序取前 topLimit（默认 20，上限 100），逾期清单独立取前 20 且按逾期任务数降序，两者互不影响",
   empty: "空线指存活且有效任务数为 0 的时间线（含尚未添加任务、成员被移出/删除/重启）",
   trend: "趋势按日期范围统计范围内事件；存量指标不随范围变化，范围内没有任务不等于空线",
 };
@@ -34,6 +35,12 @@ function intArg(value, fallback, min, max, name) {
   if (!Number.isInteger(n) || n < min || n > max) throw new Error(name + " 必须是 " + min + ".." + max + " 的整数");
   return n;
 }
+
+// 排行与逾期各自有上限：排行由调用方传 topLimit，逾期固定 20 条。
+// 两者共用一个上限会让「把排行收窄到 10 条」意外砍掉逾期清单，属于口径串味。
+export const DEFAULT_TOP_LIMIT = 20;
+export const TOP_LIMIT_MAX = 100;
+export const OVERDUE_LIMIT = 20;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function dateArg(value, name) {
@@ -67,6 +74,23 @@ function distributionOf(lines) {
   return DISTRIBUTION.map((bin) => ({ key: bin.key, label: bin.label, count: counts.get(bin.key) }));
 }
 
+// 逾期清单：按逾期任务数降序、再按任务数降序，固定取前 OVERDUE_LIMIT 条。
+// 与排行上限解耦，避免排行收窄时逾期清单被一起砍掉，也让 lineCount 与 truncated 可核对。
+function overdueOf(lines) {
+  const overdue = lines.filter((line) => line.overdueCount > 0).sort((left, right) => (
+    right.overdueCount - left.overdueCount || right.taskCount - left.taskCount
+      || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
+  ));
+  return {
+    limit: OVERDUE_LIMIT,
+    lines: overdue.slice(0, OVERDUE_LIMIT),
+    returned: Math.min(overdue.length, OVERDUE_LIMIT),
+    lineCount: overdue.length,
+    truncated: overdue.length > OVERDUE_LIMIT,
+    taskCount: lines.reduce((sum, line) => sum + line.overdueCount, 0),
+  };
+}
+
 function trendOf(db, range) {
   const inRange = "substr(?,1,10) BETWEEN ? AND ?";
   const newTimelines = Number(db.prepare(
@@ -83,7 +107,7 @@ function trendOf(db, range) {
 }
 
 export function timelineStats(db, args = {}) {
-  const topLimit = intArg(args.topLimit, 100, 1, 100, "topLimit");
+  const topLimit = intArg(args.topLimit, DEFAULT_TOP_LIMIT, 1, TOP_LIMIT_MAX, "topLimit");
   const range = rangeArgs(args);
   const today = todayStr();
   const totalsRow = db.prepare(
@@ -129,13 +153,9 @@ export function timelineStats(db, args = {}) {
       assignedPlusUnassigned: totals.assignedTasks + totals.unassignedTasks === totals.tasks,
       linesPlusEmpty: totals.timelinesWithTasks + totals.emptyTimelines === totals.timelines,
     },
-    top: { limit: topLimit, returned: top.length, truncated: withTasks.length > top.length, records: top },
+    top: { limit: topLimit, total: withTasks.length, returned: top.length, truncated: withTasks.length > top.length, records: top },
     distribution: distributionOf(rows),
-    overdue: {
-      lines: rows.filter((line) => line.overdueCount > 0).slice(0, topLimit),
-      lineCount: rows.filter((line) => line.overdueCount > 0).length,
-      taskCount: rows.reduce((sum, line) => sum + line.overdueCount, 0),
-    },
+    overdue: overdueOf(rows),
     ...(range ? { trend: trendOf(db, range) } : {}),
   };
 }
@@ -158,11 +178,11 @@ export function renderTimelineStats(result) {
 
 export function registerTimelineStatsAction(api) {
   api.action("tasks.timelineStats", {
-    description: "只读时间线统计：当前存量 + 可选范围内趋势。" + TIMELINE_STATS_SCOPE.exclusion + "。" + TIMELINE_STATS_SCOPE.membership + "。返回 totals（时间线总数/有任务线/空线/空线占比/有效任务/已归属/未归属/覆盖率）、top（全量聚合后按任务数降序取前 topLimit，同数按 id 升序，含状态构成与完成率）、distribution（0/1/2–5/6–10/11–50/51+）、overdue（逾期行与合计）与 invariants（已归属+未归属=有效任务；有任务线+空线=时间线总数）。传 from/to（YYYY-MM-DD，同时提供、反序自动交换）时另返回 trend（范围内新增时间线、新增任务、完成任务）。" + TIMELINE_STATS_SCOPE.activity + "。",
+    description: "只读时间线统计：当前存量 + 可选范围内趋势。" + TIMELINE_STATS_SCOPE.exclusion + "。" + TIMELINE_STATS_SCOPE.membership + "。返回 totals（时间线总数/有任务线/空线/空线占比/有效任务/已归属/未归属/覆盖率）、top（total 为有任务的时间线总数，records 按任务数降序取前 topLimit（默认 20），同数按 id 升序，含状态构成与完成率）、distribution（0/1/2–5/6–10/11–50/51+）、overdue（逾期清单固定取前 20 条、按逾期任务数降序，另含 lineCount/taskCount/returned/truncated）与 invariants（已归属+未归属=有效任务；有任务线+空线=时间线总数）。传 from/to（YYYY-MM-DD，同时提供、反序自动交换）时另返回 trend（范围内新增时间线、新增任务、完成任务）。" + TIMELINE_STATS_SCOPE.activity + "。" + TIMELINE_STATS_SCOPE.limits + "。",
     input: {
       type: "object",
       properties: {
-        topLimit: { type: "integer", minimum: 1, maximum: 100, description: "排行条数，默认 100；只影响 top.records，不影响 totals 与 distribution" },
+        topLimit: { type: "integer", minimum: 1, maximum: TOP_LIMIT_MAX, description: "排行条数，默认 " + DEFAULT_TOP_LIMIT + "、上限 " + TOP_LIMIT_MAX + "；只影响 top.records，不影响 totals、distribution 与 overdue 清单" },
         from: { type: "string", description: "趋势起始日 YYYY-MM-DD，与 to 同时提供" },
         to: { type: "string", description: "趋势结束日 YYYY-MM-DD，与 from 同时提供" },
       },

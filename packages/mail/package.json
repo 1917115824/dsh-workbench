@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-mail",
-  "version": "0.6.2",
+  "version": "0.16.3",
   "description": "个人工作台邮件插件：安全 IMAP 收信、文件夹与已读同步、附件按需下载、草稿与 SMTP 回复转发",
   "type": "module",
   "main": "lib/index.js",
@@ -9,15 +9,16 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "wb": {
     "addon": {
       "id": "wb-addon-mail",
       "title": "邮件",
-      "version": "0.6.2",
-      "minShell": "0.8.4",
+      "version": "0.16.3",
+      "minShell": "0.13.0",
       "tables": [
         "mail_account",
         "mail_mailbox",
@@ -27,9 +28,7 @@
       "views": [
         "messages",
         "compose",
-        "accounts",
-        "data",
-        "actions"
+        "accounts"
       ],
       "toolActions": [
         "mail.status",
@@ -48,8 +47,6 @@
         "mail.messageMove",
         "mail.messageDelete",
         "mail.sync",
-        "mail.dataTables",
-        "mail.dataQuery",
         "mail.providerList",
         "mail.accountProbe",
         "mail.attachmentDownload",
@@ -63,8 +60,8 @@
     }
   },
   "dependencies": {
-    "dsh-workbench-vault": "^0.4.4",
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1",
+    "dsh-workbench-vault": "^0.10.7"
   },
   "dsh": {
     "bundle": {
@@ -77,7 +74,7 @@
       "platform": "web"
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "exports": {

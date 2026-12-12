@@ -1,7 +1,7 @@
 /** 节点无事务助手：调用者必须持有最外层 BEGIN IMMEDIATE，事件由调用者提交后发送。 */
 import limits from '../../shared/tree/limits.cjs';
 const { NAME_MAX } = limits;
-import { nodeMap, newId, now, insertNode, logChange } from '../db/db.js';
+import { nodeMap, newId, now, insertNode } from '../db/db.js';
 import { ownershipError, pathFromMap } from '../task/model/task-ownership-path.js';
 export function validateNodePlacement(db, parentId, name, excludeId = '') {
   const map = nodeMap(db), parent = map.get(String(parentId));
@@ -21,6 +21,6 @@ export function insertOwnedNode(db, parentId, name, type, description, origin) {
   const max = db.prepare('SELECT MAX(sort) AS m FROM task_node WHERE parent_id=? AND deleted_at IS NULL').get(String(parent.id));
   const parentChain = pathFromMap(parent.id, nodeMap(db)).pathSegments;
   const row = { id, name, description, type: String(type), parent_id: String(parent.id), path: '/' + parentChain.map(n => n.id).concat(id).join('/') + '/', sort: max.m == null ? 0 : Number(max.m)+1, depth: parentChain.length, created_at: ts, updated_at: ts, deleted_at: null, rev: 1 };
-  insertNode(db, row); logChange(db, 'task_node', id, 'create', row, origin, ts);
+  insertNode(db, row);
   return row;
 }

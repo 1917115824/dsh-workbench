@@ -9,7 +9,7 @@ var SecretField = require("../../../lib/secret-field.cjs");
 
 var providerCache = null;
 
-module.exports = function Accounts(props) {
+function useAccounts(props) {
   var h = props.h;
   var React = props.React;
   var api = props.api;
@@ -80,7 +80,26 @@ module.exports = function Accounts(props) {
   var editing = openS[0];
   var providers = tableS[0] || { providers: [] };
   var loading = load.loading || !tableS[0];
+  return {
+    h: h, React: React, api: api, lang: lang, C: C, load: load,
+    items: items, editing: editing, providers: providers, loading: loading,
+    setName: setNameS[0], test: testS[0], busy: busyS[0], msg: msgS[0],
+    setOpen: openS[1], close: close, refresh: refresh,
+    setMsg: msgS[1], setTest: testS[1], setBusy: busyS[1], setEditing: openS[1],
+    testAccount: test, removeAccount: remove,
+  };
+}
 
+function Accounts(props) {
+  var a = useAccounts(props);
+  var h = a.h, C = a.C, lang = a.lang, React = a.React, api = a.api;
+  var openS = [a.editing, a.setOpen];
+  var testS = [a.test, a.setTest];
+  var busyS = [a.busy, a.setBusy];
+  var msgS = [a.msg, a.setMsg];
+  var setNameS = [a.setName, null];
+  var load = a.load, items = a.items, editing = a.editing, providers = a.providers, loading = a.loading;
+  var close = a.close, refresh = a.refresh, test = a.testAccount, remove = a.removeAccount;
   return h(
     "div",
     { className: "wbml-page" },
@@ -123,6 +142,7 @@ module.exports = function Accounts(props) {
                 lang: lang,
                 account: a,
                 accountSetName: setNameS[0][a.accountSetId] || "",
+                isDefault: items[0] && items[0].id === a.id,
                 test: testS[0][a.id] || null,
                 busy: busyS[0] === a.id,
                 onEdit: function () { openS[1](a); },
@@ -133,3 +153,6 @@ module.exports = function Accounts(props) {
           ),
   );
 };
+
+module.exports = Accounts;
+module.exports.useAccounts = useAccounts;

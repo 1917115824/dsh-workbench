@@ -1,19 +1,29 @@
-import { actionErrorText } from "./action-output.js";
+import { installWorkbenchTools } from "../session/tool.js";
+import { createToolPolicy } from "../session/tool-policy.js";
 import { renderActionHelp, renderActionList, renderAuditList, renderAuditRecord, renderAuditStats } from "./action-render.js";
 import { createTaskTargets } from "./task-targets.js";
 import { createCapabilities } from "./capabilities.js";
 import { createOriginAccess } from "./origin-access.js";
 import { BUILTIN_ACTIONS } from "./builtin-actions.js";
-export function createActions({ domains, SHELL_VERSION, publicInfo, audit, clock, emit, db, search, extraMetaActions, }) {
+import { createHostDataActions } from "./host/host-data.js";
+import { createHostMetaActions } from "./host/host-meta.js";
+import { createHostEventActions } from "./host/host-events.js";
+import { createHostRoleActions } from "./host/host-roles.js";
+import { createArgsValidator } from "./validate-hook.js";
+export function createActions({ domains, SHELL_VERSION, publicInfo, audit, clock, emit, db, search, extraMetaActions, builtinAutomations, queueRef, sessionRoles, onHostPreferencesChanged, }) {
     /** 宿主内置的元 action 归属域（不参与备份，也不是业务插件）。 */
     const META_DOMAIN = "wb-shell";
+    const policy = createToolPolicy(sessionRoles);
     /** 允许来源开关（多选）：声明默认值 + 本机 meta 覆盖，同样只在本机生效。 */
     // 权限设置自身钉死为 ui：它改的是别人的权限数组，自己不能被改宽。
     const originAccess = createOriginAccess(db, { pinned: { "actions.setActionOrigins": ["ui"] } });
     /** 权限开关拦下的错误：都要进审计，且即使 action 属于「默认不记」的类别也不例外。 */
+    // ACTION_ROLE_DENIED 只作历史兼容保留：角色不再按 actions 拦动作，
+    // 现在角色侧只剩「版本失效」与「计划模式只读」两种拒绝，各有自己的 code。
     function isPolicyDenied(error) {
         const code = String(error?.code ?? "");
-        return code === "ACTION_AGENT_DISABLED" || code === "ACTION_UI_ONLY" || code === "ACTION_ORIGIN_DENIED";
+        return code === "ACTION_ROLE_DENIED" || code === "ACTION_ROLE_STALE" || code === "ACTION_PLAN_READ_ONLY"
+            || code === "ACTION_AGENT_DISABLED" || code === "ACTION_UI_ONLY" || code === "ACTION_ORIGIN_DENIED";
     }
     /** 来源不在允许集合里时的结构化错误：调用方据此知道自己是被权限挡下的，而不是参数错。 */
     function originDeniedError(action, origin, allowed) {
@@ -28,9 +38,15 @@ export function createActions({ domains, SHELL_VERSION, publicInfo, audit, clock
         error.code = "ACTION_UI_ONLY";
         return error;
     }
+    /**
+     * 旧名兼容：宿主自动化 action 由 automation.* 改名为 host.automation.*。
+     * 旧名不进 META_ACTIONS（否则会盖住插件自己的 automation.*），只在分发末尾兜底：
+     * 插件仍装着时旧名优先走插件域，插件没装时旧名回落到宿主的新名字。
+     */
+    const LEGACY_ACTION_ALIASES = new Map();
     /** agent 视角下某个 action 是否可见/可调：来源数组里必须有 agent（ui 恒看全量）。 */
     function agentVisible(name, def) {
-        return originAccess.allows(name, def, "agent");
+        return policy.allows(name) && originAccess.allows(name, def, "agent");
     }
     /** 分发前拦截：来源不在该 action 的允许集合里就拒绝（未知 action 仍走原来的报错）。 */
     function assertOriginAllowed(action, origin) {
@@ -104,7 +120,7 @@ export function createActions({ domains, SHELL_VERSION, publicInfo, audit, clock
         render: (result) => renderAuditStats(result),
     });
     META_ACTIONS.set("audit.prune", {
-        description: "按保留期清理旧审计（默认 90 天，可用 meta.audit.retentionDays 调整）。删除不可恢复，日常无需调用。",
+        description: "按保留期清理旧审计（默认 7 天，可用 meta.audit.retentionDays 调整）。删除不可恢复，日常无需调用。",
         input: {
             type: "object",
             properties: { retentionDays: { type: "number", description: "保留天数，1..3650；省略则用当前配置" } },
@@ -184,11 +200,20 @@ export function createActions({ domains, SHELL_VERSION, publicInfo, audit, clock
             (result.source === "meta" ? "本机覆盖" : "action 定义的默认值") +
             "）",
     });
-    /** 旧版 Workbench 顶层 schema 里的“通用字段”，多数 action 并不接受。 */
-    const TRAP_FIELDS = ["due_at", "note", "tags", "tagIds", "dirIds", "parentId", "deadline", "start_at", "assignee", "limit"];
-    const taskTargets = createTaskTargets(db, domains, invoke);
+    const taskTargets = createTaskTargets(db, domains, invoke, (name) => {
+        const found = findActionDef(name);
+        return !!found && agentVisible(name, found.def);
+    });
     META_ACTIONS.set("capabilities.setTaskTarget", taskTargets.setAction);
-    const { capabilityListMeta, renderCapabilityList, capabilityGetMeta, renderCapability } = createCapabilities({ domains, SHELL_VERSION, actionEntry, taskTargets, agentVisible });
+    const { capabilityListMeta, renderCapabilityList, capabilityGetMeta, renderCapability } = createCapabilities({
+        domains,
+        SHELL_VERSION,
+        actionEntry,
+        taskTargets,
+        agentVisible,
+        // 内置规则条数由自动化引擎提供（插件声明了多少条已生效规则）。
+        builtinCount: (domainId) => (typeof builtinAutomations === "function" ? builtinAutomations(domainId) : 0),
+    });
     function findActionDef(name) {
         const builtin = BUILTIN_ACTIONS.get(name);
         if (builtin)
@@ -393,11 +418,16 @@ export function createActions({ domains, SHELL_VERSION, publicInfo, audit, clock
             throw e;
         }
     }
+    // 入参校验：声明了 schema 的 action 在执行前过一遍（默认只告警，见 validate-args.ts）。
+    const assertArgsValid = createArgsValidator({ findActionDef, record: (entry) => audit.record(entry) });
     async function invokeAction(action, args, origin) {
         // 入口一处拦截：agent 调不到被本机关闭的 action（含永久锁死的开关自身）；
         // ui/sync/plugin 的语义完全不变。拦截失败同样会进 invoke() 的审计。
         // 来源白名单：只有 origins 里列出的来源能调（agent 的来源同时决定它能否看见该 action）。
+        if (origin === "agent")
+            policy.check(action);
         assertOriginAllowed(action, origin);
+        assertArgsValid(action, args, origin);
         if (action === "capabilities.list") {
             const result = await capabilityListMeta(args, origin);
             return { result, text: renderCapabilityList(result), domainId: META_DOMAIN };
@@ -430,134 +460,20 @@ export function createActions({ domains, SHELL_VERSION, publicInfo, audit, clock
             const def = rec.actions.get(action);
             if (!def)
                 continue;
-            const raw = await def.execute(args, {
+            const result = await def.execute(args, {
                 origin,
                 emit: (event, data) => emit("domain-event", { domainId: rec.def.id, event, data: data ?? null }),
             });
-            const result = decorateSchemaResult(action, raw, origin);
             return {
                 result,
                 text: def.render ? def.render(result) : JSON.stringify(result),
                 domainId: rec.def.id,
             };
         }
+        const alias = LEGACY_ACTION_ALIASES.get(action);
+        if (alias)
+            return invokeAction(alias, args, origin);
         throw new Error("没有业务插件注册 action：" + action);
-    }
-    /**
-     * 插件自己的 `<域>.actionSchema` 结果由宿主补齐来源权限：
-     * ui 看全量并带 origins（Action 页据此渲染多选），agent 只看到自己仍能调用的。
-     */
-    function decorateSchemaResult(action, result, origin) {
-        if (!/\.actionSchema$/.test(action))
-            return result;
-        if (!result || typeof result !== "object" || !Array.isArray(result.actions))
-            return result;
-        const found = findActionDef(action);
-        const rec = found && found.domainId !== META_DOMAIN ? domains.get(found.domainId) : null;
-        const actions = result.actions.map((entry) => {
-            const name = entry && typeof entry.name === "string" ? entry.name : "";
-            const def = name && rec ? (rec.actions.get(name) ?? META_ACTIONS.get(name)) : name ? META_ACTIONS.get(name) : null;
-            if (!name || !def)
-                return entry;
-            return { ...entry, ...actionOrigins(name, def) };
-        });
-        // 插件自己列的 schema 常常漏掉 actionSchema 自身等条目：宿主补全，UI 才能逐个配置开关。
-        if (origin !== "agent" && rec) {
-            const domainId = found ? found.domainId : rec.def.id;
-            const listed = new Set(actions.map((entry) => entry?.name));
-            for (const [name, def] of rec.actions) {
-                if (!listed.has(name))
-                    actions.push(actionEntry(name, domainId, def));
-            }
-        }
-        return {
-            ...result,
-            actions: origin === "agent"
-                ? actions.filter((entry) => !Array.isArray(entry.origins) || entry.origins.includes("agent"))
-                : actions,
-        };
-    }
-    function installTool(ctx) {
-        // ── Agent 工具：Workbench（单工具多 action，action 由已注册业务域动态提供）──
-        ctx.tools?.register({
-            name: "Workbench",
-            timeoutMs: 60_000,
-            description: "个人工作台。action 由已安装业务插件提供（tasks.* / taskNodes.* / tags.* / sites.* / siteTags.* / siteNodes.*），" +
-                "宿主另提供 capabilities.list / capabilities.get 查看各插件记录什么、任务归属显式配置及首选 action；capabilities.setTaskTarget 配置 domain→tableId。" +
-                "物品用 storage.create，开发工作用 tasks.create；创建任务前用 tasks.capabilities / tasks.resolveTable 明确目标，不能默认第一张表。" +
-                "actions.list / actions.help 用于自举：先 actions.list 看有哪些 action，再 actions.help 看真实字段。" +
-                "审计留痕可直接查 audit.list / audit.get / audit.stats（本机行为账本：谁在何时调了什么、成功与否，参数已脱敏）。" +
-                "入参统一放进 args；不要再按旧版顶层字段（due_at / tags / parentId 等）猜参数。" +
-                "被本机在 Action 页关闭 agent 访问的 action 不会出现在 actions.list 中，直接调用返回 ACTION_AGENT_DISABLED（界面仍可正常使用）；" +
-                "安装或卸载业务插件请使用 DSH 的插件管理，不在本工具里做。",
-            parameters: {
-                type: "object",
-                properties: {
-                    action: {
-                        type: "string",
-                        description: "action 名，如 capabilities.list / capabilities.get / actions.list / tasks.list / tasks.create / tags.create / sites.list",
-                    },
-                    args: {
-                        type: "object",
-                        description: "该 action 的入参对象；字段名与类型以 actions.help 的返回为准",
-                        additionalProperties: true,
-                    },
-                },
-                required: ["action"],
-                // 兼容旧调用：未放进 args 的顶层字段仍会被采纳（但会按 action 的真实 schema 校验并提示被忽略项）
-                additionalProperties: true,
-            },
-            output: {
-                schema: { type: "object", properties: { text: { type: "string" } } },
-                render: (_a, v) => [{ type: "text", text: v.text }],
-            },
-            execute: async (args) => {
-                const raw = String(args.action || "");
-                try {
-                    if (!raw)
-                        return { text: "错误：缺少 action（先调用 actions.list）" };
-                    // 兼容旧工具调用：无命名空间的 list/create/... 映射到 tasks.*
-                    const action = raw.indexOf(".") >= 0 ? raw : "tasks." + raw;
-                    const flat = { ...args };
-                    delete flat.action;
-                    const nested = flat.args;
-                    delete flat.args;
-                    const payload = {};
-                    if (nested && typeof nested === "object" && !Array.isArray(nested)) {
-                        Object.assign(payload, nested);
-                    }
-                    for (const [key, value] of Object.entries(flat)) {
-                        if (Object.prototype.hasOwnProperty.call(payload, key) && JSON.stringify(payload[key]) !== JSON.stringify(value)) {
-                            return { text: "错误：参数 " + key + " 同时出现在 args 和顶层且值不同，请只传一处" };
-                        }
-                        payload[key] = value;
-                    }
-                    // 旧版 Workbench schema 里有一批“看起来通用、实际没人接”的字段：若该 action 的
-                    // 真实 schema 不声明它们，就明确提示已忽略，而不是静默丢参。
-                    const known = new Set();
-                    const found = findActionDef(action);
-                    if (found)
-                        for (const key of Object.keys(actionParams(found.def).props))
-                            known.add(key);
-                    const ignored = [];
-                    for (const key of TRAP_FIELDS) {
-                        if (Object.prototype.hasOwnProperty.call(payload, key) && !known.has(key)) {
-                            ignored.push(key + "=" + JSON.stringify(payload[key]));
-                            delete payload[key];
-                        }
-                    }
-                    const r = await invoke(action, payload, "agent");
-                    const warning = ignored.length
-                        ? "⚠ " + action + " 不接受这些参数，已忽略：\n  " + ignored.join("\n  ") +
-                            "\n（真实字段名以 actions.help 为准）\n\n"
-                        : "";
-                    return { text: warning + r.text };
-                }
-                catch (e) {
-                    return { text: "错误：" + actionErrorText(e) };
-                }
-            },
-        });
     }
     /**
      * 只读 schema 快照：给 /workbench/api/schema 的 Action 页调试用。
@@ -597,10 +513,34 @@ export function createActions({ domains, SHELL_VERSION, publicInfo, audit, clock
             return result.items.map((x) => "[" + x.domainId + "] " + x.title + (x.snippet ? " — " + String(x.snippet).slice(0, 120) : "")).join("\n");
         },
     });
+    // 宿主自己的「数据」「配置」两个视图：与业务域同构，但挂在 wb-shell 元 action 下。
+    for (const [name, def] of createHostDataActions(db, { domains, onPreferencesChanged: onHostPreferencesChanged }))
+        META_ACTIONS.set(name, def);
+    // 本机 meta 记忆层：唯一的外部读写入口（读给 ui+agent，写只给 ui）。
+    for (const [name, def] of createHostMetaActions(db))
+        META_ACTIONS.set(name, def);
+    // 宿主「事件队列」页：读队列三张表 + 插件事件授权清单 + 重投/清理，重投后踢一次 drain。
+    for (const [name, def] of createHostEventActions(db, queueRef || { value: null }, domains)) {
+        META_ACTIONS.set(name, def);
+    }
+    // 宿主「角色」页与输入区选择器：把角色目录与会话绑定注册成 action，
+    // HTTP 的两个 handler 与这里调用同一份 sessionRoles 服务，落库与事件只有一份。
+    for (const [name, def] of createHostRoleActions(sessionRoles))
+        META_ACTIONS.set(name, def);
     META_ACTIONS.set("search.providers", {
         description: "列出已注册的跨域搜索提供者，供 UI 做域筛选。",
         input: { type: "object", properties: {}, additionalProperties: false },
         execute: () => ({ domains: search.list() }),
     });
+    // 宿主自动化 action 都在 host.automation.* 下：旧名 automation.* 作为兜底别名，
+    // 只在没有插件域注册同名 action 时生效（见 invokeAction 末尾）。
+    for (const name of META_ACTIONS.keys()) {
+        if (name.startsWith("host.automation."))
+            LEGACY_ACTION_ALIASES.set(name.slice("host.".length), name);
+    }
+    const installTool = (ctx) => {
+        ctx.inject?.(["planMode"], (scope) => policy.setPlan(scope.planMode));
+        installWorkbenchTools(ctx, { findActionDef, actionParams, invoke, policy });
+    };
     return { invoke, actionNames, installTool, schemaSnapshot };
 }

@@ -1,25 +1,14 @@
 import { setMembership } from "../../timeline/timeline-store.js";
 import { taskTransaction } from "./task-transaction.js";
-// 与 task-bulk 的循环引用只在调用期取值，顶层不求值。
-import {
-  now,
-  idOf,
-  todayStr,
-  tx,
-  logChange,
-  taskOut,
-  nodeMap,
-} from "../../db/db.js";
-// task-query 循环依赖仅在调用期读取 tasks 的函数/常量。
+// 行级 IO、notices 从 ../kernel.js 取，日期与取行助手来自 model/task-model.js。
+import { now, idOf, todayStr, tx, taskOut, nodeMap } from "../../db/db.js";
 import { listTasks } from "../read/task-query.js";
 import { todayActivity } from "../../stats/stats-today.js";
 import { csvCell } from "../read/task-view.js";
 import { bulkUpdate } from "./task-bulk.js";
-import {
-  tagsAvailable,
-  attachTags,
-} from "../../tagging/tagging.js";
-import { TAG_DOMAIN_NOTICE, withNotices, dateArg, getTask, saveTaskRow, emitChange, writeChange } from "../model/task-model.js";
+import { tagsAvailable, attachTags } from "../../tagging/tagging.js";
+import { TAG_DOMAIN_NOTICE, withNotices, saveTaskRow, emitChange, writeChange } from "../kernel.js";
+import { dateArg, getTask } from "../model/task-model.js";
 import { clearTaskWorkspaces, attachWorkspaces } from "../../workspace/workspace-store.js";
 import { updateTask } from "./task-update.js";
 export function selectedTasks(db, args) {
@@ -40,7 +29,6 @@ export function restartTasks(db, args) {
   const map = nodeMap(db);
   return rows.map(function (r) { return taskOut(r, map); });
 }
-
 
 export function migrateTasks(db, args, origin, api) {
   const result = bulkUpdate(db,{ids:args.ids,patch:{tableId:args.tableId},dryRun:args.dryRun},origin,api);
@@ -152,7 +140,6 @@ export function removeTask(db, args, origin, api, skipTx = false) {
   saveTaskRow(db, next);
   // 删除任务连带软删它的工作区关联，避免 link 变成指向已删任务的孤儿行。
   clearTaskWorkspaces(db, next.id, origin, api, ts);
-  logChange(db, "task", next.id, "delete", null, origin, ts);
   emitChange(api, next.id, "delete");
   return { ok: true, id: String(next.id) };
 }

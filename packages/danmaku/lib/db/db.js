@@ -1,33 +1,42 @@
 "use strict";
 // 弹幕库的表结构与基础工具（node:sqlite DatabaseSync）。
 
-export const DANMAKU_DDL = [
-  `CREATE TABLE IF NOT EXISTS danmaku (
-    id TEXT PRIMARY KEY,
-    body TEXT NOT NULL,
-    tone TEXT NOT NULL DEFAULT 'normal',
-    enabled INTEGER NOT NULL DEFAULT 1,
-    card INTEGER NOT NULL DEFAULT 1,
-    font_size INTEGER,
-    speed INTEGER,
-    opacity REAL,
-    font_weight INTEGER,
-    font_family TEXT,
-    band TEXT,
-    prefix TEXT,
-    chance INTEGER NOT NULL DEFAULT 1,
-    sort_order INTEGER NOT NULL DEFAULT 0,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    deleted_at INTEGER,
-    rev INTEGER NOT NULL DEFAULT 1
-  )`,
-];
+import { createTableSql, defineTable, ensureTable } from "../../lib/backend/schema.js";
 
-export const DANMAKU_INDEX_DDL = [
-  "CREATE INDEX IF NOT EXISTS idx_danmaku_live ON danmaku(deleted_at, sort_order, id)",
-  "CREATE UNIQUE INDEX IF NOT EXISTS idx_danmaku_body ON danmaku(body) WHERE deleted_at IS NULL",
-];
+const DANMAKU_TABLE = defineTable({
+  name: "danmaku",
+  columns: [
+    { name: "id", type: "TEXT", primaryKey: true },
+    { name: "body", type: "TEXT", notNull: true },
+    { name: "tone", type: "TEXT", notNull: true, default: "normal" },
+    { name: "enabled", type: "INTEGER", notNull: true, default: 1 },
+    { name: "card", type: "INTEGER", notNull: true, default: 1 },
+    { name: "font_size", type: "INTEGER" },
+    { name: "speed", type: "INTEGER" },
+    { name: "opacity", type: "REAL" },
+    { name: "font_weight", type: "INTEGER" },
+    { name: "font_family", type: "TEXT" },
+    { name: "band", type: "TEXT" },
+    { name: "prefix", type: "TEXT" },
+    { name: "chance", type: "INTEGER", notNull: true, default: 1 },
+    { name: "sort_order", type: "INTEGER", notNull: true, default: 0 },
+    { name: "created_at", type: "INTEGER", notNull: true },
+    { name: "updated_at", type: "INTEGER", notNull: true },
+    { name: "deleted_at", type: "INTEGER" },
+    { name: "rev", type: "INTEGER", notNull: true, default: 1 },
+  ],
+  indexes: [
+    "CREATE INDEX IF NOT EXISTS idx_danmaku_live ON danmaku(deleted_at, sort_order, id)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_danmaku_body ON danmaku(body) WHERE deleted_at IS NULL",
+  ],
+});
+
+/** 声明式表结构：建表、补列、索引都由此展开，供结构审计读取。 */
+export const SCHEMA_TABLES = [DANMAKU_TABLE];
+
+/** 兼容既有导出：由同一份声明生成（备份/同步脚本会直接 exec）。 */
+export const DANMAKU_DDL = [createTableSql(DANMAKU_TABLE)];
+export const DANMAKU_INDEX_DDL = DANMAKU_TABLE.indexes;
 
 let clock = null;
 let last = 0;
@@ -55,47 +64,34 @@ export function tableExists(db, name) {
   }
 }
 
-export function hasColumn(db, table, column) {
-  try {
-    return db.prepare(`PRAGMA table_info(${table})`).all().some((row) => row.name === column);
-  } catch (error) {
-    return false;
-  }
+export function ensureSchema(db) {
+  for (const table of SCHEMA_TABLES) ensureTable(db, table);
 }
 
-export function ensureSchema(db, log) {
-  for (const ddl of DANMAKU_DDL) db.exec(ddl);
-  // 每条弹幕可以有自己的外观与轮播参数；老库逐列补齐。
-  const extraColumns = [
-    "card INTEGER NOT NULL DEFAULT 1",
-    "font_size INTEGER",
-    "speed INTEGER",
-    "opacity REAL",
-    "font_weight INTEGER",
-    "font_family TEXT",
-    "band TEXT",
-    "prefix TEXT",
-    "chance INTEGER NOT NULL DEFAULT 1",
-  ];
-  for (const column of extraColumns) {
-    const name = column.split(" ")[0];
-    if (hasColumn(db, "danmaku", name)) continue;
-    try {
-      db.exec(`ALTER TABLE danmaku ADD COLUMN ${column}`);
-    } catch (error) {
-      if (log) log(`danmaku ${name} column skipped`, String((error && error.message) || error));
-    }
-  }
-  for (const ddl of DANMAKU_INDEX_DDL) {
-    try {
-      db.exec(ddl);
-    } catch (error) {
-      if (log) log("danmaku index skipped", String((error && error.message) || error));
-    }
-  }
-}
+let savepointSeq = 0;
 
+/**
+ * 事务：顶层用 BEGIN IMMEDIATE；宿主迁移守卫已经在事务里时退到 SAVEPOINT。
+ * 迁移期 setup 被宿主单事务包住，内层再 BEGIN 会直接报
+ * 「cannot start a transaction within a transaction」，而运行期 action 仍需要真事务。
+ */
 export function tx(db, fn) {
+  if (db.isTransaction) {
+    const name = "wb_danmaku_tx_" + ++savepointSeq;
+    db.exec("SAVEPOINT " + name);
+    try {
+      const value = fn();
+      db.exec("RELEASE " + name);
+      return value;
+    } catch (error) {
+      try {
+        db.exec("ROLLBACK TO " + name + "; RELEASE " + name);
+      } catch (rollbackError) {
+        /* 事务可能已结束 */
+      }
+      throw error;
+    }
+  }
   db.exec("BEGIN IMMEDIATE");
   try {
     const value = fn();

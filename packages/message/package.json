@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-message",
-  "version": "0.1.10",
+  "version": "0.6.2",
   "description": "个人工作台消息插件：统一消息发送入口、收件箱、未读统计与提示音",
   "type": "module",
   "main": "lib/index.js",
@@ -9,36 +9,31 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "wb": {
     "addon": {
       "id": "wb-addon-message",
       "title": "消息",
-      "description": "统一消息入口 + 统计/收件箱/配置/数据四个视图：子插件与 agent 都能发消息，带未读计数与提示音",
-      "version": "0.1.10",
-      "minShell": "0.8.0",
+      "description": "统一消息入口 + 统计/收件箱两个视图：子插件与 agent 都能发消息，带未读计数与提示音；配置项由宿主统一配置中心渲染",
+      "version": "0.6.2",
+      "minShell": "0.13.0",
       "tables": [
         "message"
       ],
       "views": [
         "stats",
-        "inbox",
-        "config",
-        "data",
-        "actions"
+        "inbox"
       ],
       "toolActions": [
         "message.send",
         "message.list",
         "message.unreadCount",
         "message.markRead",
-        "message.stats",
-        "message.configGet",
-        "message.configSet",
-        "message.configReset",
-        "message.dataTables",
-        "message.dataQuery"
+        "message.delete",
+        "message.markUnread",
+        "message.stats"
       ],
       "client": "lib/client.js"
     }
@@ -49,7 +44,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
@@ -62,7 +57,7 @@
       ]
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "license": "MIT",

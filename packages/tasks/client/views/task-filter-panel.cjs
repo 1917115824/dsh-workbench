@@ -3,15 +3,23 @@ var Icon = require("../ui/icons.cjs").Icon;
 var model = require("./task-filter-model.cjs"), DateFilter = require("../ui/date-filter.cjs").DateFilter;
 var WorkspaceFilter = require("../ui/workspacefilter.cjs");
 var NF = require("../../../lib/number-field.cjs");
+var disclosure = require("../../../lib/disclosure.cjs");
+// 组件只建一次：每次渲染都 createDisclosure 会换掉元素类型，<details> 会被当成新节点重挂，
+// 展开态在每次筛选变化时被重置。
+var disclosureCache = null;
+function folds(React) {
+  if (!disclosureCache) disclosureCache = disclosure.createDisclosure(React);
+  return disclosureCache;
+}
 module.exports = function renderFilterPanel(React, p) {
   var h = React.createElement, en = p.lang === "en", value = p.value;
+  var D = folds(React);
   var title = en ? "Filters" : "筛选";
   var labels = en ? {publish:"Publication range",done:"Completion range",shutdown:"Closure range",claimed:"Claim range",target:"Target range"} : {publish:"发布时间范围",done:"完成时间范围",shutdown:"关闭时间范围",claimed:"接取时间范围",target:"目标日期范围"};
   var options = [["all",en?"All":"全部"],["0",en?"Opened":"已开启"],["2",en?"Completed":"已完成"],["1",en?"Closed":"已关闭"],["3",en?"Restarted":"已重启"],["4",en?"Claimed":"已接取"]];
   // 快捷预设只是筛选值的组合；激活态从当前值推导，手动改任何条件都会自动熄灭。
-  var presetNames = en
-    ? {urgent:"Urgent (P8–10)",hard:"Hard (D4–5)",overdue:"Overdue",dueToday:"Due today",recentDone:"Done in 7 days",claimed:"Claimed"}
-    : {urgent:"紧急任务 P8–10",hard:"高难度 D4–5",overdue:"已逾期",dueToday:"今日到期",recentDone:"近 7 天完成",claimed:"已接取"};
+  // 名字表挂在导出函数上：窄屏 chips 行复用同一份，避免两处各写一套翻译后走样。
+  var presetNames = module.exports.presetNames(p.lang);
   var activePreset = model.activePreset(value);
   var unitId = p.id + "-unit";
   var units = en ? {priority:"0–10, higher is more urgent", difficulty:"0–5 in half steps, higher is harder"} : {priority:"0–10，越大越紧急", difficulty:"0–5，半档递增，越大越难"};
@@ -88,11 +96,21 @@ module.exports = function renderFilterPanel(React, p) {
       h("section",{className:"wbt-filter-group wbt-target-group","aria-label":labels.target},
         h("strong",null,labels.target),
         h(DateFilter,{lang:p.lang,kind:"target",value:value.target,onChange:function(next){setRange("target",next);}})),
+      // 发布时间/完成/关闭/接取四组默认折叠：它们很少同时用，全展开会把「状态 + 标签」
+      // 挤出首屏（窄屏整屏 sheet 里尤其明显）。已经填过的组保持展开，别把生效条件藏起来。
       model.groups.map(function(key){
-        return h("section",{key:key,className:"wbt-filter-group","aria-label":labels[key]},
-          h("strong",null,labels[key]),
+        var filled = !!(value[key] && (value[key].from || value[key].to));
+        return h(D.Disclosure,{key:key,className:"wbt-filter-group wbt-filter-fold","data-filter-group":key,
+          title:labels[key],defaultOpen:filled},
           h(DateFilter,{lang:p.lang,kind:key,value:value[key],onChange:function(next){setRange(key,next);}}));
       }),
       (value.done.from || value.done.to) && (value.shutdown.from || value.shutdown.to) ? h("div",{className:"wbt-mhint",role:"status"},en?"Completion and closure ranges require different statuses; their intersection is empty.":"完成与关闭范围要求不同状态，同时填写时交集为空。") : null,
       p.hint ? h("div",{className:"wbt-mhint",role:"status"},p.hint) : null));
+};
+
+/** 快捷预设的中英文名字表：宽档侧栏与窄屏 chips 行共用。 */
+module.exports.presetNames = function (lang) {
+  return lang === "en"
+    ? {urgent:"Urgent (P8–10)",hard:"Hard (D4–5)",overdue:"Overdue",dueToday:"Due today",recentDone:"Done in 7 days",claimed:"Claimed"}
+    : {urgent:"紧急任务 P8–10",hard:"高难度 D4–5",overdue:"已逾期",dueToday:"今日到期",recentDone:"近 7 天完成",claimed:"已接取"};
 };

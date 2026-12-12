@@ -18,8 +18,41 @@ function stableStringify(value) {
     return JSON.stringify(value);
 }
 export function writeConflict(db, tableName, rowId, kind, resolution, local, server, serverUpdatedAt, localUpdatedAt) {
+    // 冲突按业务实体唯一：同一个 (table_name,row_id) 只保留一行，后来的覆盖先前那条。
+    // 否则同一行每轮各写一条，冲突列表会被同一个业务实体刷屏（曾出现 882 个实体攒出 1.2 万行）。
+    // 先 UPDATE 再按需 INSERT：不依赖唯一索引也能收敛（老库的索引由 migrateLocalDb 补建）。
+    const localPayload = local ? JSON.stringify(local) : null;
+    const serverPayload = server ? JSON.stringify(server) : null;
+    const resolvedAt = monoNow();
+    const updated = db
+        .prepare("UPDATE conflict_shadow SET kind=?, resolution=?, local_payload=?, server_payload=?, " +
+        "server_updated_at=?, local_updated_at=?, resolved_at=? WHERE table_name=? AND row_id=?")
+        .run(kind, resolution, localPayload, serverPayload, serverUpdatedAt, localUpdatedAt, resolvedAt, tableName, rowId);
+    if (Number(updated.changes ?? 0) > 0)
+        return;
     db.prepare("INSERT INTO conflict_shadow(table_name,row_id,kind,resolution,local_payload,server_payload,server_updated_at,local_updated_at,resolved_at) " +
-        "VALUES(?,?,?,?,?,?,?,?,?)").run(tableName, rowId, kind, resolution, local ? JSON.stringify(local) : null, server ? JSON.stringify(server) : null, serverUpdatedAt, localUpdatedAt, monoNow());
+        "VALUES(?,?,?,?,?,?,?,?,?)").run(tableName, rowId, kind, resolution, localPayload, serverPayload, serverUpdatedAt, localUpdatedAt, resolvedAt);
+}
+/**
+ * 按同步轮次刷新留档：一轮同步结束后，把「这一轮没有重新判过」的旧记录删掉，
+ * 让面板只反映最近一次同步的结论，而不是从上线起只增不删。
+ *
+ * `tables` 只传本轮同步成功的表：失败的表保留上一条留档，避免排障线索被一起抹掉。
+ * `before` 必须是本轮开始时的**本地**毫秒时间（Date.now()），不能用校准后的时钟——
+ * `writeConflict` 里的 `resolved_at` 来自本机 `monoNow()`，两者同一时间基准才能比较。
+ * 返回删除条数。
+ */
+export function pruneStaleConflicts(db, tables, before) {
+    const names = tables
+        .map((name) => String(name ?? "").trim())
+        .filter((name) => name.length > 0);
+    if (!names.length)
+        return 0;
+    const holes = names.map(() => "?").join(",");
+    const result = db
+        .prepare(`DELETE FROM conflict_shadow WHERE resolved_at < ? AND table_name IN (${holes})`)
+        .run(Number(before) || 0, ...names);
+    return Number(result.changes ?? 0);
 }
 /**
  * 应用一条远端 upsert（pull 路径）：严格行级 LWW。
@@ -89,9 +122,6 @@ export function recordDeadLetter(db, tableName, rowId, op, payload, error) {
     db.exec("DELETE FROM sync_dead_letter WHERE id NOT IN (SELECT id FROM sync_dead_letter ORDER BY id DESC LIMIT 1000)");
 }
 /** 读取待推送的变更尾部（seq > afterSeq），按 seq 升序。 */
-export function pendingChanges(db, afterSeq, limit = 200) {
-    return db.prepare("SELECT * FROM sync_change_log WHERE seq>? ORDER BY seq ASC LIMIT ?").all(afterSeq, limit);
-}
 /** 记录已同步水位（数字；v1 兼容）。 */
 export function setSyncState(db, key, value) {
     setSyncStateText(db, key, String(value));

@@ -1,7 +1,7 @@
 {
   "name": "dsh-workbench-automation",
-  "version": "0.4.5",
-  "description": "个人工作台自动化：定时/域事件/手动触发白名单 action，含模板、条件、限频与运行记录",
+  "version": "0.5.3",
+  "description": "自动化兼容保留包：引擎自宿主 dsh-workbench-host 0.17.0 起已内化，本包既不提供独立能力也不插入任何插件行",
   "type": "module",
   "main": "lib/index.js",
   "files": [
@@ -9,80 +9,33 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
-  "license": "MIT",
-  "wb": {
-    "addon": {
-      "id": "wb-addon-automation",
-      "title": "自动化",
-      "version": "0.4.5",
-      "minShell": "0.8.0",
-      "tables": [
-        "automation_rule",
-        "automation_run",
-        "automation_meta"
-      ],
-      "views": [
-        "stats",
-        "rules",
-        "runs",
-        "config",
-        "data",
-        "actions"
-      ],
-      "toolActions": [
-        "automation.status",
-        "automation.ruleList",
-        "automation.ruleGet",
-        "automation.ruleCreate",
-        "automation.ruleUpdate",
-        "automation.ruleDelete",
-        "automation.ruleRun",
-        "automation.runList",
-        "automation.runGet",
-        "automation.stats",
-        "automation.configGet",
-        "automation.configSet",
-        "automation.actionOptions",
-        "automation.actionSchema",
-        "automation.dataTables",
-        "automation.dataQuery"
-      ],
-      "client": "lib/client.js"
-    }
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
-    "client": {
-      "inject": [
-        "dsh-workbench-host"
-      ],
-      "platform": "web"
-    },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
-  "exports": {
-    ".": "./lib/index.js",
-    "./client": "./lib/client.js",
-    "./package.json": "./package.json"
-  },
+  "license": "MIT",
   "author": "ityyq777",
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
     "automation",
-    "rules",
-    "cron",
-    "trigger"
+    "scheduler",
+    "compat"
   ],
   "repository": {
     "type": "git",

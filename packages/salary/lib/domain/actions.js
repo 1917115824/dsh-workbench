@@ -1,6 +1,5 @@
 /** 工资 action：读、写都允许 agent（用户口述后可直接落库）；数据页查询仅 UI。 */
 import { EMPLOYMENT_VALUES, MONEY_FIELDS } from "./model.js";
-import { COLUMNS } from "../db/db.js";
 
 const obj = (properties, required = []) => ({ type: "object", properties, required, additionalProperties: false });
 const str = (description) => ({ type: "string", description });
@@ -44,11 +43,7 @@ function amountsFrom(args) {
 const MONEY_SCHEMA = moneyProps(ALL_GROUPS);
 
 export function registerSalaryActions(api, salary) {
-  const defs = [];
-  const action = (name, def) => {
-    defs.push({ name, description: def.description, input: def.input });
-    api.action(name, def);
-  };
+  const action = (name, def) => api.action(name, def);
 
   action("salary.status", {
     description: "只读：工资记录数、最近一笔日期与实发、今年累计实发",
@@ -110,35 +105,4 @@ export function registerSalaryActions(api, salary) {
     input: obj({ id: str("工资记录 id") }, ["id"]),
     execute: (args) => salary.remove({ id: args.id }),
   });
-  action("salary.dataTables", {
-    description: "只读：工资域可浏览的表与列",
-    input: obj({}),
-    execute: () => ({
-      tables: [{
-        name: "salary_record",
-        columns: COLUMNS,
-      }],
-    }),
-  });
-  action("salary.dataQuery", {
-    origins: ["ui", "agent"],
-    originsDefault: ["ui"],
-    description: "只读：白名单表查询（仅 UI；limit ≤ 100）",
-    input: obj({ table: { type: "string", enum: ["salary_record"] }, limit: num("1–100，默认 20") }, ["table"]),
-    execute: (args, ctx) => {
-      if (ctx && ctx.origin && ctx.origin !== "ui" && ctx.origin !== "agent") throw new Error("该操作只允许在界面中执行");
-      return salary.dataQuery({ table: args.table, limit: args.limit });
-    },
-  });
-  action("salary.actionSchema", {
-    description: "只读：本插件注册的 action 清单",
-    input: obj({}),
-    execute: () => ({
-      shellVersion: api.shellVersion || "",
-      domains: [{ id: "wb-addon-salary", version: (api.addon && api.addon.version) || "0.4.0" }],
-      actions: defs.filter((d) => d.name !== "salary.actionSchema").map((d) => ({ ...d, domain: "wb-addon-salary", examples: [] })),
-    }),
-  });
-
-  return defs;
 }

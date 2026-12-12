@@ -4,7 +4,8 @@
  * 单独成文件是为了让 messages.cjs 只关心布局；配置读不到时这里兜默认值，
  * 保证列表与阅读区永远有可用取值。
  */
-var useConfig = require("./config.cjs").useConfig;
+// 配置统一从宿主配置中心读取，插件不再自带配置视图。
+var configClient = require("../../../lib/config-client.cjs");
 
 /** 与 lib/infra/config.js 的默认值保持一致。 */
 var PREFS = { "images.remote": true, "display.html": true, "read.autoSeen": true, "list.pageSize": 20, "display.mailTheme": "original" };
@@ -17,7 +18,7 @@ function clampPageSize(value) {
 
 /** 读配置并给出 { 配置项: 值 } + pageSize（已夹到 10–50）。 */
 function usePrefs(React, api) {
-  var cfg = useConfig(React, api, PREFS);
+  var cfg = configClient.useConfig(api, "wb-addon-mail", PREFS, React);
   var prefs = Object.assign({}, PREFS, cfg.values || {});
   prefs.pageSize = clampPageSize(prefs["list.pageSize"]);
   return prefs;

@@ -7,6 +7,7 @@
 
 import { ownershipError } from '../task/model/task-ownership-path.js';
 import { normalizeTimelineTask, normalizeTimelineLink, afterTimelineTask, afterTimelineLink, afterTimelineEntity } from '../timeline/timeline-sync.js';
+import { mergeRows, stableTs } from '../../lib/backend/lww.js';
 
 // 多设备同名不同 id 不自动合并；阻断同步收敛并交给用户用 id 消歧。
 function checkSiblingConflicts(rows) {
@@ -24,29 +25,11 @@ function checkSiblingConflicts(rows) {
   }
 }
 
-function stableTs(rows) {
-  let max = 0;
-  for (const row of rows) max = Math.max(max, Number(row.updated_at) || 0);
-  return max;
-}
-
-function mergeRows(remoteRows, localRows) {
-  const map = new Map();
-  for (const row of localRows || []) if (row && row.id) map.set(String(row.id), row);
-  for (const row of remoteRows || []) {
-    if (!row || !row.id) continue;
-    const id = String(row.id);
-    const cur = map.get(id);
-    if (!cur || (Number(row.updated_at) || 0) >= (Number(cur.updated_at) || 0)) map.set(id, row);
-  }
-  return [...map.values()];
-}
-
 export function reconcileTaskTree(remoteRows, localRows) {
-  const all = mergeRows(remoteRows, localRows);
+  // 合并与同级同名冲突检测走共享骨架；tasks 只把冲突策略作为 hook 注入。
+  const all = mergeRows(remoteRows, localRows, { checkSiblingConflicts });
   const baseTs = stableTs(all);
   const live = all.filter((row) => row.deleted_at === null || row.deleted_at === undefined);
-  checkSiblingConflicts(live);
   if (!live.length) return { rows: all.sort((a, b) => String(a.id).localeCompare(String(b.id))), dirtyRowTables: [] };
 
   const byId = new Map(live.map((row) => [String(row.id), Object.assign({}, row)]));
@@ -160,8 +143,12 @@ export function reconcileTaskTree(remoteRows, localRows) {
 /**
  * 工作区关联的行级同步：id 由 workspace_id + ":" + task_id 决定，
  * 校验不通过直接阻断本轮同步，避免多设备合并出找不到父行的半行。
+ *
+ * 宿主 normalizeIncoming 的入参是上下文 `{db,row,local}`，不是行本身
+ * （见 packages/shell/src/sync/sync-incoming.ts:58-59），必须解构出 row，
+ * 否则 workspace_id / task_id 永远是 undefined，整表关联会被全量拒绝。
  */
-function normalizeWorkspaceLink(row) {
+function normalizeWorkspaceLink({ row }) {
   const workspaceId = String(row.workspace_id || row.workspaceId || '').trim();
   const taskId = String(row.task_id || row.taskId || '').trim();
   if (!workspaceId || !taskId) {
@@ -179,11 +166,12 @@ function normalizeWorkspaceLink(row) {
 
 export const taskSync = {
   tables: [
-    { name: "task", mode: "row", normalizeIncoming: normalizeTimelineTask, afterApply: afterTimelineTask },
-    { name: "task_timeline", mode: "row", afterApply: afterTimelineEntity },
-    { name: "task_timeline_link", mode: "row", normalizeIncoming: normalizeTimelineLink, afterApply: afterTimelineLink },
-    { name: "task_workspace", mode: "row" },
-    { name: "task_workspace_link", mode: "row", normalizeIncoming: normalizeWorkspaceLink },
-    { name: "task_node", mode: "tree", reconcile: reconcileTaskTree },
+    { name: "task", normalizeIncoming: normalizeTimelineTask, afterApply: afterTimelineTask },
+    { name: "task_timeline", afterApply: afterTimelineEntity },
+    { name: "task_timeline_link", normalizeIncoming: normalizeTimelineLink, afterApply: afterTimelineLink },
+    { name: "task_workspace" },
+    { name: "task_workspace_link", normalizeIncoming: normalizeWorkspaceLink },
+    { name: "task_node", strategy: "whole", reconcile: reconcileTaskTree },
+    // 配置方案已交给宿主统一配置中心（host_config_scheme），由宿主自己决定同步策略，本域不再声明。
   ],
 };

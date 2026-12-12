@@ -1,52 +1,11 @@
 "use strict";
+// 弹幕插件与界面层相关的 action：主题色同步、桌面层控制与运行状态。
+// 配置本身由宿主统一配置中心维护（wb.configCenterGet / Set / Reset / Scheme*），
+// 本插件不再注册 danmaku.config*（旧配置兼容 action） 一类兼容 action。
 
-import { configState, loadConfig, resetConfig, writeConfig } from "../config.js";
+import { configValues } from "../config.js";
 
-export function registerConfigActions(api, deps) {
-  const db = api.db;
-
-  api.action("danmaku.configGet", {
-    description: "读取弹幕插件配置：分组、全部配置项（含中文说明）、当前值、用户覆盖与告警",
-    input: { type: "object", properties: {}, additionalProperties: false },
-    execute: () => configState(db),
-    render: (r) => `弹幕配置 ${Object.keys(r.values).length} 项，覆盖 ${Object.keys(r.overrides).length} 项`,
-  });
-
-  api.action("danmaku.configSet", {
-    description: "写入弹幕配置；值会做类型与范围校验，写入后立即影响调度节奏与显示层",
-    input: {
-      type: "object",
-      properties: {
-        values: { type: "object", description: '要写入的配置项，如 {"intervalMs": 1200, "surface": "both"}' },
-      },
-      required: ["values"],
-      additionalProperties: false,
-    },
-    execute: (args) => {
-      const out = writeConfig(db, args.values);
-      if (out.changed.length) deps.changed("config", out.changed.join(","));
-      return { changed: out.changed, values: out.state.values, overrides: out.state.overrides };
-    },
-    render: (r) => (r.changed.length ? `已更新配置：${r.changed.join("、")}` : "配置没有变化"),
-  });
-
-  api.action("danmaku.configReset", {
-    description: "把弹幕配置恢复默认；不传 ids 时恢复全部配置项",
-    input: {
-      type: "object",
-      properties: {
-        ids: { type: "array", items: { type: "string" }, description: "要恢复默认的配置项 id 列表" },
-      },
-      additionalProperties: false,
-    },
-    execute: (args) => {
-      const state = resetConfig(db, args.ids);
-      deps.changed("config-reset", "");
-      return { values: state.values, overrides: state.overrides };
-    },
-    render: () => "弹幕配置已恢复默认",
-  });
-
+export function registerOverlayActions(api, deps) {
   api.action("danmaku.theme", {
     description: "由界面层上报当前 DSH 主题色，桌面透明窗据此换色；不写库",
     input: {
@@ -96,7 +55,7 @@ export function registerConfigActions(api, deps) {
     description: "弹幕运行状态：调度器节奏、下一个播放时间、启用条数与当前显示端",
     input: { type: "object", properties: {}, additionalProperties: false },
     execute: () => {
-      const values = loadConfig(db).values;
+      const values = configValues();
       return Object.assign({ config: values }, deps.player.status(), { desktop: deps.desktop.status() });
     },
     render: (r) => `弹幕运行中 ${r.enabled} 条，间隔 ${r.intervalMs}ms`,

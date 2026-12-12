@@ -1,17 +1,17 @@
 /**
- * 站点插件的配置项：白名单 schema + 本地读写。
+ * 站点插件的配置声明与兼容读取层。
  *
- * 配置只存覆盖项，默认值留在代码里；存放位置是已有的 meta 表
- * （键 `config.sites.<id>`），不建新表、不参与云端同步，也不进入备份。
- * 读取永远宽松：表缺失/JSON 坏/取值越界都回退默认值并给出 warnings；
- * 只有 configSet 会抛错（带 id 与原因）。
+ * GROUPS/ITEMS 仍是配置项的唯一事实源：configDecl() 把它们翻译成宿主统一配置
+ * 中心的声明，随 registerDomain 一起登记。读取走 setup 注入的 api.config
+ * （首次取值后缓存，宿主推送变更时失效），默认值仍留在本文件。
+ *
+ * 方案表（建表、覆盖项、CRUD、同步与备份）已全部交给宿主 host_config_scheme：
+ * 旧库里的 site_config_scheme 由宿主在登记声明时自动迁移，本插件不再读写它。
+ * 插件不再注册 sites.config* 兼容 action：读写只走宿主 wb.configCenter*。
  */
-
-import { tableExists, tx } from "../db/db.js";
 
 export const DOMAIN = "sites";
 export const SCHEMA_VERSION = 1;
-
 const GROUPS = [
   { id: "ui", zh: "界面", en: "Interface" },
   { id: "list", zh: "列表", en: "List" },
@@ -103,12 +103,12 @@ const ITEMS = [
     hintZh: "排行/清单最多显示多少条（5–20）", hintEn: "Rows shown in rankings and lists (5–20)",
   },
   {
-    id: "stats.staleDays", group: "stats", type: "int", surface: "api", apply: "api", default: 90, min: 7, max: 3650,
+    id: "stats.staleDays", condition: { dependent_config_key: "stats.sections", condition_value: "stale" }, group: "stats", type: "int", surface: "api", apply: "api", default: 90, min: 7, max: 3650,
     zh: "陈旧阈值（天）", en: "Stale after (days)",
     hintZh: "新鲜度分桶的最后一档阈值（7–3650）", hintEn: "Threshold for the oldest freshness bucket (7–3650)",
   },
   {
-    id: "stats.duplicateLimit", group: "stats", type: "int", surface: "api", apply: "api", default: 5, min: 1, max: 20,
+    id: "stats.duplicateLimit", condition: { dependent_config_key: "stats.sections", condition_value: "dup" }, group: "stats", type: "int", surface: "api", apply: "api", default: 5, min: 1, max: 20,
     zh: "重复 URL 组数", en: "Duplicate groups",
     hintZh: "重复 URL 清单最多列几组（1–20）", hintEn: "How many duplicate groups to list (1–20)",
   },
@@ -152,35 +152,6 @@ const ITEMS = [
     hintZh: "账号保险箱解锁后，空闲多少分钟自动锁定并清空内存密钥", hintEn: "Lock the vault and wipe the in-memory key after this many idle minutes",
   },
 ];
-
-const BY_ID = Object.create(null);
-for (const item of ITEMS) BY_ID[item.id] = item;
-
-function keyOf(id) {
-  return "config." + DOMAIN + "." + id;
-}
-
-function ensureMeta(db) {
-  if (!tableExists(db, "meta")) {
-    db.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);");
-  }
-}
-
-function metaSet(db, key, value) {
-  db.prepare("INSERT INTO meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(String(key), String(value));
-}
-
-function metaDelete(db, key) {
-  db.prepare("DELETE FROM meta WHERE k=?").run(String(key));
-}
-
-function metaRows(db) {
-  try {
-    return db.prepare("SELECT k,v FROM meta WHERE k LIKE ?").all("config." + DOMAIN + ".%");
-  } catch (e) {
-    return [];
-  }
-}
 
 function optionsOf(item) {
   return (item.values || []).map(function (o) {
@@ -241,50 +212,135 @@ export function coerceValue(item, raw) {
   throw new Error(label + " 的类型不受支持：" + item.type);
 }
 
-export function loadConfig(db) {
-  const overrides = Object.create(null);
+
+/** 旧 type 映射：enum 的 valueType 由选项值的实际类型决定（数字枚举保持 number）。 */
+function valueTypeOf(item) {
+  if (item.type === "bool") return "boolean";
+  if (item.type === "int") return "number";
+  if (item.type === "multi") return "string[]";
+  if (item.type === "enum") {
+    const first = (item.values || [])[0];
+    return first && typeof first.value === "number" ? "number" : "string";
+  }
+  return "string";
+}
+
+function uiTypeOf(item) {
+  if (item.type === "bool") return "switch";
+  if (item.type === "int") return "slider";
+  if (item.type === "multi") return "multiselect";
+  if (item.type === "enum") return "select";
+  return item.longText ? "textarea" : "input";
+}
+
+function declOptions(item, valueType) {
+  return (item.values || []).map(function (option) {
+    return { value: valueType === "number" ? Number(option.value) : String(option.value), label: option.zh };
+  });
+}
+
+/**
+ * 把旧 GROUPS/ITEMS 翻译成宿主统一配置中心的声明（DomainConfigDecl）。
+ * 这里只做结构映射，合法性由宿主在 registerDomain 时校验；保持纯函数，
+ * 测试可以直接断言分组存在、默认值在可选范围内。
+ */
+export function configDecl() {
+  return {
+    groups: GROUPS.map(function (group, index) {
+      return { key: group.id, title: group.zh, order: index };
+    }),
+    items: ITEMS.map(function (item, index) {
+      const valueType = valueTypeOf(item);
+      const decl = {
+        key: item.id,
+        name: item.zh,
+        description: item.hintZh || item.hintEn || "",
+        group: item.group,
+        uiType: uiTypeOf(item),
+        valueType: valueType,
+        order: index,
+        default: item.default,
+      };
+      if (valueType === "number") {
+        if (item.min !== undefined) decl.min = item.min;
+        if (item.max !== undefined) decl.max = item.max;
+        decl.step = 1;
+      }
+      if (valueType === "string") {
+        if (item.minLength !== undefined) decl.minLength = item.minLength;
+        if (item.maxLength !== undefined) decl.maxLength = item.maxLength;
+      }
+      if (item.values) decl.options = declOptions(item, valueType);
+      // 条件展示由宿主统一执行：声明里写依赖，页面不再逐处手写判断。
+      if (item.condition) decl.condition = item.condition;
+
+      return decl;
+    }),
+  };
+}
+
+// ---- 宿主配置句柄与生效值缓存 ----
+
+let hostApi = null;
+let hostUnsubscribe = null;
+let cachedValues = null;
+
+/**
+ * 绑定宿主配置句柄：api.config 提供 values()/scheme()/onChange(cb)。
+ * 变更事件只清缓存，下一次读取自然拿到新值；返回退订函数便于测试清理。
+ */
+export function bindHostConfig(api) {
+  // 重复绑定（测试或热重载）时先退掉旧订阅，避免旧句柄继续接收通知。
+  if (typeof hostUnsubscribe === "function") {
+    try { hostUnsubscribe(); } catch { /* 旧订阅已失效 */ }
+  }
+  hostUnsubscribe = null;
+  hostApi = api && api.config && typeof api.config.values === "function" ? api.config : null;
+  cachedValues = null;
+  if (!hostApi || typeof hostApi.onChange !== "function") return null;
+  hostUnsubscribe = hostApi.onChange(function () { cachedValues = null; });
+  return typeof hostUnsubscribe === "function" ? hostUnsubscribe : null;
+}
+
+function defaults() {
   const values = Object.create(null);
-  const warnings = [];
   for (const item of ITEMS) values[item.id] = item.default;
-  let rows = [];
-  try {
-    rows = metaRows(db);
-  } catch (e) {
-    warnings.push({ code: "config_unreadable", message: "配置表不可读，使用默认值" });
-    rows = [];
-  }
-  const prefix = "config." + DOMAIN + ".";
-  for (const row of rows) {
-    const id = String(row.k).slice(prefix.length);
-    const item = BY_ID[id];
-    if (!item) {
-      warnings.push({ code: "config_unknown_key", id: id, message: "未知配置项已忽略：" + id });
-      continue;
-    }
-    let parsed;
-    try {
-      parsed = JSON.parse(String(row.v));
-    } catch (e) {
-      warnings.push({ code: "config_bad_json", id: id, message: "配置值不是合法 JSON，已回退默认：" + id });
-      continue;
-    }
-    try {
-      const v = coerceValue(item, parsed);
-      overrides[id] = v;
-      values[id] = v;
-    } catch (e) {
-      warnings.push({ code: "config_invalid", id: id, message: String((e && e.message) || e) + "，已回退默认" });
-    }
-  }
-  return { values: values, overrides: overrides, warnings: warnings };
+  return values;
 }
 
-export function configValues(db) {
-  return loadConfig(db).values;
+/** 生效值：声明默认值 + 当前方案覆盖项，由宿主计算；这里只缓存一次。 */
+function currentValues() {
+  if (cachedValues) return cachedValues;
+  const values = defaults();
+  let live = null;
+  if (hostApi) {
+    try { live = hostApi.values(); } catch { live = null; }
+  }
+  if (live && typeof live === "object") Object.assign(values, live);
+  cachedValues = values;
+  return cachedValues;
 }
 
-export function configState(db) {
-  const loaded = loadConfig(db);
+/**
+ * 读取配置。保留旧返回结构（values/overrides/warnings/scheme），
+ * 但覆盖项与方案元数据现在归宿主，插件不再自己计算 overrides。
+ */
+export function loadConfig() {
+  const scheme = hostApi && typeof hostApi.scheme === "function" ? hostApi.scheme() : null;
+  return {
+    values: Object.assign(Object.create(null), currentValues()),
+    overrides: Object.create(null),
+    warnings: [],
+    scheme: scheme ? { id: String(scheme.id), name: String(scheme.name) } : null,
+  };
+}
+
+export function configValues() {
+  return loadConfig().values;
+}
+
+export function configState() {
+  const loaded = loadConfig();
   return {
     domain: DOMAIN,
     schemaVersion: SCHEMA_VERSION,
@@ -293,99 +349,11 @@ export function configState(db) {
     values: loaded.values,
     overrides: loaded.overrides,
     warnings: loaded.warnings,
-    table: "meta",
+    // 方案表归宿主，这里只保留旧字段名便于旧调用方与日志辨认。
+    table: "host_config_scheme",
+    scheme: loaded.scheme,
+    schemes: [],
   };
-}
-
-function writeValues(db, raw, origin) {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("values 需要 { 配置项: 值 } 形式");
-  const ids = Object.keys(raw);
-  if (!ids.length) throw new Error("没有要保存的配置项");
-  const prepared = [];
-  for (const id of ids) {
-    const item = BY_ID[id];
-    if (!item) throw new Error("未知配置项：" + id + "（可用 sites.configOptions 查看全部）");
-    prepared.push({ id: id, value: coerceValue(item, raw[id]) });
-  }
-  const ts = Date.now();
-  tx(db, function () {
-    for (const row of prepared) metaSet(db, keyOf(row.id), JSON.stringify(row.value));
-  });
-  const values = Object.create(null);
-  for (const p of prepared) values[p.id] = p.value;
-  return {
-    changed: prepared.map(function (r) { return r.id; }),
-    values: values,
-    state: configState(db),
-    updatedAt: ts,
-    origin: String(origin || "ui"),
-  };
-}
-
-function resetValues(db, ids) {
-  let targets = ids;
-  if (targets === undefined || targets === null || !Array.isArray(targets) || !targets.length) {
-    targets = ITEMS.map(function (i) { return i.id; });
-  }
-  for (const id of targets) {
-    if (!BY_ID[id]) throw new Error("未知配置项：" + id);
-  }
-  tx(db, function () {
-    for (const id of targets) metaDelete(db, keyOf(id));
-  });
-  return { reset: targets, state: configState(db) };
-}
-
-function renderItems(items) {
-  return items.join(", ");
-}
-
-export function registerConfigActions(api) {
-  const db = api.db;
-  ensureMeta(db);
-
-  api.action("sites.configGet", {
-    description: "读取站点插件的全部配置项（含默认值、覆盖值、校验告警）；配置只存本地 meta 表，不参与云端同步",
-    input: { type: "object", properties: {} },
-    execute: function () { return configState(db); },
-    render: function (s) {
-      const lines = ["站点配置（" + s.items.length + " 项）"];
-      for (const item of s.items) lines.push("- " + item.id + " = " + JSON.stringify(s.values[item.id]) + (s.overrides[item.id] === undefined ? "（默认）" : ""));
-      for (const w of s.warnings || []) lines.push("! " + w.message);
-      return lines.join("\n");
-    },
-  });
-
-  api.action("sites.configSet", {
-    description: "保存一项或多项配置（白名单校验，整批原子）；值非法会报错并指出配置 id",
-    input: { type: "object", properties: { values: { type: "object", description: "要保存的配置项，键为配置 id、值为新值", additionalProperties: true } }, required: ["values"] },
-    examples: [{ values: { "list.pageSize": 24, "stats.staleDays": 60 } }],
-    execute: function (args, ctx) { return writeValues(db, args && args.values, ctx && ctx.origin); },
-    render: function (r) { return "已保存站点配置：" + renderItems(r.changed); },
-  });
-
-  api.action("sites.configReset", {
-    description: "删除配置覆盖项，恢复默认值；ids 省略时重置全部",
-    input: { type: "object", properties: { ids: { type: "array", items: { type: "string" }, description: "要重置的配置 id" } } },
-    execute: function (args) { return resetValues(db, args && args.ids); },
-    render: function (r) { return "已恢复默认：" + renderItems(r.reset); },
-  });
-
-  api.action("sites.configOptions", {
-    description: "列出可配置项、类型与默认值（给 agent 查 id 用）",
-    input: { type: "object", properties: {} },
-    execute: function () {
-      const s = configState(db);
-      return { domain: DOMAIN, groups: s.groups, items: s.items };
-    },
-    render: function (r) {
-      const lines = ["可配置项 " + r.items.length + " 个"];
-      for (const item of r.items) {
-        lines.push("- " + item.id + "（" + item.type + "，" + item.surface + "）默认 " + JSON.stringify(item.default) + (item.options ? "，可选 " + item.options.map(function (o) { return o.value; }).join("/") : ""));
-      }
-      return lines.join("\n");
-    },
-  });
 }
 
 export const CONFIG_GROUPS = GROUPS;

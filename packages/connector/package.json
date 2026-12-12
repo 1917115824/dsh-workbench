@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbench-connector",
-  "version": "0.1.8",
+  "version": "0.1.28",
   "description": "个人工作台连接器插件：RSS/Webhook 内容接入，来源定义、条目与运行记录",
   "type": "module",
   "main": "lib/index.js",
@@ -9,14 +9,15 @@
     "cordis.patch.yml",
     "package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "wb": {
     "addon": {
       "id": "wb-addon-connector",
       "title": "连接器",
-      "version": "0.1.8",
+      "version": "0.1.28",
       "minShell": "0.8.0",
       "tables": [
         "connector_source",
@@ -29,9 +30,7 @@
         "sources",
         "items",
         "runs",
-        "config",
-        "data",
-        "actions"
+        "config"
       ],
       "toolActions": [
         "connector.status",
@@ -47,15 +46,13 @@
         "connector.sourceRun",
         "connector.itemList",
         "connector.runList",
-        "connector.dataTables",
-        "connector.dataQuery",
         "connector.actionSchema"
       ],
       "client": "lib/client.js"
     }
   },
   "dependencies": {
-    "dsh-workbench-host": "^0.9.1"
+    "dsh-workbench-host": "^0.36.1"
   },
   "dsh": {
     "bundle": {
@@ -68,7 +65,7 @@
       "platform": "web"
     },
     "engines": {
-      "dsh": ">=0.2.0-rc.1 <0.3.0"
+      "dsh": ">=0.2.0-rc.1"
     }
   },
   "exports": {

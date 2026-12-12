@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
-import { loadCjs, createReact } from "../../../../scripts/data-ui-harness.mjs";
+import { loadCjs, createReact } from "../../../../scripts/shared/data-ui-harness.mjs";
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, "..", "..", "..", "..");

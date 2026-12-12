@@ -45,17 +45,22 @@ export const SOURCE_INDEX_DDL = [
 /**
  * 写入门禁：同一个 item_type 必须恰好有一条活跃注册行。
  * 0 条 = 未注册；≥2 条 = 来源标识重复（同一个 source 被两个 owner 抢）。
- * 用 ABORT 让整条语句（含外层事务）回滚，错误信息带来源标识，便于上层翻成可读文案。
+ * 用 ABORT 让整条语句（含外层事务）回滚。
+ *
+ * 消息必须是**字符串字面量**：SQLite 的 RAISE 第二参只接受字面量，
+ * 写成 `'…' || NEW.item_type` 这种表达式时，旧客户端（如 macOS 自带 3.45.3）
+ * 解析 sqlite_master 会报 `malformed database schema … near "||"`，整库都打不开。
+ * 来源标识由 action 层 sourceGate 的结构化错误携带，库层只给固定文案。
  */
 export const SOURCE_TRIGGER_DDL = [
   "DROP TRIGGER IF EXISTS trg_tag_mapping_source_ins;",
   "DROP TRIGGER IF EXISTS trg_tag_mapping_source_upd;",
   "CREATE TRIGGER trg_tag_mapping_source_ins BEFORE INSERT ON tag_mapping " +
     "WHEN (SELECT COUNT(*) FROM tag_source WHERE source=NEW.item_type AND deleted_at IS NULL) <> 1 " +
-    "BEGIN SELECT RAISE(ABORT, '标签来源未注册或重复，无法操作：' || NEW.item_type); END;",
+    "BEGIN SELECT RAISE(ABORT, '标签来源未注册或重复，无法操作'); END;",
   "CREATE TRIGGER trg_tag_mapping_source_upd BEFORE UPDATE ON tag_mapping " +
     "WHEN (SELECT COUNT(*) FROM tag_source WHERE source=NEW.item_type AND deleted_at IS NULL) <> 1 " +
-    "BEGIN SELECT RAISE(ABORT, '标签来源未注册或重复，无法操作：' || NEW.item_type); END;",
+    "BEGIN SELECT RAISE(ABORT, '标签来源未注册或重复，无法操作'); END;",
 ];
 
 function coded(code, message) {

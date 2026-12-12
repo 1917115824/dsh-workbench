@@ -19,7 +19,9 @@ function DateFilter(props) {
     label: name + (en ? " date range" : "时间范围"),
     placeholder: en ? "Choose date range" : "选择日期范围",
     value: props.value || { from: "", to: "" },
-    onChange: function (next) { props.onChange({ from: next.from, to: next.to }); },
+    // swapped 必须一并透传：共享控件已经把起止排好序，下游再比较 from>to 永远为假，
+    // 只有把「这次是交换来的」带出去，筛选面板才能提示「起始晚于终止，已交换」。
+    onChange: function (next) { props.onChange({ from: next.from, to: next.to, swapped: next.swapped === true }); },
   });
 }
 

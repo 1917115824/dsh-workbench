@@ -2,68 +2,95 @@
  * 连接器四表：source 参与云同步，state/item/run 只在本机。
  * 详见 docs/specs/46-连接器与凭据保险箱方案.md 第 8 节。
  */
-export const CONNECTOR_DDL = [
-  "CREATE TABLE IF NOT EXISTS connector_source (" +
-    "id TEXT PRIMARY KEY," +
-    "name TEXT NOT NULL," +
-    "driver TEXT NOT NULL," +
-    "config TEXT NOT NULL DEFAULT '{}'," +
-    "enabled INTEGER NOT NULL DEFAULT 1," +
-    "schedule_sec INTEGER NOT NULL DEFAULT 900," +
-    "sink TEXT NOT NULL DEFAULT 'none'," +
-    "sink_config TEXT NOT NULL DEFAULT '{}'," +
-    "created_at INTEGER NOT NULL," +
-    "updated_at INTEGER NOT NULL," +
-    "deleted_at INTEGER," +
-    "rev INTEGER NOT NULL DEFAULT 1" +
-    ");",
-  "CREATE UNIQUE INDEX IF NOT EXISTS uk_connector_source_name ON connector_source(name) WHERE deleted_at IS NULL;",
-  "CREATE INDEX IF NOT EXISTS idx_connector_source_due ON connector_source(deleted_at, enabled);",
-  "CREATE TABLE IF NOT EXISTS connector_source_state (" +
-    "source_id TEXT PRIMARY KEY," +
-    "secret_id TEXT," +
-    "cursor TEXT NOT NULL DEFAULT ''," +
-    "next_run_at INTEGER NOT NULL DEFAULT 0," +
-    "last_run_at INTEGER," +
-    "last_status TEXT NOT NULL DEFAULT 'idle'," +
-    "last_error TEXT," +
-    "fail_count INTEGER NOT NULL DEFAULT 0," +
-    "delivery_enabled INTEGER NOT NULL DEFAULT 0," +
-    "updated_at INTEGER NOT NULL" +
-    ");",
-  "CREATE TABLE IF NOT EXISTS connector_item (" +
-    "id TEXT PRIMARY KEY," +
-    "source_id TEXT NOT NULL," +
-    "external_id TEXT NOT NULL," +
-    "title TEXT NOT NULL DEFAULT ''," +
-    "url TEXT NOT NULL DEFAULT ''," +
-    "summary TEXT NOT NULL DEFAULT ''," +
-    "content TEXT NOT NULL DEFAULT ''," +
-    "author TEXT NOT NULL DEFAULT ''," +
-    "published_at INTEGER," +
-    "fetched_at INTEGER NOT NULL," +
-    "hash TEXT NOT NULL DEFAULT ''," +
-    "raw TEXT NOT NULL DEFAULT ''," +
-    "created_at INTEGER NOT NULL," +
-    "updated_at INTEGER NOT NULL" +
-    ");",
-  "CREATE UNIQUE INDEX IF NOT EXISTS uk_connector_item_ext ON connector_item(source_id, external_id);",
-  "CREATE INDEX IF NOT EXISTS idx_connector_item_time ON connector_item(source_id, published_at DESC, fetched_at DESC);",
-  "CREATE TABLE IF NOT EXISTS connector_run (" +
-    "id TEXT PRIMARY KEY," +
-    "source_id TEXT NOT NULL," +
-    "trigger TEXT NOT NULL DEFAULT 'manual'," +
-    "started_at INTEGER NOT NULL," +
-    "finished_at INTEGER," +
-    "status TEXT NOT NULL DEFAULT 'running'," +
-    "fetched INTEGER NOT NULL DEFAULT 0," +
-    "inserted INTEGER NOT NULL DEFAULT 0," +
-    "updated INTEGER NOT NULL DEFAULT 0," +
-    "skipped INTEGER NOT NULL DEFAULT 0," +
-    "error TEXT" +
-    ");",
-  "CREATE INDEX IF NOT EXISTS idx_connector_run_source ON connector_run(source_id, started_at DESC);",
-];
+import { createTableSql, defineTable, ensureTable } from "../../lib/backend/schema.js";
+
+const SOURCE_TABLE = defineTable({
+  name: "connector_source",
+  columns: [
+    { name: "id", type: "TEXT", primaryKey: true },
+    { name: "name", type: "TEXT", notNull: true },
+    { name: "driver", type: "TEXT", notNull: true },
+    { name: "config", type: "TEXT", notNull: true, default: "{}" },
+    { name: "enabled", type: "INTEGER", notNull: true, default: 1 },
+    { name: "schedule_sec", type: "INTEGER", notNull: true, default: 900 },
+    { name: "sink", type: "TEXT", notNull: true, default: "none" },
+    { name: "sink_config", type: "TEXT", notNull: true, default: "{}" },
+    { name: "created_at", type: "INTEGER", notNull: true },
+    { name: "updated_at", type: "INTEGER", notNull: true },
+    { name: "deleted_at", type: "INTEGER" },
+    { name: "rev", type: "INTEGER", notNull: true, default: 1 },
+  ],
+  indexes: [
+    "CREATE UNIQUE INDEX IF NOT EXISTS uk_connector_source_name ON connector_source(name) WHERE deleted_at IS NULL;",
+    "CREATE INDEX IF NOT EXISTS idx_connector_source_due ON connector_source(deleted_at, enabled);",
+  ],
+});
+
+const STATE_TABLE = defineTable({
+  name: "connector_source_state",
+  columns: [
+    { name: "source_id", type: "TEXT", primaryKey: true },
+    { name: "secret_id", type: "TEXT" },
+    { name: "cursor", type: "TEXT", notNull: true, default: "" },
+    { name: "next_run_at", type: "INTEGER", notNull: true, default: 0 },
+    { name: "last_run_at", type: "INTEGER" },
+    { name: "last_status", type: "TEXT", notNull: true, default: "idle" },
+    { name: "last_error", type: "TEXT" },
+    { name: "fail_count", type: "INTEGER", notNull: true, default: 0 },
+    { name: "delivery_enabled", type: "INTEGER", notNull: true, default: 0 },
+    { name: "updated_at", type: "INTEGER", notNull: true },
+  ],
+});
+
+const ITEM_TABLE = defineTable({
+  name: "connector_item",
+  columns: [
+    { name: "id", type: "TEXT", primaryKey: true },
+    { name: "source_id", type: "TEXT", notNull: true },
+    { name: "external_id", type: "TEXT", notNull: true },
+    { name: "title", type: "TEXT", notNull: true, default: "" },
+    { name: "url", type: "TEXT", notNull: true, default: "" },
+    { name: "summary", type: "TEXT", notNull: true, default: "" },
+    { name: "content", type: "TEXT", notNull: true, default: "" },
+    { name: "author", type: "TEXT", notNull: true, default: "" },
+    { name: "published_at", type: "INTEGER" },
+    { name: "fetched_at", type: "INTEGER", notNull: true },
+    { name: "hash", type: "TEXT", notNull: true, default: "" },
+    { name: "raw", type: "TEXT", notNull: true, default: "" },
+    { name: "created_at", type: "INTEGER", notNull: true },
+    { name: "updated_at", type: "INTEGER", notNull: true },
+  ],
+  indexes: [
+    "CREATE UNIQUE INDEX IF NOT EXISTS uk_connector_item_ext ON connector_item(source_id, external_id);",
+    "CREATE INDEX IF NOT EXISTS idx_connector_item_time ON connector_item(source_id, published_at DESC, fetched_at DESC);",
+  ],
+});
+
+const RUN_TABLE = defineTable({
+  name: "connector_run",
+  columns: [
+    { name: "id", type: "TEXT", primaryKey: true },
+    { name: "source_id", type: "TEXT", notNull: true },
+    { name: "trigger", type: "TEXT", notNull: true, default: "manual" },
+    { name: "started_at", type: "INTEGER", notNull: true },
+    { name: "finished_at", type: "INTEGER" },
+    { name: "status", type: "TEXT", notNull: true, default: "running" },
+    { name: "fetched", type: "INTEGER", notNull: true, default: 0 },
+    { name: "inserted", type: "INTEGER", notNull: true, default: 0 },
+    { name: "updated", type: "INTEGER", notNull: true, default: 0 },
+    { name: "skipped", type: "INTEGER", notNull: true, default: 0 },
+    { name: "error", type: "TEXT" },
+  ],
+  indexes: ["CREATE INDEX IF NOT EXISTS idx_connector_run_source ON connector_run(source_id, started_at DESC);"],
+});
+
+/** 声明式表结构：建表、补列、索引都由此展开，供结构审计读取。 */
+export const SCHEMA_TABLES = [SOURCE_TABLE, STATE_TABLE, ITEM_TABLE, RUN_TABLE];
+
+/** 兼容既有导出：按「建表 → 该表索引」的旧顺序展开，内容与声明同源。 */
+export const CONNECTOR_DDL = SCHEMA_TABLES.flatMap(function (table) {
+  return [createTableSql(table)].concat(table.indexes);
+});
 
 let clock = null;
 let last = 0;
@@ -86,7 +113,7 @@ export function newId(prefix) {
 }
 
 export function ensureSchema(db) {
-  for (const sql of CONNECTOR_DDL) db.exec(sql);
+  for (const table of SCHEMA_TABLES) ensureTable(db, table);
 }
 
 export function tx(db, fn) {

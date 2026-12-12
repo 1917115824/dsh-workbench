@@ -1,5 +1,6 @@
 /** Storage owns its rows; tags owns tag and tag_mapping. */
 import { randomUUID } from "node:crypto";
+import { defineTable, ensureTable } from "../../lib/backend/schema.js";
 export const newId = randomUUID;
 let clock = null,
   last = 0;
@@ -12,20 +13,33 @@ export function now() {
 export function tableExists(db, name) {
   return !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name);
 }
-export function hasColumn(db, table, column) {
-  return db
-    .prepare("PRAGMA table_info(" + table + ")")
-    .all()
-    .some((c) => c.name === column);
-}
+const STORAGE_TABLE = defineTable({
+  name: "storage",
+  columns: [
+    { name: "id", type: "TEXT", primaryKey: true },
+    { name: "name", type: "TEXT", notNull: true },
+    { name: "brand", type: "TEXT", notNull: true, default: "" },
+    { name: "unit", type: "TEXT", notNull: true, default: "" },
+    { name: "stock", type: "TEXT", notNull: true, default: "" },
+    { name: "location", type: "TEXT", notNull: true, default: "" },
+    { name: "img_list", type: "TEXT", notNull: true, default: "[]" },
+    { name: "remark", type: "TEXT", notNull: true, default: "" },
+    { name: "created_at", type: "INTEGER", notNull: true },
+    { name: "updated_at", type: "INTEGER", notNull: true },
+    { name: "deleted_at", type: "INTEGER" },
+    { name: "rev", type: "INTEGER", notNull: true, default: 1 },
+  ],
+  indexes: [
+    "CREATE INDEX IF NOT EXISTS idx_storage_updated ON storage(updated_at)",
+    "CREATE INDEX IF NOT EXISTS idx_storage_name ON storage(name)",
+  ],
+});
+
+/** 声明式表结构：建表、补列、索引都由此展开，供结构审计读取。 */
+export const SCHEMA_TABLES = [STORAGE_TABLE];
+
 export function ensureSchema(db) {
-  db.exec(
-    "CREATE TABLE IF NOT EXISTS storage (id TEXT PRIMARY KEY,name TEXT NOT NULL,brand TEXT NOT NULL DEFAULT '',unit TEXT NOT NULL DEFAULT '',stock TEXT NOT NULL DEFAULT '',location TEXT NOT NULL DEFAULT '',img_list TEXT NOT NULL DEFAULT '[]',remark TEXT NOT NULL DEFAULT '',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,deleted_at INTEGER,rev INTEGER NOT NULL DEFAULT 1); CREATE INDEX IF NOT EXISTS idx_storage_updated ON storage(updated_at); CREATE INDEX IF NOT EXISTS idx_storage_name ON storage(name);",
-  );
-  // 1.5.1 起新增 location：老库的 CREATE TABLE IF NOT EXISTS 不会补列，用 PRAGMA 判列后幂等 ALTER。
-  if (!hasColumn(db, "storage", "location")) {
-    db.exec("ALTER TABLE storage ADD COLUMN location TEXT NOT NULL DEFAULT ''");
-  }
+  for (const table of SCHEMA_TABLES) ensureTable(db, table);
 }
 export function tx(db, fn) {
   db.exec("BEGIN IMMEDIATE");
@@ -37,18 +51,6 @@ export function tx(db, fn) {
     db.exec("ROLLBACK");
     throw error;
   }
-}
-export function logChange(db, table, id, op, origin, ts) {
-  if (origin === "sync") return;
-  const row = db.prepare("SELECT * FROM " + table + " WHERE id=?").get(id);
-  db.prepare("INSERT INTO sync_change_log(table_name,row_id,op,payload,origin,updated_at) VALUES(?,?,?,?,?,?)").run(
-    table,
-    id,
-    op,
-    JSON.stringify(row),
-    origin || "ui",
-    ts,
-  );
 }
 export function tagsOn(api) {
   const has =

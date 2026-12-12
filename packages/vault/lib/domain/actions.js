@@ -2,8 +2,7 @@
  * 保险箱 action 契约：所有写操作按 origin 门禁，agent 永远拿不到明文。
  * 分组与关联对 plugin 开放，业务模块用自身标识注册，不需要依赖 sites。
  */
-import { KINDS } from "./secret-input.js";
-import { createSets } from "./sets.js";
+import { KINDS, RESET_PHRASE } from "./secret-input.js";
 import { registerSetActions } from "./actions-sets.js";
 
 function only(ctx, allowed, action) {
@@ -12,9 +11,10 @@ function only(ctx, allowed, action) {
 }
 
 export function registerVaultActions(api, vault, groups) {
-  const sets = createSets({ db: api.db });
+  // 复用 vault 里那份带 getDek 的集合实例：账号读写要 DEK，另建一份会永远判定为锁定。
+  const sets = vault.sets;
   api.action("vault.status", {
-    description: "只读：保险箱是否初始化、是否锁定、解锁模式、凭据/分组数量与同步状态；不含任何密文。",
+    description: "只读：保险箱是否初始化、是否锁定、主口令指纹、凭据/分组数量与同步状态；不含任何密文。",
     input: { type: "object", properties: {}, additionalProperties: false },
     execute: (_args, ctx) => {
       only(ctx, ["ui", "agent", "plugin"], "vault.status");
@@ -24,17 +24,18 @@ export function registerVaultActions(api, vault, groups) {
 
   api.action("vault.setup", {
     origins: ["ui"],
-    description: "首次初始化保险箱：设置口令与解锁模式 A/B/C，默认 A（每次启动锁定）。口令包裹会上云。",
+    description:
+      "首次初始化保险箱：设置主口令。主口令是全保险箱唯一的解锁因子，所有设备必须用同一个；" +
+      "口令本身不落库、不上云，上云的只是用它包裹后的 DEK。",
     input: {
       type: "object",
       properties: {
-        passphrase: { type: "string", description: "主口令，至少 12 个字符" },
-        mode: { type: "string", enum: ["A", "B", "C"], description: "解锁模式，默认 A" },
+        passphrase: { type: "string", description: "主口令，至少 12 个字符；请在所有设备上使用同一个" },
       },
       required: ["passphrase"],
       additionalProperties: false,
     },
-    examples: [{ passphrase: "correct horse battery", mode: "A" }],
+    examples: [{ passphrase: "correct horse battery staple" }],
     execute: (args, ctx) => {
       only(ctx, ["ui"], "vault.setup");
       return vault.setup(args);
@@ -52,7 +53,17 @@ export function registerVaultActions(api, vault, groups) {
     },
     execute: (args, ctx) => {
       only(ctx, ["ui"], "vault.unlock");
-      return vault.unlock(args);
+      const result = vault.unlock(args);
+      // 解锁成功后推一条事件：订阅方（如邮件插件）可以立刻同步一次，
+      // 不必等自己的定时器。推送失败不影响解锁本身。
+      if (api.events && typeof api.events.push === "function") {
+        try {
+          api.events.push("vault.unlocked", { at: Date.now() });
+        } catch (error) {
+          api.log("vault: 推解锁事件失败", String((error && error.message) || error));
+        }
+      }
+      return result;
     },
   });
 
@@ -64,24 +75,6 @@ export function registerVaultActions(api, vault, groups) {
       only(ctx, ["ui", "plugin"], "vault.lock");
       vault.lock();
       return { ok: true };
-    },
-  });
-
-  api.action("vault.setUnlockMode", {
-    origins: ["ui"],
-    description: "切换解锁模式：A 全锁 / B 自动解锁但查看需口令 / C 自动解锁且查看免口令。",
-    input: {
-      type: "object",
-      properties: {
-        mode: { type: "string", enum: ["A", "B", "C"] },
-        passphrase: { type: "string", description: "锁定状态下切换 B/C 需要主口令" },
-      },
-      required: ["mode"],
-      additionalProperties: false,
-    },
-    execute: (args, ctx) => {
-      only(ctx, ["ui"], "vault.setUnlockMode");
-      return vault.setUnlockMode(args);
     },
   });
 
@@ -103,13 +96,43 @@ export function registerVaultActions(api, vault, groups) {
     },
   });
 
+  api.action("vault.reset", {
+    origins: ["ui"],
+    // 破坏性、不可撤销：只能从界面发起，agent / plugin 一律拒绝。
+    // 服务端自己比对确认短语，不依赖前端弹窗的「二次确认」。
+    description:
+      "破坏性、不可撤销：忘记主口令时重建保险箱——把全部凭据、凭据集合、分组与绑定软删，" +
+      "并用新主口令重写密钥包裹（passphrase_rev 加一，其它设备下次解锁会提示主口令已更换）。" +
+      "必须手输确认短语 confirm=\"" + RESET_PHRASE + "\" 才会执行；keepSecrets=true 时只换钥匙不清内容。主口令本身永不落库、永不上云。",
+    input: {
+      type: "object",
+      properties: {
+        confirm: { type: "string", description: "用户手输的确认短语，必须等于「" + RESET_PHRASE + "」" },
+        passphrase: { type: "string", description: "新的主口令，至少 12 个字符；请在所有设备上使用同一个" },
+        keepSecrets: {
+          type: "boolean",
+          description:
+            "是否保留重建前的旧凭据：true=只换主口令、旧内容一行不动（旧口令包裹快照在本机，等想起旧主口令再恢复），" +
+            "false=清空（默认）。旧内容在换成新钥匙后再也读不出明文。",
+        },
+      },
+      required: ["confirm", "passphrase"],
+      additionalProperties: false,
+    },
+    examples: [{ confirm: RESET_PHRASE, passphrase: "correct horse battery staple" }],
+    execute: (args, ctx) => {
+      only(ctx, ["ui"], "vault.reset");
+      return vault.reset(args);
+    },
+  });
+
   api.action("vault.secretList", {
-    description: "只读：列出凭据名称/类型/集合归属/备注/最近使用时间，永远不含明文。",
+    description: "只读：列出凭据名称/类型集合/集合归属/备注/最近使用时间，永远不含明文；kind 命中多类型凭据的任一类型。",
     input: {
       type: "object",
       properties: {
         q: { type: "string", description: "按名称或备注模糊搜索" },
-        kind: { type: "string", enum: KINDS },
+        kind: { type: "string", enum: KINDS, description: "按类型过滤：多类型凭据只要包含该类型即命中" },
         groupId: { type: "string", description: "只看某个分组（经集合关联）" },
         setId: { type: "string", description: "只看某个凭据集合" },
       },
@@ -128,16 +151,20 @@ export function registerVaultActions(api, vault, groups) {
       type: "object",
       properties: {
         name: { type: "string", description: "唯一名称，1–100 字" },
-        kind: { type: "string", enum: KINDS },
+        kinds: {
+          type: "array",
+          items: { type: "string", enum: KINDS },
+          description: "凭据类型，至少一个，可多选（如 account + password）；按固定顺序落库",
+        },
         secret: { type: "string", description: "明文密码/token，不会落审计" },
-        meta: { type: "object", description: "非敏感备注：用户名、URL、过期提醒" },
+        meta: { type: "object", description: "非敏感备注（自由文本，如网址、过期提醒）" },
         groupId: { type: "string", description: "所属分组，可空；写入时自动挂到该组的默认集合" },
         setId: { type: "string", description: "直接指定凭据集合，优先于 groupId" },
       },
-      required: ["name", "kind", "secret"],
+      required: ["name", "kinds", "secret"],
       additionalProperties: false,
     },
-    examples: [{ name: "sspai-basic", kind: "password", secret: "app-password", meta: { username: "me" } }],
+    examples: [{ name: "sspai-basic", kinds: ["account", "password"], secret: "app-password", meta: { note: "工作邮箱，密码 90 天过期" } }],
     execute: (args, ctx) => {
       only(ctx, ["ui"], "vault.secretCreate");
       return vault.createSecret(args);
@@ -146,13 +173,17 @@ export function registerVaultActions(api, vault, groups) {
 
   api.action("vault.secretUpdate", {
     origins: ["ui"],
-    description: "更新名称/类型/备注或轮换明文；改名称或类型会重加密，改归属不会。",
+    description: "更新名称/类型/备注或轮换明文；改名称会重加密，改类型与归属不会。",
     input: {
       type: "object",
       properties: {
         id: { type: "string" },
         name: { type: "string" },
-        kind: { type: "string", enum: KINDS },
+        kinds: {
+          type: "array",
+          items: { type: "string", enum: KINDS },
+          description: "替换整组类型，至少一个；不传表示不改",
+        },
         secret: { type: "string", description: "留空表示不轮换" },
         meta: { type: "object" },
         groupId: { type: "string", description: "再挂到某个分组的默认集合（不改动已有集合）" },
@@ -186,19 +217,36 @@ export function registerVaultActions(api, vault, groups) {
 
   api.action("vault.secretReveal", {
     origins: ["ui"],
-    description: "在界面上显示一条凭据明文；B 模式必须再输口令，agent/plugin 一律拒绝。",
+    description: "在界面上显示一条凭据明文；必须已用主口令解锁，agent/plugin 一律拒绝。",
     input: {
       type: "object",
-      properties: {
-        id: { type: "string" },
-        passphrase: { type: "string", description: "B 模式必需" },
-      },
+      properties: { id: { type: "string" } },
       required: ["id"],
       additionalProperties: false,
     },
     execute: (args, ctx) => {
       only(ctx, ["ui"], "vault.secretReveal");
       return vault.reveal(args);
+    },
+  });
+
+  api.action("vault.repairAad", {
+    origins: ["ui", "agent"],
+    description:
+      "一次性密文迁移（运维动作，不是读路径）：把 0.5.x 回灌进来、仍用旧 AAD 封装的凭据重封成当前格式，" +
+      "让 vault.secretReveal / vault.lease 只留一条解密路径就能读。默认 dryRun=true 只出报告不写库；" +
+      "dryRun=false 会先 VACUUM INTO 备份整库再写回。幂等：已是新格式的行原样跳过，重跑不改密文。",
+    input: {
+      type: "object",
+      properties: {
+        dryRun: { type: "boolean", description: "默认 true 只出报告；false 才写库（写前备份）" },
+      },
+      additionalProperties: false,
+    },
+    examples: [{ dryRun: true }, { dryRun: false }],
+    execute: (args, ctx) => {
+      only(ctx, ["ui", "agent"], "vault.repairAad");
+      return vault.repairAad(args);
     },
   });
 
@@ -220,21 +268,6 @@ export function registerVaultActions(api, vault, groups) {
     execute: (args, ctx) => {
       only(ctx, ["plugin"], "vault.lease");
       return vault.lease(args);
-    },
-  });
-
-  api.action("vault.rotateDeviceKey", {
-    origins: ["ui"],
-    description: "重写自动解锁的 device key 包裹；B/C 模式可用，需要主口令。",
-    input: {
-      type: "object",
-      properties: { passphrase: { type: "string" } },
-      required: ["passphrase"],
-      additionalProperties: false,
-    },
-    execute: (args, ctx) => {
-      only(ctx, ["ui"], "vault.rotateDeviceKey");
-      return vault.rotateDeviceKey(args);
     },
   });
 
@@ -437,96 +470,14 @@ export function registerVaultActions(api, vault, groups) {
         schemaVersion: status.schemaVersion,
         passphraseRev: status.passphraseRev,
         cloudSync: true,
-        tables: ["vault_header", "vault_secret", "vault_group", "vault_binding", "vault_subject_type"],
+        tables: ["vault_header", "vault_secret", "vault_secret_kind", "vault_group", "vault_binding", "vault_subject_type", "vault_set_secret", "vault_group_set", "vault_set"],
         localOnly: ["vault_device", "vault_secret_usage"],
         pending: null,
         conflicts: null,
-        note: "同步状态与冲突在宿主的同步页查看；device key 与使用记录不上云。",
+        note: "同步状态与冲突在宿主的同步页查看；设备本地状态与使用记录不上云，主口令本身永不上云。",
       };
     },
   });
 
-  api.action("vault.dataTables", {
-    origins: ["ui"],
-    description: "只读：数据页表清单。",
-    input: { type: "object", properties: {}, additionalProperties: false },
-    execute: (_args, ctx) => {
-      only(ctx, ["ui"], "vault.dataTables");
-      return {
-        tables: [
-          {
-            name: "vault_secret",
-            columns: ["id", "name", "kind", "meta", "ciphertext", "created_at", "updated_at", "deleted_at", "rev"],
-          },
-          { name: "vault_group", columns: ["id", "name", "description", "color", "created_at", "updated_at"] },
-          {
-            name: "vault_binding",
-            columns: ["id", "subject_type", "subject_id", "group_id", "created_at", "updated_at"],
-          },
-          {
-            name: "vault_set",
-            columns: ["id", "name", "description", "color", "created_at", "updated_at", "deleted_at", "rev"],
-          },
-          {
-            name: "vault_group_set",
-            columns: ["id", "group_id", "set_id", "created_at", "updated_at", "deleted_at", "rev"],
-          },
-          {
-            name: "vault_set_secret",
-            columns: ["id", "set_id", "secret_id", "created_at", "updated_at", "deleted_at", "rev"],
-          },
-        ],
-      };
-    },
-  });
 
-  api.action("vault.dataQuery", {
-    origins: ["ui"],
-    description: "只读：数据页查询；密文列一律掩码。",
-    input: {
-      type: "object",
-      properties: {
-        table: {
-          type: "string",
-          enum: ["vault_secret", "vault_group", "vault_binding", "vault_set", "vault_group_set", "vault_set_secret"],
-        },
-        limit: { type: "number", description: "默认 50，上限 200" },
-        offset: { type: "number", description: "默认 0" },
-      },
-      required: ["table"],
-      additionalProperties: false,
-    },
-    execute: (args, ctx) => {
-      only(ctx, ["ui"], "vault.dataQuery");
-      const table = String(args.table);
-      const limit = Math.max(1, Math.min(200, Number(args.limit) || 50));
-      const offset = Math.max(0, Number(args.offset) || 0);
-      if (table === "vault_secret") {
-        const rows = api.db
-          .prepare(
-            "SELECT id, name, kind, meta, ciphertext, created_at, updated_at, deleted_at, rev " +
-              "FROM vault_secret ORDER BY updated_at DESC LIMIT ? OFFSET ?",
-          )
-          .all(limit, offset);
-        return {
-          table,
-          rows: rows.map((row) => ({ ...row, ciphertext: "***" })),
-          limit,
-          offset,
-        };
-      }
-      const safe = {
-        vault_group: "vault_group",
-        vault_binding: "vault_binding",
-        vault_set: "vault_set",
-        vault_group_set: "vault_group_set",
-        vault_set_secret: "vault_set_secret",
-      }[table];
-      if (!safe) throw new Error("不支持的数据表：" + table);
-      const rows = api.db
-        .prepare("SELECT * FROM " + safe + " ORDER BY updated_at DESC LIMIT ? OFFSET ?")
-        .all(limit, offset);
-      return { table, rows, limit, offset };
-    },
-  });
 }

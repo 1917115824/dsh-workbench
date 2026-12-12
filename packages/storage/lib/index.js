@@ -1,60 +1,30 @@
 /**
- * 储物业务插件：标签筛选列表体改用共享 filter-checklist（1.5.4）；
- * 搜索命中字段（名称/品牌/位置/备注）用共享 highlight 高亮（1.5.5）。
+ * 储物业务插件：记录物品、库存文本、存放位置、图片 URL 与可选标签。
+ * 当前版本：1.7.6（以 package.json 为准）。
+ * 版本历史见 CHANGELOG.md。
  */
 import { bindClock, ensureSchema } from "./db/db.js";
+import { createRequire } from "node:module";
+
+// 版本号只认 package.json：首页插件卡读的就是这里注册的 version。
+const ADDON_VERSION = createRequire(import.meta.url)("../package.json").version;
 import { ensureStorageTagSource } from "./domain/tags.js";
 import { registerStorageActions } from "./domain/storage.js";
-import { registerConfigActions } from "./infra/config.js";
-import { registerDataActions } from "./infra/data.js";
+// 配置声明由宿主统一配置中心登记；插件不再注册 storage.config* 兼容 action，读写只走 wb.configCenter*。
+import { bindHostConfig, configDecl } from "./infra/config.js";
 import { exportStorageData, importStorageData } from "./infra/backup.js";
 export const inject = ["workbench"];
-export const storageSync = { tables: [{ name: "storage", mode: "row" }] };
-/**
- * 只读「Action」页的数据源完全由插件自己维护：注册时记录 action 定义，
- * 再由本插件注册的 <域>.actionSchema 返回，不经过宿主 schema 接口。
- */
-function trackActions(api) {
-  const defs = new Map();
-  const rawAction = typeof api.action === "function" ? api.action.bind(api) : null;
-  if (rawAction) {
-    api.action = function (name, def) {
-      defs.set(name, def || {});
-      return rawAction(name, def);
-    };
-  }
-  return defs;
-}
-
-function registerActionSchemaAction(api, defs, domain) {
-  const prefix = domain.replace(/^wb-addon-/, "");
-  api.action(prefix + ".actionSchema", {
-    description: "只读：返回本插件运行时注册的 action schema（供「Action」页渲染；不执行任何 action、不写库、不产生审计）",
-    input: { type: "object", properties: {}, additionalProperties: false },
-    execute: () => ({
-      shellVersion: api.shellVersion || "",
-      domains: [{ id: domain, version: api.addon && api.addon.version ? api.addon.version : "" }],
-      actions: Array.from(defs, ([name, def]) => ({
-        name: name,
-        domain: domain,
-        description: typeof def.description === "string" ? def.description : "",
-        input: def.input && typeof def.input === "object" ? def.input : { type: "object", properties: {} },
-        examples: Array.isArray(def.examples) ? def.examples : [],
-      })),
-    }),
-  });
-}
+// 配置方案归宿主配置中心（host_config_scheme），本域只同步物品行。
+export const storageSync = { tables: [{ name: "storage" }] };
 
 export function setup(api) {
   bindClock(typeof api.now === "function" ? api.now : null);
+  // 先绑宿主配置中心：后面的业务 action 与读取都走它的缓存。
+  bindHostConfig(api);
   ensureSchema(api.db);
   // 标签来源登记：标签域（tags ≥ 1.7.1）要求 item_type 先注册才能写 tag_mapping。
   ensureStorageTagSource(api.db, api.log);
-  const actionDefs = trackActions(api);
   registerStorageActions(api);
-  registerConfigActions(api);
-  registerDataActions(api);
-  registerActionSchemaAction(api, actionDefs, "wb-addon-storage");
   api.log("storage domain ready");
 }
 export function apply(ctx) {
@@ -66,17 +36,28 @@ export function apply(ctx) {
       host.registerDomain({
         id: "wb-addon-storage",
         title: "储物",
-        description: "储物：记录物品名称、品牌、单位、库存文本、存放位置、图片URL、备注与可选标签",
-        version: "1.5.13",
+        description: "储物：记录物品名称、品牌、单位、库存文本、存放位置、图片URL、备注与可选标签；配置已交给宿主统一配置中心",
+        version: ADDON_VERSION,
+        // 更新来源：宿主「插件」页按它查新版本并安装（只认官方 npm registry）。
+        update: { source: "npm", package: "dsh-workbench-storage" },
         category: "assets",
-        tables: ["storage"],
+        // 物品记录随同步/备份走。
+        tables: [
+          { name: "storage", persistence: "persistent" },
+        ],
+        // 标签表属 wb-addon-tags：物品只读标签名，读写物品-标签映射并在启动/备份时登记来源。
+        sharedTables: [
+          { name: "tag", access: "read" },
+          { name: "tag_mapping", access: "write" },
+          { name: "tag_source", access: "write" },
+        ],
         sync: storageSync,
         backupAfter: ["wb-addon-tags"],
+        // 配置声明交给宿主：方案存 host_config_scheme，旧的 storage_config_scheme 由宿主注册时迁移。
+        config: configDecl(),
         views: [
           { id: "stats", title: { zh: "统计", en: "Statistics" } },
           { id: "storage", title: { zh: "记录", en: "Records" } },
-          { id: "config", title: { zh: "配置", en: "Config" } },
-          { id: "data", title: { zh: "数据", en: "Data" } },
         ],
         capability: {
           taskOwnership: { boundary: "物品登记使用 storage.create；开发、修复 storage 功能的工作项使用 tasks.create，不把物品记成任务。", query: "storage" },

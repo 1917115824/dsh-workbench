@@ -1,6 +1,7 @@
+import { HOST_META_DOMAIN, metaGet, metaSet } from "../core/index.js";
 export const AUDIT_LIMITS = {
-    /** 保留期（天），可用 meta.audit.retentionDays 覆盖 */
-    retentionDays: 90,
+    /** 保留期（天），可用 meta.audit.retentionDays 覆盖；默认 7 天 */
+    retentionDays: 7,
     /** 单字段文本上限 */
     maxText: 2000,
     /** 参数整体 JSON 上限 */
@@ -136,15 +137,14 @@ export function auditTargetOf(args) {
 }
 function getMeta(db, key) {
     try {
-        const row = db.prepare("SELECT v FROM meta WHERE k = ?").get(key);
-        return row && row.v !== undefined && row.v !== null ? String(row.v) : "";
+        return metaGet(db, HOST_META_DOMAIN, key) ?? "";
     }
     catch {
         return "";
     }
 }
 export function setAuditMeta(db, key, value) {
-    db.prepare("INSERT INTO meta(k, v) VALUES(?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(key, String(value));
+    metaSet(db, HOST_META_DOMAIN, key, String(value));
 }
 /** 把毫秒时间戳或 YYYY-MM-DD 归一成毫秒；endOfDay 用于 until。 */
 function toMillis(value, endOfDay = false) {
@@ -220,7 +220,10 @@ export class AuditLog {
     }
     retentionDays() {
         const raw = Number(getMeta(this.db, "audit.retentionDays"));
-        return Number.isFinite(raw) && raw > 0 ? Math.min(3650, Math.floor(raw)) : AUDIT_LIMITS.retentionDays;
+        // 上下限跟声明（host-config-items.ts）保持一致：7–3650 天，越界一律夹回来。
+        return Number.isFinite(raw) && raw > 0
+            ? Math.min(3650, Math.max(7, Math.floor(raw)))
+            : AUDIT_LIMITS.retentionDays;
     }
     /** 写一条审计；任何失败都吞掉并返回 null，绝不影响业务。 */
     record(input) {

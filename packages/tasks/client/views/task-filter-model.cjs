@@ -83,6 +83,9 @@ function enable(value, key) {
   return Object.assign({},value,{statuses:statusFree(value) ? [status] : Array.from(new Set(value.statuses.concat(status)))});
 }
 function range(value, key, input) {
+  // 端点写了内容但不是合法日期（例如 2026-02-30）：整次改动作废，交给调用方提示「请输入有效日期」并保留原值。
+  // 不能交给 normalize 静默清空——用户会以为筛选条件还在，实际已经少了一个端点。
+  if (input && ((input.from && !date.validDate(input.from)) || (input.to && !date.validDate(input.to)))) return null;
   var normalized = date.normalize(input);
   if (!normalized) return null;
   var next = value;
