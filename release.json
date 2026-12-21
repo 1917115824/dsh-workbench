@@ -5,6 +5,7 @@
     "tasks",
     "tags",
     "sites",
+    "bookmarks",
     "storage",
     "message",
     "vault",
@@ -33,6 +34,10 @@
     "sites": {
       "name": "dsh-workbench-sites",
       "version": "1.23.3"
+    },
+    "bookmarks": {
+      "name": "dsh-workbench-bookmarks",
+      "version": "0.1.0"
     },
     "storage": {
       "name": "dsh-workbench-storage",

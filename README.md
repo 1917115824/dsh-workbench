@@ -1,7 +1,7 @@
 # 个人工作台 · DSH 插件
 
 个人工作台是 DeepSeek Harness（DSH）的本地优先工作台：一个共享宿主加若干可独立安装的业务插件。
-当前发布 15 个包（宿主 + 13 个业务插件 + 1 个兼容保留包）；自动化引擎已内化进宿主，
+当前发布 16 个包（宿主 + 14 个业务插件 + 1 个兼容保留包）；自动化引擎已内化进宿主，
 `dsh-workbench-automation` 0.5.3 仅为兼容保留包（不注册域/表/action、不带 client），
 装与不装行为一致，保留它是为了旧配置与市场链接不 404：
 
@@ -11,6 +11,7 @@
 | `dsh-workbench-tasks` | 任务与任务树（8 个视图、时间线、重启、批量归并/迁表） |
 | `dsh-workbench-tags` | 标签管理，供任务、站点与储物归类 |
 | `dsh-workbench-sites` | 站点收藏：目录树、多链接、标签与筛选 |
+| `dsh-workbench-bookmarks` | 书签管理器：支持书签名称、地址与图标的增删改查和搜索 |
 | `dsh-workbench-storage` | 储物：名称、品牌、位置、单位、库存文本与标签的本地台账 |
 | `dsh-workbench-message` | 消息中心：给 agent 与其他插件的统一发送入口，收件箱、未读数与可配置提示音 |
 | `dsh-workbench-vault` | 凭据保险箱：scrypt 派生密钥 + AES-256-GCM 加密，agent 只见掩码 |
@@ -116,6 +117,7 @@ npm 上的 `latest` 可能晚于发布树，等发版后才对齐。`minShell` �
 | 任务 | `dsh-workbench-tasks` | 5.20.4 | 0.21.0 |
 | 标签 | `dsh-workbench-tags` | 1.10.15 | 0.8.0 |
 | 站点 | `dsh-workbench-sites` | 1.23.3 | 0.21.0 |
+| 书签 | `dsh-workbench-bookmarks` | 0.1.0 | 0.8.0 |
 | 储物 | `dsh-workbench-storage` | 1.8.1 | 0.8.0 |
 | 消息 | `dsh-workbench-message` | 0.6.2 | 0.13.0 |
 | 凭据保险箱 | `dsh-workbench-vault` | 0.10.7 | 0.8.0 |

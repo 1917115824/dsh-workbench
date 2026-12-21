@@ -1,0 +1,85 @@
+{
+  "name": "dsh-workbench-bookmarks",
+  "version": "0.1.0",
+  "description": "个人工作台书签管理器：书签名称、地址与图标的增删改查和搜索",
+  "type": "module",
+  "main": "lib/index.js",
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "package.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "license": "MIT",
+  "wb": {
+    "addon": {
+      "id": "wb-addon-bookmarks",
+      "title": "书签",
+      "version": "0.1.0",
+      "minShell": "0.8.0",
+      "tables": [
+        "bookmark"
+      ],
+      "views": [
+        "bookmarks"
+      ],
+      "toolActions": [
+        "bookmarks.list",
+        "bookmarks.get",
+        "bookmarks.create",
+        "bookmarks.update",
+        "bookmarks.delete",
+        "bookmarks.search"
+      ],
+      "client": "lib/client.js"
+    }
+  },
+  "dependencies": {
+    "dsh-workbench-host": "^0.36.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "dsh-workbench-host"
+      ],
+      "platform": "web"
+    },
+    "engines": {
+      "dsh": ">=0.2.0-rc.1"
+    }
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "author": "ityyq777",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "bookmarks",
+    "bookmark-manager",
+    "links"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ityyq777/dsh-workbench.git",
+    "directory": "packages/bookmarks"
+  },
+  "homepage": "https://github.com/ityyq777/dsh-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/ityyq777/dsh-workbench/issues"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

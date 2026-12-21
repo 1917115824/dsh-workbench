@@ -1,0 +1,6 @@
+url: https://github.com/ityyq777/dsh-workbench/tree/main/packages/bookmarks
+name: ityyq777/dsh-workbench#bookmarks
+category: tools
+description:
+  en: 'Bookmarks manager for DSH: create, edit, delete and search bookmarks with name, URL and icon.'
+  zh: 'DSH 书签管理器：支持书签名称、地址与图标的增删改查和搜索。'

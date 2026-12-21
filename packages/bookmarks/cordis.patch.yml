@@ -1,0 +1,10 @@
+# 书签插件：插入宿主行和本插件自己的插件行。
+#
+# 宿主行必须由子插件插入：宿主是传递依赖，DSH 只把 profile 的直接依赖选进
+# dsh.profile.bundles，所以单独装一个子插件时宿主不会被自动选入，只能靠这行加载。
+# 宿主行写成流式（flow style），避免插件市场把它算进本插件的 insertedIds 后
+# 与其它 dsh-workbench 系插件冲突。
+- insert:
+    - { id: workbench, name: 'dsh-workbench-host' }
+    - id: workbench-bookmarks
+      name: 'dsh-workbench-bookmarks'
