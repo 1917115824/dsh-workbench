@@ -42,7 +42,7 @@ export function apply(ctx) {
         description: "书签管理器：保存名称、地址与图标，支持搜索、备份与云同步",
         version: ADDON_VERSION,
         update: { source: "npm", package: "dsh-workbench-bookmarks" },
-        category: "assets",
+        category: "other",
         tables: [
           {
             name: "bookmark",
