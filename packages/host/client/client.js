@@ -19608,11 +19608,13 @@ var require_account_wecom_section = __commonJS({
 var require_account_wide = __commonJS({
   "packages/shell/client/pages/account/account-wide.cjs"(exports2, module2) {
     "use strict";
+    var PM = require_panel_host();
     var WecomSection = require_account_wecom_section();
     function accountWide(props) {
       var jsx2 = props.jsx;
       var t = props.t;
       var m = props.model;
+      var h2 = typeof props.h === "function" ? props.h : props.React.createElement;
       var typeText = m.type === "wecom" ? t("account_type_wecom") : t("account_type_local");
       var loginText = m.type === "local"
         ? t("account_local_active")
@@ -19685,10 +19687,13 @@ var require_account_wide = __commonJS({
       return jsx2.jsxs("div", {
         className: "wb-root",
         "data-wb-variant": props.variant || "account.wide",
-        children: [jsx2.jsxs("div", { className: "wb-inner wb-wide", children: [
-          props.head(t("tab_account"), t("account_desc")),
-          jsx2.jsx("div", { className: "wb-stack", children: body })
-        ] })]
+        children: [
+          jsx2.jsxs("div", { className: "wb-inner wb-wide", children: [
+            props.head(t("tab_account"), t("account_desc")),
+            jsx2.jsx("div", { className: "wb-stack", children: body })
+          ] }),
+          jsx2.jsx(PM.PanelHost, { key: "panels", h: h2, React: props.React, store: props.panels })
+        ]
       });
     }
     module2.exports = { accountWide };
