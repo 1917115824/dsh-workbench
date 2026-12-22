@@ -348,7 +348,8 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
             const code = String(url.searchParams.get("code") ?? "");
             const pending = stateToken ? wecomLogins.get(stateToken) : null;
             const result = await completeWecomLogin(stateToken, code);
-            return sendHtml(result.ok ? 200 : 400, wecomResultHtml({
+            // 登录失败也返回 200 的说明页，避免浏览器/反向代理把用户引到原始 400 错误。
+            return sendHtml(200, wecomResultHtml({
                 ok: result.ok,
                 error: result.error,
                 account: result.account,
@@ -458,6 +459,9 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
     ctx.effect?.(() => ctx.webServer?.register({
         kind: "prefix",
         path: "/workbench/wecom",
+        // 企业微信扫码完成后由外部站点跳回，浏览器不一定带 DSH 会话；
+        // 回调只认登录发起时生成的随机 state，不暴露令牌，允许匿名访问。
+        auth: "anonymous",
         handler: async (req, res) => {
             const url = new URL(req.url ?? "", "http://local");
             const p = url.pathname.replace(/^\/workbench\/wecom/, "");

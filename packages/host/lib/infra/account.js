@@ -168,6 +168,13 @@ export function wecomApiBase() {
     return String(process.env.WB_WECOM_API_BASE || "https://qyapi.weixin.qq.com").replace(/\/+$/, "");
 }
 
+export function wecomTimeoutMs() {
+    const value = Number(process.env.WB_WECOM_TIMEOUT_MS);
+    if (Number.isFinite(value) && value >= 3000)
+        return Math.min(60_000, value);
+    return 15_000;
+}
+
 function wecomApiError(data) {
     const code = Number(data?.errcode ?? 0);
     const raw = String(data?.errmsg || "");
@@ -189,34 +196,42 @@ function wecomApiError(data) {
     return error;
 }
 
-export async function wecomFetchJson(url, fetchImpl = globalThis.fetch, timeoutMs = 5000) {
+export async function wecomFetchJson(url, fetchImpl = globalThis.fetch, timeoutMs = wecomTimeoutMs()) {
     if (typeof fetchImpl !== "function")
         throw new Error("当前运行环境不支持网络请求");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    let res;
     try {
-        res = await fetchImpl(url, { signal: controller.signal });
-    }
-    catch (e) {
-        const message = e?.name === "AbortError" ? "请求超时" : String(e?.message || e);
-        throw new Error("企业微信接口请求失败：" + message);
+        let res;
+        try {
+            res = await fetchImpl(url, { signal: controller.signal });
+        }
+        catch (e) {
+            const aborted = e?.name === "AbortError" || controller.signal.aborted;
+            const message = aborted ? "请求超时" : String(e?.message || e);
+            const hint = aborted
+                ? "（请确认宿主能访问 qyapi.weixin.qq.com；如走代理，请在 DSH 启动环境或 ~/.dsh/.env 配置 HTTPS_PROXY）"
+                : "";
+            throw new Error("企业微信接口请求失败：" + message + hint);
+        }
+        if (!res || !res.ok)
+            throw new Error("企业微信接口返回 HTTP " + (res ? res.status : 0));
+        let data;
+        try {
+            data = await res.json();
+        }
+        catch {
+            if (controller.signal.aborted)
+                throw new Error("企业微信接口请求失败：请求超时（读取响应超时）");
+            throw new Error("企业微信接口返回格式不正确");
+        }
+        if (data && Number(data.errcode ?? 0) !== 0)
+            throw wecomApiError(data);
+        return data || {};
     }
     finally {
         clearTimeout(timer);
     }
-    if (!res || !res.ok)
-        throw new Error("企业微信接口返回 HTTP " + (res ? res.status : 0));
-    let data;
-    try {
-        data = await res.json();
-    }
-    catch {
-        throw new Error("企业微信接口返回格式不正确");
-    }
-    if (data && Number(data.errcode ?? 0) !== 0)
-        throw wecomApiError(data);
-    return data || {};
 }
 
 /** 用扫码得到的 code 换企业微信成员资料；拒绝访客与停用成员。 */

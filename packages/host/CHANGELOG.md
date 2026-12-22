@@ -18,6 +18,10 @@
   拒绝访客与停用成员，应用权限不足时可降级保存成员账号。
 - 同步页：云端账号接口迁到 `/sync/account`、`/sync/login`、`/sync/logout`，保留旧
   `/account/login`、`/account/logout` 兼容别名；云端登录与本地账号状态互不影响。
+- 回调与网络：`/workbench/wecom/callback` 声明 `auth: "anonymous"`，避免企业微信跳回时被
+  DSH webserver 鉴权拦成 `forbidden`；企业微信接口超时由 5 秒放宽到 15 秒（可用
+  `WB_WECOM_TIMEOUT_MS` 调整），超时错误会提示检查宿主网络或配置 `HTTPS_PROXY`；
+  登录失败说明页改回 HTTP 200，避免浏览器/反向代理显示原始 400。
 - 文案：中英文新增 `account_*` 系列文案，更新 `wecom_*`、`cloud_shared_hint` 与 `sync_desc`。
 
 ## 0.36.1 — 2026-12-12

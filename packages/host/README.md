@@ -41,6 +41,12 @@ dsh plugin --profile web add dsh-workbench-host
 回调地址必须与企业微信自建应用配置的可信域名一致；企业微信接口地址默认是
 `https://qyapi.weixin.qq.com`，可用环境变量 `WB_WECOM_API_BASE` 覆盖。
 
+宿主进程必须能访问 `qyapi.weixin.qq.com`。如果浏览器通过系统代理上网而宿主不能直连
+（常见于 Windows 浏览器 + WSL 宿主），请在 DSH 启动环境或 `~/.dsh/.env` 里配置代理，
+例如 `HTTPS_PROXY=http://127.0.0.1:7897`（端口按实际代理修改）；DSH 启动时会据此为
+`fetch` 安装全局代理。回调路由 `/workbench/wecom/callback` 已声明匿名访问，不依赖 DSH
+会话 Cookie。
+
 ## 兼容性
 
 - DSH：`>=0.2.0-rc.1`
