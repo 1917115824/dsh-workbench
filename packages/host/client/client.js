@@ -1513,6 +1513,19 @@ var require_locale2 = __commonJS({
         signup: "\u6CE8\u518C",
         email: "\u90AE\u7BB1",
         password: "\u5BC6\u7801",
+        wecom_login: "\u4F01\u4E1A\u5FAE\u4FE1\u767B\u5F55",
+        wecom_login_hint: "\u4F7F\u7528\u4F01\u4E1A\u5FAE\u4FE1\u626B\u7801\uFF0C\u767B\u5F55\u5171\u4EAB\u4E91\u7AEF\u8D26\u53F7",
+        wecom_login_busy: "\u6B63\u5728\u83B7\u53D6\u4F01\u4E1A\u5FAE\u4FE1\u4E8C\u7EF4\u7801\u2026",
+        wecom_login_pending: "\u7B49\u5F85\u4F01\u4E1A\u5FAE\u4FE1\u626B\u7801\u2026",
+        wecom_login_pending_hint: "\u8BF7\u5728\u5F39\u51FA\u7684\u4F01\u4E1A\u5FAE\u4FE1\u9875\u9762\u626B\u7801\u5E76\u786E\u8BA4\uFF0C\u5B8C\u6210\u540E\u4F1A\u81EA\u52A8\u767B\u5F55",
+        wecom_login_done: "\u5DF2\u767B\u5F55\uFF0C\u6B63\u5728\u5237\u65B0\u8D26\u53F7\u72B6\u6001\u2026",
+        wecom_open_page: "\u6253\u5F00\u4F01\u4E1A\u5FAE\u4FE1\u9875\u9762",
+        wecom_cancel: "\u53D6\u6D88",
+        wecom_retry: "\u91CD\u65B0\u83B7\u53D6\u4E8C\u7EF4\u7801",
+        wecom_expired: "\u4F01\u4E1A\u5FAE\u4FE1\u4E8C\u7EF4\u7801\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u83B7\u53D6",
+        wecom_start_failed: "\u4F01\u4E1A\u5FAE\u4FE1\u767B\u5F55\u542F\u52A8\u5931\u8D25",
+        wecom_failed: "\u4F01\u4E1A\u5FAE\u4FE1\u767B\u5F55\u5931\u8D25",
+        wecom_or: "\u6216",
         logout: "\u9000\u51FA\u767B\u5F55",
         account_show_form: "\u767B\u5F55 / \u6CE8\u518C",
         account_hide_form: "\u6536\u8D77\u767B\u5F55\u8868\u5355",
@@ -2236,6 +2249,19 @@ var require_locale2 = __commonJS({
         signup: "Sign up",
         email: "Email",
         password: "Password",
+        wecom_login: "Sign in with WeCom",
+        wecom_login_hint: "Scan with WeCom to sign in to the shared cloud account",
+        wecom_login_busy: "Getting WeCom QR code\u2026",
+        wecom_login_pending: "Waiting for WeCom scan\u2026",
+        wecom_login_pending_hint: "Scan and confirm on the WeCom page that opens; you will be signed in automatically",
+        wecom_login_done: "Signed in; refreshing account status\u2026",
+        wecom_open_page: "Open WeCom page",
+        wecom_cancel: "Cancel",
+        wecom_retry: "Get a new QR code",
+        wecom_expired: "The WeCom QR code expired. Get a new one.",
+        wecom_start_failed: "Could not start WeCom sign-in",
+        wecom_failed: "WeCom sign-in failed",
+        wecom_or: "or",
         logout: "Log out",
         account_show_form: "Sign in / sign up",
         account_hide_form: "Hide sign-in form",
@@ -18933,12 +18959,196 @@ var require_sync_panel = __commonJS({
   }
 });
 
+// packages/shell/client/pages/account/wecom-login.cjs
+var require_wecom_login = __commonJS({
+  "packages/shell/client/pages/account/wecom-login.cjs"(exports2, module2) {
+    "use strict";
+    var POLL_INTERVAL_MS = 1500;
+    var POLL_MAX_FAILURES = 2;
+    function openExternal(url) {
+      var text = String(url || "");
+      if (!/^https?:\/\//i.test(text)) return false;
+      if (typeof window === "undefined" || typeof window.open !== "function") return false;
+      try {
+        var win = window.open(text, "_blank");
+        if (win && typeof win === "object") {
+          try {
+            win.opener = null;
+          } catch (e) {
+          }
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    function WecomLogin(props) {
+      var React = props.React;
+      var jsx2 = props.jsx;
+      var t = props.t;
+      var api = props.api;
+      var propsRef = React.useRef(props);
+      propsRef.current = props;
+      var st = React.useState({ status: "idle", loginId: "", authorizeUrl: "", error: "" });
+      var view = st[0];
+      var setView = st[1];
+      var timerRef = React.useRef(null);
+      var sessionRef = React.useRef("");
+      var aliveRef = React.useRef(true);
+      var genRef = React.useRef(0);
+      function stopTimer() {
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+          timerRef.current = null;
+        }
+      }
+      function stop() {
+        stopTimer();
+        sessionRef.current = "";
+        genRef.current += 1;
+      }
+      function apply(next) {
+        if (!aliveRef.current) return;
+        setView(next);
+      }
+      function finish() {
+        stop();
+        apply({ status: "done", loginId: "", authorizeUrl: "", error: "" });
+        var cb = propsRef.current.onLoggedIn;
+        if (typeof cb === "function") cb();
+      }
+      function fail(message) {
+        stop();
+        apply({ status: "error", loginId: "", authorizeUrl: "", error: message || t("wecom_failed") });
+      }
+      function poll(loginId, failures) {
+        if (sessionRef.current !== loginId) return;
+        var interval = Number(propsRef.current.intervalMs) > 0 ? Number(propsRef.current.intervalMs) : POLL_INTERVAL_MS;
+        timerRef.current = setTimeout(function() {
+          timerRef.current = null;
+          if (sessionRef.current !== loginId || !aliveRef.current) return;
+          api.get("/account/wecom/status?id=" + encodeURIComponent(loginId)).then(function(r) {
+            if (sessionRef.current !== loginId || !aliveRef.current) return;
+            if (r && r.status === "pending") {
+              poll(loginId, 0);
+              return;
+            }
+            if (r && r.status === "done") {
+              finish();
+              return;
+            }
+            if (r && r.status === "expired") {
+              fail(t("wecom_expired"));
+              return;
+            }
+            fail(r && (r.error || r.message) || t("wecom_failed"));
+          }, function(e) {
+            if (sessionRef.current !== loginId || !aliveRef.current) return;
+            if (failures < POLL_MAX_FAILURES) {
+              poll(loginId, failures + 1);
+              return;
+            }
+            fail(String(e && e.message || e) || t("wecom_failed"));
+          });
+        }, interval);
+      }
+      function start() {
+        if (sessionRef.current) return;
+        stop();
+        sessionRef.current = "__starting__";
+        var gen = genRef.current;
+        apply({ status: "starting", loginId: "", authorizeUrl: "", error: "" });
+        api.post("/account/wecom/start", { device_name: "DSH Web" }).then(function(r) {
+          if (!aliveRef.current || genRef.current !== gen) return;
+          if (!r || !r.ok) {
+            fail(r && (r.error || r.message) || t("wecom_start_failed"));
+            return;
+          }
+          if (r.status === "done") {
+            finish();
+            return;
+          }
+          var url = String(r.authorize_url || "");
+          var loginId = String(r.login_id || "");
+          if (!/^https?:\/\//i.test(url) || !loginId) {
+            fail(t("wecom_start_failed"));
+            return;
+          }
+          sessionRef.current = loginId;
+          apply({ status: "pending", loginId, authorizeUrl: url, error: "" });
+          openExternal(url);
+          poll(loginId, 0);
+        }, function(e) {
+          if (!aliveRef.current || genRef.current !== gen) return;
+          fail(String(e && e.message || e) || t("wecom_start_failed"));
+        });
+      }
+      function cancel() {
+        var loginId = sessionRef.current && sessionRef.current !== "__starting__" ? sessionRef.current : view.loginId;
+        stop();
+        apply({ status: "idle", loginId: "", authorizeUrl: "", error: "" });
+        if (loginId) {
+          api.post("/account/wecom/cancel", { login_id: loginId }).catch(function() {
+          });
+        }
+        var cb = propsRef.current.onCancel;
+        if (typeof cb === "function") cb();
+      }
+      React.useEffect(function() {
+        aliveRef.current = true;
+        return function() {
+          aliveRef.current = false;
+          stop();
+        };
+      }, []);
+      React.useEffect(function() {
+        if (props.autoStart === true) start();
+      }, []);
+      var body;
+      if (view.status === "done") {
+        body = jsx2.jsx("div", { className: "wb-hint", children: t("wecom_login_done") });
+      } else if (view.status === "starting") {
+        body = jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: true, children: t("wecom_login_busy") });
+      } else if (view.status === "pending") {
+        body = jsx2.jsxs("div", { className: "wb-form", role: "status", "aria-live": "polite", style: { flexDirection: "column", alignItems: "stretch" }, children: [
+          jsx2.jsx("div", { className: "wb-msg", style: { padding: "2px 0", textAlign: "left", opacity: 0.85 }, children: t("wecom_login_pending") }),
+          jsx2.jsx("div", { className: "wb-hint", children: t("wecom_login_pending_hint") }),
+          jsx2.jsxs("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" }, children: [
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: function() {
+              openExternal(view.authorizeUrl);
+            }, children: t("wecom_open_page") }),
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: cancel, children: t("wecom_cancel") })
+          ] })
+        ] });
+      } else if (view.status === "error") {
+        body = jsx2.jsxs("div", { role: "alert", children: [
+          jsx2.jsx("div", { className: "wb-err", children: view.error || t("wecom_failed") }),
+          jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: start, children: t("wecom_retry") })
+        ] });
+      } else {
+        body = jsx2.jsx("button", {
+          type: "button",
+          className: "wb-btn ghost",
+          onClick: start,
+          children: t("wecom_login")
+        });
+      }
+      return jsx2.jsxs("div", { style: props.style || null, children: [
+        props.showDivider ? jsx2.jsx("div", { className: "wb-hint", style: { textAlign: "center", margin: "4px 0" }, children: t("wecom_or") }) : null,
+        body
+      ] });
+    }
+    module2.exports = { WecomLogin, openExternal };
+  }
+});
+
 // packages/shell/client/pages/account/account-wide.cjs
 var require_account_wide = __commonJS({
   "packages/shell/client/pages/account/account-wide.cjs"(exports2, module2) {
     "use strict";
     var DeviceCards = require_device_card();
     var createSyncPanel = require_sync_panel();
+    var Wecom = require_wecom_login();
     var CARDS = /* @__PURE__ */ new Map();
     function cardsFor(react2, jsx2) {
       var hit = CARDS.get(react2);
@@ -19012,6 +19222,15 @@ var require_account_wide = __commonJS({
                   m.submit();
                 }, children: m.form.signup ? t("signup") : t("login") })
               ] }),
+              jsx2.jsx(Wecom.WecomLogin, {
+                React: props.React,
+                jsx: jsx2,
+                t,
+                api: props.api || m.api,
+                showDivider: true,
+                style: { marginTop: 10 },
+                onLoggedIn: m.refresh
+              }),
               m.msg ? jsx2.jsx("div", { className: "wb-err", style: { marginTop: 8 }, children: m.msg }) : null
             ] }),
             deviceCard
@@ -19022,7 +19241,7 @@ var require_account_wide = __commonJS({
           settingsCard(),
           offlineCard,
           jsx2.jsxs("div", { className: "wb-card wb-sec wb-identity", children: [
-            jsx2.jsx("span", { children: t("logged_in_as") + " " + (m.mode === "private" ? t("cloud_mode_private") : m.me.user ? m.me.user.email : "") + " (" + t("device_name") + ")" }),
+            jsx2.jsx("span", { children: t("logged_in_as") + " " + (m.mode === "private" ? t("cloud_mode_private") : m.userLabel || (m.me.user ? m.me.user.email : "")) + " (" + t("device_name") + ")" }),
             m.mode === "shared" ? jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: m.logout, children: t("logout") }) : null
           ] }),
           deviceCard,
@@ -19112,7 +19331,7 @@ var require_account_cards = __commonJS({
             ]
           });
         }
-        var loginText = m.pending ? t("cloud_connecting") : m.loggedIn ? m.mode === "private" ? t("cloud_mode_private") : t("logged_in_as") + (m.me && m.me.user ? " " + m.me.user.email : "") : t("not_logged_in");
+        var loginText = m.pending ? t("cloud_connecting") : m.loggedIn ? m.mode === "private" ? t("cloud_mode_private") : t("logged_in_as") + (m.userLabel ? " " + m.userLabel : "") : t("not_logged_in");
         var cloudText = (m.pending || !m.mode ? t("cloud_connecting") : t("cloud_mode_" + m.mode)) + (m.offline ? " \xB7 " + t("cloud_offline") : "");
         var lastSyncText = m.lastSync ? clockText(m.lastSync) : t("sync_never");
         var state = jsx2.jsxs("section", { key: "state", className: "wbh-card wbh-account-state", children: [
@@ -19137,14 +19356,17 @@ var require_account_cards = __commonJS({
         if (m.pending) {
           entries.push(jsx2.jsx("div", { className: "wbh-hint", role: "status", "aria-live": "polite", "data-wb-state": "cloud-pending", children: t("cloud_connecting_hint") }));
         } else if (!m.loggedIn) {
-          if (m.mode === "shared" && !m.offline) entries.push(entryCard("login", t("login") + " / " + t("signup"), t("not_logged_in"), null, m.openLogin));
+          if (m.mode === "shared" && !m.offline) {
+            entries.push(entryCard("login", t("login") + " / " + t("signup"), t("not_logged_in"), null, m.openLogin));
+            entries.push(entryCard("wecom", t("wecom_login"), t("wecom_login_hint"), null, m.openWecom));
+          }
         } else {
           entries.push(entryCard("sync", t("sync_panel_title"), t("sync_last") + " \xB7 " + lastSyncText, m.conflictCount ? t("sync_conflicts") + " " + m.conflictCount : null, m.openSync));
         }
         entries.push(entryCard("device", t("device_current"), m.device && m.device.device_name ? String(m.device.device_name) : t("device_local_hint"), null, m.openDevice));
         if (m.loggedIn) entries.push(entryCard("devices", t("device_list"), fill(t("device_list_count"), m.devices.length), null, m.openDevices));
         entries.push(entryCard("config", t("cloud_settings"), t("cloud_open_config"), null, m.openConfig));
-        if (m.loggedIn && m.mode === "shared") entries.push(entryCard("logout", t("logout"), m.me && m.me.user ? String(m.me.user.email) : "", null, m.logout));
+        if (m.loggedIn && m.mode === "shared") entries.push(entryCard("logout", t("logout"), m.userLabel ? String(m.userLabel) : "", null, m.logout));
         var body = jsx2.jsxs(jsx2.Fragment, { children: [
           state,
           errorCard,
@@ -33778,6 +34000,7 @@ var require_account_page = __commonJS({
     var DeviceCards = require_device_card();
     var createSyncPanel = require_sync_panel();
     var SW = require_switch();
+    var Wecom = require_wecom_login();
     var DEVICE_CARDS = /* @__PURE__ */ new Map();
     function deviceCardsFor(react2, jsx2) {
       var hit = DEVICE_CARDS.get(react2);
@@ -33796,6 +34019,11 @@ var require_account_page = __commonJS({
     }
     function lastSyncOf(syncStatus, device) {
       return Number(syncStatus && syncStatus.last_sync_at || device && device.last_sync_at || 0);
+    }
+    function accountUserLabel(me) {
+      var u = me && me.user;
+      if (!u) return "";
+      return String(u.email || u.name || u.display_name || u.displayName || u.username || u.userid || u.userId || u.wecom_userid || u.wecomUserId || "");
     }
     function HostAccountPage(props) {
       var jsx2 = props.jsx;
@@ -33920,6 +34148,7 @@ var require_account_page = __commonJS({
       var offline = !pending && mode !== "none" && me.cloud_reachable === false;
       var loggedIn = !!(me && me.logged_in);
       var lastSync = lastSyncOf(syncStatus, device);
+      var userLabel = accountUserLabel(me);
       function loginPanel() {
         panels.current.push({
           id: "account-login",
@@ -33947,8 +34176,46 @@ var require_account_page = __commonJS({
                 jsx2.jsx("button", { type: "button", className: "wb-btn", onClick: function() {
                   submit(panel.close);
                 }, children: form.signup ? t("signup") : t("login") })
-              ] })
+              ] }),
+              jsx2.jsx(Wecom.WecomLogin, {
+                React: react2,
+                jsx: jsx2,
+                t,
+                api,
+                showDivider: true,
+                style: { marginTop: 10 },
+                onLoggedIn: function() {
+                  setMsg("");
+                  if (panel && typeof panel.close === "function") panel.close();
+                  refresh();
+                }
+              })
             ] });
+          }
+        });
+      }
+      function wecomPanel() {
+        panels.current.push({
+          id: "account-wecom",
+          kind: "full",
+          title: t("wecom_login"),
+          subtitle: t("wecom_login_hint"),
+          closeAnimation: "none",
+          render: function(panel) {
+            return jsx2.jsx("div", { className: "wbh-main", children: jsx2.jsx("div", { className: "wb-card", children: jsx2.jsx(Wecom.WecomLogin, {
+              React: react2,
+              jsx: jsx2,
+              t,
+              api,
+              autoStart: true,
+              onLoggedIn: function() {
+                if (panel && typeof panel.close === "function") panel.close();
+                refresh();
+              },
+              onCancel: function() {
+                if (panel && typeof panel.close === "function") panel.close();
+              }
+            }) }) });
           }
         });
       }
@@ -34015,6 +34282,8 @@ var require_account_page = __commonJS({
         mode,
         offline,
         loggedIn,
+        userLabel,
+        api,
         device,
         devices: me && me.devices || [],
         syncStatus,
@@ -34030,6 +34299,7 @@ var require_account_page = __commonJS({
         cloudError: me && me.cloud_error ? String(me.cloud_error) : "",
         openConfig: props.openConfig,
         openLogin: loginPanel,
+        openWecom: wecomPanel,
         openDevice: devicePanel,
         openDevices: deviceListPanel,
         openSync: openSyncPanel,
@@ -34060,7 +34330,7 @@ var require_account_page = __commonJS({
         })
       });
     }
-    module2.exports = { HostAccountPage, lastSyncOf };
+    module2.exports = { HostAccountPage, lastSyncOf, accountUserLabel };
   }
 });
 

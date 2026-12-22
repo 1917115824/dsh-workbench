@@ -230,6 +230,94 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
             syncBusy = false;
         }
     }
+    /**
+     * 企业微信扫码登录：
+     * 宿主只做本地凭据持有与云端代理，企业微信应用凭证（corpId / agentId / secret）留在共享云端。
+     * 云端约定：
+     *   POST /v1/auth/wecom/start -> { ok, login_id, authorize_url, expires_in? }
+     *   POST /v1/auth/wecom/poll  -> { ok, status: pending|done|expired|error, ...tokens }
+     *   POST /v1/auth/wecom/cancel 尽力而为，失败不影响本地收口。
+     * 扫码和回调都在云端完成，宿主轮询 poll 直到拿到与密码登录同形的令牌。
+     */
+    const WECOM_LOGIN_TTL_MS = 10 * 60_000;
+    const WECOM_LOGIN_MAX = 8;
+    const wecomLogins = new Map();
+    function pruneWecomLogins(now = Date.now()) {
+        for (const [id, rec] of wecomLogins) {
+            if (rec.expiresAt <= now)
+                wecomLogins.delete(id);
+        }
+        while (wecomLogins.size > WECOM_LOGIN_MAX) {
+            const oldest = [...wecomLogins.entries()].sort((a, b) => a[1].startedAt - b[1].startedAt)[0];
+            if (!oldest)
+                break;
+            wecomLogins.delete(oldest[0]);
+        }
+    }
+    /** 云端返回的令牌形状与 /v1/auth/login 对齐；兼容 snake_case 和直接完成的分支。 */
+    function adoptCloudCreds(r, fallbackDeviceId) {
+        const payload = r && r.tokens && typeof r.tokens === "object" ? { ...r, ...r.tokens } : r;
+        const accessToken = payload?.accessToken ?? payload?.access_token;
+        const refreshToken = payload?.refreshToken ?? payload?.refresh_token ?? "";
+        const userId = payload?.userId ?? payload?.user_id;
+        const deviceId = payload?.deviceId ?? payload?.device_id ?? fallbackDeviceId;
+        if (!accessToken || !userId || !deviceId)
+            return false;
+        state.creds = {
+            accessToken: String(accessToken),
+            refreshToken: String(refreshToken || ""),
+            userId: String(userId),
+            deviceId: String(deviceId),
+        };
+        saveCreds(state.creds);
+        cloudHealthCache = null;
+        emit("account-changed", { logged_in: true });
+        onCredsChanged?.();
+        void runSync().catch((e) => log("登录后首轮同步失败", e));
+        return true;
+    }
+    /** 优先用云端生成的授权地址；云端只下发应用坐标时，按企业微信扫码登录协议拼出来。 */
+    function wecomAuthorizeUrl(r, stateToken) {
+        const direct = r?.authorize_url ?? r?.authorizeUrl ?? r?.url ?? r?.qr_url ?? r?.qrUrl;
+        if (typeof direct === "string" && /^https?:\/\//i.test(direct.trim()))
+            return direct.trim();
+        const corpId = r?.corp_id ?? r?.corpId ?? r?.corpid ?? r?.appid ?? r?.app_id;
+        const agentId = r?.agent_id ?? r?.agentId ?? r?.agentid;
+        const redirectUri = r?.redirect_uri ?? r?.redirectUri;
+        if (!corpId || !agentId || !redirectUri)
+            return "";
+        return "https://login.work.weixin.qq.com/wwlogin/sso/login?login_type=CorpApp"
+            + "&appid=" + encodeURIComponent(String(corpId))
+            + "&agentid=" + encodeURIComponent(String(agentId))
+            + "&redirect_uri=" + encodeURIComponent(String(redirectUri))
+            + "&state=" + encodeURIComponent(stateToken);
+    }
+    function wecomStateFromUrl(url) {
+        try {
+            return new URL(String(url)).searchParams.get("state") || "";
+        }
+        catch {
+            return "";
+        }
+    }
+    function wecomPollPending(r) {
+        if (!r || typeof r !== "object")
+            return false;
+        const status = String(r.status ?? "").toLowerCase();
+        if (["pending", "waiting", "authorization_pending", "not_ready", "processing"].includes(status))
+            return true;
+        const code = String(r.code ?? "").toLowerCase();
+        if (["pending", "waiting", "authorization_pending", "wecom_pending", "not_ready"].includes(code))
+            return true;
+        if (["done", "success", "authorized", "ok", "expired", "error", "failed"].includes(status))
+            return false;
+        if (r.pending === true)
+            return true;
+        if (r.ok === false)
+            return false;
+        // 云端只回 ok=true 且还没有令牌时，视为用户尚未扫码。
+        return !(r.accessToken || r.access_token || r.tokens);
+    }
     // ── HTTP：/workbench/hooks/*（外部入口，不经过 DSH connection 门）──
     // 鉴权由业务插件负责（token/HMAC/IP）；宿主只保证默认只监听本机回环。
     ctx.effect?.(() => ctx.webServer?.register({
@@ -612,6 +700,7 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                     try {
                         const cfg = applyCloudConfig(b);
                         cloudHealthCache = null;
+                        wecomLogins.clear();
                         return send(200, { ok: true, ...cfg });
                     }
                     catch (e) {
@@ -762,19 +851,139 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                         json: { email: b.email, password: b.password, device_id: deviceId, device_name: "DSH Web" },
                     });
                     if (r.ok) {
-                        state.creds = {
-                            accessToken: r.accessToken,
-                            refreshToken: r.refreshToken,
-                            userId: r.userId,
-                            deviceId: r.deviceId,
-                        };
-                        saveCreds(state.creds);
-                        cloudHealthCache = null;
-                        emit("account-changed", { logged_in: true });
-                        onCredsChanged?.();
-                        void runSync().catch((e) => log("登录后首轮同步失败", e));
+                        if (!adoptCloudCreds(r, deviceId))
+                            return send(502, { ok: false, code: "bad_login_response", error: "云端登录响应缺少凭据" });
                     }
                     return send(r.ok ? 200 : 401, r);
+                }
+                if (p === "/account/wecom/start" && m === "POST") {
+                    if (state.cloudConfig.mode !== "shared") {
+                        return send(400, { ok: false, error: "当前云端类型不是共享云端" });
+                    }
+                    const b = await bodyOf();
+                    const deviceId = state.creds?.deviceId ?? "shell-" + Math.random().toString(36).slice(2, 10);
+                    const deviceName = typeof b.device_name === "string" && b.device_name.trim() ? b.device_name.trim() : "DSH Web";
+                    const stateToken = randomUUID();
+                    let r;
+                    try {
+                        r = await cloudFetch("/v1/auth/wecom/start", {
+                            method: "POST",
+                            json: { state: stateToken, device_id: deviceId, device_name: deviceName },
+                        });
+                    }
+                    catch (e) {
+                        if (e instanceof SyntaxError) {
+                            return send(400, {
+                                ok: false,
+                                code: "wecom_unavailable",
+                                error: "共享云端未启用企业微信登录，请确认云端已升级并配置企业微信应用",
+                            });
+                        }
+                        return send(502, { ok: false, code: "cloud_unreachable", error: actionErrorText(e) });
+                    }
+                    if (!r || r.ok === false) {
+                        return send(400, {
+                            ok: false,
+                            code: String(r?.code || "wecom_unavailable"),
+                            error: String(r?.error || r?.message || "共享云端未启用企业微信登录"),
+                        });
+                    }
+                    if (adoptCloudCreds(r, deviceId)) {
+                        return send(200, { ok: true, status: "done", logged_in: true, user: r.user ?? null });
+                    }
+                    let loginId = String(r.login_id ?? r.loginId ?? r.state ?? "");
+                    const authorizeUrl = wecomAuthorizeUrl(r, loginId || stateToken);
+                    if (!loginId)
+                        loginId = wecomStateFromUrl(authorizeUrl) || stateToken;
+                    if (!loginId || !authorizeUrl) {
+                        return send(502, { ok: false, code: "wecom_bad_start", error: "共享云端没有返回企业微信授权地址" });
+                    }
+                    const expiresRaw = Number(r.expires_in ?? r.expiresIn ?? 0);
+                    const ttl = Number.isFinite(expiresRaw) && expiresRaw > 0
+                        ? Math.max(60_000, Math.min(15 * 60_000, expiresRaw * 1000))
+                        : WECOM_LOGIN_TTL_MS;
+                    const now = Date.now();
+                    wecomLogins.set(loginId, {
+                        loginId,
+                        deviceId,
+                        deviceName,
+                        startedAt: now,
+                        expiresAt: now + ttl,
+                    });
+                    pruneWecomLogins(now);
+                    return send(200, {
+                        ok: true,
+                        status: "pending",
+                        login_id: loginId,
+                        authorize_url: authorizeUrl,
+                        expires_in: Math.floor(ttl / 1000),
+                    });
+                }
+                if (p === "/account/wecom/status" && m === "GET") {
+                    if (state.cloudConfig.mode !== "shared") {
+                        return send(400, { ok: false, error: "当前云端类型不是共享云端" });
+                    }
+                    const id = String(url.searchParams.get("id") ?? url.searchParams.get("login_id") ?? url.searchParams.get("state") ?? "");
+                    pruneWecomLogins();
+                    const pending = id
+                        ? wecomLogins.get(id)
+                        : wecomLogins.size === 1 ? [...wecomLogins.values()][0] : null;
+                    if (!pending) {
+                        return send(404, { ok: false, code: "wecom_expired", status: "expired", error: "企业微信登录已过期，请重新扫码" });
+                    }
+                    let r;
+                    try {
+                        r = await cloudFetch("/v1/auth/wecom/poll", {
+                            method: "POST",
+                            json: {
+                                login_id: pending.loginId,
+                                state: pending.loginId,
+                                device_id: pending.deviceId,
+                                device_name: pending.deviceName,
+                            },
+                        });
+                    }
+                    catch (e) {
+                        return send(502, { ok: false, code: "cloud_unreachable", error: actionErrorText(e) });
+                    }
+                    if (r && r.ok !== false && adoptCloudCreds(r, pending.deviceId)) {
+                        wecomLogins.delete(pending.loginId);
+                        return send(200, { ok: true, status: "done", logged_in: true, user: r.user ?? null });
+                    }
+                    if (wecomPollPending(r)) {
+                        return send(200, { ok: true, status: "pending" });
+                    }
+                    wecomLogins.delete(pending.loginId);
+                    const statusText = String(r?.status ?? "").toLowerCase();
+                    if (statusText === "expired" || /expire/i.test(String(r?.code ?? ""))) {
+                        return send(200, {
+                            ok: true,
+                            status: "expired",
+                            error: String(r?.error || r?.message || "企业微信二维码已过期"),
+                        });
+                    }
+                    return send(400, {
+                        ok: false,
+                        status: "error",
+                        code: String(r?.code || "wecom_login_failed"),
+                        error: String(r?.error || r?.message || "企业微信登录失败"),
+                    });
+                }
+                if (p === "/account/wecom/cancel" && m === "POST") {
+                    const b = await bodyOf();
+                    const id = String(b.login_id ?? b.loginId ?? b.id ?? b.state ?? "");
+                    const targets = id ? [wecomLogins.get(id)].filter(Boolean) : [...wecomLogins.values()];
+                    if (id)
+                        wecomLogins.delete(id);
+                    else
+                        wecomLogins.clear();
+                    for (const rec of targets) {
+                        void cloudFetch("/v1/auth/wecom/cancel", {
+                            method: "POST",
+                            json: { login_id: rec.loginId, state: rec.loginId },
+                        }).catch(() => { });
+                    }
+                    return send(200, { ok: true });
                 }
                 if (p === "/account/logout" && m === "POST") {
                     if (state.cloudConfig.mode === "private") {
@@ -783,6 +992,7 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                     state.creds = null;
                     saveCreds(null);
                     cloudHealthCache = null;
+                    wecomLogins.clear();
                     emit("account-changed", { logged_in: false });
                     onCredsChanged?.();
                     return send(200, { ok: true });

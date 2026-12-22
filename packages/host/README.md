@@ -18,6 +18,18 @@ dsh plugin --profile web add dsh-workbench-host
 
 宿主本身不提供业务视图；安装任一业务插件即可使用。业务插件会自动依赖本包。
 
+## 账号与同步
+
+共享云端支持邮箱密码登录与**企业微信扫码登录**；私人云端只使用访问密钥，不涉及账号登录。
+
+企业微信应用凭证（企业 ID、应用 ID、应用密钥）只保存在共享云端，宿主只负责本地会话与云端代理：
+
+- `POST /v1/auth/wecom/start` → `{ ok, login_id, authorize_url, expires_in? }`
+- `POST /v1/auth/wecom/poll` → `{ ok, status: "pending" | "done" | "expired" | "error", accessToken?, refreshToken?, userId?, deviceId?, error? }`
+- `POST /v1/auth/wecom/cancel` → 取消未完成的登录（尽力而为）
+
+宿主对界面暴露 `/workbench/api/account/wecom/{start,status,cancel}`，令牌只落到本机 `cloud-creds.json`，不返回浏览器。
+
 ## 兼容性
 
 - DSH：`>=0.2.0-rc.1`
