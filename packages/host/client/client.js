@@ -1322,6 +1322,10 @@ var require_locale2 = __commonJS({
         account_wecom_secret_keep: "已保存；留空表示不修改",
         account_wecom_redirect_uri: "回调地址",
         account_wecom_redirect_hint: "必须与企业微信应用的可信域名一致，并指向当前工作台",
+        account_wecom_redirect_current: "当前工作台回调地址：",
+        account_wecom_redirect_fill: "使用当前地址",
+        account_wecom_fix_redirect: "使用当前地址并保存",
+        account_wecom_redirect_mismatch: "回调地址与当前工作台地址不一致；除非你通过该域名访问工作台，否则企业微信会提示回调域名不一致",
         account_wecom_save: "保存配置",
         account_wecom_saving: "保存中…",
         account_wecom_saved: "企业微信应用配置已保存",
@@ -1563,6 +1567,11 @@ var require_locale2 = __commonJS({
         wecom_login_pending: "\u7B49\u5F85\u4F01\u4E1A\u5FAE\u4FE1\u626B\u7801\u2026",
         wecom_login_pending_hint: "\u8BF7\u5728\u5F39\u51FA\u7684\u4F01\u4E1A\u5FAE\u4FE1\u9875\u9762\u626B\u7801\u5E76\u786E\u8BA4\uFF0C\u5B8C\u6210\u540E\u4F1A\u81EA\u52A8\u767B\u5F55",
         wecom_login_done: "\u5DF2\u767B\u5F55\uFF0C\u6B63\u5728\u5237\u65B0\u8D26\u53F7\u72B6\u6001\u2026",
+        wecom_qr_title: "企业微信扫码登录",
+        wecom_qr_hint: "请使用企业微信扫描二维码，并在手机上确认登录",
+        wecom_qr_completing: "已扫码，正在完成登录…",
+        wecom_qr_refresh: "刷新二维码",
+        wecom_qr_cannot_load: "二维码未显示时，请确认浏览器能访问 open.work.weixin.qq.com",
         wecom_open_page: "\u6253\u5F00\u4F01\u4E1A\u5FAE\u4FE1\u9875\u9762",
         wecom_cancel: "\u53D6\u6D88",
         wecom_retry: "\u91CD\u65B0\u83B7\u53D6\u4E8C\u7EF4\u7801",
@@ -2104,6 +2113,10 @@ var require_locale2 = __commonJS({
         account_wecom_secret_keep: "Saved; leave blank to keep",
         account_wecom_redirect_uri: "Callback URL",
         account_wecom_redirect_hint: "Must match the app's trusted domain and point to this workbench",
+        account_wecom_redirect_current: "Current workbench callback URL:",
+        account_wecom_redirect_fill: "Use current URL",
+        account_wecom_fix_redirect: "Use current URL and save",
+        account_wecom_redirect_mismatch: "Callback URL differs from the current workbench URL; unless you open the workbench via that host, WeCom will reject the callback domain",
         account_wecom_save: "Save settings",
         account_wecom_saving: "Saving\u2026",
         account_wecom_saved: "WeCom app settings saved",
@@ -2345,6 +2358,11 @@ var require_locale2 = __commonJS({
         wecom_login_pending: "Waiting for WeCom scan\u2026",
         wecom_login_pending_hint: "Scan and confirm on the WeCom page that opens; you will be signed in automatically",
         wecom_login_done: "Signed in; refreshing account status\u2026",
+        wecom_qr_title: "WeCom QR sign-in",
+        wecom_qr_hint: "Scan the QR code with WeCom and confirm on your phone",
+        wecom_qr_completing: "Scanned; completing sign-in\u2026",
+        wecom_qr_refresh: "Refresh QR code",
+        wecom_qr_cannot_load: "If the QR code does not appear, make sure the browser can reach open.work.weixin.qq.com",
         wecom_open_page: "Open WeCom page",
         wecom_cancel: "Cancel",
         wecom_retry: "Get a new QR code",
@@ -19059,70 +19077,76 @@ var require_wecom_login = __commonJS({
     "use strict";
     var POLL_INTERVAL_MS = 1500;
     var POLL_MAX_FAILURES = 2;
-    function openExternal(url) {
-      var text = String(url || "");
-      if (!/^https?:\/\//i.test(text)) return false;
-      if (typeof window === "undefined" || typeof window.open !== "function") return false;
+    function isWecomOrigin(origin) {
       try {
-        var win = window.open(text, "_blank");
-        if (win && typeof win === "object") {
-          try {
-            win.opener = null;
-          } catch (e) {
-          }
-        }
-        return true;
+        var hostname = new URL(String(origin)).hostname;
+        return hostname === "work.weixin.qq.com"
+          || hostname.endsWith(".work.weixin.qq.com")
+          || hostname === "tencent.com"
+          || hostname.endsWith(".tencent.com");
       } catch (e) {
         return false;
       }
     }
-    function WecomLogin(props) {
+    /**
+     * 工作台内二维码弹层：直接内嵌企业微信 jssdk 扫码页，
+     * 扫码后页面通过 postMessage 回传带 code/state 的回调地址，
+     * 这里拦截并交给宿主 /account/wecom/complete 换成员资料，不跳转回调页、也不开新标签页。
+     */
+    function WecomQrDialog(props) {
       var React = props.React;
       var jsx2 = props.jsx;
       var t = props.t;
       var api = props.api;
       var propsRef = React.useRef(props);
       propsRef.current = props;
-      var st = React.useState({ status: "idle", loginId: "", authorizeUrl: "", error: "" });
+      var st = React.useState({ status: "starting", loginId: "", qrUrl: "", error: "" });
       var view = st[0];
       var setView = st[1];
       var timerRef = React.useRef(null);
       var sessionRef = React.useRef("");
+      var qrUrlRef = React.useRef("");
       var aliveRef = React.useRef(true);
       var genRef = React.useRef(0);
+      var doneRef = React.useRef(false);
+      var completingRef = React.useRef(false);
       function stopTimer() {
         if (timerRef.current) {
           clearTimeout(timerRef.current);
           timerRef.current = null;
         }
       }
-      function stop() {
-        stopTimer();
-        sessionRef.current = "";
-        genRef.current += 1;
-      }
-      function apply(next) {
-        if (!aliveRef.current) return;
-        setView(next);
+      function cancelPending(id) {
+        if (!id) return;
+        api.post("/account/wecom/cancel", { login_id: id }).catch(function() {
+        });
       }
       function finish() {
-        stop();
-        apply({ status: "done", loginId: "", authorizeUrl: "", error: "" });
-        var cb = propsRef.current.onLoggedIn;
+        if (doneRef.current) return;
+        doneRef.current = true;
+        stopTimer();
+        sessionRef.current = "";
+        completingRef.current = false;
+        setView({ status: "done", loginId: "", qrUrl: "", error: "" });
+        var cb = propsRef.current.onDone;
         if (typeof cb === "function") cb();
       }
       function fail(message) {
-        stop();
-        apply({ status: "error", loginId: "", authorizeUrl: "", error: message || t("wecom_failed") });
+        stopTimer();
+        var id = sessionRef.current;
+        sessionRef.current = "";
+        completingRef.current = false;
+        cancelPending(id);
+        setView({ status: "error", loginId: "", qrUrl: "", error: message || t("wecom_failed") });
       }
       function poll(loginId, failures) {
-        if (sessionRef.current !== loginId) return;
+        if (sessionRef.current !== loginId || doneRef.current) return;
         var interval = Number(propsRef.current.intervalMs) > 0 ? Number(propsRef.current.intervalMs) : POLL_INTERVAL_MS;
         timerRef.current = setTimeout(function() {
           timerRef.current = null;
-          if (sessionRef.current !== loginId || !aliveRef.current) return;
+          if (sessionRef.current !== loginId || !aliveRef.current || doneRef.current) return;
           api.get("/account/wecom/status?id=" + encodeURIComponent(loginId)).then(function(r) {
-            if (sessionRef.current !== loginId || !aliveRef.current) return;
+            if (sessionRef.current !== loginId || !aliveRef.current || doneRef.current) return;
             if (r && r.status === "pending") {
               poll(loginId, 0);
               return;
@@ -19146,12 +19170,34 @@ var require_wecom_login = __commonJS({
           });
         }, interval);
       }
+      function complete(code, state) {
+        if (doneRef.current || completingRef.current) return;
+        if (!code || !sessionRef.current || state !== sessionRef.current) return;
+        completingRef.current = true;
+        stopTimer();
+        setView({ status: "completing", loginId: sessionRef.current, qrUrl: qrUrlRef.current, error: "" });
+        api.post("/account/wecom/complete", { code, state }).then(function(r) {
+          if (!aliveRef.current) return;
+          if (r && r.ok) {
+            finish();
+            return;
+          }
+          fail(r && (r.error || r.message) || t("wecom_failed"));
+        }, function(e) {
+          if (aliveRef.current) fail(String(e && e.message || e) || t("wecom_failed"));
+        });
+      }
       function start() {
-        if (sessionRef.current) return;
-        stop();
-        sessionRef.current = "__starting__";
-        var gen = genRef.current;
-        apply({ status: "starting", loginId: "", authorizeUrl: "", error: "" });
+        stopTimer();
+        if (sessionRef.current) {
+          var old = sessionRef.current;
+          sessionRef.current = "";
+          cancelPending(old);
+        }
+        doneRef.current = false;
+        completingRef.current = false;
+        var gen = ++genRef.current;
+        setView({ status: "starting", loginId: "", qrUrl: "", error: "" });
         api.post("/account/wecom/start", {
           return_url: typeof window !== "undefined" && window.location ? String(window.location.href || "") : "",
           lang: propsRef.current.lang === "en" ? "en" : "zh"
@@ -19165,77 +19211,104 @@ var require_wecom_login = __commonJS({
             finish();
             return;
           }
-          var url = String(r.authorize_url || "");
+          var url = String(r.qr_url || r.authorize_url || "");
           var loginId = String(r.login_id || "");
           if (!/^https?:\/\//i.test(url) || !loginId) {
             fail(t("wecom_start_failed"));
             return;
           }
           sessionRef.current = loginId;
-          apply({ status: "pending", loginId, authorizeUrl: url, error: "" });
-          openExternal(url);
+          qrUrlRef.current = url;
+          setView({ status: "pending", loginId: loginId, qrUrl: url, error: "" });
           poll(loginId, 0);
         }, function(e) {
           if (!aliveRef.current || genRef.current !== gen) return;
           fail(String(e && e.message || e) || t("wecom_start_failed"));
         });
       }
-      function cancel() {
-        var loginId = sessionRef.current && sessionRef.current !== "__starting__" ? sessionRef.current : view.loginId;
-        stop();
-        apply({ status: "idle", loginId: "", authorizeUrl: "", error: "" });
-        if (loginId) {
-          api.post("/account/wecom/cancel", { login_id: loginId }).catch(function() {
-          });
+      function onMessage(event) {
+        if (!event || !event.origin || !isWecomOrigin(event.origin)) return;
+        var data = event.data;
+        if (data && typeof data === "object" && typeof data.url === "string") data = data.url;
+        if (typeof data !== "string" || !/^https?:\/\//i.test(data)) return;
+        var target;
+        try {
+          target = new URL(data);
+        } catch (e) {
+          return;
         }
-        var cb = propsRef.current.onCancel;
-        if (typeof cb === "function") cb();
+        var code = target.searchParams.get("code") || "";
+        var state = target.searchParams.get("state") || "";
+        if (code && state) complete(code, state);
+      }
+      function onFrameLoad(event) {
+        try {
+          var frame = event && event.currentTarget ? event.currentTarget : event && event.target;
+          if (frame && frame.contentWindow && typeof frame.contentWindow.postMessage === "function")
+            frame.contentWindow.postMessage("ask_usePostMessage", "*");
+        } catch (e) {
+        }
+      }
+      function closeDialog() {
+        if (typeof propsRef.current.onClose === "function") propsRef.current.onClose();
       }
       React.useEffect(function() {
         aliveRef.current = true;
+        if (typeof window !== "undefined" && typeof window.addEventListener === "function")
+          window.addEventListener("message", onMessage);
+        start();
         return function() {
           aliveRef.current = false;
-          stop();
+          genRef.current += 1;
+          stopTimer();
+          if (typeof window !== "undefined" && typeof window.removeEventListener === "function")
+            window.removeEventListener("message", onMessage);
+          if (!doneRef.current && !completingRef.current && sessionRef.current) {
+            var id = sessionRef.current;
+            sessionRef.current = "";
+            cancelPending(id);
+          }
         };
-      }, []);
-      React.useEffect(function() {
-        if (props.autoStart === true) start();
       }, []);
       var body;
       if (view.status === "done") {
-        body = jsx2.jsx("div", { className: "wb-hint", children: t("wecom_login_done") });
+        body = jsx2.jsx("div", { className: "wb-msg", children: t("wecom_login_done") });
+      } else if (view.status === "completing") {
+        body = jsx2.jsx("div", { className: "wb-msg", role: "status", "aria-live": "polite", children: t("wecom_qr_completing") });
       } else if (view.status === "starting") {
-        body = jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: true, children: t("wecom_login_busy") });
+        body = jsx2.jsx("div", { className: "wb-msg", role: "status", "aria-live": "polite", children: t("wecom_login_busy") });
       } else if (view.status === "pending") {
-        body = jsx2.jsxs("div", { className: "wb-form", role: "status", "aria-live": "polite", style: { flexDirection: "column", alignItems: "stretch" }, children: [
-          jsx2.jsx("div", { className: "wb-msg", style: { padding: "2px 0", textAlign: "left", opacity: 0.85 }, children: t("wecom_login_pending") }),
-          jsx2.jsx("div", { className: "wb-hint", children: t("wecom_login_pending_hint") }),
-          jsx2.jsxs("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" }, children: [
-            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: function() {
-              openExternal(view.authorizeUrl);
-            }, children: t("wecom_open_page") }),
-            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: cancel, children: t("wecom_cancel") })
+        body = jsx2.jsxs("div", { role: "status", "aria-live": "polite", style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 10, padding: "8px 0 12px" }, children: [
+          jsx2.jsx("iframe", {
+            key: view.loginId,
+            src: view.qrUrl,
+            title: t("wecom_qr_title"),
+            frameBorder: "0",
+            scrolling: "no",
+            onLoad: onFrameLoad,
+            style: { width: 300, maxWidth: "100%", height: 400, border: 0, borderRadius: 8, background: "#fff" }
+          }),
+          jsx2.jsx("div", { className: "wb-hint", style: { textAlign: "center" }, children: t("wecom_qr_hint") }),
+          jsx2.jsx("div", { className: "wb-hint", style: { textAlign: "center" }, children: t("wecom_qr_cannot_load") }),
+          jsx2.jsxs("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }, children: [
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: start, children: t("wecom_qr_refresh") }),
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: closeDialog, children: t("wecom_cancel") })
           ] })
         ] });
       } else if (view.status === "error") {
-        body = jsx2.jsxs("div", { role: "alert", children: [
+        body = jsx2.jsxs("div", { role: "alert", style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "12px 0" }, children: [
           jsx2.jsx("div", { className: "wb-err", children: view.error || t("wecom_failed") }),
-          jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: start, children: t("wecom_retry") })
+          jsx2.jsxs("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }, children: [
+            jsx2.jsx("button", { type: "button", className: "wb-btn", onClick: start, children: t("wecom_retry") }),
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: closeDialog, children: t("wecom_cancel") })
+          ] })
         ] });
       } else {
-        body = jsx2.jsx("button", {
-          type: "button",
-          className: "wb-btn ghost",
-          onClick: start,
-          children: t("wecom_login")
-        });
+        body = jsx2.jsx("div", { className: "wb-msg", children: t("wecom_login_done") });
       }
-      return jsx2.jsxs("div", { style: props.style || null, children: [
-        props.showDivider ? jsx2.jsx("div", { className: "wb-hint", style: { textAlign: "center", margin: "4px 0" }, children: t("wecom_or") }) : null,
-        body
-      ] });
+      return body;
     }
-    module2.exports = { WecomLogin, openExternal };
+    module2.exports = { WecomQrDialog };
   }
 });
 
@@ -19243,7 +19316,6 @@ var require_wecom_login = __commonJS({
 var require_account_wecom_section = __commonJS({
   "packages/shell/client/pages/account/account-wecom-section.cjs"(exports2, module2) {
     "use strict";
-    var Wecom = require_wecom_login();
     function formatTime(value) {
       var ts = Number(value) || 0;
       if (!ts) return "";
@@ -19348,6 +19420,39 @@ var require_account_wecom_section = __commonJS({
           setErr(String(e && e.message || e));
         });
       }
+      function applyCurrentRedirect() {
+        var callback = defaultCallbackUrl();
+        if (!callback || !config) return;
+        setBusy(true);
+        setErr("");
+        setMsg("");
+        api.post("/account/wecom/config", {
+          corp_id: config.corp_id || "",
+          agent_id: config.agent_id || "",
+          secret: "",
+          redirect_uri: callback
+        }).then(function(r) {
+          if (!aliveRef.current) return;
+          setBusy(false);
+          if (!r || !r.ok) {
+            setErr(r && r.error || t("account_wecom_save_failed"));
+            return;
+          }
+          setConfig(r);
+          setForm({
+            corp_id: r.corp_id || "",
+            agent_id: r.agent_id || "",
+            secret: "",
+            redirect_uri: r.redirect_uri || callback
+          });
+          setEditing(false);
+          setMsg(t("account_wecom_saved"));
+        }, function(e) {
+          if (!aliveRef.current) return;
+          setBusy(false);
+          setErr(String(e && e.message || e));
+        });
+      }
       function switchWecom() {
         setBusy(true);
         setErr("");
@@ -19387,6 +19492,13 @@ var require_account_wecom_section = __commonJS({
         return jsx2.jsx("div", { className: "wb-card", children: err ? jsx2.jsx("div", { className: "wb-err", role: "alert", children: err }) : jsx2.jsx("div", { className: "wb-msg", children: t("loading") }) });
       }
       var hasSecret = Boolean(config.has_secret);
+      var currentCallback = defaultCallbackUrl();
+      var redirectMismatch = false;
+      try {
+        if (form.redirect_uri && currentCallback)
+          redirectMismatch = new URL(form.redirect_uri).origin !== new URL(currentCallback).origin;
+      } catch (e) {
+      }
       function configFields() {
         return jsx2.jsxs(jsx2.Fragment, { children: [
           jsx2.jsx("input", { className: "wb-input", placeholder: t("account_wecom_corp_id"), value: form.corp_id, onChange: field("corp_id"), autoComplete: "off" }),
@@ -19394,6 +19506,13 @@ var require_account_wecom_section = __commonJS({
           jsx2.jsx("input", { className: "wb-input", type: "password", placeholder: hasSecret ? t("account_wecom_secret_keep") : t("account_wecom_secret"), value: form.secret, onChange: field("secret"), autoComplete: "off" }),
           jsx2.jsx("input", { className: "wb-input", placeholder: t("account_wecom_redirect_uri"), value: form.redirect_uri, onChange: field("redirect_uri"), autoComplete: "off" }),
           jsx2.jsx("div", { className: "wb-hint", children: t("account_wecom_redirect_hint") }),
+          jsx2.jsxs("div", { className: "wb-hint", style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [
+            jsx2.jsx("span", { children: t("account_wecom_redirect_current") + " " + currentCallback }),
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: busy, onClick: function() {
+              setForm(Object.assign({}, form, { redirect_uri: currentCallback }));
+            }, children: t("account_wecom_redirect_fill") })
+          ] }),
+          redirectMismatch ? jsx2.jsx("div", { className: "wb-err", role: "alert", children: t("account_wecom_redirect_mismatch") }) : null,
           jsx2.jsxs("div", { className: "wb-form", style: { padding: 0, border: 0, background: "transparent" }, children: [
             jsx2.jsx("button", { type: "button", className: "wb-btn", disabled: busy, onClick: saveConfig, children: busy ? t("account_wecom_saving") : t("account_wecom_save") }),
             config.configured && editing ? jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: busy, onClick: function() {
@@ -19461,27 +19580,22 @@ var require_account_wecom_section = __commonJS({
             jsx2.jsx("span", { className: "wbh-badge", "data-tone": "ok", children: t("account_wecom_configured") })
           ] }),
           jsx2.jsx("div", { className: "wb-hint", children: t("account_wecom_desc") }),
-          jsx2.jsx("div", { className: "wb-form", style: { marginTop: 8 }, children: jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: busy, onClick: function() {
-            setEditing(true);
-            setErr("");
-            setMsg("");
-          }, children: t("account_wecom_edit_config") }) }),
+          redirectMismatch ? jsx2.jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: [
+            jsx2.jsx("div", { className: "wb-err", role: "alert", children: t("account_wecom_redirect_mismatch") }),
+            jsx2.jsx("div", { className: "wb-hint", children: t("account_wecom_redirect_current") + " " + currentCallback }),
+            jsx2.jsx("button", { type: "button", className: "wb-btn", disabled: busy, onClick: applyCurrentRedirect, children: t("account_wecom_fix_redirect") })
+          ] }) : null,
           err ? jsx2.jsx("div", { className: "wb-err", role: "alert", children: err }) : null,
-          jsx2.jsx(Wecom.WecomLogin, {
-            React: props.React,
-            jsx: jsx2,
-            t,
-            api,
-            lang: props.lang,
-            autoStart: props.autoStart === true,
-            style: { marginTop: 8 },
-            onLoggedIn: function() {
-              var current = propsRef.current;
-              if (typeof current.onDone === "function") current.onDone();
-              else if (typeof current.onChanged === "function") current.onChanged();
-            },
-            onCancel: props.onCancel
-          })
+          jsx2.jsxs("div", { className: "wb-form", style: { marginTop: 8 }, children: [
+            jsx2.jsx("button", { type: "button", className: "wb-btn", disabled: busy, onClick: function() {
+              if (typeof propsRef.current.onStartQr === "function") propsRef.current.onStartQr();
+            }, children: t("wecom_login") }),
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: busy, onClick: function() {
+              setEditing(true);
+              setErr("");
+              setMsg("");
+            }, children: t("account_wecom_edit_config") })
+          ] })
         ] });
       }
       return configCard();
@@ -19562,7 +19676,8 @@ var require_account_wide = __commonJS({
             api: m.api,
             lang: props.lang,
             account: m.account || {},
-            onChanged: m.refresh
+            onChanged: m.refresh,
+            onStartQr: m.openWecomQr
           }) : localCard,
           m.msg ? jsx2.jsx("div", { className: "wb-err", role: "alert", children: m.msg }) : null
         ] });
@@ -19738,6 +19853,7 @@ var require_account_page = __commonJS({
     var PM = require_panel_host();
     var HostVariants2 = require_host_variants();
     var WecomSection = require_account_wecom_section();
+    var WecomQr = require_wecom_login();
     function accountLabel(account) {
       if (!account || !account.wecom) return "";
       return String(account.wecom.name || account.wecom.userid || "");
@@ -19796,6 +19912,12 @@ var require_account_page = __commonJS({
               account: account || {},
               startInConfig: startInConfig === true,
               onChanged: refresh,
+              onStartQr: function() {
+                openWecomQr(function() {
+                  if (panel && typeof panel.close === "function") panel.close();
+                  refresh();
+                });
+              },
               onDone: function() {
                 if (panel && typeof panel.close === "function") panel.close();
                 refresh();
@@ -19804,6 +19926,32 @@ var require_account_page = __commonJS({
                 if (panel && typeof panel.close === "function") panel.close();
               }
             }) });
+          }
+        });
+      }
+      function openWecomQr(doneCallback) {
+        panels.current.push({
+          id: "account-wecom-qr",
+          kind: "dialog",
+          title: t("wecom_qr_title"),
+          subtitle: t("wecom_qr_hint"),
+          closeAnimation: "none",
+          render: function(panel) {
+            return jsx2.jsx(WecomQr.WecomQrDialog, {
+              React: react2,
+              jsx: jsx2,
+              t,
+              api,
+              lang: props.lang,
+              onDone: function() {
+                if (panel && typeof panel.close === "function") panel.close();
+                if (typeof doneCallback === "function") doneCallback();
+                else refresh();
+              },
+              onClose: function() {
+                if (panel && typeof panel.close === "function") panel.close();
+              }
+            });
           }
         });
       }
@@ -19836,9 +19984,14 @@ var require_account_page = __commonJS({
         openWecom: function() {
           openWecomPanel(false);
         },
+        openWecomQr: openWecomQr,
         useWecom: function() {
           if (account && account.wecom && account.type !== "wecom")
             return switchType("wecom");
+          if (account && account.wecom && account.type === "wecom")
+            return openWecomPanel(false);
+          if (account && account.wecomConfigured)
+            return openWecomQr();
           return openWecomPanel(false);
         },
         openWecomConfig: function() {

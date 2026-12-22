@@ -164,6 +164,20 @@ export function wecomAuthorizeUrl(config, state, defaultRedirect = "") {
     return "https://login.work.weixin.qq.com/wwlogin/sso/login?" + query.toString();
 }
 
+/** 工作台内嵌扫码页：用企业微信 jssdk 模式的二维码页，页面会通过 postMessage 回传回调地址。 */
+export function wecomQrUrl(config, state, defaultRedirect = "") {
+    const redirectUri = config.redirectUri || defaultRedirect;
+    const query = new URLSearchParams({
+        appid: config.corpId,
+        agentid: config.agentId,
+        redirect_uri: redirectUri,
+        state,
+        version: "1.2.7",
+        login_type: "jssdk",
+    });
+    return "https://open.work.weixin.qq.com/wwopen/sso/qrConnect?" + query.toString();
+}
+
 export function wecomApiBase() {
     return String(process.env.WB_WECOM_API_BASE || "https://qyapi.weixin.qq.com").replace(/\/+$/, "");
 }

@@ -31,7 +31,9 @@ dsh plugin --profile web add dsh-workbench-host
 
 - `GET/POST /workbench/api/account/wecom/config`：企业 ID、应用 ID（AgentId）、应用 Secret、回调地址；
   Secret 只写不读。
-- `POST /workbench/api/account/wecom/start`：生成企业微信扫码授权地址与随机 state。
+- `POST /workbench/api/account/wecom/start`：生成随机 state、授权地址与工作台内嵌二维码页地址。
+- `POST /workbench/api/account/wecom/complete`：接收二维码页 `postMessage` 回传的 code/state，
+  宿主用 code 调企业微信 `gettoken` / `auth/getuserinfo` / `user/get` 换取成员资料。
 - `GET /workbench/wecom/callback?code=&state=`：企业微信回调，宿主用 code 调企业微信 `gettoken` /
   `auth/getuserinfo` / `user/get` 换取成员资料，拒绝访客与停用成员。
 - `GET /workbench/api/account/wecom/status?id=`、`POST /workbench/api/account/wecom/cancel`、
@@ -41,11 +43,19 @@ dsh plugin --profile web add dsh-workbench-host
 回调地址必须与企业微信自建应用配置的可信域名一致；企业微信接口地址默认是
 `https://qyapi.weixin.qq.com`，可用环境变量 `WB_WECOM_API_BASE` 覆盖。
 
+回调地址还需要与企业微信后台配置的登录授权回调域一致（包含端口时必须连端口一致），
+例如当前工作台在 `http://127.0.0.1:3080`，就应填写
+`http://127.0.0.1:3080/workbench/wecom/callback`。账号页配置表单会显示当前工作台的
+回调地址，并在不一致时给出提示与「使用当前地址」按钮。
+
 宿主进程必须能访问 `qyapi.weixin.qq.com`。如果浏览器通过系统代理上网而宿主不能直连
 （常见于 Windows 浏览器 + WSL 宿主），请在 DSH 启动环境或 `~/.dsh/.env` 里配置代理，
 例如 `HTTPS_PROXY=http://127.0.0.1:7897`（端口按实际代理修改）；DSH 启动时会据此为
 `fetch` 安装全局代理。回调路由 `/workbench/wecom/callback` 已声明匿名访问，不依赖 DSH
 会话 Cookie。
+
+企业微信的 `auth/getuserinfo` / `user/get` 还要求宿主出口 IP 在企业微信自建应用的
+「企业可信 IP」列表中；代理出口 IP 可能变化，需要固定代理节点或把出口 IP 加入白名单。
 
 ## 兼容性
 

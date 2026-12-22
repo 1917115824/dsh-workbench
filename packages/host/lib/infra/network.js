@@ -10,7 +10,7 @@ import { buildDeviceInfo } from "./device/info.js";
 import { hostname } from "node:os";
 import { CLEAR_CONFIRM } from "./data-clear.js";
 import { shortDomain, stampOf } from "./migration/guard.js";
-import { applyWecomConfigPatch, isAccountType, loadAccount, loadWecomConfig, publicAccount, publicWecomConfig, saveAccount, saveWecomConfig, wecomAuthorizeUrl, wecomConfigError, wecomExchangeCode } from "./account.js";
+import { applyWecomConfigPatch, isAccountType, loadAccount, loadWecomConfig, publicAccount, publicWecomConfig, saveAccount, saveWecomConfig, wecomAuthorizeUrl, wecomConfigError, wecomExchangeCode, wecomQrUrl } from "./account.js";
 /**
  * 云端请求的默认超时。云端地址配错、或者私人云服务没起来时，TCP 会一直挂着等内核超时，
  * 页面就会一直停在加载态；所以每个云端请求都必须带 deadline，内置探测用 3s，普通数据
@@ -1022,6 +1022,7 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                             return send(400, { ok: false, code: "wecom_not_configured", error: problem });
                         const stateToken = randomUUID();
                         const authorizeUrl = wecomAuthorizeUrl(config, stateToken, defaultCallback);
+                        const qrUrl = wecomQrUrl(config, stateToken, defaultCallback);
                         const now = Date.now();
                         wecomLogins.set(stateToken, {
                             state: stateToken,
@@ -1038,6 +1039,7 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                             status: "pending",
                             login_id: stateToken,
                             authorize_url: authorizeUrl,
+                            qr_url: qrUrl,
                             expires_in: Math.floor(WECOM_LOGIN_TTL_MS / 1000),
                         });
                     }
@@ -1071,6 +1073,23 @@ export function installNetwork({ ctx, state, saveCreds, clock, domains, emit, su
                     catch (e) {
                         return send(500, { ok: false, error: actionErrorText(e) });
                     }
+                }
+                if (p === "/account/wecom/complete" && m === "POST") {
+                    const b = await bodyOf();
+                    const stateToken = String(b.state ?? b.login_id ?? "");
+                    const code = String(b.code ?? "");
+                    if (!stateToken || !code)
+                        return send(400, { ok: false, error: "缺少企业微信授权码或 state" });
+                    const result = await completeWecomLogin(stateToken, code);
+                    if (!result.ok)
+                        return send(400, { ok: false, error: result.error });
+                    return send(200, {
+                        ok: true,
+                        status: "done",
+                        logged_in: true,
+                        account: result.account,
+                        warning: result.warning || "",
+                    });
                 }
                 if (p === "/account/wecom/cancel" && m === "POST") {
                     const b = await bodyOf();

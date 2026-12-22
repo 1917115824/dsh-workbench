@@ -22,6 +22,11 @@
   DSH webserver 鉴权拦成 `forbidden`；企业微信接口超时由 5 秒放宽到 15 秒（可用
   `WB_WECOM_TIMEOUT_MS` 调整），超时错误会提示检查宿主网络或配置 `HTTPS_PROXY`；
   登录失败说明页改回 HTTP 200，避免浏览器/反向代理显示原始 400。
+- 扫码体验：企业微信登录改为工作台内 `dialog` 弹层，内嵌企业微信 jssdk 二维码页；
+  扫码后由二维码页 `postMessage` 回传 code/state，工作台调用 `/account/wecom/complete`
+  完成登录，不再新开标签页，也不经过 `/workbench/wecom/callback` 跳转。
+- 配置校验：账号页显示当前工作台回调地址，提供「使用当前地址」按钮；保存的回调地址与
+  当前工作台地址不一致时直接提示，避免把代理端口误填成回调端口。
 - 文案：中英文新增 `account_*` 系列文案，更新 `wecom_*`、`cloud_shared_hint` 与 `sync_desc`。
 
 ## 0.36.1 — 2026-12-12
