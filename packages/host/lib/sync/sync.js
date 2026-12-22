@@ -406,7 +406,7 @@ export class SyncEngine {
             started_at: startedAt,
             finished_at: startedAt,
         };
-        // 进度快照：顶栏与账号页都只读这一份，避免界面各自猜「同步到哪了」。
+        // 进度快照：顶栏与同步页都只读这一份，避免界面各自猜「同步到哪了」。
         const progress = {
             phase: "open",
             running: true,

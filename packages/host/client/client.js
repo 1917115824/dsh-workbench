@@ -936,7 +936,8 @@ var require_locale2 = __commonJS({
         tab_home: "\u9996\u9875",
         tab_theme: "\u4E3B\u9898",
         theme_desc: "\u4E3B\u9898\u9875\u53EA\u8BFB\u5F53\u524D\u751F\u6548\u7684 token \u4E0E\u914D\u8272\uFF0C\u5E76\u5728\u9875\u5185\u9884\u89C8\u6D45\u8272/\u6DF1\u8272\u4E0B\u7684\u53D6\u8272\u7ED3\u679C",
-        tab_account: "\u8D26\u53F7\u4E0E\u540C\u6B65",
+        tab_account: "账号",
+        tab_sync: "同步",
         tab_backup: "\u6570\u636E\u5907\u4EFD",
         tab_automation: "\u81EA\u52A8\u5316",
         automation_desc: "\u7528 action \u6216 AI \u89C4\u5219\u6309\u8BA1\u5212\u3001\u6309\u4E8B\u4EF6\u6267\u884C\u4EFB\u52A1\uFF1A\u7BA1\u7406\u89C4\u5219\u3001\u8FD0\u884C\u8BB0\u5F55\u4E0E\u8BBE\u7F6E",
@@ -1297,7 +1298,50 @@ var require_locale2 = __commonJS({
         searching: "\u641C\u7D22\u4E2D\u2026",
         search_none: "\u6CA1\u6709\u547D\u4E2D",
         search_partial: "\u90E8\u5206\u57DF\u641C\u7D22\u5931\u8D25",
-        account_desc: "\u767B\u5F55\u4E91\u7AEF\u8D26\u53F7\uFF0C\u5907\u4EFD\u4E0E\u540C\u6B65\u6570\u636E",
+        account_desc: "管理本地账号或使用企业微信登录",
+        sync_desc: "管理云端连接与数据同步",
+        sync_login_title: "共享云端登录",
+        sync_login_hint: "用于共享云端同步，与账号页的本地/企业微信账号无关",
+        account_current: "当前账号",
+        account_type: "账号类型",
+        account_login_state: "登录状态",
+        account_type_local: "本地",
+        account_type_wecom: "企业微信登录",
+        account_local_title: "本地账号",
+        account_local_desc: "无需登录，数据只保存在这台设备",
+        account_local_active: "当前使用本地账号",
+        account_local_kept_hint: "已保留企业微信登录信息，可随时切回",
+        account_local_switch: "切换到本地账号",
+        account_wecom_title: "企业微信登录",
+        account_wecom_desc: "使用企业微信扫码登录，账号信息只保存在本机",
+        account_wecom_config_title: "企业微信应用配置",
+        account_wecom_config_hint: "在企业微信管理后台创建自建应用，把回调地址加入企业可信域名；应用 Secret 只保存在本机",
+        account_wecom_corp_id: "企业 ID（Corp ID）",
+        account_wecom_agent_id: "应用 ID（AgentId）",
+        account_wecom_secret: "应用 Secret",
+        account_wecom_secret_keep: "已保存；留空表示不修改",
+        account_wecom_redirect_uri: "回调地址",
+        account_wecom_redirect_hint: "必须与企业微信应用的可信域名一致，并指向当前工作台",
+        account_wecom_save: "保存配置",
+        account_wecom_saving: "保存中…",
+        account_wecom_saved: "企业微信应用配置已保存",
+        account_wecom_save_failed: "保存企业微信配置失败",
+        account_wecom_edit_config: "修改配置",
+        account_wecom_cancel_config: "收起配置",
+        account_wecom_configured: "企业微信应用已配置",
+        account_wecom_not_configured: "未配置企业微信应用",
+        account_wecom_logged_in: "已登录",
+        account_wecom_not_logged_in: "未登录企业微信",
+        account_wecom_switch: "切换到企业微信登录",
+        account_wecom_logout: "退出企业微信登录",
+        account_wecom_userid: "成员账号",
+        account_wecom_email: "邮箱",
+        account_wecom_mobile: "手机",
+        account_wecom_corp: "企业 ID",
+        account_wecom_logged_at: "登录时间",
+        account_state_current: "当前",
+        account_read_failed: "读取账号状态失败",
+        account_switch_failed: "切换账号失败",
         tab_actions: "Action \u6743\u9650",
         action_domains: "\u57DF",
         action_domains_pick: "\u5DF2\u9009 {n} \u4E2A\u57DF",
@@ -1514,7 +1558,7 @@ var require_locale2 = __commonJS({
         email: "\u90AE\u7BB1",
         password: "\u5BC6\u7801",
         wecom_login: "\u4F01\u4E1A\u5FAE\u4FE1\u767B\u5F55",
-        wecom_login_hint: "\u4F7F\u7528\u4F01\u4E1A\u5FAE\u4FE1\u626B\u7801\uFF0C\u767B\u5F55\u5171\u4EAB\u4E91\u7AEF\u8D26\u53F7",
+        wecom_login_hint: "使用企业微信扫码，登录本机工作台账号",
         wecom_login_busy: "\u6B63\u5728\u83B7\u53D6\u4F01\u4E1A\u5FAE\u4FE1\u4E8C\u7EF4\u7801\u2026",
         wecom_login_pending: "\u7B49\u5F85\u4F01\u4E1A\u5FAE\u4FE1\u626B\u7801\u2026",
         wecom_login_pending_hint: "\u8BF7\u5728\u5F39\u51FA\u7684\u4F01\u4E1A\u5FAE\u4FE1\u9875\u9762\u626B\u7801\u5E76\u786E\u8BA4\uFF0C\u5B8C\u6210\u540E\u4F1A\u81EA\u52A8\u767B\u5F55",
@@ -1600,7 +1644,7 @@ var require_locale2 = __commonJS({
         cloud_sync_failed_hint: "\u4E91\u7AEF\u53EF\u8FDE\u63A5\uFF0C\u4F46\u4E0A\u6B21\u540C\u6B65\u672A\u5B8C\u5168\u6210\u529F",
         cloud_sync_partial: "\u90E8\u5206\u884C\u672A\u540C\u6B65",
         cloud_sync_partial_hint: "\u8868\u90FD\u540C\u6B65\u6210\u529F\u4E86\uFF0C\u4F46\u6709 {n} \u884C\u6CA1\u540C\u6B65\u6210\u529F\uFF1B\u70B9\u5F00\u540C\u6B65\u9762\u677F\u770B\u662F\u54EA\u51E0\u5F20\u8868\u3001\u662F\u63A8\u9001\u8FD8\u662F\u62C9\u53D6\u65B9\u5411",
-        cloud_open: "\u6253\u5F00\u8D26\u53F7\u4E0E\u540C\u6B65",
+        cloud_open: "打开同步",
         cloud_settings: "\u4E91\u7AEF\u7C7B\u578B",
         cloud_open_config: "\u524D\u5F80\u914D\u7F6E",
         cloud_card_title: "\u4E91\u7AEF",
@@ -1632,7 +1676,9 @@ var require_locale2 = __commonJS({
         cloud_auth_bad: "\u5DF2\u8FDE\u63A5\uFF0C\u4F46\u8BBF\u95EE\u5BC6\u94A5\u65E0\u6548",
         cloud_server: "\u670D\u52A1\u7AEF",
         cloud_devices_count: "\u8BBE\u5907\u6570",
-        cloud_shared_hint: "\u5171\u4EAB\u4E91\u7AEF\u8BF7\u524D\u5F80\u300C\u8D26\u53F7\u4E0E\u540C\u6B65\u300D\u767B\u5F55"
+        cloud_shared_hint: "共享云端支持邮箱密码登录，请前往「同步」页登录",
+        cloud_login_entry: "\u5171\u4EAB\u4E91\u7AEF\u767B\u5F55",
+        cloud_login_entry_hint: "当前为仅本机；切到共享云端后可使用邮箱密码登录"
       },
       en: {
         tab_roles: "Role management",
@@ -1676,7 +1722,8 @@ var require_locale2 = __commonJS({
         tab_home: "Home",
         tab_theme: "Theme",
         theme_desc: "The theme page only reads the tokens in effect and previews the resulting colors in light and dark",
-        tab_account: "Account & Sync",
+        tab_account: "Account",
+        tab_sync: "Sync",
         tab_backup: "Data backup",
         tab_automation: "Automation (built-in)",
         automation_desc: "Run actions or AI rules on a schedule or event: manage rules, run history and settings",
@@ -2033,7 +2080,50 @@ var require_locale2 = __commonJS({
         searching: "Searching\u2026",
         search_none: "No matches",
         search_partial: "Some domains failed",
-        account_desc: "Sign in to back up and sync your data",
+        account_desc: "Manage the local account or sign in with WeCom",
+        sync_desc: "Manage cloud connections and data sync",
+        sync_login_title: "Shared cloud sign-in",
+        sync_login_hint: "For shared cloud sync; independent of the local/WeCom account on the Account page",
+        account_current: "Current account",
+        account_type: "Account type",
+        account_login_state: "Sign-in status",
+        account_type_local: "Local",
+        account_type_wecom: "WeCom",
+        account_local_title: "Local account",
+        account_local_desc: "No sign-in required; data stays on this device",
+        account_local_active: "Using the local account",
+        account_local_kept_hint: "WeCom sign-in is saved and can be resumed anytime",
+        account_local_switch: "Use local account",
+        account_wecom_title: "WeCom sign-in",
+        account_wecom_desc: "Scan with WeCom to sign in; account info stays on this device",
+        account_wecom_config_title: "WeCom app settings",
+        account_wecom_config_hint: "Create a self-built app in the WeCom admin console and add the callback URL to trusted domains; the app secret stays on this device",
+        account_wecom_corp_id: "Corp ID",
+        account_wecom_agent_id: "Agent ID",
+        account_wecom_secret: "App secret",
+        account_wecom_secret_keep: "Saved; leave blank to keep",
+        account_wecom_redirect_uri: "Callback URL",
+        account_wecom_redirect_hint: "Must match the app's trusted domain and point to this workbench",
+        account_wecom_save: "Save settings",
+        account_wecom_saving: "Saving\u2026",
+        account_wecom_saved: "WeCom app settings saved",
+        account_wecom_save_failed: "Could not save WeCom settings",
+        account_wecom_edit_config: "Edit settings",
+        account_wecom_cancel_config: "Hide settings",
+        account_wecom_configured: "WeCom app configured",
+        account_wecom_not_configured: "WeCom app not configured",
+        account_wecom_logged_in: "Signed in",
+        account_wecom_not_logged_in: "Not signed in with WeCom",
+        account_wecom_switch: "Use WeCom account",
+        account_wecom_logout: "Sign out of WeCom",
+        account_wecom_userid: "User ID",
+        account_wecom_email: "Email",
+        account_wecom_mobile: "Mobile",
+        account_wecom_corp: "Corp ID",
+        account_wecom_logged_at: "Signed in at",
+        account_state_current: "Current",
+        account_read_failed: "Could not read account status",
+        account_switch_failed: "Could not switch account",
         tab_actions: "Action permissions",
         action_domains: "Domains",
         action_domains_pick: "{n} domains selected",
@@ -2250,7 +2340,7 @@ var require_locale2 = __commonJS({
         email: "Email",
         password: "Password",
         wecom_login: "Sign in with WeCom",
-        wecom_login_hint: "Scan with WeCom to sign in to the shared cloud account",
+        wecom_login_hint: "Scan with WeCom to sign in to this workbench account",
         wecom_login_busy: "Getting WeCom QR code\u2026",
         wecom_login_pending: "Waiting for WeCom scan\u2026",
         wecom_login_pending_hint: "Scan and confirm on the WeCom page that opens; you will be signed in automatically",
@@ -2336,7 +2426,7 @@ var require_locale2 = __commonJS({
         cloud_sync_failed_hint: "Cloud is reachable but the last sync did not fully succeed",
         cloud_sync_partial: "Some rows not synced",
         cloud_sync_partial_hint: "Every table synced, but {n} row(s) did not sync; open the sync panel to see which tables and which direction",
-        cloud_open: "Open Account & Sync",
+        cloud_open: "Open Sync",
         cloud_settings: "Cloud type",
         cloud_open_config: "Open settings",
         cloud_card_title: "Cloud",
@@ -2368,7 +2458,9 @@ var require_locale2 = __commonJS({
         cloud_auth_bad: "Reachable, but the secret is rejected",
         cloud_server: "Server",
         cloud_devices_count: "Devices",
-        cloud_shared_hint: "Sign in to the shared cloud in Account & sync"
+        cloud_shared_hint: "The shared cloud signs in with email/password on the Sync page",
+        cloud_login_entry: "Shared cloud sign-in",
+        cloud_login_entry_hint: "Local-only now; switch to Shared cloud to sign in with email/password"
       }
     };
     var AUTO_LOCALE = require_locale();
@@ -6406,7 +6498,7 @@ var require_styles3 = __commonJS({
       ".wb-link{border:0;background:transparent;color:var(--wb-accent,var(--dsw-alias-brand-primary,#11a89b));font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;border-radius:6px}",
       ".wb-link:hover{text-decoration:underline}",
       ".wb-link:disabled{opacity:.5;cursor:not-allowed;text-decoration:none}",
-      // 同步进度：顶栏胶囊里的细进度条 + 账号页的步骤列表。
+      // 同步进度：顶栏胶囊里的细进度条 + 同步页的步骤列表。
       ".wb-cloud-bar{display:block;width:46px;height:3px;border-radius:999px;background:color-mix(in oklab,currentColor 22%,transparent);overflow:hidden}",
       ".wb-cloud-bar>span{display:block;height:100%;background:var(--dsw-alias-brand-primary,#11a89b);transition:width .2s ease}",
       // 同步与冲突面板：一张卡按表对账。首屏只铺有动作的行，其余表折叠。
@@ -6487,7 +6579,7 @@ var require_styles3 = __commonJS({
       ".wb-device-kv.bad .wb-device-v{color:var(--wb-danger)}",
       ".wb-device-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:1px 6px;border:1px solid var(--wb-line);border-radius:6px;background:color-mix(in oklab,currentColor 4%,transparent)}",
       ".wb-device-copy-btn{font-size:11px;padding:1px 6px}",
-      // 账号页窄档的形态切换交给 account-cards.cjs 的独立壳，这里不再用 CSS 藏结构。
+      // 同步页窄档的形态切换交给 sync-cards.cjs 的独立壳，这里不再用 CSS 藏结构。
       "[data-wb-lt760] .wb-sync-nums{flex-wrap:wrap}",
       ".wb-device-failed-chip{font-size:12px;padding:1px 8px;border:1px solid var(--wb-danger);border-radius:999px;background:transparent;color:inherit;cursor:pointer}",
       ".wb-device-failed-chip:hover{background:color-mix(in oklab,var(--wb-danger) 12%,transparent)}",
@@ -7030,7 +7122,8 @@ var require_host_icons = __commonJS({
       data: (init_database(), __toCommonJS(database_exports)).default,
       config: (init_sliders_horizontal(), __toCommonJS(sliders_horizontal_exports)).default,
       audit: (init_scroll_text(), __toCommonJS(scroll_text_exports)).default,
-      account: (init_refresh_cw(), __toCommonJS(refresh_cw_exports)).default
+      account: (init_refresh_cw(), __toCommonJS(refresh_cw_exports)).default,
+      sync: (init_refresh_cw(), __toCommonJS(refresh_cw_exports)).default
     };
     function hostIcon(key) {
       return key && ICONS[key] || null;
@@ -8432,7 +8525,8 @@ var require_system_pages = __commonJS({
         // 主题页是新页：只读当前生效 token + 页内预览，仓库暂无主题切换代码（设计稿 R3）。
         card("theme", "\u9898", t("tab_theme"), t("theme_desc")),
         card("audit", "\u5BA1", t("tab_audit"), t("audit_desc")),
-        card("account", "\u8D26", t("tab_account"), t("account_desc"))
+        card("account", "\u8D26", t("tab_account"), t("account_desc")),
+        card("sync", "\u540C", t("tab_sync"), t("sync_desc"))
       ];
     }
     module2.exports = { actionsPage, manageCards };
@@ -12986,7 +13080,7 @@ var require_home_cards = __commonJS({
           jsx2.jsxs("div", { className: "wb-hero-right", children: [
             modeSwitch({ jsx: jsx2, t, mode, onPick: pick }),
             jsx2.jsx(props.CloudPill, { t, onOpen: function() {
-              props.go("account");
+              props.go("sync");
             } })
           ] })
         ] }),
@@ -19058,7 +19152,10 @@ var require_wecom_login = __commonJS({
         sessionRef.current = "__starting__";
         var gen = genRef.current;
         apply({ status: "starting", loginId: "", authorizeUrl: "", error: "" });
-        api.post("/account/wecom/start", { device_name: "DSH Web" }).then(function(r) {
+        api.post("/account/wecom/start", {
+          return_url: typeof window !== "undefined" && window.location ? String(window.location.href || "") : "",
+          lang: propsRef.current.lang === "en" ? "en" : "zh"
+        }).then(function(r) {
           if (!aliveRef.current || genRef.current !== gen) return;
           if (!r || !r.ok) {
             fail(r && (r.error || r.message) || t("wecom_start_failed"));
@@ -19142,13 +19239,634 @@ var require_wecom_login = __commonJS({
   }
 });
 
+// packages/shell/client/pages/account/account-wecom-section.cjs
+var require_account_wecom_section = __commonJS({
+  "packages/shell/client/pages/account/account-wecom-section.cjs"(exports2, module2) {
+    "use strict";
+    var Wecom = require_wecom_login();
+    function formatTime(value) {
+      var ts = Number(value) || 0;
+      if (!ts) return "";
+      try {
+        return new Date(ts).toLocaleString();
+      } catch (e) {
+        return String(ts);
+      }
+    }
+    function defaultCallbackUrl() {
+      try {
+        if (typeof window !== "undefined" && window.location && window.location.origin)
+          return String(window.location.origin) + "/workbench/wecom/callback";
+      } catch (e) {
+      }
+      return "";
+    }
+    function WecomAccountSection(props) {
+      var React = props.React;
+      var jsx2 = props.jsx;
+      var t = props.t;
+      var api = props.api;
+      var account = props.account || {};
+      var propsRef = React.useRef(props);
+      propsRef.current = props;
+      var cst = React.useState(null);
+      var config = cst[0], setConfig = cst[1];
+      var fst = React.useState({ corp_id: "", agent_id: "", secret: "", redirect_uri: "" });
+      var form = fst[0], setForm = fst[1];
+      var bst = React.useState(false);
+      var busy = bst[0], setBusy = bst[1];
+      var est = React.useState(false);
+      var editing = est[0], setEditing = est[1];
+      var mst = React.useState("");
+      var msg = mst[0], setMsg = mst[1];
+      var rst = React.useState("");
+      var err = rst[0], setErr = rst[1];
+      var aliveRef = React.useRef(true);
+      function applyConfig(r) {
+        setConfig(r);
+        setForm({
+          corp_id: r && r.corp_id || "",
+          agent_id: r && r.agent_id || "",
+          secret: "",
+          redirect_uri: r && (r.redirect_uri || r.callback_url) || defaultCallbackUrl()
+        });
+        setEditing(!(r && r.configured) || propsRef.current.startInConfig === true);
+      }
+      function loadConfig() {
+        api.get("/account/wecom/config").then(function(r) {
+          if (!aliveRef.current) return;
+          if (r && r.ok) applyConfig(r);
+          else setErr(r && r.error || t("account_wecom_save_failed"));
+        }, function(e) {
+          if (aliveRef.current) setErr(String(e && e.message || e));
+        });
+      }
+      React.useEffect(function() {
+        aliveRef.current = true;
+        loadConfig();
+        return function() {
+          aliveRef.current = false;
+        };
+      }, []);
+      function notifyChanged() {
+        var current = propsRef.current;
+        if (typeof current.onDone === "function") current.onDone();
+        else if (typeof current.onChanged === "function") current.onChanged();
+      }
+      function afterAccountAction(r) {
+        if (r && r.ok) notifyChanged();
+        else setErr(r && r.error || t("account_wecom_save_failed"));
+      }
+      function saveConfig() {
+        setBusy(true);
+        setMsg("");
+        setErr("");
+        api.post("/account/wecom/config", {
+          corp_id: form.corp_id,
+          agent_id: form.agent_id,
+          secret: form.secret,
+          redirect_uri: form.redirect_uri
+        }).then(function(r) {
+          if (!aliveRef.current) return;
+          setBusy(false);
+          if (!r || !r.ok) {
+            setErr(r && r.error || t("account_wecom_save_failed"));
+            return;
+          }
+          setConfig(r);
+          setForm({
+            corp_id: r.corp_id || "",
+            agent_id: r.agent_id || "",
+            secret: "",
+            redirect_uri: r.redirect_uri || defaultCallbackUrl()
+          });
+          setEditing(false);
+          setMsg(t("account_wecom_saved"));
+        }, function(e) {
+          if (!aliveRef.current) return;
+          setBusy(false);
+          setErr(String(e && e.message || e));
+        });
+      }
+      function switchWecom() {
+        setBusy(true);
+        setErr("");
+        setMsg("");
+        api.post("/account/type", { type: "wecom" }).then(function(r) {
+          if (!aliveRef.current) return;
+          setBusy(false);
+          afterAccountAction(r);
+        }, function(e) {
+          if (!aliveRef.current) return;
+          setBusy(false);
+          setErr(String(e && e.message || e));
+        });
+      }
+      function logoutWecom() {
+        setBusy(true);
+        setErr("");
+        setMsg("");
+        api.post("/account/wecom/logout", {}).then(function(r) {
+          if (!aliveRef.current) return;
+          setBusy(false);
+          afterAccountAction(r);
+        }, function(e) {
+          if (!aliveRef.current) return;
+          setBusy(false);
+          setErr(String(e && e.message || e));
+        });
+      }
+      function field(key) {
+        return function(e) {
+          var next = Object.assign({}, form);
+          next[key] = e && e.target ? e.target.value : "";
+          setForm(next);
+        };
+      }
+      if (!config) {
+        return jsx2.jsx("div", { className: "wb-card", children: err ? jsx2.jsx("div", { className: "wb-err", role: "alert", children: err }) : jsx2.jsx("div", { className: "wb-msg", children: t("loading") }) });
+      }
+      var hasSecret = Boolean(config.has_secret);
+      function configFields() {
+        return jsx2.jsxs(jsx2.Fragment, { children: [
+          jsx2.jsx("input", { className: "wb-input", placeholder: t("account_wecom_corp_id"), value: form.corp_id, onChange: field("corp_id"), autoComplete: "off" }),
+          jsx2.jsx("input", { className: "wb-input", placeholder: t("account_wecom_agent_id"), value: form.agent_id, onChange: field("agent_id"), autoComplete: "off" }),
+          jsx2.jsx("input", { className: "wb-input", type: "password", placeholder: hasSecret ? t("account_wecom_secret_keep") : t("account_wecom_secret"), value: form.secret, onChange: field("secret"), autoComplete: "off" }),
+          jsx2.jsx("input", { className: "wb-input", placeholder: t("account_wecom_redirect_uri"), value: form.redirect_uri, onChange: field("redirect_uri"), autoComplete: "off" }),
+          jsx2.jsx("div", { className: "wb-hint", children: t("account_wecom_redirect_hint") }),
+          jsx2.jsxs("div", { className: "wb-form", style: { padding: 0, border: 0, background: "transparent" }, children: [
+            jsx2.jsx("button", { type: "button", className: "wb-btn", disabled: busy, onClick: saveConfig, children: busy ? t("account_wecom_saving") : t("account_wecom_save") }),
+            config.configured && editing ? jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: busy, onClick: function() {
+              setEditing(false);
+              setErr("");
+              setMsg("");
+            }, children: t("account_wecom_cancel_config") }) : null
+          ] })
+        ] });
+      }
+      function configCard() {
+        return jsx2.jsxs("div", { className: "wb-card", children: [
+          jsx2.jsxs("div", { className: "wb-sec", children: [
+            jsx2.jsx("h3", { children: t("account_wecom_config_title") }),
+            jsx2.jsx("span", { className: "wbh-badge", "data-tone": config.configured ? "ok" : null, children: config.configured ? t("account_wecom_configured") : t("account_wecom_not_configured") })
+          ] }),
+          jsx2.jsx("div", { className: "wb-hint", children: t("account_wecom_config_hint") }),
+          jsx2.jsxs("div", { className: "wb-form", style: { flexDirection: "column", alignItems: "stretch", marginTop: 8 }, children: configFields() }),
+          err ? jsx2.jsx("div", { className: "wb-err", role: "alert", children: err }) : null,
+          msg ? jsx2.jsx("div", { className: "wb-hint", role: "status", children: msg }) : null
+        ] });
+      }
+      function profileCard() {
+        var u = account.wecom || {};
+        return jsx2.jsxs("div", { className: "wb-card", children: [
+          jsx2.jsxs("div", { className: "wb-sec", children: [
+            jsx2.jsx("h3", { children: t("account_wecom_title") }),
+            jsx2.jsx("span", { className: "wbh-badge", "data-tone": "ok", children: t("account_wecom_logged_in") })
+          ] }),
+          jsx2.jsxs("div", { style: { display: "flex", gap: 12, alignItems: "center", marginTop: 4, minWidth: 0 }, children: [
+            u.avatar ? jsx2.jsx("img", { src: u.avatar, alt: "", width: 44, height: 44, referrerPolicy: "no-referrer", style: { width: 44, height: 44, borderRadius: "50%", objectFit: "cover", flex: "none" } }) : jsx2.jsx("span", { "aria-hidden": "true", style: { width: 44, height: 44, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "var(--wb-surface)", border: "1px solid var(--wb-line)", flex: "none", fontWeight: 600 }, children: String(u.name || u.userid || "?").slice(0, 1) }),
+            jsx2.jsxs("div", { style: { minWidth: 0 }, children: [
+              jsx2.jsx("div", { style: { fontWeight: 600, overflowWrap: "anywhere" }, children: u.name || u.userid }),
+              jsx2.jsx("div", { className: "wb-hint", children: t("account_wecom_userid") + " " + (u.userid || "\u2014") })
+            ] })
+          ] }),
+          jsx2.jsxs("div", { className: "wb-hint", style: { display: "grid", gap: 2, marginTop: 4 }, children: [
+            u.email ? jsx2.jsx("div", { children: t("account_wecom_email") + " " + u.email }) : null,
+            u.mobile ? jsx2.jsx("div", { children: t("account_wecom_mobile") + " " + u.mobile }) : null,
+            u.corp_id ? jsx2.jsx("div", { children: t("account_wecom_corp") + " " + u.corp_id }) : null,
+            u.logged_in_at ? jsx2.jsx("div", { children: t("account_wecom_logged_at") + " " + formatTime(u.logged_in_at) }) : null
+          ] }),
+          jsx2.jsxs("div", { className: "wb-form", style: { marginTop: 8 }, children: [
+            account.type !== "wecom" ? jsx2.jsx("button", { type: "button", className: "wb-btn", disabled: busy, onClick: switchWecom, children: t("account_wecom_switch") }) : null,
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: busy, onClick: function() {
+              setEditing(!editing);
+              setErr("");
+              setMsg("");
+            }, children: editing ? t("account_wecom_cancel_config") : t("account_wecom_edit_config") }),
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: busy, onClick: logoutWecom, children: t("account_wecom_logout") })
+          ] }),
+          err ? jsx2.jsx("div", { className: "wb-err", role: "alert", children: err }) : null
+        ] });
+      }
+      if (account.wecom) {
+        return jsx2.jsxs(jsx2.Fragment, { children: [
+          profileCard(),
+          editing ? configCard() : null
+        ] });
+      }
+      if (config.configured && !editing) {
+        return jsx2.jsxs("div", { className: "wb-card", children: [
+          jsx2.jsxs("div", { className: "wb-sec", children: [
+            jsx2.jsx("h3", { children: t("account_wecom_title") }),
+            jsx2.jsx("span", { className: "wbh-badge", "data-tone": "ok", children: t("account_wecom_configured") })
+          ] }),
+          jsx2.jsx("div", { className: "wb-hint", children: t("account_wecom_desc") }),
+          jsx2.jsx("div", { className: "wb-form", style: { marginTop: 8 }, children: jsx2.jsx("button", { type: "button", className: "wb-btn ghost", disabled: busy, onClick: function() {
+            setEditing(true);
+            setErr("");
+            setMsg("");
+          }, children: t("account_wecom_edit_config") }) }),
+          err ? jsx2.jsx("div", { className: "wb-err", role: "alert", children: err }) : null,
+          jsx2.jsx(Wecom.WecomLogin, {
+            React: props.React,
+            jsx: jsx2,
+            t,
+            api,
+            lang: props.lang,
+            autoStart: props.autoStart === true,
+            style: { marginTop: 8 },
+            onLoggedIn: function() {
+              var current = propsRef.current;
+              if (typeof current.onDone === "function") current.onDone();
+              else if (typeof current.onChanged === "function") current.onChanged();
+            },
+            onCancel: props.onCancel
+          })
+        ] });
+      }
+      return configCard();
+    }
+    module2.exports = { WecomAccountSection };
+  }
+});
+
 // packages/shell/client/pages/account/account-wide.cjs
 var require_account_wide = __commonJS({
   "packages/shell/client/pages/account/account-wide.cjs"(exports2, module2) {
     "use strict";
+    var WecomSection = require_account_wecom_section();
+    function accountWide(props) {
+      var jsx2 = props.jsx;
+      var t = props.t;
+      var m = props.model;
+      var typeText = m.type === "wecom" ? t("account_type_wecom") : t("account_type_local");
+      var loginText = m.type === "local"
+        ? t("account_local_active")
+        : (m.user ? t("logged_in_as") + " " + (m.userLabel || m.user.userid) : t("account_wecom_not_logged_in"));
+      var summaryCard = jsx2.jsxs("div", { className: "wb-card wbh-account-state", children: [
+        jsx2.jsxs("div", { className: "wb-sec", children: [
+          jsx2.jsx("h3", { children: t("account_current") }),
+          jsx2.jsx("span", { className: "wbh-badge", "data-tone": m.type === "wecom" && m.user ? "ok" : null, children: typeText })
+        ] }),
+        jsx2.jsxs("div", { className: "wbh-kv-row", children: [
+          jsx2.jsx("span", { className: "wbh-kv-name", children: t("account_type") }),
+          jsx2.jsx("span", { className: "wbh-kv-value", children: typeText })
+        ] }),
+        jsx2.jsxs("div", { className: "wbh-kv-row", children: [
+          jsx2.jsx("span", { className: "wbh-kv-name", children: t("account_login_state") }),
+          jsx2.jsx("span", { className: "wbh-kv-value", children: loginText })
+        ] })
+      ] });
+      var tabsCard = jsx2.jsx("div", { className: "wb-card", children: jsx2.jsx("div", { className: "wb-tabs", children: [
+        { key: "local", label: t("account_type_local") },
+        { key: "wecom", label: t("account_type_wecom") }
+      ].map(function(item) {
+        return jsx2.jsx("button", {
+          type: "button",
+          disabled: m.busy,
+          "aria-pressed": m.type === item.key,
+          className: "wb-tab" + (m.type === item.key ? " on" : ""),
+          onClick: function() {
+            m.switchType(item.key);
+          },
+          children: item.label
+        }, item.key);
+      }) }) });
+      var localCard = jsx2.jsxs("div", { className: "wb-card", children: [
+        jsx2.jsxs("div", { className: "wb-sec", children: [
+          jsx2.jsx("h3", { children: t("account_local_title") }),
+          jsx2.jsx("span", { className: "wbh-badge", "data-tone": "ok", children: t("account_local_active") })
+        ] }),
+        jsx2.jsx("div", { className: "wb-hint", children: t("account_local_desc") }),
+        m.wecomLoggedIn ? jsx2.jsxs("div", { className: "wb-hint", style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 4 }, children: [
+          jsx2.jsx("span", { children: t("account_local_kept_hint") }),
+          jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: m.switchWecom, children: t("account_wecom_switch") })
+        ] }) : null
+      ] });
+      var body;
+      if (m.pending) {
+        body = jsx2.jsx("div", { className: "wb-card", children: jsx2.jsx("div", { className: "wb-msg", children: t("loading") }) });
+      } else if (m.error) {
+        body = jsx2.jsxs("div", { className: "wb-card wb-err", role: "alert", children: [
+          jsx2.jsx("div", { children: t("account_read_failed") + " " + m.error }),
+          jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: m.refresh, children: t("cloud_retry") })
+        ] });
+      } else {
+        body = jsx2.jsxs(jsx2.Fragment, { children: [
+          summaryCard,
+          tabsCard,
+          m.type === "wecom" ? jsx2.jsx(WecomSection.WecomAccountSection, {
+            React: props.React,
+            jsx: jsx2,
+            t,
+            api: m.api,
+            lang: props.lang,
+            account: m.account || {},
+            onChanged: m.refresh
+          }) : localCard,
+          m.msg ? jsx2.jsx("div", { className: "wb-err", role: "alert", children: m.msg }) : null
+        ] });
+      }
+      return jsx2.jsxs("div", {
+        className: "wb-root",
+        "data-wb-variant": props.variant || "account.wide",
+        children: [jsx2.jsxs("div", { className: "wb-inner wb-wide", children: [
+          props.head(t("tab_account"), t("account_desc")),
+          jsx2.jsx("div", { className: "wb-stack", children: body })
+        ] })]
+      });
+    }
+    module2.exports = { accountWide };
+  }
+});
+
+// packages/shell/client/pages/account/account-cards.cjs
+var require_account_cards = __commonJS({
+  "packages/shell/client/pages/account/account-cards.cjs"(exports2, module2) {
+    "use strict";
+    var PM = require_panel_host();
+    var QM = require_quick_menu();
+    var SB = require_sticky_bar();
+    var backIcon = (init_arrow_left(), __toCommonJS(arrow_left_exports)).default;
+    function createAccountCards(config) {
+      var cfg = config || {};
+      function AccountCards(props) {
+        var jsx2 = props.jsx;
+        var React = props.React;
+        var t = props.t;
+        var m = props.model;
+        var h2 = typeof props.h === "function" ? props.h : React.createElement;
+        var menuState = React.useState(null);
+        var menu = menuState[0], setMenu = menuState[1];
+        function openMenu(event) {
+          var point = event && event.touches && event.touches[0] ? event.touches[0] : event;
+          setMenu({ x: point && point.clientX || 0, y: point && point.clientY || 0 });
+        }
+        function kv(name, value) {
+          return jsx2.jsxs("div", { className: "wbh-kv-row", children: [
+            jsx2.jsx("span", { className: "wbh-kv-name", children: name }),
+            jsx2.jsx("span", { className: "wbh-kv-value", children: value })
+          ] });
+        }
+        function entryCard(key, title, sub, badge, onOpen) {
+          return jsx2.jsxs("button", {
+            key,
+            type: "button",
+            className: "wbh-row",
+            onClick: onOpen,
+            children: [
+              jsx2.jsxs("span", { key: "main", className: "wbh-row-main", children: [
+                jsx2.jsx("span", { key: "title", className: "wbh-row-title", children: title }),
+                sub ? jsx2.jsx("span", { key: "sub", className: "wbh-row-sub", children: sub }) : null
+              ] }),
+              badge ? jsx2.jsx("span", { key: "badge", className: "wbh-badge", "data-tone": "warn", children: badge }) : null,
+              jsx2.jsx("span", { key: "arr", className: "wbh-arr", "aria-hidden": "true", children: "\u203A" })
+            ]
+          });
+        }
+        var typeText = m.pending ? t("loading") : m.type === "wecom" ? t("account_type_wecom") : t("account_type_local");
+        var loginText = m.pending ? t("loading") : m.type === "local"
+          ? t("account_local_active")
+          : (m.user ? t("logged_in_as") + " " + (m.userLabel || m.user.userid) : t("account_wecom_not_logged_in"));
+        var state = jsx2.jsxs("section", { key: "state", className: "wbh-card wbh-account-state", children: [
+          jsx2.jsxs("div", { key: "head", className: "wbh-card-head", children: [
+            jsx2.jsx("span", { key: "title", className: "wbh-card-title", children: t("tab_account") }),
+            jsx2.jsx("span", { key: "badge", className: "wbh-badge", "data-tone": m.type === "wecom" && m.user ? "ok" : null, children: typeText })
+          ] }),
+          kv(t("account_type"), typeText),
+          kv(t("account_login_state"), loginText)
+        ] });
+        var entries = m.pending || m.error ? [] : [
+          entryCard("local", t("account_local_title"), m.wecomLoggedIn ? t("account_local_kept_hint") : t("account_local_desc"), m.type === "local" ? t("account_state_current") : null, m.switchLocal),
+          entryCard("wecom", t("account_wecom_title"), m.user ? (m.userLabel || m.user.userid) : t("account_wecom_not_logged_in"), m.type === "wecom" ? t("account_state_current") : null, m.useWecom),
+          entryCard("wecom-config", t("account_wecom_config_title"), m.wecomConfigured ? t("account_wecom_configured") : t("account_wecom_not_configured"), null, m.openWecomConfig)
+        ];
+        var action = m.pending || m.error
+          ? { key: "refresh", label: t("cloud_retry"), primary: true, onClick: m.refresh }
+          : m.type === "wecom" && m.user
+          ? { key: "local", label: t("account_local_switch"), primary: true, onClick: m.switchLocal }
+          : { key: "wecom", label: t("wecom_login"), primary: true, onClick: m.useWecom };
+        var errorCard = m.error ? jsx2.jsxs("div", { key: "err", className: "wbh-card wbh-home-error", role: "alert", children: [
+          jsx2.jsx("div", { key: "msg", className: "wbh-card-sub", children: t("account_read_failed") + " " + m.error }),
+          jsx2.jsx("button", { key: "retry", type: "button", className: "wbh-btn", onClick: m.refresh, children: t("cloud_retry") })
+        ] }) : null;
+        var pendingCard = m.pending ? jsx2.jsx("div", { key: "pending", className: "wbh-hint", role: "status", "aria-live": "polite", children: t("loading") }) : null;
+        var body = jsx2.jsxs(jsx2.Fragment, { children: [
+          state,
+          errorCard,
+          pendingCard,
+          entries.length ? jsx2.jsx("div", { key: "entries", className: "wbh-section", children: entries }) : null,
+          m.msg ? jsx2.jsx("div", { key: "msg", className: "wbh-note", role: "alert", children: m.msg }) : null
+        ] });
+        return jsx2.jsxs("div", {
+          className: "wb-root wbh-page wbh-account" + (cfg.className ? " " + cfg.className : ""),
+          "data-wb-variant": props.variant || "account.narrow",
+          children: [
+            jsx2.jsxs("header", { key: "top", className: "wbh-top", children: [
+              props.onBack ? jsx2.jsx("button", {
+                key: "back",
+                type: "button",
+                className: "wbh-icon-btn",
+                "aria-label": t("back_home"),
+                title: t("back_home"),
+                onClick: props.onBack,
+                children: jsx2.jsx(backIcon, { size: 16, strokeWidth: 2, "aria-hidden": "true" })
+              }) : null,
+              jsx2.jsxs("div", { key: "text", className: "wbh-top-text", children: [
+                jsx2.jsx("div", { key: "title", className: "wbh-top-title", children: t("tab_account") }),
+                jsx2.jsx("div", { key: "sub", className: "wbh-top-sub", children: loginText })
+              ] }),
+              jsx2.jsxs("div", { key: "actions", className: "wbh-top-actions", children: [
+                jsx2.jsx("button", { key: "refresh", type: "button", className: "wbh-icon-btn", "aria-label": t("device_refresh"), onClick: m.refresh, children: "\u21BB" }),
+                jsx2.jsx("button", { key: "more", type: "button", className: "wbh-icon-btn", "aria-label": t("host_more"), onClick: openMenu, children: "\u22EF" })
+              ] })
+            ] }),
+            jsx2.jsx("div", { key: "main", className: "wbh-main", style: SB.spacerStyle(), children: body }),
+            jsx2.jsx(SB.StickyBar, { key: "bar", h: h2, React, actions: [action], maxVisible: 1 }),
+            menu ? jsx2.jsx(QM.QuickMenu, {
+              key: "menu",
+              h: h2,
+              React,
+              x: menu.x,
+              y: menu.y,
+              items: [
+                { key: "refresh", label: t("device_refresh"), onSelect: m.refresh },
+                { key: "local", label: t("account_local_title"), onSelect: m.switchLocal },
+                { key: "wecom", label: t("account_wecom_title"), onSelect: m.useWecom },
+                { key: "wecom-config", label: t("account_wecom_config_title"), onSelect: m.openWecomConfig }
+              ],
+              onClose: function() {
+                setMenu(null);
+              }
+            }) : null,
+            jsx2.jsx(PM.PanelHost, { key: "panels", h: h2, React, store: props.panels })
+          ]
+        });
+      }
+      return AccountCards;
+    }
+    module2.exports = { createAccountCards };
+  }
+});
+
+// packages/shell/client/pages/account/account-narrow.cjs
+var require_account_narrow = __commonJS({
+  "packages/shell/client/pages/account/account-narrow.cjs"(exports2, module2) {
+    "use strict";
+    var Cards = require_account_cards();
+    var accountNarrow = Cards.createAccountCards({ className: "" });
+    module2.exports = { accountNarrow };
+  }
+});
+
+// packages/shell/client/pages/account/account-compact.cjs
+var require_account_compact = __commonJS({
+  "packages/shell/client/pages/account/account-compact.cjs"(exports2, module2) {
+    "use strict";
+    var Cards = require_account_cards();
+    var accountCompact = Cards.createAccountCards({ className: "wbh-account-compact" });
+    module2.exports = { accountCompact };
+  }
+});
+
+// packages/shell/client/pages/account/account-page.cjs
+var require_account_page = __commonJS({
+  "packages/shell/client/pages/account/account-page.cjs"(exports2, module2) {
+    "use strict";
+    var React = require("react");
+    var h2 = React.createElement;
+    var PM = require_panel_host();
+    var HostVariants2 = require_host_variants();
+    var WecomSection = require_account_wecom_section();
+    function accountLabel(account) {
+      if (!account || !account.wecom) return "";
+      return String(account.wecom.name || account.wecom.userid || "");
+    }
+    function HostAccountPage(props) {
+      var jsx2 = props.jsx;
+      var react2 = props.React || React;
+      var t = props.t;
+      var api = props.api;
+      var st = react2.useState(null);
+      var account = st[0], setAccount = st[1];
+      var mst = react2.useState("");
+      var msg = mst[0], setMsg = mst[1];
+      var bst = react2.useState(false);
+      var busy = bst[0], setBusy = bst[1];
+      var panels = react2.useRef(null);
+      if (!panels.current) panels.current = PM.createStore();
+      function refresh() {
+        api.get("/account").then(function(r) {
+          if (r && r.ok) setAccount(r);
+          else setAccount({ ok: false, type: "local", error: r && r.error || t("account_read_failed") });
+        }, function(e) {
+          setAccount({ ok: false, type: "local", error: String(e && e.message || e) });
+        });
+      }
+      react2.useEffect(function() {
+        refresh();
+      }, []);
+      function switchType(type) {
+        if (!account || account.type === type || busy) return;
+        setBusy(true);
+        setMsg("");
+        api.post("/account/type", { type }).then(function(r) {
+          setBusy(false);
+          if (r && r.ok) setAccount(r);
+          else setMsg(r && r.error || t("account_switch_failed"));
+        }, function(e) {
+          setBusy(false);
+          setMsg(String(e && e.message || e));
+        });
+      }
+      function openWecomPanel(startInConfig) {
+        panels.current.push({
+          id: "account-wecom",
+          kind: "full",
+          title: startInConfig ? t("account_wecom_config_title") : t("account_wecom_title"),
+          subtitle: t("account_wecom_desc"),
+          closeAnimation: "none",
+          render: function(panel) {
+            return jsx2.jsx("div", { className: "wbh-main", children: jsx2.jsx(WecomSection.WecomAccountSection, {
+              React: react2,
+              jsx: jsx2,
+              t,
+              api,
+              lang: props.lang,
+              account: account || {},
+              startInConfig: startInConfig === true,
+              onChanged: refresh,
+              onDone: function() {
+                if (panel && typeof panel.close === "function") panel.close();
+                refresh();
+              },
+              onCancel: function() {
+                if (panel && typeof panel.close === "function") panel.close();
+              }
+            }) });
+          }
+        });
+      }
+      var pending = !account;
+      var type = account ? account.type || "local" : "local";
+      var user = account && account.wecom ? account.wecom : null;
+      var userLabel = accountLabel(account);
+      var error = !pending && account && account.ok === false ? String(account.error || "") : "";
+      var model = {
+        pending,
+        account,
+        type,
+        user,
+        userLabel,
+        error,
+        loggedIn: !!(account && account.logged_in),
+        wecomLoggedIn: !!(account && account.wecom_logged_in),
+        wecomConfigured: !!(account && account.wecom_configured),
+        msg,
+        busy,
+        api,
+        refresh,
+        switchType,
+        switchLocal: function() {
+          switchType("local");
+        },
+        switchWecom: function() {
+          switchType("wecom");
+        },
+        openWecom: function() {
+          openWecomPanel(false);
+        },
+        useWecom: function() {
+          if (account && account.wecom && account.type !== "wecom")
+            return switchType("wecom");
+          return openWecomPanel(false);
+        },
+        openWecomConfig: function() {
+          openWecomPanel(true);
+        }
+      };
+      return h2(HostVariants2.PageHost, {
+        pageId: "account",
+        display: props.display,
+        h: h2,
+        props: Object.assign({}, props, {
+          React: react2,
+          h: h2,
+          model,
+          panels: panels.current
+        })
+      });
+    }
+    module2.exports = { HostAccountPage, accountLabel };
+  }
+});
+
+// packages/shell/client/pages/sync/sync-wide.cjs
+var require_sync_wide = __commonJS({
+  "packages/shell/client/pages/sync/sync-wide.cjs"(exports2, module2) {
+    "use strict";
     var DeviceCards = require_device_card();
     var createSyncPanel = require_sync_panel();
-    var Wecom = require_wecom_login();
     var CARDS = /* @__PURE__ */ new Map();
     function cardsFor(react2, jsx2) {
       var hit = CARDS.get(react2);
@@ -19165,7 +19883,7 @@ var require_account_wide = __commonJS({
       PANELS.set(react2, { jsx: jsx2, Panel });
       return Panel;
     }
-    function accountWide(props) {
+    function syncWide(props) {
       var jsx2 = props.jsx;
       var t = props.t;
       var m = props.model;
@@ -19197,7 +19915,14 @@ var require_account_wide = __commonJS({
       } else if (m.pending) {
         body = jsx2.jsxs(jsx2.Fragment, { children: [settingsCard(), pendingCard, deviceCard] });
       } else if (m.mode === "none") {
-        body = jsx2.jsxs(jsx2.Fragment, { children: [settingsCard(), deviceCard] });
+        body = jsx2.jsxs(jsx2.Fragment, { children: [
+          settingsCard(),
+          jsx2.jsxs("div", { className: "wb-card", children: [
+            jsx2.jsx("div", { className: "wb-msg", children: t("cloud_login_entry_hint") }),
+            jsx2.jsx("button", { type: "button", className: "wb-btn ghost", onClick: m.openConfig, children: t("cloud_open_config") })
+          ] }),
+          deviceCard
+        ] });
       } else if (!m.loggedIn) {
         if (m.mode !== "shared" || m.offline) {
           body = jsx2.jsxs(jsx2.Fragment, { children: [settingsCard(), offlineCard, deviceCard] });
@@ -19205,6 +19930,8 @@ var require_account_wide = __commonJS({
           body = jsx2.jsxs(jsx2.Fragment, { children: [
             settingsCard(),
             jsx2.jsxs("div", { className: "wb-card", children: [
+              jsx2.jsx("div", { className: "wb-sec", children: jsx2.jsx("h3", { children: t("sync_login_title") }) }),
+              jsx2.jsx("div", { className: "wb-hint", children: t("sync_login_hint") }),
               jsx2.jsx("div", { className: "wb-msg", children: t("not_logged_in") }),
               jsx2.jsxs("div", { className: "wb-form", children: [
                 jsx2.jsx("input", { className: "wb-input", placeholder: t("email"), value: m.form.email, onChange: function(e) {
@@ -19222,15 +19949,6 @@ var require_account_wide = __commonJS({
                   m.submit();
                 }, children: m.form.signup ? t("signup") : t("login") })
               ] }),
-              jsx2.jsx(Wecom.WecomLogin, {
-                React: props.React,
-                jsx: jsx2,
-                t,
-                api: props.api || m.api,
-                showDivider: true,
-                style: { marginTop: 10 },
-                onLoggedIn: m.refresh
-              }),
               m.msg ? jsx2.jsx("div", { className: "wb-err", style: { marginTop: 8 }, children: m.msg }) : null
             ] }),
             deviceCard
@@ -19262,25 +19980,24 @@ var require_account_wide = __commonJS({
       }
       return jsx2.jsxs("div", {
         className: "wb-root",
-        "data-wb-variant": props.variant || "account.wide",
+        "data-wb-variant": props.variant || "sync.wide",
         children: [jsx2.jsxs("div", { className: "wb-inner wb-wide", children: [
-          props.head(t("tab_account"), t("account_desc")),
+          props.head(t("tab_sync"), t("sync_desc")),
           jsx2.jsx("div", { className: "wb-stack", children: body })
         ] })]
       });
     }
-    module2.exports = { accountWide };
+    module2.exports = { syncWide };
   }
 });
 
-// packages/shell/client/pages/account/account-cards.cjs
-var require_account_cards = __commonJS({
-  "packages/shell/client/pages/account/account-cards.cjs"(exports2, module2) {
+// packages/shell/client/pages/sync/sync-cards.cjs
+var require_sync_cards = __commonJS({
+  "packages/shell/client/pages/sync/sync-cards.cjs"(exports2, module2) {
     "use strict";
     var PM = require_panel_host();
     var QM = require_quick_menu();
     var SB = require_sticky_bar();
-    var SP = require_state_panel();
     var backIcon = (init_arrow_left(), __toCommonJS(arrow_left_exports)).default;
     function fill(template, n) {
       if (typeof template !== "string") return "";
@@ -19295,9 +20012,9 @@ var require_account_cards = __commonJS({
         return String(ts);
       }
     }
-    function createAccountCards(config) {
+    function createSyncCards(config) {
       var cfg = config || {};
-      function AccountCards(props) {
+      function SyncCards(props) {
         var jsx2 = props.jsx;
         var React = props.React;
         var t = props.t;
@@ -19336,7 +20053,7 @@ var require_account_cards = __commonJS({
         var lastSyncText = m.lastSync ? clockText(m.lastSync) : t("sync_never");
         var state = jsx2.jsxs("section", { key: "state", className: "wbh-card wbh-account-state", children: [
           jsx2.jsxs("div", { key: "head", className: "wbh-card-head", children: [
-            jsx2.jsx("span", { key: "title", className: "wbh-card-title", children: t("tab_account") }),
+            jsx2.jsx("span", { key: "title", className: "wbh-card-title", children: t("tab_sync") }),
             jsx2.jsx("span", { key: "badge", className: "wbh-badge", "data-tone": m.offline ? "danger" : m.loggedIn ? "ok" : null, children: m.offline ? t("cloud_offline") : m.loggedIn ? t("logged_in_as") : t("not_logged_in") })
           ] }),
           kv(t("login"), loginText),
@@ -19357,8 +20074,9 @@ var require_account_cards = __commonJS({
           entries.push(jsx2.jsx("div", { className: "wbh-hint", role: "status", "aria-live": "polite", "data-wb-state": "cloud-pending", children: t("cloud_connecting_hint") }));
         } else if (!m.loggedIn) {
           if (m.mode === "shared" && !m.offline) {
-            entries.push(entryCard("login", t("login") + " / " + t("signup"), t("not_logged_in"), null, m.openLogin));
-            entries.push(entryCard("wecom", t("wecom_login"), t("wecom_login_hint"), null, m.openWecom));
+            entries.push(entryCard("login", t("sync_login_title") + " / " + t("signup"), t("not_logged_in"), null, m.openLogin));
+          } else if (m.mode === "none") {
+            entries.push(entryCard("cloud-login", t("cloud_login_entry"), t("cloud_login_entry_hint"), null, m.openConfig));
           }
         } else {
           entries.push(entryCard("sync", t("sync_panel_title"), t("sync_last") + " \xB7 " + lastSyncText, m.conflictCount ? t("sync_conflicts") + " " + m.conflictCount : null, m.openSync));
@@ -19380,7 +20098,7 @@ var require_account_cards = __commonJS({
         else actions.push({ key: "refresh", label: t("cloud_retry"), primary: true, onClick: m.refresh });
         return jsx2.jsxs("div", {
           className: "wb-root wbh-page wbh-account" + (cfg.className ? " " + cfg.className : ""),
-          "data-wb-variant": props.variant || "account.narrow",
+          "data-wb-variant": props.variant || "sync.narrow",
           children: [
             jsx2.jsxs("header", { key: "top", className: "wbh-top", children: [
               props.onBack ? jsx2.jsx("button", {
@@ -19394,7 +20112,7 @@ var require_account_cards = __commonJS({
                 children: jsx2.jsx(backIcon, { size: 16, strokeWidth: 2, "aria-hidden": "true" })
               }) : null,
               jsx2.jsxs("div", { key: "text", className: "wbh-top-text", children: [
-                jsx2.jsx("div", { key: "title", className: "wbh-top-title", children: t("tab_account") }),
+                jsx2.jsx("div", { key: "title", className: "wbh-top-title", children: t("tab_sync") }),
                 jsx2.jsx("div", { key: "sub", className: "wbh-top-sub", children: loginText + " \xB7 " + lastSyncText })
               ] }),
               jsx2.jsxs("div", { key: "actions", className: "wbh-top-actions", children: [
@@ -19425,29 +20143,29 @@ var require_account_cards = __commonJS({
           ]
         });
       }
-      return AccountCards;
+      return SyncCards;
     }
-    module2.exports = { createAccountCards, clockText };
+    module2.exports = { createSyncCards, clockText };
   }
 });
 
-// packages/shell/client/pages/account/account-narrow.cjs
-var require_account_narrow = __commonJS({
-  "packages/shell/client/pages/account/account-narrow.cjs"(exports2, module2) {
+// packages/shell/client/pages/sync/sync-narrow.cjs
+var require_sync_narrow = __commonJS({
+  "packages/shell/client/pages/sync/sync-narrow.cjs"(exports2, module2) {
     "use strict";
-    var Cards = require_account_cards();
-    var accountNarrow = Cards.createAccountCards({ className: "" });
-    module2.exports = { accountNarrow };
+    var Cards = require_sync_cards();
+    var syncNarrow = Cards.createSyncCards({ className: "" });
+    module2.exports = { syncNarrow };
   }
 });
 
-// packages/shell/client/pages/account/account-compact.cjs
-var require_account_compact = __commonJS({
-  "packages/shell/client/pages/account/account-compact.cjs"(exports2, module2) {
+// packages/shell/client/pages/sync/sync-compact.cjs
+var require_sync_compact = __commonJS({
+  "packages/shell/client/pages/sync/sync-compact.cjs"(exports2, module2) {
     "use strict";
-    var Cards = require_account_cards();
-    var accountCompact = Cards.createAccountCards({ className: "wbh-account-compact" });
-    module2.exports = { accountCompact };
+    var Cards = require_sync_cards();
+    var syncCompact = Cards.createSyncCards({ className: "wbh-account-compact" });
+    module2.exports = { syncCompact };
   }
 });
 
@@ -19987,6 +20705,9 @@ var require_host_variants = __commonJS({
     var AccountWide = require_account_wide();
     var AccountNarrow = require_account_narrow();
     var AccountCompact = require_account_compact();
+    var SyncWide = require_sync_wide();
+    var SyncNarrow = require_sync_narrow();
+    var SyncCompact = require_sync_compact();
     var AuditWide = require_audit_wide();
     var AuditNarrow = require_audit_narrow();
     var AuditCompact = require_audit_compact();
@@ -20056,6 +20777,16 @@ var require_host_variants = __commonJS({
         display: [
           { id: "compact", when: { maxWidth: 759 }, component: AccountCompact.accountCompact },
           { id: "narrow", when: { maxWidth: 519 }, component: AccountNarrow.accountNarrow }
+        ]
+      },
+      sync: {
+        id: "sync",
+        titleKey: "tab_sync",
+        icon: "sync",
+        component: SyncWide.syncWide,
+        display: [
+          { id: "compact", when: { maxWidth: 759 }, component: SyncCompact.syncCompact },
+          { id: "narrow", when: { maxWidth: 519 }, component: SyncNarrow.syncNarrow }
         ]
       },
       audit: {
@@ -33989,9 +34720,9 @@ var require_inventory_page = __commonJS({
   }
 });
 
-// packages/shell/client/pages/account/account-page.cjs
-var require_account_page = __commonJS({
-  "packages/shell/client/pages/account/account-page.cjs"(exports2, module2) {
+// packages/shell/client/pages/sync/sync-page.cjs
+var require_sync_page = __commonJS({
+  "packages/shell/client/pages/sync/sync-page.cjs"(exports2, module2) {
     "use strict";
     var React = require("react");
     var h2 = React.createElement;
@@ -34000,7 +34731,6 @@ var require_account_page = __commonJS({
     var DeviceCards = require_device_card();
     var createSyncPanel = require_sync_panel();
     var SW = require_switch();
-    var Wecom = require_wecom_login();
     var DEVICE_CARDS = /* @__PURE__ */ new Map();
     function deviceCardsFor(react2, jsx2) {
       var hit = DEVICE_CARDS.get(react2);
@@ -34025,7 +34755,7 @@ var require_account_page = __commonJS({
       if (!u) return "";
       return String(u.email || u.name || u.display_name || u.displayName || u.username || u.userid || u.userId || u.wecom_userid || u.wecomUserId || "");
     }
-    function HostAccountPage(props) {
+    function HostSyncPage(props) {
       var jsx2 = props.jsx;
       var react2 = props.React || React;
       var t = props.t;
@@ -34084,7 +34814,7 @@ var require_account_page = __commonJS({
       }
       function refresh() {
         loadDevice();
-        api.get("/account").then(function(r) {
+        api.get("/sync/account").then(function(r) {
           setMe(r && typeof r === "object" ? r : { ok: false });
           if (r && r.logged_in && (r.mode === "shared" || r.mode === "private")) refreshSync();
         }, function(e) {
@@ -34107,14 +34837,14 @@ var require_account_page = __commonJS({
         };
       }, [me && me.logged_in, me && me.mode]);
       function submit(close) {
-        api.post("/account/login", { email: form.email, password: form.password, signup: form.signup }).then(function(r) {
+        api.post("/sync/login", { email: form.email, password: form.password, signup: form.signup }).then(function(r) {
           setMsg(r.ok ? "" : r.error || "failed");
           if (r && r.ok && typeof close === "function") close();
           refresh();
         });
       }
       function logout() {
-        api.post("/account/logout").then(refresh);
+        api.post("/sync/logout").then(refresh);
       }
       function runSync() {
         setSyncing(true);
@@ -34153,8 +34883,8 @@ var require_account_page = __commonJS({
         panels.current.push({
           id: "account-login",
           kind: "full",
-          title: form.signup ? t("signup") : t("login"),
-          subtitle: t("account_desc"),
+          title: form.signup ? t("signup") : t("sync_login_title"),
+          subtitle: t("sync_login_hint"),
           closeAnimation: "none",
           render: function(panel) {
             return jsx2.jsxs("div", { className: "wbh-main", children: [
@@ -34176,46 +34906,8 @@ var require_account_page = __commonJS({
                 jsx2.jsx("button", { type: "button", className: "wb-btn", onClick: function() {
                   submit(panel.close);
                 }, children: form.signup ? t("signup") : t("login") })
-              ] }),
-              jsx2.jsx(Wecom.WecomLogin, {
-                React: react2,
-                jsx: jsx2,
-                t,
-                api,
-                showDivider: true,
-                style: { marginTop: 10 },
-                onLoggedIn: function() {
-                  setMsg("");
-                  if (panel && typeof panel.close === "function") panel.close();
-                  refresh();
-                }
-              })
+              ] })
             ] });
-          }
-        });
-      }
-      function wecomPanel() {
-        panels.current.push({
-          id: "account-wecom",
-          kind: "full",
-          title: t("wecom_login"),
-          subtitle: t("wecom_login_hint"),
-          closeAnimation: "none",
-          render: function(panel) {
-            return jsx2.jsx("div", { className: "wbh-main", children: jsx2.jsx("div", { className: "wb-card", children: jsx2.jsx(Wecom.WecomLogin, {
-              React: react2,
-              jsx: jsx2,
-              t,
-              api,
-              autoStart: true,
-              onLoggedIn: function() {
-                if (panel && typeof panel.close === "function") panel.close();
-                refresh();
-              },
-              onCancel: function() {
-                if (panel && typeof panel.close === "function") panel.close();
-              }
-            }) }) });
           }
         });
       }
@@ -34299,7 +34991,6 @@ var require_account_page = __commonJS({
         cloudError: me && me.cloud_error ? String(me.cloud_error) : "",
         openConfig: props.openConfig,
         openLogin: loginPanel,
-        openWecom: wecomPanel,
         openDevice: devicePanel,
         openDevices: deviceListPanel,
         openSync: openSyncPanel,
@@ -34319,7 +35010,7 @@ var require_account_page = __commonJS({
         }
       };
       return h2(HostVariants2.PageHost, {
-        pageId: "account",
+        pageId: "sync",
         display: props.display,
         h: h2,
         props: Object.assign({}, props, {
@@ -34330,7 +35021,7 @@ var require_account_page = __commonJS({
         })
       });
     }
-    module2.exports = { HostAccountPage, lastSyncOf, accountUserLabel };
+    module2.exports = { HostSyncPage, lastSyncOf, accountUserLabel };
   }
 });
 
@@ -35220,9 +35911,25 @@ function WorkbenchPage(props) {
     });
   }
   if (route === "account") {
+    return jsx.jsx(require_account_page().HostAccountPage, {
+      React: react,
+      jsx,
+      h,
+      api,
+      t,
+      lang,
+      display,
+      head: pageHead,
+      onBack: function() {
+        go("home");
+      },
+      key: "account"
+    });
+  }
+  if (route === "sync") {
     return jsx.jsx(HostPages.PreferenceView, {
       React: react,
-      component: require_account_page().HostAccountPage,
+      component: require_sync_page().HostSyncPage,
       jsx,
       h,
       api,
@@ -35236,7 +35943,7 @@ function WorkbenchPage(props) {
       onBack: function() {
         go("home");
       },
-      key: "account"
+      key: "sync"
     });
   }
   if (currentAddon) {

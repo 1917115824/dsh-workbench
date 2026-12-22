@@ -464,7 +464,7 @@ export interface DomainSetupApi {
         version: string;
         dir: string;
     };
-    /** 云端字节面（宿主账号页配置的私人与共享云端） */
+    /** 云端字节面（宿主配置页配置的私人与共享云端） */
     readonly cloud: DomainCloudApi;
     /** 宿主打开的 SQLite（node:sqlite DatabaseSync），事务由业务插件自己组织 */
     readonly db: any;

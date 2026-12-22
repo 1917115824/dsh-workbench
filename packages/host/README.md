@@ -18,17 +18,28 @@ dsh plugin --profile web add dsh-workbench-host
 
 宿主本身不提供业务视图；安装任一业务插件即可使用。业务插件会自动依赖本包。
 
-## 账号与同步
+## 账号、同步与企业微信登录
 
-共享云端支持邮箱密码登录与**企业微信扫码登录**；私人云端只使用访问密钥，不涉及账号登录。
+界面分为「账号」与「同步」两页，职责分离：
 
-企业微信应用凭证（企业 ID、应用 ID、应用密钥）只保存在共享云端，宿主只负责本地会话与云端代理：
+- **账号**：账号类型只有「本地」与「企业微信登录」。本地账号无需登录；企业微信登录由宿主直接完成
+  企业微信扫码授权，不依赖共享云端。
+- **同步**：管理云端类型（仅本机 / 私人云端 / 共享云端）、设备、同步状态与冲突；共享云端仍用
+  邮箱密码登录（`POST /workbench/api/sync/login`），私人云端使用访问密钥。
 
-- `POST /v1/auth/wecom/start` → `{ ok, login_id, authorize_url, expires_in? }`
-- `POST /v1/auth/wecom/poll` → `{ ok, status: "pending" | "done" | "expired" | "error", accessToken?, refreshToken?, userId?, deviceId?, error? }`
-- `POST /v1/auth/wecom/cancel` → 取消未完成的登录（尽力而为）
+企业微信登录的配置与账号结果只保存在宿主本机（0600）：
 
-宿主对界面暴露 `/workbench/api/account/wecom/{start,status,cancel}`，令牌只落到本机 `cloud-creds.json`，不返回浏览器。
+- `GET/POST /workbench/api/account/wecom/config`：企业 ID、应用 ID（AgentId）、应用 Secret、回调地址；
+  Secret 只写不读。
+- `POST /workbench/api/account/wecom/start`：生成企业微信扫码授权地址与随机 state。
+- `GET /workbench/wecom/callback?code=&state=`：企业微信回调，宿主用 code 调企业微信 `gettoken` /
+  `auth/getuserinfo` / `user/get` 换取成员资料，拒绝访客与停用成员。
+- `GET /workbench/api/account/wecom/status?id=`、`POST /workbench/api/account/wecom/cancel`、
+  `POST /workbench/api/account/wecom/logout`、`POST /workbench/api/account/type`：
+  轮询登录结果、取消、退出与本地/企业微信账号切换。
+
+回调地址必须与企业微信自建应用配置的可信域名一致；企业微信接口地址默认是
+`https://qyapi.weixin.qq.com`，可用环境变量 `WB_WECOM_API_BASE` 覆盖。
 
 ## 兼容性
 

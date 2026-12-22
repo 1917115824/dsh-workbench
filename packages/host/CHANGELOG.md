@@ -5,15 +5,20 @@
 
 ## 未发布
 
-「账号与同步」新增企业微信扫码登录。
+「账号与同步」拆分为「账号」与「同步」两页，企业微信登录改为独立于共享云端的本地账号方式。
 
-- 宿主：新增 `/account/wecom/start`、`/account/wecom/status`、`/account/wecom/cancel` 三个本地接口，
-  代理共享云端的 `/v1/auth/wecom/{start,poll,cancel}`；令牌只写本机凭据文件，成功登录后沿用首轮同步、
-  事件广播与云端健康状态重置流程。
-- 界面：宽档登录卡与窄档登录抽屉增加「企业微信登录」，窄档账号页增加独立入口；等待扫码时显示状态、
-  「打开企业微信页面」与「取消」，二维码过期/启动失败可直接重试。
-- 账号显示：企业微信账号可能没有邮箱，登录态摘要与退出入口改为依次回退 `email` / 姓名 / `userid`。
-- 文案：中英文新增 `wecom_*` 系列文案；登录按钮、等待状态、取消与错误提示均走 locale。
+- 页面：原「账号与同步」拆成 `account`（账号）与 `sync`（同步）两个宿主内置页，首页管理区、页面标题、
+  描述与站内路由同步拆分；账号页只管理本地/企业微信账号，同步页保留云端类型、设备、共享云端登录、
+  同步面板与冲突处理。
+- 账号页：账号类型分为「本地」与「企业微信登录」；支持切换账号类型、配置企业微信自建应用
+  （企业 ID / AgentId / Secret / 回调地址，Secret 只写不读）、扫码登录、展示成员资料、退出登录。
+- 宿主：新增 `packages/host/lib/infra/account.js`，账号文件与企业微信配置落在本机（0600），不经过
+  共享云端；新增 `/account/type`、`/account/wecom/{config,start,status,cancel,logout}` 与公开回调
+  `/workbench/wecom/callback`；回调中调企业微信 `gettoken` / `auth/getuserinfo` / `user/get`，
+  拒绝访客与停用成员，应用权限不足时可降级保存成员账号。
+- 同步页：云端账号接口迁到 `/sync/account`、`/sync/login`、`/sync/logout`，保留旧
+  `/account/login`、`/account/logout` 兼容别名；云端登录与本地账号状态互不影响。
+- 文案：中英文新增 `account_*` 系列文案，更新 `wecom_*`、`cloud_shared_hint` 与 `sync_desc`。
 
 ## 0.36.1 — 2026-12-12
 
