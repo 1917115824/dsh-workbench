@@ -189,6 +189,50 @@ export function wecomTimeoutMs() {
     return 15_000;
 }
 
+function wecomProxyLabel() {
+    const raw = String(process.env.HTTPS_PROXY || process.env.https_proxy
+        || process.env.HTTP_PROXY || process.env.http_proxy || "").trim();
+    if (!raw)
+        return "";
+    try {
+        const url = new URL(raw);
+        return url.protocol + "//" + url.host;
+    }
+    catch {
+        return "已配置";
+    }
+}
+
+function wecomFetchFailureDetail(error) {
+    let cause = error?.cause;
+    if (Array.isArray(cause?.errors) && cause.errors.length)
+        cause = cause.errors[0];
+    if (!cause)
+        return "";
+    const code = String(cause.code ?? cause.errno ?? "").trim();
+    const message = String(cause.message ?? "").trim();
+    if (code && message)
+        return message.includes(code) ? message : code + " " + message;
+    return message || code || String(cause);
+}
+
+function wecomFetchFailureHint(detail) {
+    const text = String(detail || "").toUpperCase();
+    const proxy = wecomProxyLabel();
+    const proxyHint = proxy
+        ? "；当前代理 " + proxy + "，若宿主在 WSL/容器内，127.0.0.1 指向宿主自身，请改用宿主机可达地址或开启镜像网络"
+        : "；如宿主需经代理上网，请在 DSH 启动环境或 ~/.dsh/.env 配置 HTTPS_PROXY";
+    if (/ENOTFOUND|EAI_AGAIN|EAI_NODATA/.test(text))
+        return "（无法解析 qyapi.weixin.qq.com，请检查 DNS/网络" + proxyHint + "）";
+    if (/ECONNREFUSED|ECONNRESET/.test(text))
+        return "（连接被拒绝，请确认网络可用、代理已启动且地址端口可达" + proxyHint + "）";
+    if (/ETIMEDOUT|UND_ERR_CONNECT_TIMEOUT|UND_ERR_HEADERS_TIMEOUT|UND_ERR_BODY_TIMEOUT/.test(text))
+        return "（连接超时，请检查网络或代理" + proxyHint + "）";
+    if (/CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_TLS/.test(text))
+        return "（TLS 证书校验失败，请检查代理或网关是否拦截 HTTPS）";
+    return "（请确认宿主能访问 qyapi.weixin.qq.com" + proxyHint + "）";
+}
+
 function wecomApiError(data) {
     const code = Number(data?.errcode ?? 0);
     const raw = String(data?.errmsg || "");
@@ -200,7 +244,7 @@ function wecomApiError(data) {
     else if (code === 40029 || code === 42003)
         hint = "（授权码无效或已过期，请重新扫码）";
     else if (code === 60020)
-        hint = "（当前宿主出口 IP 不在企业微信应用的可信 IP 列表，请到企业微信后台添加）";
+        hint = "（宿主出口 IP 不在该自建应用的「企业可信IP」列表：请到企业微信管理后台 → 应用管理 → 自建应用 → 应用详情 → 企业可信IP 添加）";
     else if (code === 60011)
         hint = "（应用没有读取该成员的权限）";
     else if (code === 60111)
@@ -222,11 +266,12 @@ export async function wecomFetchJson(url, fetchImpl = globalThis.fetch, timeoutM
         }
         catch (e) {
             const aborted = e?.name === "AbortError" || controller.signal.aborted;
-            const message = aborted ? "请求超时" : String(e?.message || e);
-            const hint = aborted
-                ? "（请确认宿主能访问 qyapi.weixin.qq.com；如走代理，请在 DSH 启动环境或 ~/.dsh/.env 配置 HTTPS_PROXY）"
-                : "";
-            throw new Error("企业微信接口请求失败：" + message + hint);
+            if (aborted)
+                throw new Error("企业微信接口请求失败：请求超时" + wecomFetchFailureHint(""));
+            const detail = wecomFetchFailureDetail(e);
+            const message = String(e?.message || e);
+            const shown = detail && !message.includes(detail) ? message + "（" + detail + "）" : message;
+            throw new Error("企业微信接口请求失败：" + shown + wecomFetchFailureHint(detail));
         }
         if (!res || !res.ok)
             throw new Error("企业微信接口返回 HTTP " + (res ? res.status : 0));

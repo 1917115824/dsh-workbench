@@ -54,8 +54,23 @@ dsh plugin --profile web add dsh-workbench-host
 `fetch` 安装全局代理。回调路由 `/workbench/wecom/callback` 已声明匿名访问，不依赖 DSH
 会话 Cookie。
 
+注意 WSL 默认 NAT 网络下 `127.0.0.1` 指向 WSL 自身而不是 Windows，填 `127.0.0.1:7897`
+会连到 WSL 内并不存在的代理并报 `fetch failed`（连接被拒绝）。需要让代理允许局域网连接，
+并把 `HTTPS_PROXY` 改成 WSL 能访问的 Windows 宿主地址（如 `/etc/resolv.conf` 的 nameserver
+或 WSL 网关 IP，形如 `http://172.x.x.x:7897`）；或在 Windows 侧开启 WSL 镜像网络
+（`%UserProfile%\.wslconfig` 中 `[wsl2] networkingMode=mirrored` 后 `wsl --shutdown`）。
+配置后可用 `curl -x http://<代理地址>:7897 https://qyapi.weixin.qq.com/cgi-bin/gettoken`
+验证连通性（返回企业微信 JSON 错误码即说明网络已通）。
+
 企业微信的 `auth/getuserinfo` / `user/get` 还要求宿主出口 IP 在企业微信自建应用的
 「企业可信 IP」列表中；代理出口 IP 可能变化，需要固定代理节点或把出口 IP 加入白名单。
+
+报错 60020（`not allow to access from your ip`）时，把错误里的 `from ip` 加到该自建应用下：
+企业微信管理后台 → 应用管理 → 自建应用 → 应用详情 → 企业可信IP。注意：
+
+- 2022-09-19 后新建的自建应用（已认证企业）配置可信 IP 前，需先配置「可信域名」或
+  「接收消息服务器 URL」，且域名备案主体需与企业主体一致或有关联关系；
+- 家庭宽带或代理出口 IP 可能变化，变化后需重新添加，建议使用固定出口 IP。
 
 ## 兼容性
 

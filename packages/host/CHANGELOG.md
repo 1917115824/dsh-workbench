@@ -22,6 +22,10 @@
   DSH webserver 鉴权拦成 `forbidden`；企业微信接口超时由 5 秒放宽到 15 秒（可用
   `WB_WECOM_TIMEOUT_MS` 调整），超时错误会提示检查宿主网络或配置 `HTTPS_PROXY`；
   登录失败说明页改回 HTTP 200，避免浏览器/反向代理显示原始 400。
+- 网络诊断：`fetch failed` 现在会带出底层原因（如 `ECONNREFUSED 127.0.0.1:7897`）并按
+  DNS/连接被拒/超时/TLS 给出提示；README 补充 WSL 下 `127.0.0.1` 代理不可达的说明。
+- 可信 IP：60020 提示改为给出企业微信后台的具体配置路径，README 补充可信域名前置条件与
+  动态出口 IP 注意事项。
 - 扫码体验：企业微信登录改为工作台内 `dialog` 弹层，内嵌企业微信 jssdk 二维码页；
   扫码后由二维码页 `postMessage` 回传 code/state，工作台调用 `/account/wecom/complete`
   完成登录，不再新开标签页，也不经过 `/workbench/wecom/callback` 跳转。
